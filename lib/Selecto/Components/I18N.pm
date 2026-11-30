@@ -3,6 +3,7 @@ package Selecto::Components::I18N;
 use 5.034;
 use strict;
 use warnings;
+use Selecto::Components::Contract ();
 
 use Mojo::Base -base, -signatures;
 use Scalar::Util qw(refaddr);
@@ -84,7 +85,7 @@ sub terms ($class, $domain, $options = undef) {
         $terms{$term->{semantic}} = $term if $term;
     };
 
-    my $contract = $domain->contract;
+    my $contract = Selecto::Components::Contract::view($domain) // {};
     $add->('domain.title', $options->{title} // $contract->{name});
     _field_terms($domain, $contract, $add);
     _query_library_terms($contract->{query_library}, $add);
@@ -149,7 +150,7 @@ sub _boolean_terms ($column, $semantic, $add) {
 
 sub _star_dimension_labels ($domain) {
     my (%by_key, %by_display);
-    my $contract = $domain->contract // {};
+    my $contract = Selecto::Components::Contract::view($domain) // {};
     my $source = ref($contract->{source}) eq 'HASH' ? $contract->{source} : {};
     for my $name (sort keys %{$domain->associations}) {
         my $association = $domain->associations->{$name};
@@ -259,7 +260,7 @@ sub _row_detail_terms ($details, $prefix, $add) {
 
 sub _metadata ($domain) {
     return undef unless ref($domain) && eval { $domain->can('contract') };
-    my $contract = $domain->contract;
+    my $contract = Selecto::Components::Contract::view($domain);
     my $metadata = ref($contract) eq 'HASH' && ref($contract->{extensions}) eq 'HASH'
         ? $contract->{extensions}{i18n} : undef;
     return undef unless defined($metadata);

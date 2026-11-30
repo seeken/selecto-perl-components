@@ -1,6 +1,7 @@
 package Selecto::Components::Config;
 
 use Mojo::Base -base, -signatures;
+use Selecto::Components::Contract ();
 use Scalar::Util qw(blessed);
 use Selecto::DateFormat ();
 use Selecto::AsOf ();
@@ -678,7 +679,7 @@ sub primary_key ($self, $domain, $rows_of = undef) {
         my $target = $self->_retarget_or_die($domain, $rows_of);
         return "$target->{path}.$target->{primary_key}";
     }
-    my $contract = $domain->contract;
+    my $contract = Selecto::Components::Contract::view($domain);
     my $primary_key = ref($contract) eq 'HASH' && ref($contract->{source}) eq 'HASH'
         ? $contract->{source}{primary_key} : undef;
     $primary_key = 'id' unless defined($primary_key) && !ref($primary_key)
@@ -706,9 +707,10 @@ sub field_catalog ($self, $domain, $options = undef) {
     my @catalog;
     my $fields = $domain->fields;
     my ($dimensions_by_key, $dimensions_by_display) = _star_dimensions($domain);
-    my $contract = $domain->contract;
+    my $contract = Selecto::Components::Contract::view($domain);
     my $source = ref($contract) eq 'HASH' && ref($contract->{source}) eq 'HASH'
         ? $contract->{source} : {};
+    my $columns = ref($source->{columns}) eq 'HASH' ? $source->{columns} : {};
     my $components = $domain->components;
     my %visible_id = map { $_ => 1 }
         @{$components->{picker_visible_id_paths} // []};
@@ -724,9 +726,9 @@ sub field_catalog ($self, $domain, $options = undef) {
     }
     for my $path (sort keys %$fields) {
         next if !$include_internal && !$domain->field_is_public($path);
-        my $link = _field_link($domain, $path, $source->{columns}{$path});
-        my $html_format = _field_html_format($path, $source->{columns}{$path});
-        my $label = _field_label($path, $source->{columns}{$path});
+        my $link = _field_link($domain, $path, $columns->{$path});
+        my $html_format = _field_html_format($path, $columns->{$path});
+        my $label = _field_label($path, $columns->{$path});
         my $dimension = $dimensions_by_key->{$path};
         $label = $dimension ? $dimension->{key_label} : $label;
         $label = $self->localize(
@@ -744,8 +746,8 @@ sub field_catalog ($self, $domain, $options = undef) {
             (_picker_hidden_id($path, $source->{primary_key}, $dimension,
                 \%visible_id, \%reference_keys)
                 ? (picker_hidden => 1) : ()),
-            (ref($domain->field_metadata($path)->{display}) eq 'HASH'
-                ? (display => $domain->field_metadata($path)->{display}) : ()),
+            (map { ref($_->{display}) eq 'HASH' ? (display => $_->{display}) : () }
+                $domain->field_metadata($path)),
             (defined($domain->field_unit($path))
                 ? (unit => $domain->field_unit($path)) : ()),
             (defined($domain->field_behavior($path))
@@ -806,8 +808,8 @@ sub field_catalog ($self, $domain, $options = undef) {
                 (_picker_hidden_id($path, $schema->{primary_key}, $dimension,
                     \%visible_id, {})
                     ? (picker_hidden => 1) : ()),
-                (ref($domain->field_metadata($path)->{display}) eq 'HASH'
-                    ? (display => $domain->field_metadata($path)->{display}) : ()),
+                (map { ref($_->{display}) eq 'HASH' ? (display => $_->{display}) : () }
+                    $domain->field_metadata($path)),
                 (defined($domain->field_unit($path))
                     ? (unit => $domain->field_unit($path)) : ()),
                 (defined($domain->field_behavior($path))
@@ -843,8 +845,8 @@ sub field_catalog ($self, $domain, $options = undef) {
             ),
             internal => $domain->field_is_public($path) ? 0 : 1,
             denormalizing => $dimension->{denormalizing} ? 1 : 0,
-            (ref($domain->field_metadata($path)->{display}) eq 'HASH'
-                ? (display => $domain->field_metadata($path)->{display}) : ()),
+            (map { ref($_->{display}) eq 'HASH' ? (display => $_->{display}) : () }
+                $domain->field_metadata($path)),
             (defined($domain->field_unit($path))
                 ? (unit => $domain->field_unit($path)) : ()),
             (defined($domain->field_behavior($path))
@@ -890,7 +892,7 @@ sub _picker_group_label ($self, $domain, $contract, $association_path) {
 sub _star_dimensions ($domain) {
     my (%by_key, %by_display);
     my $associations = $domain->associations;
-    my $contract = $domain->contract;
+    my $contract = Selecto::Components::Contract::view($domain);
     my $source_associations = ref($contract) eq 'HASH'
         && ref($contract->{source}) eq 'HASH'
         && ref($contract->{source}{associations}) eq 'HASH'

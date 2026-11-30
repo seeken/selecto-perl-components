@@ -134,13 +134,16 @@ ok scalar(grep { $_->{context}{controller} == $controller } @lookups),
 {
     my $plain = TestSelectoComponents::domain();
     no warnings 'redefine';
-    my $original = Selecto::Domain->can('contract');
+    my $original = Selecto::Domain->can('contract_view');
     my $copies = 0;
-    local *Selecto::Domain::contract = sub { $copies++; $original->(@_) };
+    my $whole_copies = 0;
+    my $contract = Selecto::Domain->can('contract');
+    local *Selecto::Domain::contract_view = sub { $copies++; $original->(@_) };
+    local *Selecto::Domain::contract = sub { $whole_copies++; $contract->(@_) };
     my $request = $base_config->for_request($controller);
     $request->localize($domain, 'fields.product_name.label', 'Product Name');
     $request->localize($domain, 'fields.unit_price.label', 'Unit Price');
-    is $copies, 1, 'all labels in one request share a single metadata snapshot';
+    is $copies, 1, 'all labels in one request share a single metadata read';
     local $translations{'selecto.products.fields.product_name.label'} = 'New label';
     is $request->localize($domain, 'fields.product_name.label', 'Product Name'), 'New label',
         'metadata reuse does not cache translated text or dictionary decisions';
@@ -148,6 +151,7 @@ ok scalar(grep { $_->{context}{controller} == $controller } @lookups),
     is $copies, 2, 'a new request reads fresh metadata';
     $request->localize($plain, 'domain.title', 'Title');
     is $copies, 3, 'a different domain does not share another domain metadata';
+    is $whole_copies, 0, 'label lookups never copy the whole contract';
     my $before = $copies;
     $request->localize($plain, 'domain.title', 'Title');
     is $copies, $before, 'domains without i18n metadata are also memoized';

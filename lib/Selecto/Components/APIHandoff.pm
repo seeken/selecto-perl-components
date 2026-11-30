@@ -1,6 +1,7 @@
 package Selecto::Components::APIHandoff;
 
 use Mojo::Base -strict, -signatures;
+use Selecto::Components::Contract ();
 use JSON::PP ();
 use Selecto::Components::BucketParser ();
 use Selecto::Components::Canonical ();
@@ -217,7 +218,7 @@ sub _aggregate ($class, $model, $controller) {
     # or running a database query merely to render a link.
     my $accepted = eval {
         $engine->assert_tenant_boundary(access => 'read');
-        my $contract = $engine->domain->contract // {};
+        my $contract = Selecto::Components::Contract::view($engine->domain) // {};
         die 'required query contract' if grep { @{$contract->{$_} // []} }
             qw(required_selected required_group_by required_order_by);
         my $context = {engine => $engine, features => $features, supports => $host->_supports($engine),

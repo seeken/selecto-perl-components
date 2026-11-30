@@ -17,6 +17,7 @@ lib/Selecto/Components/AssetManifest.pm
 lib/Selecto/Components/BucketParser.pm
 lib/Selecto/Components/CannedPage.pm
 lib/Selecto/Components/Config.pm
+lib/Selecto/Components/Contract.pm
 lib/Selecto/Components/Canonical.pm
 examples/canonical-stack.pl
 examples/lib/CanonicalStack.pm
@@ -97,6 +98,7 @@ t/export_security.t
 t/field_descriptions.t
 t/graph_axis_planner.t
 t/graph_colors.t
+t/contract_copies.t
 t/i18n.t
 t/internal_field_secrecy.t
 t/lazy_view_controls.t
