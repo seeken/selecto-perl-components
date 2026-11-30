@@ -1,10 +1,11 @@
 import {test, expect} from "@playwright/test";
-import {spawn, execFileSync} from "node:child_process";
+import {spawn} from "node:child_process";
+import {testPerl} from "./test-perl.js";
 import net from "node:net";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const perl = execFileSync("mise", ["which", "perl"], {cwd: root, encoding: "utf8"}).trim();
+const perl = testPerl(root);
 
 test("picker defaults and ratio measures survive browser edits", async ({page}) => {
   const listener = net.createServer();
