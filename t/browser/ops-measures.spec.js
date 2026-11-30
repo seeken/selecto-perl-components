@@ -19,7 +19,7 @@ test("picker defaults and ratio measures survive browser edits", async ({page}) 
       try { return (await fetch(base + "/orders", {signal: AbortSignal.timeout(1000)})).status; } catch (_) { return 0; }
     }).toBe(200);
     await page.goto(base + "/orders?q=1&view=aggregate&field=id&group=region&measure=quoted_amount");
-    await expect(page.locator('input[name="query_library_segment_choice_count_as"][value="standalone_orders"]')).toBeChecked();
+    await expect(page.locator('input[type="radio"][name="query_library_segment_choice_count_as"][value="standalone_orders"]')).toBeChecked();
     // Edit from a live socket and assert after each run finishes: a run held
     // for the socket, or one still swapping, briefly leaves older builders.
     await expect(page.locator("[data-selecto-connection]")).toHaveText("Live");
@@ -33,7 +33,7 @@ test("picker defaults and ratio measures survive browser edits", async ({page}) 
     await expect(page.locator("form[data-sc-builder]")).not.toHaveAttribute("aria-busy");
     await expect(page.locator('.sc-results')).toContainText('Quoted amount per piece');
     await expect(ratio.locator('input[name="measure_function"][value="ratio_of_sums"]')).toHaveCount(1);
-    const off = page.locator('input[name="query_library_segment_choice_count_as"][value=""]');
+    const off = page.locator('input[type="radio"][name="query_library_segment_choice_count_as"][value=""]');
     if (await page.getByRole("button", {name: "Expand view menu", exact: true}).isVisible())
       await page.getByRole("button", {name: "Expand view menu", exact: true}).click();
     await page.locator('[data-sc-builder-tab="filters"]').click();
