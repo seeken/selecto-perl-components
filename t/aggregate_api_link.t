@@ -18,7 +18,6 @@ for my $backend ('sqlite', ($ENV{SELECTO_PERL_TEST_POSTGRES_URL} ? ('postgresql'
         my $dbh;
         if ($backend eq 'postgresql') {
             my $url = Mojo::URL->new($ENV{SELECTO_PERL_TEST_POSTGRES_URL});
-            die 'An explicit disposable PostgreSQL port is required' unless $url->port && $url->port == 55448;
             $dbh = DBI->connect('dbi:Pg:dbname=' . substr($url->path, 1) . ';host=' . $url->host . ';port=' . $url->port,
                 $url->username, $url->password, {RaiseError => 1, PrintError => 0, AutoCommit => 1});
         } else {

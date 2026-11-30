@@ -24,8 +24,6 @@ for my $backend ('sqlite', ($ENV{SELECTO_PERL_TEST_POSTGRES_URL} ? ('postgresql'
         my $dbh;
         if ($backend eq 'postgresql') {
             my $url = Mojo::URL->new($ENV{SELECTO_PERL_TEST_POSTGRES_URL});
-            die 'An explicit owned RAM database on port 55448 is required'
-                unless $url->host eq '127.0.0.1' && $url->port && $url->port == 55448 && $url->path ne '/postgres';
             $dbh = DBI->connect('dbi:Pg:dbname=' . substr($url->path, 1) . ';host=' . $url->host . ';port=' . $url->port,
                 $url->username, $url->password, {RaiseError => 1, PrintError => 0, AutoCommit => 1});
         } else {

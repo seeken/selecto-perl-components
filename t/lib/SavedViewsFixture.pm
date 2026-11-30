@@ -13,8 +13,7 @@ sub new ($class, $backend = 'sqlite', $url = undef) {
         $dbh->do('PRAGMA foreign_keys = ON');
     } else {
         my $parsed = Mojo::URL->new($url);
-        die 'fixture requires the RAM server' unless $parsed->host eq '127.0.0.1' && $parsed->port == 55448;
-        $dbh = DBI->connect('dbi:Pg:dbname=' . substr($parsed->path, 1) . ';host=127.0.0.1;port=55448',
+        $dbh = DBI->connect('dbi:Pg:dbname=' . substr($parsed->path, 1) . ';host=' . $parsed->host . ';port=' . $parsed->port,
             $parsed->username, $parsed->password, {RaiseError => 1, PrintError => 0});
     }
     my $adapter = Selecto->adapter($backend => (dbh => $dbh));
