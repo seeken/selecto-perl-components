@@ -10,7 +10,7 @@ backend = x["backend"]
     {:ok, c} = SelectoDBSQLite.Adapter.connect(database: ":memory:")
     {SelectoDBSQLite.Adapter, c, fn sql -> :ok = Exqlite.Sqlite3.execute(c, sql) end}
   else
-    {:ok, c} = Postgrex.start_link(hostname: "127.0.0.1", port: 55512, database: "selecto_perf", username: System.fetch_env!("USER"))
+    {:ok, c} = Postgrex.start_link(hostname: "127.0.0.1", port: System.get_env("SELECTO_SPA_PG_PORT", "55512") |> String.to_integer(), database: "selecto_perf", username: System.fetch_env!("USER"))
     %{rows: [["ram"]]} = Postgrex.query!(c, "SELECT current_setting('selecto.perf_storage', true)", [])
     {SelectoDBPostgreSQL.Adapter, c, fn sql -> Postgrex.query!(c, sql, []) end}
   end

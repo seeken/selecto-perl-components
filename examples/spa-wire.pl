@@ -26,7 +26,7 @@ sub build_spa {
         $dbh = DBI->connect('dbi:SQLite:dbname=:memory:', '', '', {RaiseError => 1, PrintError => 0});
     } elsif ($backend eq 'postgresql') {
         my $port = $ENV{SELECTO_SPA_PG_PORT} // 55512;
-        die "Only the disposable RAM PostgreSQL port 55512 is allowed\n" unless $port eq '55512';
+        die "Only the disposable RAM PostgreSQL ports 55512 and 55515 are allowed\n" unless $port eq '55512' || $port eq '55515';
         $dbh = eval { DBI->connect("dbi:Pg:dbname=selecto_perf;host=127.0.0.1;port=$port", $ENV{USER}, '', {RaiseError => 1, PrintError => 0}) };
         die "RAM PostgreSQL connection failed\n" unless $dbh;
         die "PostgreSQL must have the RAM storage marker\n" unless ($dbh->selectrow_array("SELECT current_setting('selecto.perf_storage', true)") // '') eq 'ram';
