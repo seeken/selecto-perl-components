@@ -181,3 +181,14 @@ t/domain_catalog.t
 t/lib/DomainCatalogFixture.pm
 t/browser/fixtures/domain-catalog.pl
 t/browser/domain-catalog.spec.js
+docs/spa-wire.md
+examples/spa-wire.pl
+integration/spa/capture.pl
+integration/spa/compare.py
+integration/spa/perl-workflows.spec.ts
+integration/spa/reference.exs
+lib/Selecto/Components/Spa.pm
+lib/Selecto/Components/Spa/Pages.pm
+t/spa_wire.t
+integration/spa/evidence/central-result.json
+integration/spa/evidence/query-differential.json

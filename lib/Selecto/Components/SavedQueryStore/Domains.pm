@@ -34,7 +34,9 @@ sub new ($class, @args) {
         die "source scope and target labels are required\n"
             unless defined($source->{scope}) && !ref($source->{scope}) && $source->{scope} =~ /\A[a-z][a-z0-9_-]{0,159}\z/
                 && defined($source->{target_label}) && !ref($source->{target_label}) && length($source->{target_label});
-        for my $callback (qw(write_check explorer_filter destinations list_url)) {
+        die "SPA state sources require state storage and a state_validator\n"
+            if ($source->{format} // '') eq 'spa' && (!$fields->{state} || ref($source->{state_validator}) ne 'CODE');
+        for my $callback (qw(write_check explorer_filter destinations list_url state_validator)) {
             die "$callback must be a callback\n" if exists($source->{$callback}) && ref($source->{$callback}) ne 'CODE';
         }
     }
@@ -106,6 +108,7 @@ sub _belongs ($self, $source, $row, $context, $config) {
 
 sub _url ($self, $source, $row, $context, $config) {
     my $fields = $source->{fields};
+    return decode_driver_json($row->{$fields->{state}}) if ($source->{format} // '') eq 'spa';
     return $row->{$fields->{url}} if $fields->{url};
     my $state = decode_driver_json($row->{$fields->{state}});
     # Listing must retain unreadable shared selections. Do not run check here.
@@ -160,7 +163,8 @@ sub list ($self, $context, $config) {
             my $url = $self->_url($source, $row, $context, $config);
             $url = $source->{list_url}->($url, $row, $context, $config, $source) if $source->{list_url};
             push @rows, {id => _id($source, $row->{$fields->{key}}),
-                name => $row->{$fields->{name}}, url => $url,
+                name => $row->{$fields->{name}},
+                (($source->{format} // '') eq 'spa' ? (state => $url) : (url => $url)),
                 scope => $source->{scope}, revision => _revision($row->{row_revision}), row_revision => $row->{row_revision},
                 (defined($source->{scope_label}) ? (scope_label => $source->{scope_label}) : ()),
                 readonly => $self->_writable($source, $engine, $context, $config, 'update', $row)
@@ -254,14 +258,17 @@ sub _mutate ($self, $source, $context, $config, $request, $operation, $key = und
             if $predicate && (!$has_revision || ref($revision));
         my %values;
         if ($operation ne 'delete') {
-            my $checked = Selecto::Components::SavedView->check($config, $context, $request->{url} // $request->{state});
+            my $checked = ($source->{format} // '') eq 'spa'
+                ? {ok => $source->{state_validator}->($request->{state}, $context, $config)}
+                : Selecto::Components::SavedView->check($config, $context, $request->{url} // $request->{state});
             Selecto::Error->throw('SAVED_QUERY_INVALID', 'The saved view is invalid.', {errors => $checked->{errors}})
                 unless $checked->{ok};
             my $name = $request->{name};
             _fail('INVALID', 'Enter a valid saved-view name.')
                 unless defined($name) && !ref($name) && $name =~ /\S/ && length($name) <= 255 && $name !~ /[\x00-\x1f\x7f]/;
             $values{$fields->{name}} = $name;
-            if ($fields->{url}) { $values{$fields->{url}} = $checked->{url} }
+            if (($source->{format} // '') eq 'spa') { $values{$fields->{state}} = to_json($request->{state}) }
+            elsif ($fields->{url}) { $values{$fields->{url}} = $checked->{url} }
             else { $values{$fields->{state}} = to_json(Mojo::URL->new($checked->{url})->query->to_hash) }
             if ($operation eq 'insert') {
                 $values{$fields->{kind}} = $source->{view_kind} // 'view' if $fields->{kind};

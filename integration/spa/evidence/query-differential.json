@@ -1,0 +1,121 @@
+{
+  "format": "selecto-perl-spa-differential/v1",
+  "normalization": [
+    "optional debug diagnostics",
+    "exact numeric representation",
+    "opaque graph series id",
+    "unspecified rollup row order with aligned metadata"
+  ],
+  "backends": [
+    {
+      "backend": "sqlite",
+      "matched": 8,
+      "total": 8,
+      "probes": [
+        {
+          "probe": 1,
+          "match": true,
+          "status": 200,
+          "normalized_sha256": "c765167b8910c7af82d973776123a02bcef51a378b86cb69e61039c0f869b102"
+        },
+        {
+          "probe": 2,
+          "match": true,
+          "status": 200,
+          "normalized_sha256": "49d8fe8549df1531275587235701ea9dccb1c02346682515b1e857cc0d8765c8"
+        },
+        {
+          "probe": 3,
+          "match": true,
+          "status": 200,
+          "normalized_sha256": "36ed1bcacbe85d284140841bfcf82a17e925c8c73f0da6190979883269939fb7"
+        },
+        {
+          "probe": 4,
+          "match": true,
+          "status": 200,
+          "normalized_sha256": "c09953cc739ffa63c27e29d93fd7e07f76ffba1564d4e0caa23b9f31d679f552"
+        },
+        {
+          "probe": 5,
+          "match": true,
+          "status": 200,
+          "normalized_sha256": "ab84d959bf28ea3db43adbddd86ad098a2b3ce0dbd15526bff0122d201e80191"
+        },
+        {
+          "probe": 6,
+          "match": true,
+          "status": 200,
+          "normalized_sha256": "d1995e15c127af0f600771e75d78d2440edf0e8ca43aa95fb4097b684d5bd0d4"
+        },
+        {
+          "probe": 7,
+          "match": true,
+          "status": 200,
+          "normalized_sha256": "d0db6e089a5bd3836fd55dc11db446fa9db8d4fcc877af4629fc9590ad2ddc86"
+        },
+        {
+          "probe": 8,
+          "match": true,
+          "status": 200,
+          "normalized_sha256": "5bc32fda171f52a72bb5ab2922a15571794289b9dd1ebd5d0eb5ed987773b3bf"
+        }
+      ]
+    },
+    {
+      "backend": "postgresql",
+      "matched": 8,
+      "total": 8,
+      "probes": [
+        {
+          "probe": 1,
+          "match": true,
+          "status": 200,
+          "normalized_sha256": "c765167b8910c7af82d973776123a02bcef51a378b86cb69e61039c0f869b102"
+        },
+        {
+          "probe": 2,
+          "match": true,
+          "status": 200,
+          "normalized_sha256": "49d8fe8549df1531275587235701ea9dccb1c02346682515b1e857cc0d8765c8"
+        },
+        {
+          "probe": 3,
+          "match": true,
+          "status": 200,
+          "normalized_sha256": "36ed1bcacbe85d284140841bfcf82a17e925c8c73f0da6190979883269939fb7"
+        },
+        {
+          "probe": 4,
+          "match": true,
+          "status": 200,
+          "normalized_sha256": "c09953cc739ffa63c27e29d93fd7e07f76ffba1564d4e0caa23b9f31d679f552"
+        },
+        {
+          "probe": 5,
+          "match": true,
+          "status": 200,
+          "normalized_sha256": "ab84d959bf28ea3db43adbddd86ad098a2b3ce0dbd15526bff0122d201e80191"
+        },
+        {
+          "probe": 6,
+          "match": true,
+          "status": 200,
+          "normalized_sha256": "d1995e15c127af0f600771e75d78d2440edf0e8ca43aa95fb4097b684d5bd0d4"
+        },
+        {
+          "probe": 7,
+          "match": true,
+          "status": 200,
+          "normalized_sha256": "d0db6e089a5bd3836fd55dc11db446fa9db8d4fcc877af4629fc9590ad2ddc86"
+        },
+        {
+          "probe": 8,
+          "match": true,
+          "status": 200,
+          "normalized_sha256": "5bc32fda171f52a72bb5ab2922a15571794289b9dd1ebd5d0eb5ed987773b3bf"
+        }
+      ]
+    }
+  ]
+}

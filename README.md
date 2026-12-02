@@ -939,3 +939,7 @@ uses the clipboard API, with a selectable JSON fallback. GET navigation and
 filters work without JavaScript. Tables scroll inside focusable regions at
 phone width; the page itself does not scroll horizontally. Host theme colours
 use the existing same-origin stylesheet and all assets are packaged locally.
+
+## SPA wire
+
+See [SPA wire host](docs/spa-wire.md) for the complete JSON wire, runnable in-memory example, CORS settings and verification commands.
