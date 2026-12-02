@@ -33,7 +33,8 @@ SELECTO_SPA_CORS_ORIGINS=http://127.0.0.1:4272 \
   daemon -l http://127.0.0.1:4273
 ```
 
-The example refuses every PostgreSQL port except 55512 and requires the server's
+The example accepts only the explicit disposable PostgreSQL ports 55512 and
+55515 (`SELECTO_SPA_PG_PORT`) and requires the server's
 RAM marker. It uses only connection-local temporary PostgreSQL tables. SQLite
 uses ordinary tables inside its in-memory database so native mutation-effect
 proof can inspect them. Stop the host and then `perf-ramdb stop` with the same
@@ -42,7 +43,9 @@ proof can inspect them. Stop the host and then `perf-ramdb stop` with the same
 `SELECTO_SPA_BASE_PATH` defaults to `/api/selecto`. Set
 `SELECTO_SPA_CORS_ORIGINS` to a comma-separated exact-origin allowlist;
 `SELECTO_SPA_CREDENTIALS=1` adds credential support. Unknown origins are refused,
-including through a development proxy. Configure the Vue clone with:
+including through a development proxy. Origins must be explicit HTTP(S) origins
+without a path, wildcard, `null`, or userinfo. POST bodies require
+`Content-Type: application/json`; malformed JSON returns 400. Configure the Vue clone with:
 
 ```sh
 VITE_SELECTO_API_MODE=spa VITE_SELECTO_API_BASE_URL=/api/selecto \
@@ -77,8 +80,10 @@ Routes: `GET /domains`, `GET /domains/:id`, `POST /query`,
 Saved-view sources use `SavedQueryStore::Domains` with `format => 'spa'`, a
 `state` field mapping, an `explorer_filter`, and a `state_validator` that invokes
 the core SPA validation/query path. Native URL sources retain their existing
-format. Keep these source configurations separate. The bridge converts native
-revision envelopes into opaque SHA-256 wire revisions; writes still submit the
+format. Keep these source configurations separate. Update and delete verify the
+stored state domain. A v1 save without `operation` upserts a writable same-name
+view at its target; a v1 delete may omit `revision`. The bridge converts native
+revision envelopes and row identities into opaque SHA-256 wire revisions; writes still submit the
 exact native revision to the governed store. Sources own actor/tenant scope,
 destinations, grants and conflict handling. State is revalidated before storage.
 
@@ -88,16 +93,19 @@ a signed, expiring preview bound to domain fingerprint, action, selection,
 inputs, groups, actor and tenant. Existing native handlers must retain their
 governed engine write path. Handlers execute inside an engine transaction;
 invalid results roll back. Idempotency receipts are process-local, bounded to
-1,000 entries and retained for token lifetime. Accepted or uncertain execution
-blocks automatic replay. Use one service instance per single-process host;
+1,000 entries and retained for token lifetime. Failed transactions release their
+reservation so the same key can retry; successful results replay their receipt. Use one service instance per single-process host;
 a multi-worker host needs shared durable idempotency coordination before exposing
 these action routes across workers. Tokens default to one hour (60–86,400 seconds).
 
-Editors reread through the request's scoped engine before saving, verify the
+Editors load through the request's scoped engine before action callbacks and saving, verify the
 signed original snapshot and bind it to the current domain fingerprint, editor,
 record, actor, tenant and token age. Partial saves merge unchanged editable
 values from the signed snapshot. Native optimistic predicates and write policy
-remain authoritative. Collections use the native loader; editor actions are
+remain authoritative. The native `record_editor_handler` receives the same save
+context and `default_save` callback as the ordinary Components editor; its
+`close_dialog` result is retained. A failed reload after a committed save returns
+the save result without an authorized snapshot. Collections use the native loader; editor actions are
 available through the separate action routes.
 
 Canned pages translate controls into the native page planner, preserving its
@@ -135,3 +143,15 @@ current native analytical pipelines preserve nulls. The native test documents
 that discrepancy and compares every other graph member, excluding opaque ids.
 The older Vue saved-view test also assumes view ids equal names; native saved
 stores use stable opaque ids, which the current client accepts.
+
+Exports use native bounded query consumption, dialect transfer guards and a
+100,000 materialized scalar-cell budget (including nested cells), in addition to
+the configurable positive row and byte limits. Pages have at most 100 root rows;
+byte overflow stops further paging. The materialized JSON representation and
+encoded output are each bounded; this can conservatively reject a delimited or
+compressed export whose encoded size alone would fit. CSV/TSV/JSON encode bounded
+chunks; XLSX spools in the configured temporary directory and copies through a
+bounded output handle. These are bounded materialized exports, not HTTP streams.
+CSV/TSV use canonical quoting and formula protection, and all formats use the
+same deduplicated headers and `domain-export` filename. Nested JSON cells are
+converted to character strings before document encoding.

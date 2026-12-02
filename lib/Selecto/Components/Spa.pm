@@ -1,5 +1,6 @@
 package Selecto::Components::Spa;
 
+use 5.034;
 use Mojo::Base -base, -signatures;
 use JSON::PP ();
 use Digest::SHA qw(hmac_sha256_hex sha256_hex);
@@ -12,11 +13,40 @@ use Selecto::Components::Actions ();
 use Selecto::Components::RecordEditor ();
 use Selecto::Components::Spa::Pages ();
 use Selecto::CoDomain ();
+use Selecto::Expression ();
+use Mojo::URL ();
+use POSIX qw(strftime);
 
-has 'secret';
+sub secret ($self, @value) {
+    if (@value) {
+        my $v = $value[0];
+        die "SPA secret must contain at least 32 bytes\n" unless defined($v) && !ref($v)
+            && utf8::downgrade($v, 1) && length($v) >= 32;
+        $self->{secret} = $v;
+        return $self;
+    }
+    return $self->{secret};
+}
 has pages => sub { [] };
-has token_max_age => 3600;
-has max_receipts => 1000;
+sub token_max_age ($self, @value) {
+    if (@value) {
+        my $v = $value[0];
+        die "SPA token age must be 60 through 86400 seconds\n" unless defined($v) && !ref($v)
+            && $v =~ /\A[0-9]{1,5}\z/ && $v >= 60 && $v <= 86400;
+        $self->{token_max_age} = $v;
+        return $self;
+    }
+    return exists($self->{token_max_age}) ? $self->{token_max_age} : 3600;
+}
+sub max_receipts ($self, @value) {
+    if (@value) {
+        my $v = $value[0];
+        die "SPA receipt capacity must be a positive bounded integer\n" unless defined($v) && !ref($v) && $v =~ /\A[1-9][0-9]{0,8}\z/;
+        $self->{max_receipts} = $v;
+        return $self;
+    }
+    return exists($self->{max_receipts}) ? $self->{max_receipts} : 1000;
+}
 has subject => sub { sub ($context) {
     die "SPA workflows need a trusted actor and tenant\n" unless ref($context) eq 'HASH'
         && defined($context->{actor_id}) && defined($context->{tenant_id})
@@ -28,8 +58,9 @@ my $WIRE = 'Selecto::API::Spa::Wire';
 
 sub new ($class, @args) {
     my $self = $class->SUPER::new(@args);
-    die "SPA secret must contain at least 32 bytes\n" unless defined($self->secret) && !ref($self->secret) && length($self->secret) >= 32;
-    die "SPA token age must be 60 through 86400 seconds\n" unless $self->token_max_age =~ /\A[0-9]+\z/ && $self->token_max_age >= 60 && $self->token_max_age <= 86400;
+    $self->secret($self->secret);
+    $self->token_max_age($self->token_max_age);
+    $self->max_receipts($self->max_receipts);
     $self->{receipts} = {};
     return $self;
 }
@@ -94,10 +125,7 @@ sub descriptor ($self, $spa, $entry, $context) {
     }
     return $d;
 }
-sub _id ($entry, $path) {
-    my ($f) = grep { $_->{selector} eq $path } values %{$entry->{fields}};
-    return $f ? $f->{id} : undef;
-}
+sub _id ($entry, $path) { return $WIRE->field_id($entry, $path) }
 sub _input_wire ($input) {
     return {id => $input->{id}, label => $input->{label}, type => $input->{type} eq 'integer' || $input->{type} eq 'decimal' ? 'number' : $input->{type} eq 'string' ? 'text' : $input->{type},
         required => $input->{required} ? JSON::PP::true : JSON::PP::false,
@@ -122,7 +150,7 @@ sub _action_wire ($self, $entry, $action) {
             minSelected => $s->{min_rows}, maxSelected => $s->{max_rows}, maxGroups => $s->{max_groups} // 6,
             groupInputs => [map { _input_wire($_) } @{$s->{group_inputs} // []}],
             palette => [map { +{id => $_->{id}, label => $_->{label}, color => $_->{color}, symbol => $_->{shape}} } @{$s->{markers} // []}],
-            rowDetails => [map { +{%$_, field => _id($entry, $_->{field})} } @$row_details],
+            rowDetails => [map { +{%$_, field => _id($entry, $_->{field})} } grep { defined(_id($entry, $_->{field})) } @$row_details],
             ($eligibility && _id($entry, $eligibility) ? (eligibilityField => _id($entry, $eligibility)) : ())}};
 }
 sub _editor_wire ($self, $entry, $id) {
@@ -191,12 +219,13 @@ sub request ($self, $spa, $request) {
     }
     return undef;
 }
+sub _saved_revision ($row) { return sha256_hex($JSON->encode([$row->{id}, $row->{revision}])) }
 sub _saved_wire ($row, $domain) {
     my $state = $row->{state};
     return undef unless ref($state) eq 'HASH' && ($state->{domainId} // '') eq $domain;
-    return {%$state, id => $row->{id}, name => $row->{name}, revision => sha256_hex($row->{revision}),
+    return {%$state, id => $row->{id}, name => $row->{name}, revision => _saved_revision($row),
         readonly => $row->{readonly} ? JSON::PP::true : JSON::PP::false,
-        scope => $row->{scope}, (defined($row->{folder}) ? (folder => $row->{folder}) : ())};
+        scope => $row->{scope}, (defined($row->{updatedAt} // $row->{updated_at}) ? (updatedAt => $row->{updatedAt} // $row->{updated_at}) : ()), (defined($row->{folder}) ? (folder => $row->{folder}) : ())};
 }
 sub _saved ($self, $spa, $entry, $config, $store, $method, $id, $body, $params, $context) {
     my $domain = $entry->{descriptor}{id};
@@ -212,17 +241,26 @@ sub _saved ($self, $spa, $entry, $config, $store, $method, $id, $body, $params, 
         $payload = {map { exists($body->{$_}) ? ($_ => dclone($body->{$_})) : () } grep { ref($body->{$_}) } qw(state filters)};
         @{$payload}{qw(domainId view)} = @{$body}{qw(domainId view)};
         $spa->query({%$payload, schema => 'selecto.spa.query-request/v1', page => {number => 1, size => 1}}, $context);
-        my $operation = $body->{operation} // 'new';
-        $WIRE->refuse(422, 'invalid_saved_view', 'Unknown saved-view operation.') unless $operation =~ /\A(?:new|update)\z/;
+        my $operation = $body->{operation} // 'upsert';
+        $WIRE->refuse(422, 'invalid_saved_view', 'Unknown saved-view operation.') unless !exists($body->{operation}) || !ref($operation) && $operation =~ /\A(?:new|update)\z/;
+        if ($operation eq 'upsert') {
+            my $target = $body->{target} // $store->targets($context, $config)->[0]{id};
+            my ($existing) = grep { _saved_wire($_, $domain) && !$_->{readonly} && $_->{name} eq $body->{name}
+                && ($_->{target} // ($_->{id} =~ s/\..*//r)) eq $target } @$rows;
+            if ($existing) {
+                $operation = 'update';
+                $body = {%$body, id => $existing->{id}, revision => _saved_revision($existing)};
+            } else { $operation = 'new' }
+        }
         if ($operation eq 'new') {
             my $target = $body->{target} // $store->targets($context, $config)->[0]{id};
             my $saved = $store->save_new($context, $config, {name => $body->{name}, state => $payload, target => $target});
             ($id) = $saved->{id};
         } else {
             my ($row) = grep { $_->{id} eq ($body->{id} // '') } @$rows;
-            $WIRE->refuse(404, 'saved_view_not_found', 'Saved query not found.') unless $row;
+            $WIRE->refuse(404, 'saved_view_not_found', 'Saved query not found.') unless $row && _saved_wire($row, $domain);
             $WIRE->refuse(409, 'stale_saved_view', 'This saved view changed. Reload it and try again.')
-                unless ($body->{revision} // '') eq sha256_hex($row->{revision});
+                unless ($body->{revision} // '') eq _saved_revision($row);
             $id = $row->{id};
             $store->update($context, $config, {id => $id, name => $body->{name}, state => $payload, revision => $row->{revision}});
         }
@@ -231,8 +269,8 @@ sub _saved ($self, $spa, $entry, $config, $store, $method, $id, $body, $params, 
     }
     if ($method eq 'DELETE' && defined($id)) {
         my ($row) = grep { $_->{id} eq $id } @$rows;
-        $WIRE->refuse(404, 'saved_view_not_found', 'Saved query not found.') unless $row;
-        $WIRE->refuse(409, 'stale_saved_view', 'This saved view changed. Reload it and try again.') unless ($params->{revision} // '') eq sha256_hex($row->{revision});
+        $WIRE->refuse(404, 'saved_view_not_found', 'Saved query not found.') unless $row && _saved_wire($row, $domain);
+        $WIRE->refuse(409, 'stale_saved_view', 'This saved view changed. Reload it and try again.') if defined($params->{revision}) && length($params->{revision}) && $params->{revision} ne _saved_revision($row);
         $store->delete($context, $config, {id => $id, revision => $row->{revision}});
         return {ok => JSON::PP::true, id => $id};
     }
@@ -283,6 +321,7 @@ sub _action ($self, $spa, $entry, $id, $phase, $body, $context) {
     if ($phase eq 'preview') {
         return {schema => 'selecto.spa.action-preview/v1', actionId => $id, status => 'ready',
             summary => 'Preview ready', selectedCount => scalar @{$req->{selected_ids}},
+            expiresAt => strftime('%Y-%m-%dT%H:%M:%SZ', gmtime(time + $self->token_max_age)),
             inputs => [map { _input_wire($_) } @{$found->{action}{inputs}}], previewToken => $self->_token('action', $binding, $context)};
     }
     my $token = $self->_verify($body->{previewToken}, 'action', $context);
@@ -301,13 +340,18 @@ sub _action ($self, $spa, $entry, $id, $phase, $body, $context) {
     # Existing Components handlers retain their host authorization and native
     # governed write path. The bridge never manufactures a write grant.
     $receipts->{$receipt_key} = {at => time, digest => $digest};
-    my $result = $engine->transaction(sub {
+    my $result = eval { $engine->transaction(sub {
         my $done = $config->action_handler($id)->($controller, $req);
         $WIRE->refuse(422, 'action_error', 'The action was not completed.')
             unless ref($done) eq 'HASH' && (!exists($done->{ok}) || $done->{ok});
         return $done;
-    });
+    }) };
+    if (my $error = $@) {
+        delete $receipts->{$receipt_key};
+        die $error;
+    }
     my $response = {schema => 'selecto.spa.action-result/v1', actionId => $id, status => 'applied',
+        receipt => {idempotencyKey => $key, appliedAt => strftime('%Y-%m-%dT%H:%M:%SZ', gmtime)},
         appliedCount => $result->{affected_rows} // scalar(@{$req->{selected_ids}}), message => $result->{message} // 'The action was completed.'};
     $receipts->{$receipt_key} = {at => time, digest => $digest, result => dclone($response)};
     return $response;
@@ -319,6 +363,8 @@ sub _lookup ($self, $spa, $entry, $action_id, $input_id, $params, $context) {
     $WIRE->refuse(422, 'invalid_lookup_query', 'The lookup query is too long.') if ref($q) || length($q) > 100 || $q =~ /\0/;
     my $ids = $params->{'selectedIds[]'} // [];
     $ids = [$ids] unless ref($ids);
+    $WIRE->refuse(422, 'invalid_lookup_query', 'Select valid rows.') unless ref($ids) eq 'ARRAY';
+    $WIRE->engine($entry, $context);
     $self->_targets($spa, $entry, $ids, $context) if @$ids;
     my $found = Selecto::Components::Actions->find($config, $entry->{domain}, _controller($context), $action_id, 'lookup', @$ids ? {ids => $ids} : undef);
     $WIRE->refuse(404, 'lookup_not_available', 'That lookup is not available.') unless $found && $found->{decision}{status} eq 'enabled';
@@ -359,13 +405,13 @@ sub _record ($self, $spa, $entry, $record_id, $method, $body, $params, $context)
     $WIRE->refuse(404, 'record_editor_not_found', 'Record editor not found.') unless $editor;
     my $definition = $self->_editor_wire($entry, $editor_id);
     my $config = $self->_config($entry, $context);
+    my $engine = $WIRE->engine($entry, $context);
+    my $record = Selecto::Components::RecordEditor->load($engine, $editor, $record_id);
+    $WIRE->refuse(404, 'record_not_found', 'That record is not available.') unless $record;
     my %declared_actions = map { ($_ => 1) } @{$definition->{actions}};
     my $actions = [map { $self->_action_wire($entry, $_) } grep { $declared_actions{$_->{id}} }
         @{Selecto::Components::Actions->available($config, $entry->{domain}, _controller($context), 'preview', {ids => [$record_id]})}];
     $definition->{actions} = [map { $_->{id} } @$actions];
-    my $engine = $WIRE->engine($entry, $context);
-    my $record = Selecto::Components::RecordEditor->load($engine, $editor, $record_id);
-    $WIRE->refuse(404, 'record_not_found', 'That record is not available.') unless $record;
     my $binding = {domain => $entry->{descriptor}{id}, fingerprint => $entry->{domain}->fingerprint, editor => $editor_id, record => "$record_id"};
     if ($method eq 'POST') {
         $WIRE->refuse(422, 'invalid_record_save', 'Record save request is invalid.') unless ($body->{schema} // '') eq 'selecto.spa.record-save-request/v1' && ref($body->{values}) eq 'HASH';
@@ -386,21 +432,27 @@ sub _record ($self, $spa, $entry, $record_id, $method, $body, $params, $context)
         my $normalized = Selecto::Components::RecordEditor->normalize($engine->domain, $editor, \%merged, $original);
         $WIRE->refuse(422, 'invalid_record_values', 'Correct the record values and try again.') unless $normalized->{valid};
         my $assignments = Selecto::Components::RecordEditor->changed($editor, $original, $normalized->{values});
-        my $result = Selecto::Components::RecordEditor->save($engine, $record_id, $original, $assignments);
+        my $default_save = sub { Selecto::Components::RecordEditor->save($engine, $record_id, $original, $assignments) };
+        my $handler = $config->record_editor_handler;
+        my $result = $handler ? $handler->(_controller($context), {
+            engine => $engine, domain => $engine->domain, editor => $editor, target_id => $record_id,
+            original => {%$original}, assignments => {%$assignments}, default_save => $default_save,
+        }) : $default_save->();
+        die "record editor handler returned an invalid result\n" unless ref($result) eq 'HASH';
         my @changed = map { _id($entry, $_) } sort keys %$assignments;
-        my $fresh = Selecto::Components::RecordEditor->load($engine, $editor, $record_id);
+        my $fresh = eval { Selecto::Components::RecordEditor->load($engine, $editor, $record_id) };
         my $payload = $fresh ? $self->_record_payload($entry, $editor, $definition, $fresh, $binding, $context) : {values => {}, collections => {}};
         return {%$payload, schema => 'selecto.spa.record-save-result/v1', domainId => $entry->{descriptor}{id}, editorId => $editor_id,
             recordId => "$record_id", status => @changed ? 'updated' : 'unchanged', message => @changed ? 'The record was updated.' : 'No changes were needed.',
             affectedRows => $result->{affected_rows} // 0, authorized => $fresh ? JSON::PP::true : JSON::PP::false,
-            changedFields => \@changed, closeDialog => JSON::PP::false};
+            changedFields => \@changed, closeDialog => $result->{close_dialog} ? JSON::PP::true : JSON::PP::false};
     }
     return {%{$self->_record_payload($entry, $editor, $definition, $record, $binding, $context)}, schema => 'selecto.spa.record-editor/v1',
         domainId => $entry->{descriptor}{id}, editorId => $editor_id, recordId => "$record_id", editor => $definition, actions => $actions};
 }
 sub _record_payload ($self, $entry, $editor, $definition, $record, $binding, $context) {
     my %original = map { $_->{field} => $record->{$_->{field}} } grep { !$_->{readonly} } @{$editor->{fields}};
-    my %values = map { my $f = $_; $f->{field} => Selecto::API::Spa::_wire($record->{$entry->{fields}{$f->{field}}{selector}}, $f->{type}) } @{$definition->{fields}};
+    my %values = map { my $f = $_; $f->{field} => Selecto::API::Spa->wire_value($record->{$entry->{fields}{$f->{field}}{selector}}, $f->{type}) } @{$definition->{fields}};
     my %collections;
     for my $collection (@{$definition->{collections}}) {
         $collections{$collection->{id}} = [map { my $row = $_; +{map {
@@ -415,20 +467,31 @@ sub _record_payload ($self, $entry, $editor, $definition, $record, $binding, $co
 # in `context`; the library never derives authority from a request body.
 sub mount ($self, $app, $spa, %options) {
     my $context = $options{context} or die 'SPA mount requires a trusted context callback';
+    my $origins = $options{cors_origins} // [];
+    die "SPA CORS origins must be an array\n" unless ref($origins) eq 'ARRAY';
+    my %allowed;
+    for my $origin (@$origins) {
+        die "SPA CORS requires explicit HTTP origins\n" unless defined($origin) && !ref($origin)
+            && $origin =~ m{\Ahttps?://(?:\[[0-9a-fA-F:]+\]|[a-zA-Z0-9.-]+)(?::[0-9]{1,5})?\z};
+        my $url = Mojo::URL->new($origin);
+        die "SPA CORS requires explicit HTTP origins\n" unless $url->host && !$url->userinfo
+            && $url->host !~ /[*,]/ && ($url->port // ($url->scheme eq 'https' ? 443 : 80)) >= 1 && ($url->port // ($url->scheme eq 'https' ? 443 : 80)) <= 65535;
+        $allowed{$origin} = 1;
+    }
     my $base = $spa->base_path;
     my $route = $app->routes->any("$base/*spa_path")->to(cb => sub ($c) {
+        $c->res->headers->cache_control('private, no-store');
         my $origin = $c->req->headers->origin;
         if (defined($origin)) {
-            my %allowed = map { $_ => 1 } @{$options{cors_origins} // []};
+            my %allowed = %allowed;
             my $same_origin = $c->req->url->base->to_string;
             $same_origin =~ s{/\z}{};
             $allowed{$same_origin} = 1;
-            return $c->render(status => 403, json => {schema => 'selecto.spa.error/v1', error => {code => 'origin_forbidden', message => 'Origin is not permitted.'}}) unless $allowed{$origin};
+            return $c->render(status => 403, json => {schema => 'selecto.spa.error/v1', error => {code => 'origin_forbidden', message => 'Origin is not permitted.', issues => []}}) unless $allowed{$origin};
             $c->res->headers->header('Access-Control-Allow-Origin' => $origin);
             $c->res->headers->header('Vary' => 'Origin');
             $c->res->headers->header('Access-Control-Allow-Credentials' => 'true') if $options{credentials};
         }
-        $c->res->headers->cache_control('private, no-store');
         if ($c->req->method eq 'OPTIONS') {
             $c->res->headers->header('Access-Control-Allow-Methods' => 'GET, POST, DELETE, OPTIONS');
             $c->res->headers->header('Access-Control-Allow-Headers' => 'Content-Type, Authorization, X-CSRF-Token, X-Selecto-Locale');
@@ -437,6 +500,13 @@ sub mount ($self, $app, $spa, %options) {
         my %params = map { my $name = $_; my $values = $c->every_param($name); ($name => @$values > 1 || $name =~ /\[\]\z/ ? $values : $values->[0]) } @{$c->req->params->names};
         my $response;
         my $ok = eval {
+            if ($c->req->method eq 'POST') {
+                my $type = $c->req->headers->content_type // '';
+                $WIRE->refuse(415, 'request_refused', 'Send application/json.')
+                    unless $type =~ m{\Aapplication/json(?:\s*;[^\r\n]*)?\z}i;
+                my $decoded = eval { $JSON->decode($c->req->body) };
+                $WIRE->refuse(400, 'invalid_json', 'Send a valid JSON object.') if $@ || ref($decoded) ne 'HASH';
+            }
             my $trusted = $context->($c);
             die 'SPA context must be an object' unless ref($trusted) eq 'HASH';
             $response = $spa->request({method => $c->req->method, path => $c->req->url->path->to_string,
@@ -451,3 +521,38 @@ sub mount ($self, $app, $spa, %options) {
     return $route;
 }
 1;
+
+=head1 NAME
+
+Selecto::Components::Spa - Mojolicious bridge for the Selecto SPA protocol
+
+=head1 SYNOPSIS
+
+    my $service = Selecto::Components::Spa->new(secret => $random_bytes);
+    my $spa = $service->api(domains => \@domains);
+    $service->mount($app, $spa, context => sub { $trusted_context });
+
+=head1 DESCRIPTION
+
+Provides native saved views, actions, lookups, canned pages and record editors.
+Hosts own authentication, trusted actor and tenant context, and write grants.
+The record editor honors the Config record_editor_handler contract, including
+its default_save callback and close_dialog response.
+
+C<secret> is a byte string of at least 32 bytes. C<token_max_age> is 60 through
+86400 seconds. C<max_receipts> is a positive bounded integer. Constructors and
+setters validate these settings. C<cors_origins> contains exact HTTP(S) origins,
+without paths, userinfo or wildcard values; POST bodies must be JSON objects.
+
+=head1 DEPLOYMENT
+
+Idempotency receipts are bounded, expiring and local to this service instance.
+Only successful transactions retain a result. This is a single-process host
+contract: multi-worker deployments require a shared durable coordinator before
+exposing action apply. Tokens alone do not provide cross-worker idempotency.
+
+C<protocolFeatures> describes implemented protocol increments, as in the Go and
+Elixir references. Per-domain capabilities, actions, editors and other metadata
+control which operations and controls are available.
+
+=cut

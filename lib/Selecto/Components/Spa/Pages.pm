@@ -1,11 +1,12 @@
 package Selecto::Components::Spa::Pages;
 
+use 5.034;
 use Mojo::Base -base, -signatures;
 use JSON::PP ();
 use Mojo::Util qw(url_escape);
 use Selecto::API::Spa::Wire ();
 my $WIRE = 'Selecto::API::Spa::Wire';
-sub _id ($entry, $field) { return Selecto::Components::Spa::_id($entry, $field) }
+sub _id ($entry, $field) { return $WIRE->field_id($entry, $field) }
 sub _view ($view) { return {id => $view->{id}, label => $view->{label} // $view->{id}, kind => $view->{kind}} }
 
 sub descriptor ($class, $entry, $spec) {
@@ -58,6 +59,10 @@ sub request ($class, $service, $spa, $request, $id, $query_suffix) {
         my $key = $control->{id};
         my $v = $raw->{$key} // {};
         $WIRE->refuse(422, 'invalid_page_query', 'Invalid control value.') unless ref($v) eq 'HASH';
+        $WIRE->refuse(422, 'invalid_page_query', 'Invalid control value.')
+            if grep { exists($v->{$_}) && ref($v->{$_}) } qw(search min max value);
+        $WIRE->refuse(422, 'invalid_page_query', 'Invalid facet values.')
+            if exists($v->{values}) && (ref($v->{values}) ne 'ARRAY' || grep { !defined($_) || ref($_) } @{$v->{values}});
         if ($control->{kind} eq 'facet') {
             $filters{$key} = $v->{values} // [];
             $search{$key} = $v->{search} if $control->{values}{searchable} && defined($v->{search});
@@ -114,7 +119,7 @@ sub request ($class, $service, $spa, $request, $id, $query_suffix) {
                 defined($link->{modalTitle}) ? (modalTitle => $link->{modalTitle}) : ()} if $column->{id} eq $link->{field};
         }
     }
-    my @rows = map { my $r = $_; +{map { $columns[$_]{id} => Selecto::API::Spa::_wire($r->[$_], $columns[$_]{type}) } 0 .. $#columns} } @{$result->{rows}};
+    my @rows = map { my $r = $_; +{map { $columns[$_]{id} => Selecto::API::Spa->wire_value($r->[$_], $columns[$_]{type}) } 0 .. $#columns} } @{$result->{rows}};
     my %facets;
     for my $key (keys %{$result->{facets}}) {
         my %selected = map { ("$_" => 1) } @{$filters{$key}};
@@ -153,3 +158,14 @@ sub layout ($class, $columns, $rows, $page) {
     return {columns => $columns, rows => \@out};
 }
 1;
+
+=head1 NAME
+
+Selecto::Components::Spa::Pages - internal SPA canned-page bridge
+
+=head1 DESCRIPTION
+
+Used by L<Selecto::Components::Spa> to validate controls and translate native
+L<Selecto::CannedPage> results, preserving aggregate wire types and visibility.
+
+=cut

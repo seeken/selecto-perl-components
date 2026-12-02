@@ -120,6 +120,7 @@ t/row_actions.t
 t/security_boundaries.t
 t/security_budgets.t
 t/security_round2.t
+t/spa_review.t
 t/state.t
 t/state_retain_measures.t
 t/text_filters.t
