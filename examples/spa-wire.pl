@@ -43,7 +43,7 @@ sub build_spa {
     my $domain = Selecto::Domain->parse({name => 'Products', source => {source_table => 'spa_products', primary_key => 'id', tenant_field => 'tenant_id',
         fields => [sort keys %types], columns => {map { $_ => {type => $types{$_}, ($_ eq 'secret' || $_ eq 'tenant_id' ? (internal => 1) : ())} } keys %types}, associations => {}},
         writes => {operations => {update => {enabled => 1, bulk => 1}}, fields => {map { $_ => {updatable => 1} } qw(name status stock unit_price)}, scope => {tenant => {field => 'tenant_id'}}},
-        editors => {profile => {label => 'Edit product', fields => [{field => 'id', readonly => 1}, {field => 'name', required => 1},
+        editors => {profile => {label => 'Edit product', submit_label => $args{editor_submit_label} // 'Save changes', fields => [{field => 'id', readonly => 1}, {field => 'name', required => 1},
             {field => 'status', control => 'select', options => [{value => 'active', label => 'Active'}, {value => 'retired', label => 'Retired'}]}, {field => 'stock', control => 'number'}]}},
         actions => {set_status => {label => 'Set product status', scope => 'bulk', type => 'update',
             selection => {mode => 'rows', min_rows => 1, max_rows => 100},

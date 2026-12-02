@@ -10,7 +10,7 @@ require './examples/spa-wire.pl';
 my @captures;
 for my $backend ('sqlite', $ENV{SELECTO_SPA_TEST_PG} ? 'postgresql' : ()) {
     subtest $backend => sub {
-        my $f = build_spa(backend => $backend, secret => 'synthetic-test-secret-' x 3);
+        my $f = build_spa(backend => $backend, editor_submit_label => 'Save product', secret => 'synthetic-test-secret-' x 3);
         my $spa = $f->{spa};
         my $ctx = {actor_id => 'example', tenant_id => 7};
         my $call = sub {
@@ -23,6 +23,7 @@ for my $backend ('sqlite', $ENV{SELECTO_SPA_TEST_PG} ? 'postgresql' : ()) {
             state => {selected => [qw(source.id source.name source.status)]}, page => {number => 1, size => 2}};
         my $r = $call->('GET', '/domains');
         is $r->{status}, 200, 'descriptor';
+        is $r->{json}[0]{recordEditors}[0]{submitLabel}, 'Save product', 'native editor submit label survives SPA publication';
         is scalar(@{$r->{json}[0]{protocolFeatures}}), 19, 'all additive features configured';
         ok !grep({ $_->{id} =~ /secret|tenant/ } @{$r->{json}[0]{fields}}), 'private fields absent';
         $r = $call->('POST', '/query', $q);

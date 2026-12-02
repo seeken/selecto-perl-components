@@ -150,7 +150,7 @@ sub _editor_wire ($self, $entry, $id) {
             fields => \@fields, limit => $c->{limit} // 20};
     }
     return {id => $id, title => $editor->{label} // $id, primaryKey => $WIRE->primary_key($entry),
-        fields => \@fields, actions => $editor->{actions} // [], collections => \@collections, submitLabel => 'Save changes'};
+        fields => \@fields, actions => $editor->{actions} // [], collections => \@collections, submitLabel => $editor->{submit_label} // 'Save changes'};
 }
 
 sub request ($self, $spa, $request) {
