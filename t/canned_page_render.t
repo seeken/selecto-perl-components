@@ -240,8 +240,8 @@ my $laid_out_table = $laid_out->_table({
     state => $layout_page->normalize_state({}),
     view => {id => 'list', kind => 'detail', label => 'Laid out'},
     columns => [qw(id city region layout_3 layout_4 layout_5)],
-    rows => [[7, 'Toronto', 'ON', '[{"description":"Line 1","updated_at":"10/01/2026"}]',
-        '[{"id":11},{"id":12}]', '10/08/2026 2:30 PM']],
+    rows => [[7, 'Toronto', 'ON', [{description => 'Line 1', updated_at => '10/01/2026'}],
+        [{id => 11}, {id => 12}], '10/08/2026 2:30 PM']],
     total => 1, has_more => 0, facets => {},
 });
 like $laid_out_table, qr{<td>Toronto, ON</td>}, 'fields share one cell';

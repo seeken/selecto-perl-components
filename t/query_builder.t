@@ -1165,8 +1165,12 @@ is_deeply [map { $_->arguments->[0] } @{$collection_result->{count_selections}}]
     ['id'], 'the pagination count selects only the root key';
 
 my $nested_records = [{
-    __selecto_nested_variants =>
-        '[{"sku":"SKU-A","serial_number":"1HGCM82633A004352"},{"sku":"SKU-B","serial_number":"VIN-2"}]',
+    __selecto_nested_variants => [
+        {sku => 'SKU-A', serial_number => '1HGCM82633A004352'},
+        {sku => 'SKU-B', serial_number => 'VIN-2'},
+    ],
+}, {
+    __selecto_nested_variants => '[{"sku":"SKU-C"}]',
 }];
 Selecto::Components::Explorer::_prepare_nested_records(
     $collection_result, $nested_records,
@@ -1174,7 +1178,10 @@ Selecto::Components::Explorer::_prepare_nested_records(
 is_deeply $nested_records->[0]{__selecto_nested_variants}, [
     {sku => 'SKU-A', serial_number => '1HGCM82633A004352'},
     {sku => 'SKU-B', serial_number => 'VIN-2'},
-], 'JSON child collections are decoded into records for rendering';
+], 'decoded child collections are kept as records for rendering';
+is_deeply $nested_records->[1]{__selecto_nested_variants}, [],
+    'a collection that is not decoded data renders as empty';
+pop @$nested_records;
 my $nested_html = Selecto::Components::Renderer->_table(
     {
         %$collection_result,

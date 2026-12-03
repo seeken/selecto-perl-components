@@ -19,7 +19,6 @@ use Selecto::Components::PivotValues ();
 use Selecto::Components::QueryBuilder ();
 use Selecto::Components::RoundTrips ();
 use Selecto::Components::State ();
-use Selecto::Components::Util qw(decode_driver_json);
 use Selecto::Statement ();
 
 has 'config';
@@ -524,12 +523,8 @@ sub _prepare_nested_records ($built, $records) {
     return unless @columns;
     for my $record (@$records) {
         for my $column (@columns) {
+            # Selecto::Engine and Selecto::BoundedQuery decode collections.
             my $value = $record->{$column->{key}};
-            if (defined($value) && !ref($value)) {
-                my $decoded;
-                my $ok = eval { $decoded = decode_driver_json($value); 1 };
-                $value = $ok ? $decoded : undef;
-            }
             if (ref($value) eq 'ARRAY'
                 && !grep { ref($_) ne 'HASH' } @$value) {
                 $record->{$column->{key}} = $value;

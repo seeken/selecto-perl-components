@@ -16,7 +16,7 @@ use Selecto::Components::Renderer::Results ();
 use Selecto::Components::AssetManifest qw(asset_revision);
 use Selecto::Components::Config ();
 use Selecto::Components::ThemeStylesheet ();
-use Selecto::Components::Util qw(decode_driver_json humanize);
+use Selecto::Components::Util qw(humanize);
 
 # theme (optional): {scheme => 'light'|'dark', primary, secondary, on_primary} as #RRGGBB,
 # the same shape as Selecto::Components::Config's theme resolver returns. Without it the
@@ -586,9 +586,6 @@ sub _table ($self, $result) {
     for my $record (@records) {
         for my $column (grep { $_->{nested} } @columns) {
             my $value = $record->{$column->{key}};
-            if (defined($value) && !ref($value)) {
-                $value = eval { decode_driver_json($value) };
-            }
             my $valid_collection = ref($value) eq 'ARRAY'
                 && !(grep { ref($_) ne 'HASH' } @$value);
             $record->{$column->{key}} = $valid_collection ? $value : [];
