@@ -9,8 +9,14 @@ The actual runtime is Perl 5.40.2, relocatable SDK 5.40.2.1, with Mise 2026.10.3
 and Python 3.14.3. Browser/MCP jobs additionally use Node 22.23.3; MCP uses uv
 0.12.23 and its reference harness's locked official clients. CPAN dependencies
 install into the disposable job directory, with declared constraints checked
-before testing. Top-level selected versions and loaded paths are recorded;
-unlocked transitive CPAN requirements are not a full dependency lock.
+before testing. The full configure/build/runtime CPAN distribution closure is pinned in
+`ci/deps.lock.json` with exact archive URLs and SHA256 hashes, using the same
+`ci/lock_deps.py` generator as selecto-perl. Dependencies install before sibling
+checkout, into a fresh prefix, from a verified local-only mirror. Missing or
+dynamically requested unlisted dependencies fail closed; no public CPAN resolver
+is available during installation. Refresh deliberately with Perl 5.40.2 and
+`python3 ci/lock_deps.py --cache /path/to/archives`, then review the lock diff.
+`python3 -B ci/test_deps.py` checks the offline installer boundary.
 
 The workflow runs the complete package verifier, mandatory native controls,
 and distribution tests. Raw command output stays in bounded temporary files;
