@@ -44,3 +44,33 @@
       return url.href;
     } catch (_error) { return ""; }
   }
+
+  // Only trusted host-declared row templates and chart configuration use this
+  // broader policy. Callback navigation and request endpoints stay local-only.
+  function hostSelectoUrl(value) {
+    if (typeof value !== "string" || !value || /[\x00-\x20\x7f\\]/.test(value)
+        || value.startsWith("//") || /%(?![0-9a-f]{2})/i.test(value)) return "";
+    if (/^[^/?#]*:/.test(value) && !/^https?:\/\/[^/?#]+(?:[/?#]|$)/i.test(value)) return "";
+    var authority = /^https?:\/\/([^/?#]+)/i.exec(value);
+    if (authority && authority[1].includes("@")) return "";
+    try {
+      var url = new URL(value, window.location.href);
+      if (!/^https?:$/.test(url.protocol) || url.username || url.password
+          || url.pathname.startsWith("//")) return "";
+      return url.href;
+    } catch (_error) { return ""; }
+  }
+
+  function rowActionUrl(row) {
+    if (!row) return "";
+    var type = row.dataset.scRowClickType;
+    return type === "external_link" || type === "iframe_modal"
+      ? hostSelectoUrl(row.dataset.scRowClickUrl) : localSelectoUrl(row.dataset.scRowClickUrl);
+  }
+
+  function chartScriptUrl(value) {
+    var target = hostSelectoUrl(value);
+    if (!target) return "";
+    var url = new URL(target);
+    return url.origin === window.location.origin || url.protocol === "https:" ? target : "";
+  }

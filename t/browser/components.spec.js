@@ -1952,7 +1952,7 @@ test("record editor saves through the governed endpoint and replaces the result 
         data-sc-row-click-url="https://selecto.test/editor/101"><td>New name</td></tr></tbody></table>`});
   });
   await load(page, `
-    <section class="sc-results"><table><tbody><tr tabindex="0" data-sc-record-id="101"
+    <section class="sc-results" data-selecto-url="/results"><table><tbody><tr tabindex="0" data-sc-record-id="101"
       data-sc-row-click data-sc-row-click-type="record_editor" data-sc-row-dialog-id="editor-dialog"
       data-sc-row-click-url="https://selecto.test/editor/101" data-sc-row-click-title="Edit product">
       <td>Old name</td></tr></tbody></table>
@@ -2002,7 +2002,7 @@ test("a row that no longer matches keeps its column cells and uses a spanning no
       <table><tbody><tr data-sc-record-id="999"><td>Different row</td><td>Open</td></tr></tbody></table>`});
   });
   await load(page, `
-    <section class="sc-results"><table><tbody><tr tabindex="0" data-sc-record-id="303"
+    <section class="sc-results" data-selecto-url="/results"><table><tbody><tr tabindex="0" data-sc-record-id="303"
       data-sc-row-click data-sc-row-click-type="record_editor" data-sc-row-dialog-id="editor-dialog"
       data-sc-row-click-url="https://selecto.test/editor/303">
       <td>Order 303</td><td>Open</td></tr></tbody></table>
@@ -2042,7 +2042,7 @@ test("a record that leaves authorization remains as a minimal inert tombstone", 
     })});
   });
   await load(page, `
-    <section class="sc-results"><table><tbody><tr tabindex="0" data-sc-record-id="202"
+    <section class="sc-results" data-selecto-url="/results"><table><tbody><tr tabindex="0" data-sc-record-id="202"
       data-sc-row-click data-sc-row-click-type="record_editor" data-sc-row-dialog-id="editor-dialog"
       data-sc-row-click-url="https://selecto.test/editor/202"><td>Restricted value</td><td>Secret</td></tr>
       </tbody></table><dialog id="editor-dialog" data-sc-row-dialog data-sc-row-dialog-kind="record_editor">
@@ -2118,7 +2118,7 @@ test("record editor actions stay open unless their response requests close", asy
         data-sc-row-click-url="https://selecto.test/editor/505"><td>Order 505</td></tr></tbody></table>`});
   });
   await load(page, `
-    <section class="sc-results"><table><tbody><tr tabindex="0" data-sc-record-id="505"
+    <section class="sc-results" data-selecto-url="/results"><table><tbody><tr tabindex="0" data-sc-record-id="505"
       data-sc-row-click data-sc-row-click-type="record_editor" data-sc-row-dialog-id="editor-dialog"
       data-sc-row-click-url="https://selecto.test/editor/505"><td>Order 505</td></tr></tbody></table>
       <dialog id="editor-dialog" data-sc-row-dialog data-sc-row-dialog-kind="record_editor">

@@ -5,7 +5,7 @@
   }
 
   function openResultRow(row) {
-    var url = localSelectoUrl(row && row.dataset.scRowClickUrl);
+    var url = rowActionUrl(row);
     if (!url) return;
     if (row.dataset.scRowClickType === "iframe_modal"
         || row.dataset.scRowClickType === "record_editor") {
@@ -173,7 +173,7 @@
     if (!rows.length) return;
     var nextIndex = Math.max(0, Math.min(Number(index) || 0, rows.length - 1));
     var row = rows[nextIndex];
-    var url = localSelectoUrl(row.dataset.scRowClickUrl);
+    var url = rowActionUrl(row);
     if (!url) return;
     var title = row.dataset.scRowClickTitle || "Details";
     var heading = dialog.querySelector("[data-sc-row-dialog-title]");
@@ -185,7 +185,10 @@
     var next = dialog.querySelector('[data-sc-row-dialog-nav="next"]');
     dialog.dataset.scRowDialogIndex = String(nextIndex);
     if (heading) heading.textContent = title;
-    if (fullPage) fullPage.href = url;
+    if (fullPage) {
+      fullPage.href = url;
+      fullPage.rel = "noopener noreferrer";
+    }
     if (position) position.textContent = "Row " + (nextIndex + 1) + " of " + rows.length + " on this page";
     if (previous) previous.disabled = nextIndex === 0;
     if (next) next.disabled = nextIndex === rows.length - 1;
@@ -336,8 +339,16 @@
       dialog._scRetiredFocus = retireEditedRow(current, true);
       return Promise.resolve({retired: true});
     }
-    var returnTarget = localSelectoUrl(payload.return_to) || localSelectoUrl(window.location.href);
-    if (!returnTarget) return Promise.resolve({retired: true});
+    var surface = dialog.closest("[data-selecto-url]");
+    var explorerTarget = localSelectoUrl(surface && surface.dataset.selectoUrl);
+    if (!explorerTarget) return Promise.resolve({retired: true});
+    var explorerPath = new URL(explorerTarget).pathname;
+    function explorerReturnTarget(value) {
+      var target = localSelectoUrl(value);
+      return target && new URL(target).pathname === explorerPath ? target : "";
+    }
+    var returnTarget = explorerReturnTarget(payload.return_to)
+      || explorerReturnTarget(window.location.href) || explorerTarget;
     var returnUrl = new URL(returnTarget);
     var ordered = returnUrl.searchParams.getAll("order");
     if ((payload.changed_fields || []).some(function (field) { return ordered.includes(field); })) {

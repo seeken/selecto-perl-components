@@ -269,7 +269,12 @@ promoted are ignored.
 The result body of one view: a chart, an aggregate grid or a table. For an
 invalid state or a failed query, it returns an alert listing the errors. The
 embedding page must include the Explorer stylesheet and script, and provide
-an ancestor element with C<data-sc-chart-src> so that charts load.
+an ancestor element with C<data-sc-chart-src> so that charts load. This is
+trusted host configuration: use a same-origin HTTP/HTTPS URL (including a
+relative path), or an absolute HTTPS URL for a CDN. Other schemes,
+protocol-relative URLs, userinfo, controls, spaces, backslashes and malformed
+URLs are refused. Relative URLs resolve against the document URL, ignoring
+C<< <base> >>. The Explorer defaults to its packaged Chart.js asset.
 
 =head2 filter_controls_html
 

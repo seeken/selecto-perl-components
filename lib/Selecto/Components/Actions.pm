@@ -905,7 +905,9 @@ hidden governed fields that are shown only in the confirmation card.
 A successful handler may return C<records> for result cards. Each record has
 C<id>, an optional C<label>, C<url>, C<summary>, C<marker>, and C<details>
 (C<< [{text => '...', url => '/...'}] >>). Record and detail URLs must be
-root-relative local paths. A callback C<return_to> must match the current
+root-relative local paths; missing, undef or invalid URLs leave plain text.
+C<Mojo::URL> objects are stringified before validating local links and
+return targets. A callback C<return_to> must match the current
 Explorer path (with optional query and fragment); invalid targets fall back
 to the bare Explorer path before JSON serialization.
 

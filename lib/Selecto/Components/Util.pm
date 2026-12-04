@@ -7,6 +7,7 @@ use Exporter 'import';
 use Mojo::JSON qw(decode_json from_json);
 use Mojo::Util qw(xml_escape);
 use Mojo::URL ();
+use Scalar::Util qw(blessed);
 use Selecto::Components::ResponseBudget ();
 
 our @EXPORT_OK = qw(decode_driver_json humanize html_escape trim local_path);
@@ -14,6 +15,7 @@ our @EXPORT_OK = qw(decode_driver_json humanize html_escape trim local_path);
 # Browser destinations must be root-relative paths, never URL authorities.
 sub local_path {
     my ($value) = @_;
+    $value = "$value" if blessed($value) && $value->isa('Mojo::URL');
     return undef unless defined($value) && !ref($value)
         && $value =~ m{\A/(?!/)} && $value !~ /[\x00-\x20\x7f\\]/;
     my $url = Mojo::URL->new("$value");

@@ -16,7 +16,7 @@ const unsafe = [
   '/res\nults',
   'blob:http://selecto.test/synthetic',
 ];
-const shell = `<section class="sc-results"><table><tbody>
+const shell = `<section data-selecto-url="/results" class="sc-results"><table><tbody>
   <tr tabindex="0" data-sc-record-id="505" data-sc-row-click
     data-sc-row-click-type="record_editor" data-sc-row-dialog-id="editor-dialog"
     data-sc-row-click-url="/editor/505"><td>Synthetic row 505</td></tr>
@@ -67,7 +67,7 @@ async function editorFixture(page, target, mode, editor = false) {
   return {requests, fetchTargets, refreshes: () => refreshes};
 }
 
-for (const target of unsafe) {
+for (const target of [...unsafe, '/different?order=name', origin + '/different?order=name', '/results/../different']) {
   for (const mode of ['refresh', 'failure', 'ordered']) {
     test(`callback target ${JSON.stringify(target)} is refused during ${mode}`, async ({page}) => {
       const state = await editorFixture(page, target, mode);
@@ -126,18 +126,18 @@ test('server URL attributes cannot fetch, load a frame or script, navigate, or o
       const root = document.createElement('section');
       root.innerHTML = `<div class="sc-results"><table><tbody><tr data-sc-row-click data-sc-row-dialog-id="bad-dialog"><td>Row</td></tr></tbody></table>
         <dialog id="bad-dialog" data-sc-row-dialog><iframe data-sc-row-dialog-frame></iframe><a data-sc-row-dialog-open>Open</a></dialog></div>
-        <span data-sc-deferred-count></span><div data-sc-chart-src><canvas data-sc-chart></canvas></div>`;
+        <span data-sc-deferred-count></span><div data-sc-chart-src><div data-sc-chart data-chart-type="bar" data-chart-data='{"labels":[],"datasets":[]}'><canvas></canvas></div></div>`;
       document.body.replaceChildren(root);
       root.querySelector('[data-sc-deferred-count]').dataset.scDeferredCount = value;
-      root.querySelector('[data-sc-chart-src]').dataset.scChartSrc = value;
+      root.querySelector('[data-sc-chart-src]').dataset.scChartSrc = value.startsWith('https://') ? 'http://elsewhere.test/chart.js' : value;
       const row = root.querySelector('tr');
       row.dataset.scRowClickUrl = value;
-      for (const target of ['_self', '_blank', '_parent', '_top']) {
+      for (const target of value.startsWith('https://') ? [] : ['_self', '_blank', '_parent', '_top']) {
         row.dataset.scRowClickType = 'external_link';
         row.dataset.scRowClickTarget = target;
         row.click();
       }
-      for (const type of ['iframe_modal', 'record_editor']) {
+      for (const type of value.startsWith('https://') ? ['record_editor'] : ['iframe_modal', 'record_editor']) {
         row.dataset.scRowClickType = type;
         root.querySelector('dialog').dataset.scRowDialogKind = type;
         row.click();
@@ -187,3 +187,75 @@ test('action result record and detail links refuse every unsafe URL spelling', a
   await expect(page.getByRole('link', {name: 'Local detail'})).toHaveAttribute('href', origin + '/parties/2');
   await expect(page.locator('[data-sc-action-result] strong')).toHaveCount(unsafe.length);
 });
+
+for (const target of ['https://carrier.example/track/17', 'http://carrier.example/track/17', 'orders/17']) {
+  test(`host-declared row link and iframe work: ${target}`, async ({page}) => {
+    await page.route('**/*', route => route.fulfill({contentType: 'text/html', body: ''}));
+    await page.goto(origin + '/results');
+    await page.setContent(`<base href="https://hostile.example/"><section class="sc-results">
+      <div data-sc-row-click data-sc-row-click-type="external_link" data-sc-row-click-target="_blank">Open</div>
+      <dialog id="preview" data-sc-row-dialog data-sc-row-dialog-kind="iframe_modal">
+        <a data-sc-row-dialog-open target="_blank"></a><iframe data-sc-row-dialog-frame></iframe></dialog></section>`);
+    await page.evaluate(value => {
+      document.querySelector('[data-sc-row-click]').dataset.scRowClickUrl = value;
+      window.__opens = [];
+      window.open = (...args) => window.__opens.push(args);
+    }, target);
+    await page.addScriptTag({path: bundle});
+    await page.locator('[data-sc-row-click]').click();
+    const resolved = new URL(target, origin + '/results').href;
+    expect(await page.evaluate(() => window.__opens)).toEqual([[resolved, '_blank', 'noopener,noreferrer']]);
+    await page.locator('[data-sc-row-click]').evaluate(row => {
+      row.dataset.scRowClickType = 'iframe_modal'; row.dataset.scRowDialogId = 'preview'; row.click();
+    });
+    await expect(page.locator('iframe')).toHaveAttribute('src', resolved);
+    await expect(page.locator('a')).toHaveAttribute('href', resolved);
+    await expect(page.locator('a')).toHaveAttribute('rel', 'noopener noreferrer');
+  });
+}
+
+const hostUnsafe = [...unsafe.filter(value => !value.startsWith('https://')),
+  'vbscript:msgbox(1)', 'file:///tmp/x', 'https:elsewhere.test/x', 'https:///elsewhere.test/x',
+  'https://user:pass@elsewhere.test/x', 'https://elsewhere.test:99999/x',
+  'https://elsewhere.test/%xx', 'https://@elsewhere.test/x', 'https://[:::]/x', '/.//elsewhere.test/x', '/..//elsewhere.test/x'];
+test('host-declared row actions refuse unsafe and malformed URLs', async ({page}) => {
+  await page.route('**/*', route => route.fulfill({contentType: 'text/html', body: ''}));
+  await page.goto(origin + '/results');
+  await page.setContent(`<section class="sc-results"><div data-sc-row-click data-sc-row-click-target="_blank"></div>
+    <dialog id="preview" data-sc-row-dialog data-sc-row-dialog-kind="iframe_modal">
+      <a data-sc-row-dialog-open></a><iframe data-sc-row-dialog-frame></iframe></dialog></section>`);
+  await page.evaluate(() => { window.__opens = []; window.open = (...args) => window.__opens.push(args); });
+  await page.addScriptTag({path: bundle});
+  await page.evaluate(values => {
+    const row = document.querySelector('[data-sc-row-click]');
+    for (const value of values) {
+      row.dataset.scRowClickUrl = value;
+      for (const type of ['external_link', 'iframe_modal']) {
+        row.dataset.scRowClickType = type; row.dataset.scRowDialogId = 'preview'; row.click();
+      }
+    }
+  }, hostUnsafe);
+  expect(await page.evaluate(() => window.__opens)).toEqual([]);
+  await expect(page.locator('iframe')).not.toHaveAttribute('src', /./);
+  await expect(page.locator('a')).not.toHaveAttribute('href', /./);
+});
+
+for (const target of ['/chart.js', origin + '/chart.js', 'https://cdn.example/chart.js',
+  'http://cdn.example/chart.js', ...hostUnsafe]) {
+  test(`chart source policy: ${JSON.stringify(target)}`, async ({page}) => {
+    await page.route('**/*', route => route.fulfill(route.request().url().endsWith('.js')
+      ? {contentType: 'application/javascript', body: `window.Chart=function(){this.destroy=function(){}};
+          window.Chart.register=function(){}; window.Chart.getChart=function(){return null}; window.Chart.version='fixture';`}
+      : {contentType: 'text/html', body: ''}));
+    await page.goto(origin + '/results');
+    await page.setContent(`<section data-sc-chart-src><div data-sc-chart data-chart-type="bar" data-chart-data='{"labels":[],"datasets":[]}'><canvas></canvas></div></section>`);
+    await page.evaluate(value => { document.querySelector('section').dataset.scChartSrc = value; }, target);
+    await page.addScriptTag({path: bundle});
+    await page.evaluate(() => window.SelectoComponents.mount(document.body));
+    const allowed = ['/chart.js', origin + '/chart.js', 'https://cdn.example/chart.js'].includes(target);
+    if (allowed) await expect(page.locator('[data-sc-chart]')).toHaveClass(/is-ready/);
+    else await expect(page.locator('[data-sc-chart]')).toHaveAttribute('data-sc-chart-error', /./);
+    await expect(page.locator('script[src]')).toHaveCount(allowed ? 1 : 0);
+    if (allowed) await expect(page.locator('script[src]')).toHaveAttribute('src', new URL(target, origin).href);
+  });
+}

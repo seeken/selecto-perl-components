@@ -427,7 +427,7 @@ sub _action_response ($controller, $return_to, $result) {
     $result->{return_to} = _safe_return_path($path, $result->{return_to})
         if exists $result->{return_to};
     if (ref($result->{records}) eq 'ARRAY') {
-        $result->{records} = [map { _safe_action_record($_, $path) } @{$result->{records}}];
+        $result->{records} = [map { _safe_action_record($_) } @{$result->{records}}];
     }
     my $status = $result->{status} // ($result->{ok} ? 200 : 422);
     if (($controller->req->headers->accept // '') =~ m{application/json}i
@@ -461,12 +461,15 @@ sub _safe_return_path ($path, $value) {
     return $url->to_string;
 }
 
-sub _safe_action_record ($record, $default) {
+sub _safe_action_record ($record) {
     return $record unless ref($record) eq 'HASH';
     my %copy = %$record;
-    $copy{url} = Selecto::Components::Util::local_path($copy{url}) // $default
-        if exists $copy{url};
-    $copy{details} = [map { _safe_action_record($_, $default) } @{$copy{details}}]
+    if (exists $copy{url}) {
+        my $url = Selecto::Components::Util::local_path($copy{url});
+        if (defined $url) { $copy{url} = $url; }
+        else { delete $copy{url}; }
+    }
+    $copy{details} = [map { _safe_action_record($_) } @{$copy{details}}]
         if ref($copy{details}) eq 'ARRAY';
     return \%copy;
 }

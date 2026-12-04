@@ -2,7 +2,8 @@ package Selecto::Components::RowActions;
 
 use Mojo::Base -base, -signatures;
 use Mojo::Util qw(url_escape);
-use Selecto::Components::Util qw(local_path);
+use Mojo::URL ();
+use Socket qw(AF_INET6 inet_pton);
 
 sub catalog ($class, $domain, $config = undef) {
     return [] unless $domain && $domain->can('detail_actions');
@@ -151,7 +152,33 @@ sub _template_value ($values, $field, $complete, $escape) {
 }
 
 sub safe_url ($class, $value) {
-    return local_path($value);
+    # Host-declared link/iframe templates may leave this origin. Keep this
+    # policy separate from local-only callback URLs and request endpoints.
+    return undef unless defined($value) && !ref($value) && length($value)
+        && $value !~ /[\x00-\x20\x7f\\]/ && $value !~ m{\A//}
+        && $value !~ /%(?![0-9a-f]{2})/i;
+    my $url = Mojo::URL->new($value);
+    if ($value =~ m{\A[^/?#]*:}) {
+        return undef unless $value =~ m{\Ahttps?://[^/?#]+(?:[/?#]|\z)}i
+            && ($url->scheme // '') =~ /\Ahttps?\z/i
+            && defined($url->host) && length($url->host)
+            && $url->host !~ /[%<>^|@]/
+            && !defined($url->userinfo);
+        my ($authority) = $value =~ m{\Ahttps?://([^/?#]+)}i;
+        if ($url->host =~ /[\[\]]/) {
+            my ($address) = $url->host =~ /\A\[([^]]+)\]\z/;
+            return undef unless defined($address) && inet_pton(AF_INET6, $address);
+        }
+        return undef unless $authority =~ /\A(?:\[[0-9a-f:.]+\]|[^:\[\]]+)(?::[0-9]{1,5})?\z/i;
+        return undef if defined($url->port) && $url->port > 65535;
+    } else {
+        return undef if $url->is_abs || defined($url->host) || defined($url->userinfo);
+    }
+    # A relative path must not become a network-path reference after dot removal.
+    my $path = $url->path->to_string;
+    $path =~ s{\A/(?:\.{1,2}/)+}{/};
+    return undef if $path =~ m{\A//};
+    return "$value";
 }
 
 1;
@@ -218,9 +245,12 @@ identifies the row. See L<Selecto::Components::RecordEditor>.
 
 C<{{field}}> placeholders are substituted from the row. In URLs the values are
 percent-encoded. A template whose placeholder has no value resolves to
-nothing. Destinations must be root-relative local paths. Absolute URLs,
-protocol-relative URLs, backslashes, whitespace and executable schemes are
-refused, including for C<external_link> actions.
+nothing. Host-declared C<external_link> and C<iframe_modal> destinations may
+be absolute HTTP/HTTPS URLs or relative URLs, resolved against the document
+URL (ignoring C<< <base> >>). Userinfo, protocol-relative URLs, controls,
+spaces, backslashes, malformed URLs and all other schemes are refused.
+Links opened in another window use C<noopener noreferrer>. Editor endpoints
+and callback navigation retain their separate local-only rules.
 
 =head1 METHODS
 

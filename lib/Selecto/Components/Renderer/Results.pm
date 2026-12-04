@@ -1163,7 +1163,7 @@ sub _row_iframe_dialog ($dialog_id, $action, $row_count) {
         'data-sc-row-dialog-nav="next">Next</button></div>' .
         '<span data-sc-row-dialog-position aria-live="polite">Row 1 of ' . _h($row_count) .
         ' on this page</span><a class="sc-button sc-secondary" href="#" target="_blank" ' .
-        'rel="noopener" data-sc-row-dialog-open>Open full page</a></div>' .
+        'rel="noopener noreferrer" data-sc-row-dialog-open>Open full page</a></div>' .
         '<div class="sc-row-dialog-frame-shell"><div class="sc-row-dialog-loading" ' .
         'data-sc-row-dialog-loading role="status" hidden>Loading details…</div>' .
         '<iframe data-sc-row-dialog-frame title="' . _h($action->{title}) . '" loading="lazy" ' .

@@ -462,7 +462,7 @@
     if (chartLibraryAvailable()) return Promise.resolve();
     if (chartLoadPromise) return chartLoadPromise;
     var surface = root && root.closest("[data-sc-chart-src]");
-    var source = localSelectoUrl(surface && surface.dataset.scChartSrc);
+    var source = chartScriptUrl(surface && surface.dataset.scChartSrc);
     if (!source) return Promise.reject(new Error("Chart library URL is unavailable"));
     chartLoadPromise = new Promise(function (resolve, reject) {
       var script = document.createElement("script");

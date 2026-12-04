@@ -94,8 +94,27 @@ is(
 );
 is(
     Selecto::Components::RowActions->safe_url('https://example.test/product/17'),
-    undef,
-    'absolute destinations are refused at the server rendering boundary',
+    'https://example.test/product/17',
+    'explicit HTTPS destinations remain available',
 );
 
+for my $url ('https://carrier.example/track/17', 'http://carrier.example/17',
+    'https://[::1]/17', 'orders/17', '../orders/17', '/orders/17?q=1#row') {
+    is(Selecto::Components::RowActions->safe_url($url), $url, 'host-declared HTTP(S) and relative URLs survive');
+    for my $type ('external_link', 'iframe_modal') {
+        my $target = Selecto::Components::RowActions->resolve(
+            {type => $type, payload => {url_template => $url}}, {}, []);
+        is $target->{url}, $url, "$type keeps the declared URL";
+    }
+}
+for my $url ('JaVaScRiPt:alert(1)', 'data:text/html,x', 'vbscript:msgbox(1)',
+    'blob:https://example.test/x', 'file:///tmp/x', 'ftp://example.test/x',
+    'https:example.test/x', 'https:/example.test/x', 'https:///example.test/x',
+    'https://', 'https://user:pass@example.test/x', 'https://example.test:invalid/x',
+    'https://example.test:99999/x', '//example.test/x', '/.//example.test/x',
+    '/..//example.test/x', ' https://example.test/x', "https://example.test/\t17",
+    "https://example.test/\x7f17", 'https://example.test/\\17',
+    'https://example.test/%xx', 'https://@example.test/17', 'https://[:::]/17', '') {
+    is(Selecto::Components::RowActions->safe_url($url), undef, 'unsafe or malformed host URL refused');
+}
 done_testing;
