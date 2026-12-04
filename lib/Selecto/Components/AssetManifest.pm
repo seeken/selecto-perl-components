@@ -8,7 +8,7 @@ our @EXPORT_OK = qw(asset_revision api_console_revision);
 my $ASSET_REVISION = '0.1.1-702fe91d5294';
 
 sub asset_revision { return $ASSET_REVISION; }
-sub api_console_revision { return '0.5.0-c4e8482ecea7'; }
+sub api_console_revision { return '0.5.0-dcbcac0e0b76'; }
 
 1;
 
