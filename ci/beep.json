@@ -11,12 +11,12 @@
   "sources": [
     {
       "repository": "seeken/selecto-perl",
-      "commit": "24bdfe2468fb8e2442b00e6279716b3c99544b1c",
+      "commit": "a4d3b71d11c208d115d4a7e27a81750ca81e2194",
       "access": "public"
     },
     {
       "repository": "seeken/selecto-api-console",
-      "commit": "dbd19ee019bdcba3e503d429ed70a1f2201da191",
+      "commit": "f2b53f8e2c4b48aefab5d57fa8c2fc55b9920f13",
       "access": "public"
     },
     {
