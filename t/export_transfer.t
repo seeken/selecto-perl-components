@@ -58,6 +58,12 @@ subtest 'finding 11: driver batch and width admission precede streaming' => sub 
     is $fetch,1,'batch size accounts for bounded row width before driver buffering';
     $export->close;
     {
+        local $engine->adapter->{db_context} = 'required';
+        ok !eval {Selecto::Components::ExportStream->new($engine,$engine->query->select('id'),$cfg);1},'required database context is not bypassed by guarded adapter transfer';
+        like "$@",qr/database context is required/,'missing database context refusal is explicit';
+        is $transfers,1,'context refusal occurs before streaming';
+    }
+    {
         local *TestSelectoComponents::Adapter::bounded_stream_supported=sub {0};
         ok !eval {Selecto::Components::ExportStream->new($engine,$engine->query->select('id'),$cfg);1},'uncertified adapter refused';
         is $transfers,1,'no fallback transfer after capability refusal';

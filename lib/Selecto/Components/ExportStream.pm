@@ -3,10 +3,19 @@ use Mojo::Base -base, -signatures;
 use Selecto::BoundedQuery ();
 use Selecto::CollectionValues ();
 use Selecto::Write::Session ();
+use Selecto::DBContext ();
 
 # Guard every selected cell in SQL before the driver can buffer a batch.
 # Only certified bounded adapters are admitted; never fall back to engine->stream.
 sub new ($class, $engine, $query, $config) {
+    # Preserve the engine streaming boundary's database role/tenant admission
+    # when sending the already guarded statement directly to the adapter.
+    my $adapter = $engine->adapter;
+    my $context = Selecto::DBContext->validate($adapter, $adapter->{_selecto_db_context});
+    my $tenant = $engine->scope->{tenant} // ($engine->{tenant_context} // {})->{tenant_id};
+    Selecto::DBContext->bind_tenant($adapter, $context, $tenant);
+    local $adapter->{_selecto_db_context} = $context;
+    local $adapter->{_selecto_db_tenant} = $tenant;
     my $prepared = Selecto::BoundedQuery->prepare($engine, $query, limits => $config->limits,
         collection_json_budget => $config->max_export_bytes);
     my $limits = $prepared->{limits};
@@ -24,7 +33,6 @@ sub new ($class, $engine, $query, $config) {
     my $fetch = int(($batch_bytes + 128 * ($width + 1)) / (($cell_bytes + 128) * $width + 128));
     $fetch = 1 if $fetch < 1;
     $fetch = 100 if $fetch > 100;
-    my $adapter = $engine->adapter;
     my $guarded = $adapter->bounded_result_statement($statement,
         max_cell_bytes => $cell_bytes, max_rows => $config->export_row_limit + 1);
     my $stream = Selecto::Write::Session->attempt($engine, sub {
