@@ -189,7 +189,10 @@ sub _delete_saved_query ($controller, $explorer) {
 }
 
 sub _saved_query_unavailable ($controller, $config, $return_to) {
-    return undef if $config->saved_query_store;
+    my $enabled = eval {
+        $config->saved_query_store && $config->saved_queries_enabled($config->engine($controller)->domain);
+    };
+    return undef if $enabled;
     return _saved_query_response($controller, $return_to, {
         ok => 0, status => 404, message => 'Saved queries are not available.',
     });

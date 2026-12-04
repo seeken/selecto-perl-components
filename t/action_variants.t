@@ -114,7 +114,7 @@ post_action({action_input_complete => 'false', action_input_note => 'n', action_
 is_deeply $executed[-1]{inputs}{documents}, [1], 'HTTP form collection decoded';
 post_action({action_input_complete => 'true', action_input_reason => 'stale'})->status_is(422);
 post_action({action_input_complete => ['true', 'false']})->status_is(422);
-my $lookup = '/explore/products/actions/edit_one_product/lookups/reviewer?q=review&action_input_complete=';
+my $lookup = '/explore/products/actions/edit_one_product/lookups/reviewer?selected_id=101&q=review&action_input_complete=';
 $t->get_ok($lookup . 'true')->status_is(200)->json_is('/results/0/value' => '7');
 $t->get_ok($lookup . 'false')->status_is(404);
 $denied = 1;

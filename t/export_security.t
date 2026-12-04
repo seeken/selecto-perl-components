@@ -69,8 +69,8 @@ SKIP: {
     ok eval { my $guard=$adapter->begin_query_budget(timeout_ms=>1000); $guard->close; 1 }, 'database timeout ownership released after export';
 }
 
-# Real PostgreSQL server cursor: exports fetch EXPORT_FETCH_ROWS rows per round
-# trip, and the row cap and byte budget still apply row by row across batches.
+# Optional real PostgreSQL cursor: admitted batches contain at most 100 rows,
+# with width-dependent smaller batches and per-row/output checks as well.
 SKIP: {
     my $url = $ENV{SELECTO_PERL_TEST_POSTGRES_URL};
     skip 'SELECTO_PERL_TEST_POSTGRES_URL not set', 7

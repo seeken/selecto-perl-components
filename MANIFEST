@@ -195,3 +195,8 @@ integration/spa/evidence/central-result.json
 integration/spa/evidence/query-differential.json
 t/navigation_urls.t
 t/browser/navigation.spec.js
+lib/Selecto/Components/ExportStream.pm
+lib/Selecto/Components/ReceiveBudget.pm
+t/security_lows.t
+t/receive_budget.t
+t/export_transfer.t

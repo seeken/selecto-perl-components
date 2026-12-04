@@ -7,6 +7,9 @@ use Mojo::Base -base, -signatures;
 use Mojo::JSON qw(from_json);
 use JSON::PP ();
 use Selecto::Action ();
+use Selecto::BoundedQuery ();
+use Selecto::Query ();
+use Selecto::Expression ();
 use Selecto::Components::Util qw(humanize);
 use Selecto::CoDomain ();
 use Selecto::DateShortcut ();
@@ -39,6 +42,15 @@ sub available ($class, $config, $domain, $controller, $phase = 'preview', $targe
 
     my @available;
     for my $id (sort keys %$actions) {
+        if (ref($target) eq 'HASH' && exists $target->{ids}) {
+            my $resolved = $class->find($config, $domain, $controller, $id, $phase, $target);
+            next unless $resolved && $resolved->{decision}{status} ne 'hidden';
+            my $action = $resolved->{action};
+            $action->{status} = $resolved->{decision}{status};
+            $action->{status_reason} = $resolved->{decision}{reason};
+            push @available, $action;
+            next;
+        }
         next unless $config->action_handler($id);
         my $action = $class->_normalize_action(
             $id, $actions->{$id}, $config, $controller, $domain, $options{defer_choices},
@@ -70,31 +82,64 @@ sub defers_choices ($class, $domain, $id) {
         @{ref($spec->{variants}) eq 'ARRAY' ? $spec->{variants} : []};
 }
 
-sub find ($class, $config, $domain, $controller, $id, $phase = 'preview', $target = undef) {
+sub find ($class, $config, $domain, $controller, $id, $phase = 'preview', $target = undef, $engine = undef) {
     return undef unless defined($id) && !ref($id) && "$id" =~ /\A[a-z][a-z0-9_-]*\z/;
     my $actions = $domain->actions;
     return undef unless ref($actions) eq 'HASH' && ref($actions->{$id}) eq 'HASH';
     return undef unless $config->action_handler($id);
-    my $action = $class->_normalize_action(
-        $id, $actions->{$id}, $config, $controller, $domain,
-    );
+    # Discover metadata without resolving any host choices or row form data.
+    my $action = $class->_normalize_action($id, $actions->{$id}, $config, $controller, $domain, 2);
     return undef unless $action && $class->_bulk_enabled($action);
-    if (ref($target) eq 'HASH' && exists $target->{ids}) {
-        my $canonical = $class->canonical_target($config, $target->{ids});
-        $target = {%$target, ids => $canonical->{ids}};
-        my $count = @{$target->{ids}};
-        my $minimum = $action->{selection}{min_rows} // 1;
-        my $maximum = $action->{selection}{max_rows} // $config->max_action_rows;
-        my $reason = @{$canonical->{errors}} ? join(' ', @{$canonical->{errors}})
-            : $count < $minimum ? ($minimum == 1 ? 'Select at least one row.' : "Select at least $minimum rows.")
-            : $count > $maximum ? ($maximum == 1 ? 'Select exactly one row.' : "Select no more than $maximum rows.") : undef;
-        return {action => $action, decision => {status => 'disabled', reason => $reason}, invalid_target => 1}
-            if defined $reason;
-    }
+    my $canonical = $class->canonical_target($config, ref($target) eq 'HASH' ? $target->{ids} : []);
+    $target = {%{ref($target) eq 'HASH' ? $target : {}}, ids => $canonical->{ids}};
+    my $count = @{$target->{ids}};
+    my $minimum = $action->{selection}{min_rows} // 1;
+    my $maximum = $action->{selection}{max_rows} // $config->max_action_rows;
+    my $reason = @{$canonical->{errors}} ? join(' ', @{$canonical->{errors}})
+        : $count < $minimum ? ($minimum == 1 ? 'Select at least one row.' : "Select at least $minimum rows.")
+        : $count > $maximum ? ($maximum == 1 ? 'Select exactly one row.' : "Select no more than $maximum rows.") : undef;
+    return {action => $action, decision => {status => 'disabled', reason => $reason}, invalid_target => 1}
+        if defined $reason;
     my $decision = $class->_authorize($config, $controller, $action, $phase, $target);
-    $class->_target_form($config, $controller, $action, $target)
-        if $decision->{status} eq 'enabled';
-    return { action => $action, decision => $decision };
+    if ($decision->{status} eq 'enabled') {
+        my $admitted = eval { $engine //= $config->engine($controller);
+            die "Action domain changed\n" unless $engine->domain->fingerprint eq $domain->fingerprint;
+            $class->admit_target($config, $controller, $action, $target->{ids}, $phase, $engine); 1 };
+        unless ($admitted) {
+            $controller->app->log->debug("Selecto action target admission failed: $@")
+                if $controller && $controller->can('app');
+            return {action => $action, decision => {status => 'disabled', reason => 'That action is not available for the selected rows.'}};
+        }
+        $action = $class->_normalize_action($id, $actions->{$id}, $config, $controller, $domain);
+        $class->_target_form($config, $controller, $action, $target);
+    }
+    return {action => $action, decision => $decision};
+}
+
+# Resolve target visibility and SQL eligibility under the current governed
+# engine before any row-dependent form/choice/lookup callback can run.
+sub admit_target ($class, $config, $controller, $action, $ids, $phase, $engine = undef) {
+    return unless @$ids;
+    $engine //= $config->engine($controller);
+    my $pk = $engine->domain->primary_key;
+    die "Action target identity is unavailable\n" unless defined $pk;
+    my $field = $action->{selection}{eligibility_field};
+    my $sql_field = defined($field) && $field !~ /\A__/;
+    die "Host eligibility requires a resolver\n"
+        if defined($field) && !$sql_field && !$config->action_eligibility_resolver($action->{id});
+    my $query = Selecto::Query->new->select($pk, ($sql_field ? ($field) : ()))
+        ->where(Selecto::Expression->in($pk, @$ids))->limit(scalar(@$ids) + 1);
+    my $limits = $config->limits;
+    my $result = Selecto::BoundedQuery->all($engine, $query, limits => $limits,
+        max_rows => scalar(@$ids), canonical_values => 1, timeout_ms => $config->query_timeout_seconds * 1000);
+    my %eligible;
+    for my $row (@{$result->{rows}}) {
+        die "Ambiguous action target\n" if $eligible{$row->[0]}++;
+        die "Ineligible action target\n" if $sql_field && !$row->[1];
+    }
+    die "Action target is unavailable\n" if grep { !$eligible{"$_"} } @$ids;
+    my $host = $class->row_eligibility($config, $controller, $action, $ids, $phase);
+    die "Ineligible action target\n" if defined($host) && grep { !$host->{"$_"} } @$ids;
 }
 
 # Host-owned row state may narrow an existing select input to one choice.
@@ -306,11 +351,11 @@ sub _normalize_action ($class, $id, $spec, $config, $controller, $domain, $defer
     };
     $normalize_inputs->($defer_choices ? 1 : 0);
     $action->{selection} = $class->_normalize_selection(
-        $action->{selection}, $config, $controller, $action, $domain,
+        $action->{selection}, $config, $controller, $action, $domain, $defer_choices,
     );
     # Only a dialog's form can load when it opens (toolbar and row dialogs).
     if ($action->{form_on_open} && ($action->{selection}{mode} eq 'groups'
-            || ($action->{selection}{presentation} // '') !~ /\A(?:toolbar|row_dialog)\z/)) {
+            || ($action->{selection}{presentation} // '') !~ /\A(?:toolbar|row_dialog)\z/) && $defer_choices != 2) {
         delete $action->{form_on_open};
         $normalize_inputs->(0);
     }
@@ -325,7 +370,7 @@ sub _normalize_action ($class, $id, $spec, $config, $controller, $domain, $defer
     return $action;
 }
 
-sub _normalize_selection ($class, $spec, $config, $controller, $action, $domain) {
+sub _normalize_selection ($class, $spec, $config, $controller, $action, $domain, $defer_choices = 0) {
     $spec = {} unless ref($spec) eq 'HASH';
     my $mode = lc(_text($spec->{mode}) || 'rows');
     $mode = 'rows' unless $mode eq 'groups';
@@ -344,14 +389,6 @@ sub _normalize_selection ($class, $spec, $config, $controller, $action, $domain)
         max_rows => 0 + $maximum,
         presentation => $presentation,
     };
-    return $selection unless $mode eq 'groups';
-    my $palette = lc(_text($spec->{palette}) || 'lucky_charms');
-    return $selection unless $palette eq 'lucky_charms';
-    my $maximum_groups = _text($spec->{max_groups});
-    $maximum_groups = scalar(@LUCKY_CHARMS_MARKERS)
-        unless $maximum_groups =~ /\A\d+\z/ && $maximum_groups >= 1
-            && $maximum_groups <= @LUCKY_CHARMS_MARKERS;
-    my @markers = map { dclone($_) } @LUCKY_CHARMS_MARKERS[0 .. $maximum_groups - 1];
     my $eligibility_field = _text($spec->{eligibility_field});
     if (length($eligibility_field)
         && $eligibility_field !~ /\A__[a-z][a-z0-9_]*\z/) {
@@ -364,6 +401,15 @@ sub _normalize_selection ($class, $spec, $config, $controller, $action, $domain)
         die "action $action->{id} eligibility_field must be boolean\n"
             unless ($resolved->{type} // '') eq 'boolean';
     }
+    $selection->{eligibility_field} = $eligibility_field if length $eligibility_field;
+    return $selection unless $mode eq 'groups';
+    my $palette = lc(_text($spec->{palette}) || 'lucky_charms');
+    return $selection unless $palette eq 'lucky_charms';
+    my $maximum_groups = _text($spec->{max_groups});
+    $maximum_groups = scalar(@LUCKY_CHARMS_MARKERS)
+        unless $maximum_groups =~ /\A\d+\z/ && $maximum_groups >= 1
+            && $maximum_groups <= @LUCKY_CHARMS_MARKERS;
+    my @markers = map { dclone($_) } @LUCKY_CHARMS_MARKERS[0 .. $maximum_groups - 1];
     return {
         %$selection,
         palette => $palette,
@@ -371,7 +417,7 @@ sub _normalize_selection ($class, $spec, $config, $controller, $action, $domain)
         markers => \@markers,
         group_inputs => $class->_normalize_inputs(
             $spec->{group_inputs}, $config, $controller, $action, $domain,
-            "actions.$action->{id}.selection.group_inputs",
+            "actions.$action->{id}.selection.group_inputs", $defer_choices,
         ),
         row_details => $class->_normalize_row_details(
             $spec->{row_details}, $config, $domain, $action,
@@ -968,8 +1014,10 @@ Hidden actions are left out.
     # {action => $normalized, decision => {status, reason}}
 
 Resolves one action and its authorization decision, or returns C<undef>.
-C<$target> is C<< {ids => [...]} >> when the rows are known. Row-dependent
-form restrictions apply here.
+C<$target> must supply C<< {ids => [...]} >>. Current governed visibility,
+SQL eligibility and host eligibility are admitted before choice and row-form
+resolvers. Invalid, missing or ineligible targets are refused. Hosts must still
+enforce atomic business rules in their mutation transaction.
 
 =head2 definition
 

@@ -1,0 +1,59 @@
+use 5.034;
+use strict;
+use warnings;
+use Test::More;
+use Test::Mojo;
+use lib 't/lib';
+use TestSelectoComponents;
+use Selecto::Limits;
+
+subtest 'finding 12: receive admission bounds fixed-length and chunked bodies before form parsing' => sub {
+    my $app = Mojolicious->new; $app->secrets(['receive-budget-synthetic']);
+    my $spec = TestSelectoComponents::config();
+    $spec->{limits}=Selecto::Limits->new(max_state_bytes=>32,max_generated_parameters=>3);
+    my $factories=0; my $factory=$spec->{engine_factory};
+    $spec->{engine_factory}=sub {$factories++;$factory->(@_)};
+    $app->plugin('Selecto::Components'=>{explorers=>{products=>$spec}});
+    for my $path ('/explore/products','/explore/products/actions/edit_one_product','/explore%2Fproducts') {
+        for my $chunked (0,1) {
+            my $tx=$app->build_tx; my $req=$tx->req;
+            my $headers="POST $path HTTP/1.1\r\nHost: synthetic.test\r\nContent-Type: application/x-www-form-urlencoded\r\n";
+            $headers.=$chunked ? "Transfer-Encoding: chunked\r\n\r\n" : "Content-Length: 33\r\n\r\n";
+            $req->parse($headers);
+            for my $chunk ('x='.('a'x14), 'b'x16, 'c') {
+                $req->parse($chunked ? sprintf('%x',length($chunk))."\r\n$chunk\r\n" : $chunk);
+            }
+            $req->parse("0\r\n\r\n") if $chunked;
+            is $req->{selecto_receive_error},413,"$path rejects excess bytes with ".($chunked?'chunked':'fixed-length').' framing';
+            ok $req->content->asset->size <= 32,'oversized chunk never reaches the body asset';
+            ok !exists($req->{body_params}),'no form parser cache created';
+        }
+    }
+    my $tx=$app->build_tx; my $req=$tx->req;
+    $req->parse("POST /explore/products HTTP/1.1\r\nHost: synthetic.test\r\nContent-Type: application/x-www-form-urlencoded\r\nTransfer-Encoding: chunked\r\n\r\n");
+    for my $part ('a=1','&a=2','&a=3','&a=4') { $req->parse(sprintf('%x',length($part))."\r\n$part\r\n"); }
+    is $req->{selecto_receive_error},413,'repeated parameter occurrences are counted across chunks';
+    is $req->content->asset->slurp,'a=1&a=2&a=3','over-budget occurrence refused before buffering or parsing';
+    is $factories,0,'receive refusal precedes engine factories';
+    my $t=Test::Mojo->new($app);
+    $t->post_ok('/explore/products'=>{'Content-Type'=>'application/x-www-form-urlencoded'}=>'a='.('x'x31))->status_is(413);
+    is $factories,0,'ordinary HTTP refusal also precedes route processing';
+    $t->post_ok('/explore/products'=>{'Content-Type'=>'multipart/form-data; boundary=test'}=>'--test\r\n')->status_is(415);
+};
+
+subtest 'finding 12: canned POSTs share early byte and occurrence admission' => sub {
+    my $domain=TestSelectoComponents::private_domain(); my $calls=0;
+    my $engine=Selecto::Engine->new(domain=>$domain,adapter=>TestSelectoComponents::Adapter->new(dbh=>bless({},'TestSelectoComponents::DBH')));
+    my $app=Mojolicious->new; $app->secrets(['canned-receive-synthetic']);
+    $app->plugin('Selecto::Components'=>{websocket_enabled=>0,pages=>{private=>{
+        domain=>$domain,path=>'/private',engine_factory=>sub {$calls++;$engine},
+        limits=>Selecto::Limits->new(max_state_bytes=>32,max_generated_parameters=>3),
+        dataset=>{query=>$engine->query,entity_key=>['id']},
+        views=>[{id=>'list',kind=>'detail',query=>$engine->query->select('id','product_name')}],
+    }}});
+    my $t=Test::Mojo->new($app);
+    $t->post_ok('/private'=>{'Content-Type'=>'application/x-www-form-urlencoded'}=>'a=1&a=2&a=3&a=4')->status_is(413);
+    $t->post_ok('/private'=>{'Content-Type'=>'application/x-www-form-urlencoded'}=>'x='.('a'x31))->status_is(413);
+    is $calls,0,'private canned receive rejection runs before its engine factory';
+};
+done_testing;

@@ -6,6 +6,7 @@ use Mojo::URL ();
 use File::Temp qw(tempfile tempdir);
 use File::Find ();
 use Encode qw(encode);
+use Selecto::Components::ExportStream ();
 use Selecto::Components::ExportBudget ();
 use Selecto::Components::APIHandoff ();
 use Selecto::BoundedQuery ();
@@ -1250,13 +1251,7 @@ sub canonical_url ($self, $state, $domain = undef) {
     return $url->to_string;
 }
 
-# Applies the host's max_export_rows to an unpaginated export query.
-# Exports fetch this many rows per database round trip. Fetching one at a time
-# made long exports pay a round trip per row (about 9x slower on a 5,000-row,
-# 20-column export). The driver buffers at most this many rows; the per-row
-# size and byte checks run on each row as it is handed out.
-use constant EXPORT_FETCH_ROWS => 100;
-
+# Applies the host's row ceiling before transfer admission.
 sub _cap_export ($config, $built) {
     my $max = $config->export_row_limit or return;
     my $query = $built->{query};
@@ -1291,8 +1286,7 @@ sub stream_export ($self, $controller, $format) {
         input => $input, result => $built,
     });
     my $budget = Selecto::Components::ExportBudget->new($config, $engine, $controller);
-    my $stream = $engine->stream($built->{query}, fetch_size => EXPORT_FETCH_ROWS, bounded => 1,
-        canonical_values => 1);
+    my $stream = Selecto::Components::ExportStream->new($engine, $built->{query}, $config);
     $budget->on_cancel(sub { eval { $stream->close } });
     $controller->on(finish => sub { eval { $stream->close }; eval { $budget->close } }) if $controller->can('on');
     my @result_columns = @{$stream->columns};
@@ -1412,8 +1406,7 @@ sub xlsx_file_export ($self, $controller) {
     $budget->on_cancel(sub { eval { $stream->close } if $stream; unlink $output_path if -f $output_path; undef $spool });
     $controller->on(finish => sub { eval { $stream->close } if $stream; eval { $budget->close } }) if $controller->can('on');
     my $ok = eval {
-        $stream = $engine->stream($built->{query}, fetch_size => EXPORT_FETCH_ROWS, bounded => 1,
-            canonical_values => 1);
+        $stream = Selecto::Components::ExportStream->new($engine, $built->{query}, $config);
         my @result_columns = @{$stream->columns};
         my @columns = grep { !$_->{action_id} } @{$built->{columns}};
         require Excel::Writer::XLSX;

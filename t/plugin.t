@@ -635,9 +635,9 @@ $t->post_ok('/explore/products/actions/edit_one_product' => {Accept => 'applicat
     selected_id => [102],
     action_input_note => 'Not eligible',
 })->status_is(403)->json_is('/ok' => 0)
-    ->json_is('/message' => 'That action is not available for this row.');
-is $TestSelectoComponents::ELIGIBILITY_REQUESTS[-1]{phase}, 'execute',
-    'action execution rechecks host row eligibility';
+    ->json_is('/message' => 'That action is not available for the selected rows.');
+is $TestSelectoComponents::ELIGIBILITY_REQUESTS[-1]{phase}, 'preview',
+    'action admission refuses ineligible rows before input resolution';
 $t->post_ok('/explore/products/actions/edit_one_product' => {Accept => 'application/json'} => form => {
     csrf_token => $row_action_csrf,
     selected_id => [101],
@@ -696,7 +696,7 @@ my $grouped_csrf = $t->tx->res->dom
 
 @TestSelectoComponents::LOOKUP_REQUESTS = ();
 $t->get_ok('/explore/products/actions/consolidate/lookups/carrier_party_id' .
-        '?q=north&selected_id=101&selected_id=102' => {Accept => 'application/json'})
+        '?q=north&selected_id=101&selected_id=103' => {Accept => 'application/json'})
     ->status_is(200)
     ->header_is('Cache-Control' => 'no-store')
     ->json_is('/results/0/value' => '501')
@@ -704,10 +704,10 @@ $t->get_ok('/explore/products/actions/consolidate/lookups/carrier_party_id' .
     ->json_like('/results/0/description' => qr/Detroit.*MI/);
 is $TestSelectoComponents::LOOKUP_REQUESTS[-1]{query}, 'north',
     'co-domain scope receives the normalized action lookup query';
-is_deeply $TestSelectoComponents::LOOKUP_REQUESTS[-1]{selected_ids}, ['101', '102'],
+is_deeply $TestSelectoComponents::LOOKUP_REQUESTS[-1]{selected_ids}, ['101', '103'],
     'co-domain scope receives active group rows for host authorization and scoping';
 
-$t->get_ok('/explore/products/actions/consolidate/lookups/carrier_party_id?q=a')
+$t->get_ok('/explore/products/actions/consolidate/lookups/carrier_party_id?selected_id=101&q=a')
     ->status_is(200)->json_is('/results' => []);
 is scalar(@TestSelectoComponents::LOOKUP_REQUESTS), 1,
     'queries below the configured minimum do not call the host lookup source';
@@ -718,21 +718,21 @@ my $group_payload = encode_json([
     {
         index => 0,
         marker => {id => 'forged', color => '#000000'},
-        selected_ids => [101, 102],
+        selected_ids => [101, 103],
         inputs => {carrier_party_id => 501},
     },
-    {index => 1, selected_ids => [103], inputs => {carrier_party_id => 777}},
+    {index => 1, selected_ids => [104], inputs => {carrier_party_id => 777}},
 ]);
 $t->post_ok('/explore/products/actions/consolidate' => {Accept => 'application/json'} => form => {
     csrf_token => $grouped_csrf,
-    selected_id => [101, 102, 103],
+    selected_id => [101, 103, 104],
     action_groups => $group_payload,
 })->status_is(200)->json_is('/ok' => 1)->json_is('/built_count' => 2);
 is_deeply [map { $_->{marker}{id} } @{$TestSelectoComponents::ACTION_REQUESTS[-1]{groups}}],
     [qw(pink_heart orange_star)],
     'grouped action markers are reconstructed from the governed palette';
 is_deeply $TestSelectoComponents::ACTION_REQUESTS[-1]{groups}[0]{selected_ids},
-    ['101', '102'], 'grouped actions preserve each marker row assignment';
+    ['101', '103'], 'grouped actions preserve each marker row assignment';
 is $TestSelectoComponents::ACTION_REQUESTS[-1]{groups}[1]{inputs}{carrier_party_id}, '777',
     'grouped actions normalize the per-group carrier input';
 

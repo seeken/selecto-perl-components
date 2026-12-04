@@ -10,6 +10,7 @@ use Mojo::WebSocket qw(WS_PING);
 use Scalar::Util qw(blessed);
 use Time::HiRes qw(time);
 use Selecto::Components::Config ();
+use Selecto::Components::ReceiveBudget ();
 use Selecto::Components::Canonical ();
 use Selecto::Components::CannedPage ();
 use Selecto::Components::Controller::Actions ();
@@ -100,6 +101,8 @@ sub register ($self, $app, $plugin_config) {
     unshift @{$app->static->paths}, $public_path->to_string;
     Selecto::Components::ThemeStylesheet->install_route($app, $_) for qw(explorer console);
 
+    my %receive_paths;
+    Selecto::Components::ReceiveBudget->install($app, \%receive_paths);
     my %explorers;
     for my $id (sort keys %$specs) {
         die "explorer $id configuration must be an object\n" unless ref($specs->{$id}) eq 'HASH';
@@ -124,6 +127,7 @@ sub register ($self, $app, $plugin_config) {
                 && !$config->websocket_context;
         my $explorer = Selecto::Components::Explorer->new(config => $config);
         $explorers{$id} = $explorer;
+        $receive_paths{$config->path} = $config->limits;
         _routes(
             $routes, $route_prefix, $explorer, $origin_check,
             0 + $websocket_inactivity_timeout,
@@ -158,6 +162,7 @@ sub register ($self, $app, $plugin_config) {
             websocket_enabled => exists($spec->{websocket_enabled})
                 ? ($spec->{websocket_enabled} ? 1 : 0) : ($plugin_config->{websocket_enabled} // 1),
         );
+        $receive_paths{$path} = $component->limits;
         my $route_path = _mounted_route_path($path, $route_prefix);
         $routes->get($route_path)->to(cb => sub ($controller) { $component->handle($controller) });
         $routes->post($route_path)->to(cb => sub ($controller) { $component->handle($controller) });
@@ -1113,6 +1118,17 @@ A hash of action ID to C<sub ($controller, {action, ids})>, which returns
 C<< {fixed_inputs => {$input_id => $value}} >>. It narrows a declared
 C<select> input to one existing choice for a single authorized row.
 
+=item record_editor_context
+
+Required to issue or accept an editor form. A trusted coderef
+C<($controller, $engine)> returns C<< {actor, policy, source} >>, each a
+nonempty scalar identity (at most 512 characters). Use the current principal,
+policy version/epoch and physical data-source identity; never take these from
+submitted form fields. Forms bind these identities plus explorer ID/path,
+session, tenant, domain and issue time. Missing or changed context requires a
+new form. Current scoped visibility is rechecked before a host save callback;
+the host still owns atomic authorization and concurrency within its transaction.
+
 =item record_editor_handler
 
 A coderef C<($controller, {engine, domain, editor, target_id, original, assignments, default_save})>
@@ -1126,8 +1142,8 @@ C<< close_dialog => 1 >> closes the dialog.
 How long, in seconds, a record-editor form stays valid after it is opened
 (default 3600, the default lifetime of a Mojolicious session, which carries
 the CSRF token the form is bound to; at most 86400). The form's signature
-also binds the session, the engine tenant and the domain, so it cannot be
-replayed in another session or tenant.
+also binds the session, engine tenant, domain, explorer and trusted editor
+context, so an authority or source change invalidates the form.
 
 =back
 

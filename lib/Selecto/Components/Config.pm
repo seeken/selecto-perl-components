@@ -78,6 +78,7 @@ has max_actor_exports => 2;
 has export_lock_dir => sub { File::Spec->catdir(File::Spec->tmpdir, 'selecto-export-' . $<) };
 has 'export_actor';
 has 'record_editor_handler';
+has 'record_editor_context';
 has record_editor_max_age => 3600;
 has 'saved_query_store';
 has 'localizer';
@@ -226,6 +227,8 @@ sub new ($class, @args) {
     die "export_actor must be a coderef\n" if defined($self->export_actor) && ref($self->export_actor) ne 'CODE';
     die "max_export_rows must be a positive integer up to 10000000\n"
         unless ref($self->max_export_rows) eq 'CODE' || _valid_export_rows($self->max_export_rows);
+    die "record_editor_context must be a coderef\n"
+        if defined($self->record_editor_context) && ref($self->record_editor_context) ne 'CODE';
     die "record_editor_handler must be a coderef\n"
         if defined($self->record_editor_handler)
             && ref($self->record_editor_handler) ne 'CODE';

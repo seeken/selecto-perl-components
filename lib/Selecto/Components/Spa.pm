@@ -295,7 +295,7 @@ sub _action ($self, $spa, $entry, $id, $phase, $body, $context) {
     my $config = $self->_config($entry, $context);
     my $controller = _controller($context);
     my $engine = $self->_targets($spa, $entry, $body->{selectedIds}, $context);
-    my $found = Selecto::Components::Actions->find($config, $engine->domain, $controller, $id, $phase eq 'apply' ? 'execute' : 'preview', {ids => $body->{selectedIds}});
+    my $found = Selecto::Components::Actions->find($config, $engine->domain, $controller, $id, $phase eq 'apply' ? 'execute' : 'preview', {ids => $body->{selectedIds}}, $engine);
     $WIRE->refuse(403, 'action_not_authorized', 'This action is not available.') unless $found && $found->{decision}{status} eq 'enabled';
     my $groups = $body->{groups};
     my %markers = map { ($found->{action}{selection}{markers}[$_]{id} => $_) } 0 .. $#{$found->{action}{selection}{markers} // []};
@@ -303,18 +303,9 @@ sub _action ($self, $spa, $entry, $id, $phase, $body, $context) {
     my $req = Selecto::Components::Actions->request($config, $found->{action}, $body->{selectedIds}, $body->{inputs} // {},
         {group_payload => $JSON->encode(\@native_groups)});
     $WIRE->refuse(422, 'invalid_action_request', 'Bulk action request is invalid.') unless $req->{valid};
-    my $eligible = Selecto::Components::Actions->row_eligibility($config, $controller, $found->{action}, $req->{selected_ids}, $phase);
-    $WIRE->refuse(403, 'action_not_authorized', 'This action is not available for the selected rows.')
-        if defined($eligible) && grep { !$eligible->{"$_"} } @{$req->{selected_ids}};
-    my $guard = $entry->{domain}->actions->{$id}{selection}{eligibility_field};
-    if (defined($guard)) {
-        my $definition = $engine->domain->resolve($guard);
-        $WIRE->refuse(403, 'action_not_authorized', 'This action is not available for the selected rows.') unless ($definition->{type} // '') eq 'boolean';
-        my $pk = $engine->domain->primary_key;
-        my $visible = $engine->all($engine->query->select($pk)->where(Selecto::Expression->all([
-            Selecto::Expression->in($pk, $req->{selected_ids}), Selecto::Expression->eq($guard, JSON::PP::true)]))->limit(1000));
-        $WIRE->refuse(403, 'action_not_authorized', 'This action is not available for the selected rows.') unless @{$visible->{rows}} == @{$req->{selected_ids}};
-    }
+    my $admitted = eval { Selecto::Components::Actions->admit_target(
+        $config, $controller, $found->{action}, $req->{selected_ids}, $phase, $engine); 1 };
+    $WIRE->refuse(403, 'action_not_authorized', 'This action is not available for the selected rows.') unless $admitted;
     my $binding = {domain => $entry->{descriptor}{id}, fingerprint => $entry->{domain}->fingerprint,
         action => $id, ids => $req->{selected_ids}, inputs => $req->{inputs}, groups => $req->{groups}};
     my $digest = sha256_hex($JSON->encode($binding));
@@ -364,9 +355,9 @@ sub _lookup ($self, $spa, $entry, $action_id, $input_id, $params, $context) {
     my $ids = $params->{'selectedIds[]'} // [];
     $ids = [$ids] unless ref($ids);
     $WIRE->refuse(422, 'invalid_lookup_query', 'Select valid rows.') unless ref($ids) eq 'ARRAY';
-    $WIRE->engine($entry, $context);
-    $self->_targets($spa, $entry, $ids, $context) if @$ids;
-    my $found = Selecto::Components::Actions->find($config, $entry->{domain}, _controller($context), $action_id, 'lookup', @$ids ? {ids => $ids} : undef);
+    my $engine = $WIRE->engine($entry, $context);
+    $engine = $self->_targets($spa, $entry, $ids, $context) if @$ids;
+    my $found = Selecto::Components::Actions->find($config, $entry->{domain}, _controller($context), $action_id, 'lookup', {ids => $ids}, $engine);
     $WIRE->refuse(404, 'lookup_not_available', 'That lookup is not available.') unless $found && $found->{decision}{status} eq 'enabled';
     my ($input) = grep { $_->{id} eq $input_id && $_->{type} eq 'lookup' } (@{$found->{action}{inputs}}, @{$found->{action}{selection}{group_inputs} // []});
     $WIRE->refuse(404, 'lookup_not_available', 'That lookup is not available.') unless $input;

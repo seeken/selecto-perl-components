@@ -331,6 +331,9 @@ sub _domain {
 
 sub config {
     return {websocket_mode => 'public',
+        record_editor_context => sub {
+            return {actor => 'synthetic-actor', policy => 'synthetic-policy', source => 'synthetic-source'};
+        },
         result_cache_namespace => sub { 'synthetic-test-source:public:v1' },
         path => '/explore/products',
         title => 'Product Explorer',
@@ -557,6 +560,15 @@ sub execute_query ($self, $statement) {
         $COUNT_EXECUTIONS++;
         return { columns => $statement->columns, rows => [[42]] };
     }
+    if (@{$statement->columns} && $statement->columns->[0] eq 'id'
+        && @{$statement->columns} <= 2) {
+        my @ids = grep { defined($_) && /\A(?:10[1-4]|202)\z/ } @{$statement->params};
+        if (@ids) {
+            return {columns => $statement->columns, rows => [map {
+                [0 + $_, (@{$statement->columns} == 2 ? ($_ != 102 ? 1 : 0) : ())]
+            } @ids]};
+        }
+    }
     $DATA_EXECUTIONS++;
     $LAST_DATA_QUERY = $LAST_COMPILED_QUERY;
     # This fixture has two editable records. Identify the row by the actual
@@ -641,6 +653,9 @@ sub _walk ($expression, $values) {
     require Scalar::Util;
     # A bucket in a predicate carries its specification, a plain hash.
     return unless Scalar::Util::blessed($expression) && $expression->isa('Selecto::Expression');
+    if ($expression->kind eq 'in') {
+        push @$values, @{$expression->arguments->[1]}; return;
+    }
     if ($expression->kind eq 'literal') {
         push @$values, $expression->arguments->[0];
         return;

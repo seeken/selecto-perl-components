@@ -125,6 +125,16 @@ sub save ($class, $controller, $explorer) {
         field_errors => $normalized->{errors},
     }) unless $normalized->{valid};
 
+    # Recheck current scoped visibility before any optional host callback.
+    my $current;
+    my $visibility_ok = eval {
+        $current = Selecto::Components::RecordEditor->load(
+            $context->{engine}, $context->{editor}, $context->{target}); 1;
+    };
+    return Selecto::Components::_action_response($controller, $return_to, {
+        ok => 0, status => 403, message => 'That record is not available.',
+    }) unless $visibility_ok && $current;
+
     my $assignments = Selecto::Components::RecordEditor->changed(
         $context->{editor}, $original, $normalized->{values},
     );
@@ -364,7 +374,7 @@ sub _actions ($controller, $context, $return_to) {
     for my $action_id (@{$context->{editor}{actions} // []}) {
         my $resolved = Selecto::Components::Actions->find(
             $context->{config}, $context->{domain}, $controller, $action_id,
-            'preview', {ids => [$context->{target}]},
+            'preview', {ids => [$context->{target}]}, $context->{engine},
         );
         next unless $resolved && $resolved->{decision}{status} eq 'enabled';
         my $action = $resolved->{action};
@@ -438,9 +448,8 @@ sub _select_empty_option ($spec, $has_display_value) {
 }
 
 # Signs the editor, the record and its original values together with the
-# session (its CSRF token), the engine's tenant, the domain and the issue
-# time, so a form cannot be replayed in another session or tenant or after
-# it expires. Undef unless the host set its own secret: Mojolicious falls
+# session (its CSRF token), tenant, domain, explorer, actor, policy, source
+# and issue time. Authority/source changes invalidate earlier forms. Undef unless the host set its own secret: Mojolicious falls
 # back to the app moniker, which anyone can guess, so that default signs
 # nothing.
 sub _signature ($controller, $context, $snapshot, $signed_at) {
@@ -450,6 +459,13 @@ sub _signature ($controller, $context, $snapshot, $signed_at) {
         $app->log->error('Selecto record editor requires $app->secrets to be set');
         return undef;
     }
+    my $resolver = $context->{config}->record_editor_context;
+    my $authority = eval { $resolver ? $resolver->($controller, $context->{engine}) : undef };
+    return undef unless ref($authority) eq 'HASH';
+    for my $key (qw(actor policy source)) {
+        return undef unless defined($authority->{$key}) && !ref($authority->{$key})
+            && length($authority->{$key}) && length($authority->{$key}) <= 512;
+    }
     # csrf_token returns a freshly masked token on every call; the session
     # holds the unmasked one it creates.
     Selecto::Components::_csrf_token($controller);
@@ -457,9 +473,11 @@ sub _signature ($controller, $context, $snapshot, $signed_at) {
     my $tenant = $context->{engine}->scope->{tenant};
     return hmac_sha256_hex(
         encode_utf8($JSON->encode([
-            'selecto-record-editor-v2', "$context->{editor}{id}", "$context->{target}", "$snapshot",
+            'selecto-record-editor-v3', "$context->{editor}{id}", "$context->{target}", "$snapshot",
             "$session_token", defined($tenant) ? "$tenant" : undef,
             $context->{domain}->fingerprint, "$signed_at",
+            $context->{config}->id, $context->{config}->path,
+            map { "$authority->{$_}" } qw(actor policy source),
         ])),
         encode_utf8($secret),
     );

@@ -547,8 +547,8 @@ contract. The canonical authorizer still checks every API request. Static
 Host stylesheets may set the Console's `--sac-accent` (primary colour),
 `--sac-teal` (secondary colour), and `--sac-on-accent` (text on the primary
 colour). The `theme` option emits these same properties through the
-same-origin theme stylesheet. Hosts can opt into Explorer history recovery
-by using `.sc-host-menu-toolbar` or `.sc-host-menu-dynamic` on the body.
+same-origin theme stylesheet. Explorer history traversal always reloads the
+current query URL through the server, including hosted Explorer pages.
 
 ## Optional add-ons
 
@@ -701,12 +701,41 @@ cannot increase these ceilings. Duplicate action IDs are normalized before
 host authorization and row-specific form resolution. Choice-only membership
 filters require every value, including an empty string, to be explicitly listed.
 
-Private query mode writes no history snapshots, purges earlier Selecto snapshots,
-and clears rendered results on pagehide. History traversal and bfcache restoration
-reload the bare route. Hosts changing login, tenant or permissions without a full
-navigation must dispatch `selecto:context-changed` on `window`; this purges browser
-snapshots and reloads the current page. Private saved-query links redirect to the
-bare route without looking up or expanding retained query strings.
+Explorer history stores query URLs only. Results and form HTML are never
+stored in sessionStorage or restored from historical snapshots. Shareable
+history traversal and bfcache restoration clear the surface and requery the
+current URL under current authorization. Private Explorer and canned surfaces
+clear filters, rows and dialogs on pagehide and reload on persisted pageshow.
+Hosts changing login, tenant or permissions without full navigation must dispatch
+`selecto:context-changed` on `window`; this clears and reloads the surface.
+Private saved-query store/delete are unavailable, and retained saved-query links
+redirect to the bare route without consulting storage.
+
+Record-editor hosts must configure `record_editor_context => sub ($c, $engine) {
+return {actor => $trusted_actor, policy => $policy_epoch, source => $source_id};
+}` using trusted request identities. Missing/invalid context refuses editor
+forms. Signatures bind all three identities and the explorer ID/path; saves
+recheck current scoped visibility before the optional callback. Host mutation
+callbacks still enforce atomic business rules and concurrency in their transaction.
+
+Action form, choice and lookup data are resolved only after the submitted IDs
+pass current governed visibility, SQL `eligibility_field` and any host eligibility
+resolver. Missing, forged and ineligible targets are refused; lookup requests must
+carry selected IDs. The same checks run again before execution.
+
+Component POST receive admission runs before form parsing, including chunked
+bodies. `limits.max_state_bytes` (at most the default 128 KiB receive ceiling)
+and `limits.max_generated_parameters` (at most 1,000 raw form occurrences) may
+be tightened per Explorer/canned page. Query bytes/occurrences count toward the
+same request budget. Multipart and compressed bodies are refused on these routes;
+ordinary form bodies and JSON retain later semantic admission as well.
+
+Exports require adapter transfer guards: SQL suppresses over-wide cells and
+returns a refusal sentinel before driver buffering. Batch size is calculated
+from admitted column count, cell width and transfer budget (at most 100 rows).
+CSV/TSV/JSON and XLSX use the same guarded stream; existing row/output/deadline,
+lease and temporary-file limits remain active. This bounds application transfer,
+not arbitrary database execution-plan memory.
 
 ### Bounded responses and cache migration
 

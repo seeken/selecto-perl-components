@@ -14,25 +14,20 @@ sub _run_action_lookup ($controller, $explorer) {
         error => 'The lookup query is too long.', results => [],
     }) if length($query) > 100 || $query =~ /\0/;
 
-    my $selected_values = $controller->every_param('selected_id');
-    my @selected_ids = ref($selected_values) eq 'ARRAY' ? @$selected_values : ();
-    my %seen;
-    @selected_ids = grep {
-        defined($_) && !ref($_) && length("$_") <= 200 && "$_" !~ /\0/
-            && !$seen{"$_"}++
-    } @selected_ids;
-    return _lookup_response($controller, 422, {
-        error => 'Too many rows were selected for this lookup.', results => [],
-    }) if @selected_ids > $config->max_action_rows;
+    my $target = Selecto::Components::Actions->canonical_target($config, $controller->every_param('selected_id'));
+    return _lookup_response($controller, 422, {error => 'Invalid selected rows.', results => []})
+        if @{$target->{errors}};
+    my @selected_ids = @{$target->{ids}};
 
     my $action_id = $controller->stash('selecto_action_id') // '';
     my $input_id = $controller->stash('selecto_input_id') // '';
-    my ($domain, $resolved);
+    my ($engine, $domain, $resolved);
     my $discovery_ok = eval {
-        $domain = $config->engine($controller)->domain;
+        $engine = $config->engine($controller);
+        $domain = $engine->domain;
         $resolved = Selecto::Components::Actions->find(
             $config, $domain, $controller, $action_id, 'lookup',
-            @selected_ids ? {ids => \@selected_ids} : undef,
+            {ids => \@selected_ids}, $engine,
         );
         1;
     };
