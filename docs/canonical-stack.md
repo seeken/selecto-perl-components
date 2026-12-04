@@ -8,7 +8,7 @@ reader. Vue uses the public shared canonical adapter and real JSON endpoints.
 ## Run it
 
 Check out sibling `selecto-perl`, `selecto-perl-components`, `selecto_spa_vue`,
-`selecto-api-console` and `selecto-protocol`. Install their declared Perl and
+`selecto-api-console` and the shared specification. Install their declared Perl and
 npm dependencies with their normal package workflows. Perl needs `DBD::Pg`.
 Build the Vue example from `selecto_spa_vue`:
 

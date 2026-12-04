@@ -25,7 +25,7 @@ For RAM PostgreSQL, start the explicitly owned disposable instance:
 
 ```sh
 PERF_RAMDB_VOLUME=SelectoSpaPerlRAM \
-  /Users/chris/selecto-maxie-claude/selecto_backend_certification/bin/perf-ramdb \
+  "$SELECTO_RAMDB_BIN" \
   start --size 1g --port 55512
 SELECTO_SPA_BACKEND=postgresql \
 SELECTO_SPA_CORS_ORIGINS=http://127.0.0.1:4272 \
@@ -134,7 +134,7 @@ PostgreSQL. `reference.exs` loads the read-only `selecto_spa_api` source into a 
 with a compiled native Elixir runtime on its code path. `compare.py` compares
 public responses, normalizing optional diagnostics, exact numeric representations,
 opaque graph series ids and unspecified rollup order (paired row/metadata stays
-aligned). See the workspace report for the exact run commands and proof scope.
+aligned). Run the documented synthetic fixture checks to verify your selected host.
 `perl-workflows.spec.ts` is copied into a private Vue clone's `e2e/` directory
 for the browser lane. Use Playwright's bundled Chromium.
 

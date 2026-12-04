@@ -120,7 +120,7 @@ t/route_bridge.t
 t/row_actions.t
 t/security_boundaries.t
 t/security_budgets.t
-t/security_round2.t
+t/cache_and_lookup_authority.t
 t/spa_review.t
 t/state.t
 t/state_retain_measures.t

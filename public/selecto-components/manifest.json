@@ -2,7 +2,7 @@
   "package": "@selecto/perl-components-browser",
   "version": "0.1.1",
   "revision": "0.1.1-9c5009f49365",
-  "api_console_revision": "0.5.0-a9bdeb64d318",
+  "api_console_revision": "0.5.0-d363fd0b93fb",
   "assets": {
     "selecto-components.css": "8246d170ae2d59551d2122edd3db3d347b0e1d301c69b4bd9c22b9dfb0f59893",
     "selecto-components.js": "c5827c8b6647b5b3a659690dbd134ef8e8ee7be33630b962d7c550d2da485ba0",

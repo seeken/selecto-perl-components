@@ -1,7 +1,7 @@
-# Beep CI
+# CI verification
 
-This library verifies pull requests and its default branch on disposable Beep
-runners. `ci/beep.json` declares complete immutable sibling commits and source
+This library verifies pull requests and its default branch on disposable CI
+runners. the CI dependency manifest declares complete immutable sibling commits and source
 paths. Public references clone without authentication; private references use
 only the job-scoped, read-only credential file through Git's credential pipe.
 

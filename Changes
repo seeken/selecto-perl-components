@@ -1,504 +1,105 @@
 Revision history for Selecto-Components
 
-0.5.0  Unreleased
-    - BREAKING: record-editor hosts must supply record_editor_context returning
-      trusted nonempty actor, policy and source identities (up to 512 characters
-      each), and configure their own application secret. Existing hosts without
-      context get an explicit 500 and an error log naming the missing setting.
-      Signed forms bind actor, policy, source, Explorer ID/path, session, tenant,
-      domain and issue time; earlier signatures must be replaced by fresh forms.
-    - BREAKING: Actions->find requires a target {ids => [...]}. Action lookups
-      without selected_id return 404. Eligibility resolvers now receive preview
-      and lookup phases as well as display/execute, and may run several times
-      per request; callbacks must be read-only and safe to repeat.
-    - BREAKING: component POSTs accept only application/x-www-form-urlencoded,
-      multipart/form-data (no files or nested multipart), or application/json.
-      Missing/other content types and compressed bodies return 415. Raw query
-      plus body bytes are limited by min(max_state_bytes, 131072); form field
-      occurrences/multipart parts by min(max_generated_parameters, 1000), plus
-      max_action_rows on action POSTs (default 1000 + 1000). Excess returns 413.
-      Host routes merely nested under an Explorer path are excluded.
-    - Chunk governed action admission by the core membership limit (100 by
-      default); the default 1000 selected rows work for both form encodings.
-      Missing/ineligible targets remain refusals; database and other admission
-      exceptions return 500 and are logged at error, including execution checks.
-    - History entries retain URLs and an Explorer ownership marker only. Reload
-      only owned query transitions, preserve DOM on non-persisted pagehide and leave normal
-      Back form restoration to the browser. Explorer/canned result responses
-      use private, no-store and Vary: Cookie, Authorization. Persisted pageshow
-      re-queries because the authorization context may have changed; persisted
-      pagehide clears retained surfaces and canned dialogs before freezing. Explicit
-      selecto:context-changed still clears and reloads retained results.
-    - Keep record editors available when one action has an operational error:
-      log at error level and omit that action without exposing SQL in the form.
-    - Bring CPAN lock tooling to selecto-perl CI parity: seed/lock agreement,
-      exact SDK-core version constraints, isolated environment, unprivileged
-      Linux guest builder, archive suffix handling, dynamic_config review flags,
-      and lock_deps.py --check. The authenticated closure has 42 distributions.
-    - Update synthetic fixture adapters to implement bounded result execution
-      with the selecto-perl daybreak-ci read boundary.
-    - Validate submitted and callback return_to against the exact Explorer
-      path, retaining valid query/fragment state and falling back to its bare
-      path. Check browser editor refresh, ordered navigation and failure
-      navigation against the surface's Explorer path too.
-    - Guard browser request/navigation sinks before fetch, iframe/script
-      loads, links, windows and history updates. Reject controls, spaces,
-      backslashes, protocol-relative URLs, foreign origins and non-HTTP(S)
-      schemes for local navigation. Explorer and canonical_api_path settings
-      also reject a leading //.
-    - Preserve absolute HTTP/HTTPS and relative host-declared external_link
-      and iframe_modal templates with a separate scheme allowlist; reject
-      malformed URLs, userinfo and other schemes. Resolve relative targets
-      against the document URL, ignoring <base>. New-window links use
-      noopener noreferrer. Native editor/request endpoints stay local.
-    - Drop missing, undef or invalid result-card/detail URL links instead of
-      pointing them at the Explorer. Accept Mojo::URL objects for local
-      result links and return_to by stringifying before validation.
-    - Allow trusted Dashboard data-sc-chart-src configuration to use
-      same-origin HTTP(S) or an absolute HTTPS CDN URL; reject other schemes,
-      protocol-relative URLs, userinfo and malformed values.
-    - Admit current governed target visibility and SQL/host eligibility before
-      action form, choice, lookup and execution callbacks, and recheck before
-      execution. Reload editor visibility before custom/default saves. Bind
-      editor tokens to trusted actor, policy, source and Explorer context.
-    - Check private saved-query availability before storage/delete callbacks.
-      Keep only URLs in Explorer history; reauthorize through fresh server
-      requests on owned query traversal, persisted restoration and context
-      changes. Preserve browser-restorable forms on ordinary document Back.
-    - Bound incoming component POST bytes and occurrences before parsing;
-      refuse compressed bodies and unsupported content types. Guard export cell widths
-      and transfer batches before driver transfer for CSV/TSV/JSON/XLSX,
-      preserving required database-context and tenant admission. Unsupported
-      adapters refuse guarded exports.
-    - Lock the complete 42-distribution CPAN closure with exact archive URLs
-      and SHA256 checks. Install from a verified offline mirror into a fresh
-      prefix before loading sibling sources; refuse unlisted dependencies.
-    - Use the related collections Selecto 0.5.0 returns decoded (array
-      references of hash references) in the explorer and canned pages
-      instead of decoding JSON text; requires the matching selecto-perl.
-    - Add the full SPA workflow bridge and synthetic loopback host, reusing
-      governed saved stores, action authorization, native pages and editors;
-      bind expiring preview/editor tokens and support CORS and wire revisions.
-    - Read domain contract metadata through the core's read-only
-      contract_view instead of a whole-domain copy per field or label.
-      i18n lookups, field catalogs, Explorer state and API handoff checks
-      take no contract copies; one Explorer request on a few-hundred-field
-      domain had been copying the whole domain thousands of times.
-    - Support exponential moving averages with validated per-measure alpha,
-      defaulting to 0.5. Retain smoothing through URLs, saved views and view
-      changes, and show its Configure control only for that transform.
-    - Sync the bundled API Console from f16c4b0: the chooser loads payloads
-      again when hosts build it headlessly from the bare prototype.
-    - Sync the bundled API Console from fcc2a15: requests carry no domain pins
-      by default on hosts that advertise optional_domain_pin; a "Pin to this
-      domain version" checkbox restores them. Pin selecto-perl f93c9b7.
-    - Sync the bundled API Console from 39cf80e: Query profile now comes
-      before Request method.
-    - Sync the bundled API Console from 08e7288: Aggregates lists fields in one
-      section per relationship, as Detail does, and the retarget selector reads
-      "Rows of" with the domain's own record names.
-    - Sync the bundled API Console from 0483e62: Request method and Query
-      profile now share a first Request section before Choose data.
-    - Add a GET-only DomainCatalog mount with source and status filters,
-      static checks, served contracts, authorization surfaces and structural
-      comparisons. Support escaped host links, columns and baseline choices,
-      Explorer themes, localization and canonical JSON copying.
-    - Hand off As of/timezone, root-relative retargets, summary pivot options
-      and partial subtotal pages with native measure ordering when advertised
-      by the canonical Explorer host. Explain missing capabilities and pivot
-      budgets; exclude display-only continued-parent headers. Keep Detail
-      handoffs unchanged. Sync the bundled API Console from fb6bfed so its
-      chooser restores these members and renders pivot response metadata.
-    - Publish the Explorer OpenAPI routes through the canonical bridge while
-      preserving Detail schemas, so aggregate As of imports reach the chooser.
-    - Fix retargeted summary pivot cells and global top-N ranking to use
-      target grain, including CASE field references and target-row page keys.
-      Verify native/API rows, columns, cells and totals on SQLite/PostgreSQL.
-    - Prefill the API Console Aggregates profile from native Explorer aggregate
-      results using the canonical Explorer host's feature bindings, groups,
-      measures, aliases, filters and actual subtotal mode. Preserve query
-      options and WebSocket link updates. Explain disabled handoffs for states
-      the canonical route cannot reproduce. Detail handoffs remain unchanged.
-      Update the bundled API Console so the Aggregates chooser matches Detail.
-    - Update the bundled API console: the chooser keeps segment picker
-      choices, including an explicit Off, and hosts that publish the Explorer
-      aggregate routes without the remote-query profile can pick the
-      Aggregates builder from the Query profile selector.
-    - Add fresh per-source saved-view destinations with trusted engine-factory
-      ownership context and governed assignments. Support list_url rewriting
-      without checking shared selections or changing stored revisions. Derive
-      folder labels from scoped parents and omit children with hidden parents.
-    - Add public SavedView check/explain calls and a domain-backed saved-query
-      store with independent source engines, governed writes, native row
-      revisions, source scopes, folders and conflict/stale/forbidden mapping.
-      Preserve legacy host stores. Accept MCP array parameter spellings in
-      page state and validate numeric filter values before query compilation.
-      Preserve opaque revisions and source labels in HTTP saved-view forms.
-    - Host theme colours and menu integration use only library CSS prefixes.
-    - Examples and fixtures use an invented domain.
-    - Grouped actions use neutral group labels. Action results now take a
-      `records` list (id, label, url, summary, details) rendered as result
-      cards; hosts that returned the earlier result shape must switch to it.
-    - Serve remote_query.explorer.v1 on every canonical base by default, so
-      the API Console's Aggregates profile (group by, rollup, cube, grouping
-      sets) works without host configuration. canonical_explorer still takes
-      host options; set it to 0 to leave the explorer routes out.
-    - Add host-declared query_options across Explorer state, links, saved
-      queries, exports and WebSocket patches. Validate and stash choices
-      before every engine factory call, retain the one-argument API for
-      explorers without declarations, and partition result/session caches
-      by effective choices. Keep the
-      host page title and recovery controls when a factory refuses a query.
-      Add results_note_resolver, optional label_domain for page title
-      localization, and per-request max_export_rows callbacks. JSON includes
-      note metadata; XLSX uses an A1 comment; CSV/TSV retain machine-readable
-      headers. Carry choices to lookup, action, editor and canned-page reads.
-    - The bundled API Console (selecto-api-console 61d523e) offers the
-      server's "on (period)" filter on temporal fields when the API publishes
-      it: Year, Month, Day, Hour or Minute pickers that send YYYY through
-      YYYY-MM-DDTHH:MM. New filters on epoch_datetime fields start as a day.
-    - The bundled API Console (selecto-api-console 5110655) gives As of a date
-      picker, an optional time with browser, UTC or explicit offset, quick
-      picks (Yesterday, end of last week, month, quarter, year) and a
-      readable summary. Imported values the pickers cannot show exactly keep
-      their text.
-    - The bundled API Console (selecto-api-console a2a7799) adds an optional
-      As of date or timestamp to plain, aggregate and nested query builders
-      whose OpenAPI request schema publishes as_of. It round-trips through
-      imports, console URLs, drafts and the curl preview, is refused before
-      Run when invalid, and the response's meta.as_of echo shows beside the
-      result.
-    - The bundled API Console builds relationship-only updates: a root update
-      with an enabled related record no longer needs a root assignment and
-      sends assignments: {}. A to-one relationship whose allowed_ops and
-      nested write contract enable delete offers a related Delete, sent as
-      {operation: "delete"}.
-    - Add an optional As of date in Explorer's Filters panel, with a Today
-      reset and localized applied-filter label. Carry the validated bound
-      clock through every read, counts, drilldowns, exports, saved/library
-      queries and API handoff; month-bucket labels follow the same day.
-      Hosts may seed default_as_of or hide the control with as_of_control.
-    - The canonical stack PostgreSQL check moves to xt/: it needs an owned
-      stack database, a seed and sibling SPA builds, so it runs only through
-      mise run test:canonical-stack and no longer counts as a required skip.
-    - Part 3: host-declared ratio_measures join the measure picker without a
-      function selector. Summary, rollup, pivot totals, grid, graph, sorting,
-      Top N and exports evaluate ratios of sums, preserving raw export values
-      and declared or derived units.
-    - Segment picker groups apply declared defaults by view, retain explicit
-      Off in saved state, omit defaults from permalinks, and freeze effective
-      segment choices when drilling into Detail (Part 1).
-    - A live submit (a drilldown, page or run) made before HTMX has opened
-      the WebSocket is held and sent once it connects, instead of being
-      cancelled and lost; if it does not connect within five seconds the
-      submit finishes over HTTP.
-    - All-rows graph exports are no longer capped at the graph's cell limit.
-    - Display boolean group values as localized Yes/No labels in summary
-      rows, pivot headings, grids, graphs and CSV/XLSX exports. A field may
-      override display.true and display.false. No sorts before Yes unless
-      value_order is declared; drilldowns, selected keys and JSON stay raw.
-    - Group a plain field with distinct formats or options, including month
-      of year by year seasonality pivots. Qualified group references retain
-      independent settings, result keys, labels and ANDed Detail predicates
-      across summaries, rollups, pivots, grids, graphs, saved URLs and exports.
-      Single groups keep their existing names; star dimensions stay unique.
-    - Horizontal bars retain dimension labels, measure units, dual axes and
-      stack groups; long labels use ellipses with full tooltip titles. Size
-      charts for every category and scroll above 900px. Graph limit selects
-      categories after ordering, retains complete breakout series and own-key
-      drilldowns, and reports shown/total categories. Graphs read no more
-      cells than a grid; past that the total reads "more than N". Vertical
-      labels rotate.
-    - Freeze summary pivot row labels while the table scrolls sideways: with
-      one row group each row is named by a th, which stayed behind its
-      frozen heading. Shared CSS from selecto-api-console d15d366.
-    - Separate Top N column selection from display order. Largest first is
-      the unchanged default, now numbered in summary/grid headings and
-      CSV/XLSX exports; Natural order follows the group's value_order,
-      dates and bucket ranges, placing missing values before Other. Graph
-      series share the order, saved queries and permalinks retain it, and
-      Detail keeps the resolved selection without reranking. Configure
-      shows Column order while Top N is set.
-    - Exercise computed Inventory Location star keys through live Explorer grouping,
-      filtering, missing-key and pivot cell drilldowns on SQLite and PostgreSQL.
-    - Honor field value_order metadata for summary rows, pivot columns and
-      grid axes. Graph series share chosen/top column values and order,
-      retain empty selections and Other, and use dimension keys as identity.
-      Bounded dimension lookups preserve pinned tenant and target predicates;
-      chooser searches use CSRF-protected POST bodies in private URL mode too.
-    - Limit pivot columns to the top N by a selected measure, resolving the
-      global ordered list before paging and totals; optionally combine the
-      remaining values and missing rows in Other.
-    - Choose ordered pivot column values by stored key, including empty
-      dimensions and an optional Other column; keep totals, drilldowns,
-      grids, exports, saved queries and permalinks on the same selection.
-    - Duration measures use one decimal by default for hours and fractional
-      days, integer presentation for whole days, and host display.decimals
-      when declared, including chart tooltips and axes. Numeric duration Age buckets compare values directly
-      for both group bands and bucket-count measures.
-    - Bucket ranges: "-N" right after a range that ends at a number continues
-      from it, so "1, -4, -10, -20, 21+" means "1, 2-4, 5-10, 11-20, 21+".
-      A leading "-N", or one after an open range, still means N or less.
-    - Summary and graph bucket rows follow the ranges as given; stepped
-      buckets sort numerically. SQL sort keys preserve rollup and page order,
-      and explicit measure ordering takes precedence over bucket order.
-    - Format numeric measures consistently in summary, pivot, grid and graph
-      tables, retaining exact values on hover and in exports. XLSX numeric
-      cells have number formats. Column display.decimals overrides defaults.
-    - Drilldowns open elsewhere with the platform's link modifiers: Shift+click
-      in a new window, Cmd+click (Mac) or Ctrl+click in a new tab, and
-      Cmd+Shift+click or Ctrl+Shift+click in a dialog over the page. Holding a
-      modifier shows an icon on the drilldown under the pointer. A drilldown
-      leaves the page size to Detail, so one from a 250-row summary still runs.
-    - Summary pages have their own page sizes: 250 rows by default, up to
-      1000 (aggregate_default_limit, aggregate_max_limit). Detail keeps 25,
-      up to 100. The Rows menu offers each view's sizes and, left at one
-      view's default, moves to the next view's.
-    - Age buckets say how far back they reach: a pivot or grid heading, a
-      group cell and its accessible label read "366-730 days ago", "1 day
-      ago" or "today". Drilldowns, grid selections and exports keep the bare
-      range, so saved links still match.
-    - Pivot column headings each get an underline over the columns they span,
-      broken at the group edges, and a heavier rule closes the header, so
-      each heading visibly owns the measures below it. Header rows have no
-      borders between them, so the group dividers run unbroken. The first heading in the second
-      and third header rows no longer loses its divider or sticks to the left
-      edge when the table scrolls sideways.
-    - In the summary pivot, a subtotal or Total row's label spans the row-group
-      columns it leaves empty, so those rows have no blank group cells.
-    - Month buckets: a date group format whose ranges are calendar months
-      ago, such as 12-6, 5-3, 2, 1, 0 (either order within a range). Each
-      bucket is labelled by its months, "Nov 2025 - May 2026" or "Sep 2026",
-      and rows, pivot columns and grid columns follow the ranges' order.
-      Needs selecto-perl with month_ranges (pinned in ci/beep.json).
-    - Pivot tables mark where each column group starts, so the groups are
-      set apart by a divider, with a stronger one before Total.
+0.6.0  2026-12-14
+    - Beta release. Install with the Selecto 0.6 family.
+    [Breaking]
+    - Requires Selecto 0.6.0. The Explorer and canned pages use the related
+      collections Selecto now returns decoded (array references of hash
+      references) instead of decoding JSON text.
+    - Action results take a records list (id, label, url, summary, details),
+      rendered as result cards. Hosts that returned the earlier result shape
+      must switch to it.
+    - Canned pages: a column_layout entry no longer takes a kind. The kind
+      follows from the entry's keys (field, fields, collection, url_prefix,
+      row_number), and the former join is a fields entry.
     - A group bucketed by ranges keeps to its ranges: values outside every
-      range, and missing values, no longer appear as an Other bucket in rows,
-      columns, graphs or totals. Add a range such as 21+ to include more.
-      This changes existing reports whose ranges do not cover every value.
-      Stepped buckets (*/10) are unchanged.
-    - A pivot shows every range of a bucketed column group as a column, in the
-      order given, even when nothing falls in it.
-    - The summary pivot and the grid pivot name the group shown as columns
-      in a header row above its values.
-    - Show Total columns: a checkbox beside Show as columns, on by default.
-      pivot_totals=0 leaves the Total column group out of the summary pivot
-      and the grid pivot, their exports and their queries; the Total row and
-      the subtotal rows stay. The parameter is left out when on, so existing
-      links render as before. max_grid_result_cells counts only the cells
-      rendered. A grid with no group shown as columns keeps its Total column.
-    - Show as columns in the summary table. A Group By marked Show as columns
-      now pivots the paged aggregate table as well as the grid: the other
-      groups stay rows with their rollup subtotals, order, pages and
-      drilldowns, each column value heads one sub-column per measure, and a
-      Total group holds each row's totals. Every page has the same columns
-      and whole-result totals: a page's rows come from the ordinary summary
-      query, and its cells from one grouped query per rollup level shown,
-      plus one for the column values. Values and column headers drill to
-      Detail on the row values and the column value. Explorer->export
-      flattens the header and keeps subtotal and total rows. The parameter is
-      now pivot_column; grid_column is still read. max_grid_columns and
-      max_grid_result_cells bound it. A summary without the parameter, the
-      grid and the graph render as before.
-    - Leave out rows with no value: a checkbox on each Group By
-      (group_exclude_missing=<group field>) that filters out rows where the
-      group's field is null, in every aggregate layout. Totals leave them
-      out too. It is listed with the filters as coming from the group.
-    - Aggregate grid: one Group By can be marked "Show as columns"
-      (grid_column=<group field>), and the grid then takes any number of row
-      groups and measures. Each column value heads one sub-column per
-      measure; a Total column group and a Total row hold the row, column and
-      grand totals, fetched with grouping sets (cube for two groups). Columns
-      of bucketed groups keep the order their ranges were given in. Colour
-      is scaled per measure. Cell, row and column selection filter on the row
-      values and the column value; grid_cell carries one value per group and
-      grid_axis may name several row groups ({axes, values}). Explorer->export
-      of a pivot model flattens the header to "<column value> · <measure>".
-      New limit max_grid_columns (default 50), and max_grid_result_cells
-      counts a pivot's rendered cells (rows x columns x measures, with
-      totals). A grid of two groups and one measure without grid_column
-      renders and is limited exactly as before. Not included: subtotals per
-      row-group prefix, a pivot in Selecto::API::Explorer's complete grid,
-      and web export of grids, which is refused as before.
-    - A measure's graph series settings (style, Y axis, stack group, colour,
-      fill opacity) show only in the Graph view. They stay in the form in the
-      other views, so the settings survive a change of view.
-    - API Console: an Aggregates query profile on hosts that enable
-      canonical_explorer. It builds grouped aggregate queries from the
-      explorer features document, with rollup, cube and grouping-set
-      subtotals, and marks subtotal and total rows in the result table.
-    - The aggregate grid shows a Total column, a Total row and a grand total
-      on adapters with the cube capability. The grid query then groups with
-      CUBE instead of ROLLUP; the totals are the database's aggregates, not
-      sums of the visible cells. Needs a selecto-perl with group_by_cube.
-    - canonical_explorer (explorer host options) adds remote_query.explorer.v1
-      to the canonical base: GET explorer-features and POST explorer-query over
-      Selecto::API::Explorer, advertised in the manifest, with the query
-      route's X-CSRF-Token and same-origin rules on the POST.
-    - WebSocket runs keep their field catalogs. A message's request copy of the
-      configuration started with an empty catalog cache, so every run rebuilt
-      and relocalized the catalogs (80 ms a run on a large detail domain). The
-      socket's ExplorerSession now keeps them for later messages: keyed by the
-      domain's fingerprint, dropped when the scope changes or the socket
-      closes, and for at most websocket_session_options catalog_ttl seconds
-      (default 300). A run on a large detail domain: 231 ms to 173 ms.
-    - Action choices load with their dialog. An action shown in a dialog whose
-      inputs take choices from a choice_source no longer resolves them for
-      every page: Actions->available(..., defer_choices => 1), as the Explorer
-      asks, marks it form_on_open, and its dialog loads the form from
-      PATH/actions/ID/form when it opens (for the rows it was opened on,
-      checked as the action itself is). On a large detail domain the action
-      choices cost every page 120 ms.
-    - Detail pages count after they show. A page with more rows after it no
-      longer waits for its count: it returns with "N rows on this page ·
-      counting all matches…" and the browser asks the new count route
-      (PATH/count, with the page's query; Selecto::Components::Explorer->count)
-      for the total and pagination, which replace the placeholders (a page
-      replaced meanwhile keeps what it has). Config defer_count, default true;
-      with query_params off the page counts first.
-    - A count query runs directly, without a cursor: it returns one row, so
-      Selecto::BoundedQuery takes its direct path (savepoint with timeout,
-      query, rollback). Five round trips instead of thirteen, and PostgreSQL no
-      longer plans it for a cursor's first rows (a large detail domain: 1160 ms to
-      334 ms).
-    - Detail pages count only when they must. A Detail page fetches one row
-      beyond its size, as aggregate pages do: without that row it ends the
-      results and its rows give the total, so no count query runs (Query Debug
-      shows "not needed"). A page with more after it, or an empty page past the
-      first, is counted as before.
-    - Query Debug counts database round trips. With a DBD::Pg handle the panel
-      shows how many round trips the Explorer made (data, count and other), the
-      time spent waiting on them, the bytes sent and received, and each one with
-      what it sent. They are counted from libpq's protocol trace
-      (Selecto::Components::RoundTrips), so the BEGIN the driver sends with
-      AutoCommit off and the Parse before a second execute are included. Only
-      with show_sql; other adapters show a dash.
-    - Host header links. Selecto::Components::Config takes header_links_resolver,
-      called like api_console_resolver, returning [{label, href}] links shown in the
-      Explorer's header actions beside Permalink and API (in private URL mode too).
-      Selecto::Components::APIConsole->page takes links, shown in the console
-      header (Selecto API Console with data-links). Each href must be an absolute
-      same-origin path.
-    - The API button works when a detail column is repeated. The canonical API
-      refuses two result columns with one name, and the console request copied
-      every column. Each repeat, with the same format or another, now gets its own
-      alias (created_on_2). Columns given the same configured alias still disable
-      the button.
-    - A filter added in the browser takes edits made on its promoted card. A
-      results-only run re-renders the promoted cards with the server's filter
-      instance but keeps the builder, whose new items had none, so the edits were
-      dropped. Submitting now numbers builder items as the server does.
-    - Field and filter-choice descriptions (Selecto::Domain field_description,
-      components.filter_choices description) reach the field catalog, translated as
-      fields.<path>.description and components.filter_choices.<path>.description,
-      and Explorer shows them: a tooltip on picker choices and column headings, and
-      text under the label of chosen fields and filters. Needs selecto-perl with
-      field_description.
-    - Remove the unused WebMCP query form editor. Graph palettes are
-      configured with the explorer option graph_palettes.
-    - Resource::Composer and Resource::Registry are removed; nothing used them.
-    - Set up the shared API Console in the authenticated PostgreSQL stack
-      example, with Explorer query handoff, session CSRF and logout checks.
-      Advertise the existing catalog and Explorer metadata routes for current
-      Console discovery. Generate Console and Importer cache revisions from
-      the packaged asset manifest instead of fixed version strings.
-    - A canned page shows a multiple text control as a textarea, so a list
-      of values can be pasted one per line.
-    - Canned pages: a column_layout entry no longer takes a kind; it follows
-      from the entry's keys (field, fields, collection, url_prefix,
-      row_number), and kind is refused. The former join is a fields entry.
-      A collection entry names the association, and the new
-      layout_selections builds a detail query's selections from the layout.
-    - Canned layout fields and nested fields take a format (a
-      Selecto::DateFormat name, such as the new us_date and us_datetime),
-      applied in SQL; layout_selections takes the timezone to show them in.
-      The display formats are not offered for Explorer grouping.
-    - A canned page with one view and no controls shows no filter panel or
-      Apply filters button; the results take the full width.
-    - Action prerequisite columns (can_<action>, from Selecto's action
-      preconditions and transitions) appear in the Explorer as columns and
-      Yes/No filters only while the action authorizer shows their action;
-      for a hidden action, both are removed from the request's domain.
-    - API console 0.5.11: discovers the canonical getResource route and compatible
-      host resource routes, and chooses between POST
-      query and GET resource with radio buttons, shown only when the API
-      offers resource GET.
-    - An authored query-library segment without parameters may filter on
-      internal fields, directly or through a view. Segments that take
-      parameters remain refused on internal fields.
-    - The Explorer grid, its counts and its CSV/TSV/JSON and XLSX exports ask
-      Selecto::PostgreSQL for canonical values, which it no longer returns
-      by default, so they are unchanged (2.5, not 2.50; ISO timestamps)
-      whatever the host's adapter options. Other adapters ignore the option.
-    - Exports check their database deadline with defer_rearm, so the server
-      timeout is refreshed before each FETCH rather than once per exported
-      row (removes a database round trip per row).
-    - Faster exports: CSV/TSV/JSON and XLSX exports fetch 100 rows per
-      database round trip instead of one (about 7x faster on a 5,000-row,
-      20-column PostgreSQL export, more against a remote database). The
-      driver buffers at most 100 rows; per-row cell, row and byte checks are
-      unchanged. Needs selecto-perl with fetch_size-aware bounded streams;
-      older versions keep fetching one row.
-    - 0.1.2 security remediation: bound ordinary Explorer/canned rows, nested
-      materialization, response bytes and database work; expire stalled export
-      delivery leases and require explicit shared-cache namespaces.
-    - Admit action input before callbacks, authorize both choice-range bounds,
-      distinguish co-domain lookup authorization, and remove executable SQL
-      interpolation. SQL diagnostics require deliberate host debug mode.
-    - Require Selecto 0.2.2 for the common bounded result execution boundary.
-    - Security: protected WebSockets require live authorization; public and
-      disabled modes are explicit. Assistant request bodies, shared draft
-      storage, query-state expansion and exports have finite enforced budgets.
-    - Security: canonical action targets precede host callbacks; empty choice
-      membership is validated; private history and saved URL expansion are
-      disabled. See README migration and adapter capability requirements.
-    - Graph axes that measure counts tick on whole numbers, so small counts
-      no longer repeat rounded labels (3, 3, 2, 2, ...).
-    - The canned page record dialog uses the theme's panel colour. It fell
-      back to white because the shared theme defines no --sc-surface, which
-      left the dark palette's light text unreadable.
-    - Non-ASCII values in JSON the explorer and canned pages embed in HTML
-      (drilldown buttons, carried drilldown and membership filters, data-*
-      attributes, permalinks) and in CSV, TSV and JSON exports are UTF-8
-      encoded once instead of twice. Submitted JSON and WebSocket messages
-      are parsed as the characters Mojolicious already decoded, so a
-      membership filter or drilldown with accented text or emoji selects
-      exactly that value instead of failing.
-    - Nested to-many columns show non-ASCII values. JSON text from drivers
-      that return characters (DBD::Pg on a UTF-8 database, DBD::SQLite with
-      sqlite_unicode) failed to parse, and the nested table rendered empty.
-    - Optional WebMCP tools edit validated query-form drafts without running
-      queries. Drafts support revision checks, idempotent apply, manual-edit
-      synchronization, one-step undo, and an optional SQLite store.
-    - Development tasks resolve the pinned relocatable Perl directly, including
-      commands launched through a shell.
-    - WebSocket query runs refresh the permalink and export links to match
-      the completed query, including assistant-prepared graph drafts.
-    - The explorer retargets its row grain: a detail view whose columns all
-      come from one to-many association shows that association's rows, a
-      summary that reads one to-many association drills down into the rows
-      it counted, and a "Rows of" picker lists the domain's declared
-      retarget targets and swaps the pickers to the target's fields. The
-      rows_of URL parameter carries the grain. Requires Selecto with
-      Query->retarget.
-    - Security: the record editor no longer signs or verifies snapshots
-      with a guessable key. Without a host-set $app->secrets (Mojolicious
-      defaults to the app moniker; the editor fell back to
-      'selecto-components') the editor answers 500 and refuses saves.
-    - Security: the record-editor signature also binds the session's CSRF
-      token, the engine tenant, the domain fingerprint and the time the form
-      was opened (record_signed_at). A form replayed in another session or
-      tenant is refused, and so is one older than the new
-      record_editor_max_age option (default 3600 seconds, at most 86400).
-    - Security: the explorer refuses (state error) a query-library segment,
-      requested or from a view, that reads an internal or redacted field. A
-      components.filter_choices filter over an internal field the host did
-      not list in filter_fields, and a conditional choice filter over any
-      non-public field, accept only their declared choice values with eq,
-      ne, in or not_in; the picker no longer offers them a null test.
-      Previously a parameterized segment or a range filter probed the hidden
-      values row by row.
+      range, and missing values, no longer appear as an Other bucket. Add an
+      open range such as 21+ to include them.
+    - The record editor refuses saves unless the host sets $app->secrets.
+      Its signature binds the session CSRF token, the engine tenant, the
+      domain fingerprint and the time the form was opened
+      (record_editor_max_age, default 3600 seconds).
+    - Removed Resource::Composer and Resource::Registry; use native pages
+      and host-owned resource stores.
+    - Hosts must supply record_editor_context for signed editor state; there
+      is no secret fallback. Continue to configure $app->secrets as well.
+    - Component POSTs accept form, multipart or JSON only. Send a supported
+      Content-Type and stay within receive budgets (415/413 on refusal).
+    - Actions->find takes {ids => [...]}; lookup requests need selected_id
+      or return 404. Eligibility resolvers must handle preview and lookup
+      phases as well as execution.
+
+    [Added]
+    - SPA workflow bridge (Selecto::Components::Spa) and a synthetic loopback
+      example host. It reuses governed saved stores, action authorization,
+      native pages and editors, with expiring preview/editor tokens, CORS and
+      wire revisions.
+    - Governed saved views: Selecto::Components::SavedView check and explain
+      calls, and a domain-backed saved-query store with governed writes, row
+      revisions, source scopes, folders, several destinations and
+      conflict/stale/forbidden mapping. Legacy host stores keep working.
+    - Host-declared query_options, carried across Explorer state, links,
+      saved queries, exports and WebSocket updates.
+    - A read-only DomainCatalog mount with source and status filters, static
+      checks, served contracts, authorization surfaces and comparisons.
+    - Pivots: "Show as columns" in the summary table and the aggregate grid,
+      Total columns and rows (CUBE totals where the adapter supports it),
+      chosen or top-N pivot column values with an optional Other column, and
+      separate selection and display order.
+    - As of: an optional bound read date in the Filters panel, carried
+      through every read, count, drilldown, export, saved query and API
+      handoff.
+    - Host-declared ratio measures, segment picker defaults, and exponential
+      moving averages with a per-measure alpha.
+    - Month buckets, "days ago" labels on age buckets, independent formatted
+      groups on the same field (for example month of year by year), Yes/No
+      labels for boolean groups, and field value_order.
+    - The Explorer retargets its row grain: a "Rows of" picker lists the
+      domain's declared retarget targets.
+    - remote_query.explorer.v1 is served on every canonical base by default
+      (set canonical_explorer to 0 to leave it out), so the bundled API
+      Console's Aggregates profile works without host configuration.
+      Aggregate results hand off to the Console prefilled.
+    - Bundled API Console updates: As of date and time pickers, "on
+      (period)" filters, optional domain pins, relationship-only writes and
+      the getResource route.
+    - Field and filter-choice descriptions show as tooltips and help text.
+    - Query Debug counts database round trips on DBD::Pg handles.
+    - Hosts can add header links (header_links_resolver).
+
+    [Changed]
+    - Contract metadata is read through Selecto's read-only contract_view
+      instead of copying the domain per field or label, which speeds up
+      Explorer requests on large domains.
+    - Detail pages count only when needed and show rows before the count;
+      exports fetch rows in batches.
+    - Summary pages have their own page sizes (250 by default, up to 1000).
+      Drilldowns follow the platform's link modifiers (new tab, new window,
+      dialog).
+    - Numeric measures and durations format consistently in tables, graphs
+      and XLSX, while exports keep exact values.
+    - Security: protected WebSockets need live authorization; Explorer,
+      canned and export work has enforced budgets; action input is admitted
+      before host callbacks; segments and choice filters cannot reveal
+      internal or redacted fields.
+    - Examples and fixtures use an invented domain.
+
+    [Fixed]
+    - Non-ASCII values embedded in HTML and in CSV/TSV/JSON exports are
+      encoded once, and nested to-many columns show non-ASCII values.
+    - Retargeted summary pivot cells and global top-N ranking use the target
+      grain.
+    - A live submit made before the WebSocket opens is held and sent, not
+      lost.
+    - Graph count axes tick on whole numbers; all-rows graph exports are no
+      longer capped.
+
+    - History traversal reauthorizes current access and clears retained private
+      pages; persisted history cleanup and restoration preserve current scope.
+    - Forms, record editors and action inputs are admitted before host callbacks,
+      with isolated editor actions and bounded multipart file transfers.
+    - Host URL policies apply to action return URLs and refresh navigation.
+    - Guarded export streams retain database-context admission.
 
 0.1.0  2026-09-30
     - First CPAN release: Mojolicious plugin providing the Selecto explorer,

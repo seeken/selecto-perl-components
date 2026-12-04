@@ -33,7 +33,7 @@ WriteMakefile(
         'JSON::PP'    => '4.06',
         'Cpanel::JSON::XS' => '4.38',
         'Mojolicious' => '9.49',
-        'Selecto'     => '0.5.0',
+        'Selecto'     => '0.6.0',
         'Time::HiRes' => 0,
     },
     CONFIGURE_REQUIRES => {
@@ -48,7 +48,7 @@ WriteMakefile(
         'meta-spec' => { version => 2 },
         prereqs => {
             runtime => {
-                # 4.80 reorders canonical keys outside the BMP (breaks ER005 and fingerprints).
+                # 4.80 reorders canonical keys outside the BMP (breaks canonical encoding and fingerprints).
                 requires => { 'Cpanel::JSON::XS' => '>= 4.38, < 4.80' },
                 recommends => {
                     DBI => 0,
