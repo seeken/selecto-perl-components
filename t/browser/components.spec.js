@@ -987,6 +987,29 @@ test("server-rendered set items highlight their available choices on initializat
   await expect(page.locator("[data-sc-filter-set-item]")).toHaveClass(/sc-is-picked/);
 });
 
+test("picked fields take tones in pick order so neighbours never share a colour", async ({page}) => {
+  const fields = ["title", "release_year", "title", "length", "rating", "rental_rate",
+    "replacement_cost", "special_features", "language.name", "description"];
+  await load(page, `<form data-sc-builder>
+    <div data-sc-picker-root data-sc-picker-kind="field" data-sc-picker-max="20">
+      <div data-sc-picker-available>${["title", "release_year", "film_id"].map((field) =>
+        `<button class="sc-picker-choice" data-sc-picker-available-item data-field="${field}">${field}</button>`).join("")}</div>
+      <div data-sc-picker-set>${fields.map((field) =>
+        `<article class="sc-picker-set-item" data-sc-picker-set-item data-field="${field}"></article>`).join("")}</div>
+    </div>
+  </form>`);
+  await page.addStyleTag({path: stylesheet});
+  await page.evaluate(() => document.dispatchEvent(new Event("DOMContentLoaded")));
+  const tones = await page.locator("[data-sc-picker-set-item]").evaluateAll((items) =>
+    items.map((item) => Number(item.className.match(/sc-pick-tone-(\d)/)[1])));
+  expect(tones).toEqual([0, 1, 0, 2, 3, 4, 5, 6, 7, 0]);
+  await expect(page.locator('[data-sc-picker-available-item][data-field="release_year"]')).toHaveClass(/sc-pick-tone-1/);
+  await expect(page.locator('[data-sc-picker-available-item][data-field="film_id"]')).not.toHaveClass(/sc-pick-tone/);
+  const accents = await page.locator("[data-sc-picker-set-item]").evaluateAll((items) =>
+    items.slice(0, 2).map((item) => getComputedStyle(item).getPropertyValue("--sc-pick-accent").trim()));
+  expect(accents[0]).not.toBe(accents[1]);
+});
+
 test("date-only values remain stable for datetime filters", async ({page}) => {
   await load(page, `
     <article data-sc-filter-set-item data-field="timestamp" data-label="Created"

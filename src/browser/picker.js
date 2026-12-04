@@ -95,22 +95,25 @@
     event.preventDefault();
   });
 
-  function pickerTone(path) {
-    var hash = 2166136261;
-    Array.from(String(path || "")).forEach(function (character) {
-      hash = Math.imul(hash ^ character.charCodeAt(0), 16777619);
+  // Tones follow pick order: the nth distinct field gets tone n, so neighbours
+  // never share a colour and no colour repeats until all eight are in use. A
+  // field picked twice keeps one tone, shared with its available choice.
+  function pickerTones(items) {
+    var tones = new Map();
+    items.forEach(function (item) {
+      var field = item.dataset.field;
+      if (field && !tones.has(field)) tones.set(field, tones.size % 8);
     });
-    hash ^= hash >>> 16;
-    return (hash >>> 0) % 8;
+    return tones;
   }
 
   function refreshPickerHighlights(items, available) {
-    var selected = new Set(items.map(function (item) { return item.dataset.field; }));
+    var tones = pickerTones(items);
     items.concat(available).forEach(function (item) {
       for (var tone = 0; tone < 8; tone += 1) item.classList.remove("sc-pick-tone-" + tone);
       item.classList.remove("sc-is-picked");
-      if (selected.has(item.dataset.field)) {
-        item.classList.add("sc-is-picked", "sc-pick-tone-" + pickerTone(item.dataset.field));
+      if (tones.has(item.dataset.field)) {
+        item.classList.add("sc-is-picked", "sc-pick-tone-" + tones.get(item.dataset.field));
       }
     });
   }

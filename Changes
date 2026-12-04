@@ -2,6 +2,10 @@ Revision history for Selecto-Components
 
 0.6.0  2026-12-14
     - Beta release. Install with the Selecto 0.6 family.
+    - Picked fields, groups, measures, sort keys and filters are coloured by
+      pick order rather than by a hash of the field name, so neighbouring
+      picks never share a colour and no colour repeats until all eight are
+      in use. The eight accents are now distinct hues.
     [Breaking]
     - Requires Selecto 0.6.0. The Explorer and canned pages use the related
       collections Selecto now returns decoded (array references of hash

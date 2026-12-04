@@ -5,10 +5,10 @@ use warnings;
 use Exporter qw(import);
 
 our @EXPORT_OK = qw(asset_revision api_console_revision);
-my $ASSET_REVISION = '0.1.1-9c5009f49365';
+my $ASSET_REVISION = '0.1.1-702fe91d5294';
 
 sub asset_revision { return $ASSET_REVISION; }
-sub api_console_revision { return '0.5.0-d363fd0b93fb'; }
+sub api_console_revision { return '0.5.0-c4e8482ecea7'; }
 
 1;
 
