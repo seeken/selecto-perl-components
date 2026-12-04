@@ -16,8 +16,13 @@
     },
     {
       "repository": "seeken/selecto-api-console",
-      "commit": "c31667ca3cf26d3f76c2d2082c3bb0212fd5727b",
+      "commit": "dbd19ee019bdcba3e503d429ed70a1f2201da191",
       "access": "public"
+    },
+    {
+      "repository": "seeken/selecto-perl-mcp",
+      "commit": "800830816060f6d86b1b2830ed193663793694a2",
+      "access": "private"
     }
   ],
   "modules": [

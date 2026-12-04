@@ -25,6 +25,13 @@ cpanm home. The disposable Linux CI guest uses `--unprivileged`; VM installs
 without it fail. Local non-VM tooling can invoke `deps.py` directly without that
 flag. Dependency builds finish and their processes are terminated before sibling
 checkout.
+
+The workflow installs mise SDKs under `/opt/hostedtoolcache/mise`, prepared
+runner-owned with mode 0755 before mise-action runs. The CPAN build uid can
+execute Perl there while `/home/runner` retains its private permissions.
+Dependency-stage reports include only exact, source-authored boundary failure
+messages; arbitrary builder stderr remains private.
+
 `python3 -B ci/test_deps.py` checks the offline installer boundary.
 
 The workflow runs the complete package verifier, mandatory native controls,
@@ -32,3 +39,8 @@ and distribution tests. Raw command output stays in bounded temporary files;
 artifacts contain stage statuses, TAP counts/skips and source/runtime identities.
 SQL Patterns' six-dialect output is compilation evidence; optional database
 backends are not certified by this workflow. No production database is used.
+
+The pinned MCP sibling supplies the real Explorer URL builder for the saved-view
+round-trip assertions. The API Console source pin must match both committed
+shared CSS and the packaged Console assets; changing generated assets also
+requires advancing that source pin.
