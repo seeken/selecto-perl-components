@@ -5,8 +5,6 @@
   var chartRetryTimers = new WeakMap();
   var selectoPerformance = null;
   var selectoSwapStarted = 0;
-  var selectoHistorySnapshots = new Map();
-  var selectoHistoryCounter = 0;
   var selectoRequestCounter = 0;
   var activeSelectoRequestId = null;
   var selectoWebSocketRecoveryTimer = null;

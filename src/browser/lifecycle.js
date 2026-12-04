@@ -10,59 +10,24 @@
     scheduleSelectoWebSocketRecovery(750);
   });
 
+  // History retains query URLs only. Every traversal obtains fresh results
+  // through the server, under its current authorization context.
   window.addEventListener("pageshow", function (event) {
-    if (isPrivateSelectoSurface()) {
-      clearSelectoHistory();
-      if (event.persisted) { discardSelectoSurface(); window.location.reload(); }
-      return;
-    }
-    if (!event.persisted) {
-      // A hosted Explorer can be reactivated with a closed htmx channel even
-      // when the browser does not label the pageshow as a bfcache restore.
-      // Verify the channel after htmx has had a chance to process the page.
-      scheduleSelectoWebSocketRecovery(750);
-      return;
-    }
-    // Chrome can restore the Explorer document from bfcache while leaving the
-    // host toolbar custom element disconnected from its internal menu state.
-    // Rebuilding only the Selecto channel cannot repair an element outside
-    // that channel, and Chart.js can retain a similarly stale canvas backing
-    // store. Reload the exact history URL so both host chrome and results are
-    // constructed from a clean document. A reload is not itself a persisted
-    // pageshow, so this cannot loop.
-    if (usesSelectoHostMenu()) {
-      window.location.reload();
-      return;
-    }
-    recoverClosedWebSocketChannels();
-    restoreCharts(true);
+    clearSelectoHistory();
+    if (event.persisted && document.querySelector('[id^="selecto-surface-"]')) {
+      discardSelectoSurface(); window.location.reload();
+    } else scheduleSelectoWebSocketRecovery(750);
   });
 
   window.addEventListener("pagehide", function () {
-    if (isPrivateSelectoSurface()) {
-      clearSelectoHistory();
-      // A bfcache document must not paint sensitive content before pageshow.
-      var surface = document.querySelector('[id^="selecto-surface-"]');
-      if (surface) surface.replaceChildren();
-      return;
-    }
-    rememberSelectoHistory(window.location.pathname + window.location.search + window.location.hash, false);
+    clearSelectoHistory();
+    discardSelectoSurface();
   });
 
-  window.addEventListener("popstate", function (event) {
-    if (isPrivateSelectoSurface()) { clearSelectoHistory(); discardSelectoSurface(); window.location.reload(); return; }
-    // Selecto's surface snapshot deliberately excludes the host navigation.
-    // A toolbar or legacy dynamic menu can still mutate its own body classes
-    // while the detail entry is active, so restoring only the surface leaves
-    // the graph beneath an absent/overlapping menu. Re-render the exact joint
-    // history entry as a complete document for hosted pages.
-    if (usesSelectoHostMenu()) {
-      window.location.reload();
-      return;
-    }
-    activeSelectoRequestId = event.state && event.state.selectoPendingNavigation
-      ? event.state.selectoRequestId || null : null;
-    restoreSelectoHistory(event.state);
+  window.addEventListener("popstate", function () {
+    activeSelectoRequestId = null;
+    if (!document.querySelector('[id^="selecto-surface-"]')) return;
+    clearSelectoHistory(); discardSelectoSurface(); window.location.reload();
   });
 
   function usesSelectoHostMenu() {
@@ -90,7 +55,6 @@
   }
 
   function clearSelectoHistory() {
-    selectoHistorySnapshots.clear();
     try {
       var keys = [];
       for (var i = 0; i < window.sessionStorage.length; i += 1) {
@@ -125,20 +89,9 @@
     if (surface.getAttribute("data-sc-query-params") !== "enabled") { clearSelectoHistory(); return; }
     var state = window.history.state && typeof window.history.state === "object"
       ? Object.assign({}, window.history.state) : {};
-    var key = push ? null : state.selectoSnapshot;
-    if (!key) key = "selecto-" + Date.now() + "-" + (++selectoHistoryCounter);
-    var snapshot = surface.cloneNode(true);
-    snapshot.setAttribute("data-sc-history-version", "2");
-    prepareChartsForSnapshot(snapshot);
-    snapshot.querySelectorAll('input[name="selecto_request_id"]').forEach(function (input) {
-      input.remove();
-    });
-    storeSelectoHistorySnapshot(key, snapshot.outerHTML);
-    while (selectoHistorySnapshots.size > 24) {
-      removeSelectoHistorySnapshot(selectoHistorySnapshots.keys().next().value);
-    }
+    clearSelectoHistory();
+    delete state.selectoSnapshot;
     state.selecto = true;
-    state.selectoSnapshot = key;
     if (pendingNavigation) {
       state.selectoPendingNavigation = true;
       state.selectoRequestId = requestId;
@@ -150,47 +103,6 @@
       if (push) window.history.pushState(state, "", url);
       else window.history.replaceState(state, "", url);
     } catch (_error) {}
-  }
-
-  function selectoHistoryStorageKey(key) {
-    return "selecto-history:" + key;
-  }
-
-  function removeSelectoHistorySnapshot(key) {
-    selectoHistorySnapshots.delete(key);
-    try { window.sessionStorage.removeItem(selectoHistoryStorageKey(key)); } catch (_error) {}
-  }
-
-  function storeSelectoHistorySnapshot(key, html) {
-    selectoHistorySnapshots.delete(key);
-    selectoHistorySnapshots.set(key, html);
-    try {
-      window.sessionStorage.setItem(selectoHistoryStorageKey(key), html);
-    } catch (_error) {
-      // A result set can exceed the browser's storage quota. Keep the current
-      // in-memory copy, discard older Selecto snapshots, and retry once so a
-      // document/frame restoration still has the best available snapshot.
-      try {
-        var prefix = "selecto-history:";
-        var storedKeys = [];
-        for (var index = 0; index < window.sessionStorage.length; index += 1) {
-          var storedKey = window.sessionStorage.key(index);
-          if (storedKey && storedKey.indexOf(prefix) === 0
-              && storedKey !== selectoHistoryStorageKey(key)) storedKeys.push(storedKey);
-        }
-        storedKeys.forEach(function (storedKey) { window.sessionStorage.removeItem(storedKey); });
-        window.sessionStorage.setItem(selectoHistoryStorageKey(key), html);
-      } catch (_retryError) {}
-    }
-  }
-
-  function loadSelectoHistorySnapshot(key) {
-    var snapshot = selectoHistorySnapshots.get(key);
-    if (snapshot) return snapshot;
-    try { snapshot = window.sessionStorage.getItem(selectoHistoryStorageKey(key)); }
-    catch (_error) { snapshot = null; }
-    if (snapshot) selectoHistorySnapshots.set(key, snapshot);
-    return snapshot;
   }
 
   function formNavigationUrl(form, submitter) {
@@ -301,39 +213,6 @@
       });
     }, 0);
   });
-
-  function restoreSelectoHistory(state) {
-    var key = state && state.selectoSnapshot;
-    var snapshot = key && loadSelectoHistorySnapshot(key);
-    if (!snapshot) return;
-    var current = document.querySelector('[id^="selecto-surface-"]');
-    if (!current) return;
-    var template = document.createElement("template");
-    template.innerHTML = snapshot.trim();
-    var restored = template.content.firstElementChild;
-    if (!restored) return;
-    if (current.getAttribute("data-sc-query-params") !== "enabled"
-        || restored.getAttribute("data-sc-query-params") !== "enabled"
-        || restored.getAttribute("data-sc-history-version") !== "2") {
-      clearSelectoHistory(); current.replaceChildren(); window.location.reload(); return;
-    }
-    prepareChartsForSnapshot(restored);
-    destroyChartsWithin(current);
-    current.replaceWith(restored);
-    selectoPerformance = null;
-    selectoSwapStarted = 0;
-    if (window.htmx && typeof window.htmx.process === "function") {
-      window.htmx.process(restored);
-    }
-    renderConnectionStatus();
-    restoreBuilderTabs();
-    restoreBuilderTrays();
-    restoreResultViews();
-    restoreCharts();
-    restoreGridSelections();
-    restoreBulkActions();
-    restoreResultTableHeaders();
-  }
 
   function recoverClosedWebSocketChannels() {
     selectoWebSocketRecoveryTimer = null;

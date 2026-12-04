@@ -124,6 +124,7 @@ $private->plugin('Selecto::Components' => {websocket_mode => 'public',pages => {
 my $p = Test::Mojo->new($private);
 $p->get_ok('/products')->status_is(200)
     ->header_is('Cache-Control', 'no-store')
+    ->element_exists('[id^=selecto-page-][data-sc-query-params=disabled]')
     ->element_exists('form[method=post]')
     ->content_unlike(qr/Beta shoe/);
 $p->get_ok('/products?submitted=1&f_brand=North')->status_is(302)

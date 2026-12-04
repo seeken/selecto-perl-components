@@ -1,14 +1,14 @@
 {
   "package": "@selecto/perl-components-browser",
   "version": "0.1.1",
-  "revision": "0.1.1-387d1b16efdd",
+  "revision": "0.1.1-d90d861e0259",
   "api_console_revision": "0.5.0-a9bdeb64d318",
   "assets": {
     "selecto-components.css": "8246d170ae2d59551d2122edd3db3d347b0e1d301c69b4bd9c22b9dfb0f59893",
-    "selecto-components.js": "48555725785d75c533f1ff46f4f2cecef6fc95c28fd8e533be527b7bcc14bb8a",
+    "selecto-components.js": "3cf2e1791c61a341c5f382d547e62b6d3d33d45349cea82e93070256564d10d7",
     "domain-catalog.css": "c40ba305eb07b3467e0acb716d24d9c1c89399b5035983c80c12c95d2a67181f",
     "canned-page.css": "af0a091ff52d9fbdd0d9d835be1891152833912f6592a5e543109f7ef868683f",
-    "canned-page.js": "977eb10585760779850c86a54abe093b31539d5ecc6a42b0818bff92a25690e6",
+    "canned-page.js": "b0f856b1632c17952ea9d2014fc021b9c3898e35110f87407575f9ed546a0dae",
     "htmx.min.js": "e484d9171a9db30a39c8f16e3d709d4137f3211c659f8e6125816635033d593f",
     "hx-ws.min.js": "a7c11e4eca05417d6299bb40aaacca01572e44605389fc4d5ef12be408a4d03b",
     "chart.umd.min.js": "48444a82d4edcb5bec0f1965faacdde18d9c17db3063d042abada2f705c9f54a"

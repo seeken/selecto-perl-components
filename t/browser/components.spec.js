@@ -1567,62 +1567,23 @@ test("an export uses the columns currently selected in the builder", async ({pag
   expect(url.searchParams.get("format")).toBe("tsv");
 });
 
-test("a back-forward cache restore preserves results and reconnects without a query", async ({page}) => {
-  await page.setContent(`
-    <section id="selecto-channel-orders" hx-ws:connect="/explore/orders/ws">
-      <span data-selecto-connection class="is-live">Live</span>
-      <form><input name="query_library_view" value="late-orders"></form>
-      <div data-saved-results>Previously loaded rows</div>
-      <div data-sc-chart data-chart-type="bar" data-chart-data='{"labels":["Jan"],"datasets":[]}'
-        aria-busy="true"><div class="sc-chart-canvas"><canvas></canvas></div>
-        <div class="sc-chart-fallback">Fallback</div></div>
-    </section>
-  `);
-  await page.evaluate(() => {
-    window.chartConstructions = 0;
-    window.chartDestroyCalls = 0;
-    window.Chart = function () {
-      window.chartConstructions += 1;
-      this.destroy = function () { window.chartDestroyCalls += 1; };
-    };
-    window.Chart.register = function () {};
-    window.Chart.getChart = function () { return null; };
-    window.Chart.version = "test";
+test("a back-forward cache restore clears results and requeries current authorization", async ({page}) => {
+  let actor = "Alice", requests = 0;
+  await page.route("http://selecto.test/**", route => {
+    requests++;
+    return route.fulfill({contentType: "text/html", body:
+      `<section id="selecto-surface-orders" data-sc-query-params="enabled"><p>${actor}</p></section>`});
   });
+  await page.goto("http://selecto.test/explore/orders?view=graph");
   await page.addScriptTag({path: bundle});
-  await page.evaluate(() => document.dispatchEvent(new Event("DOMContentLoaded", {bubbles: true})));
-  await expect(page.locator("[data-sc-chart]")).toHaveClass(/is-ready/);
-
-  const restored = await page.evaluate(() => {
-    const originalChannel = document.querySelector("#selecto-channel-orders");
-    const originalResults = document.querySelector("[data-saved-results]");
-    let processCalls = 0;
-    window.htmx = {process() { processCalls += 1; }};
-    const event = new Event("pageshow");
-    Object.defineProperty(event, "persisted", {value: true});
-    window.dispatchEvent(event);
-    return {
-      channelReplaced: originalChannel !== document.querySelector("#selecto-channel-orders"),
-      resultsPreserved: originalResults === document.querySelector("[data-saved-results]"),
-      processCalls,
-      savedView: document.querySelector('[name="query_library_view"]').value,
-      resultsText: document.querySelector("[data-saved-results]").textContent,
-    };
+  actor = "Bob";
+  await page.evaluate(() => {
+    window.dispatchEvent(new PageTransitionEvent("pagehide", {persisted: true}));
+    if (document.body.textContent.includes("Alice")) throw new Error("retained rows before bfcache");
+    window.dispatchEvent(new PageTransitionEvent("pageshow", {persisted: true}));
   });
-
-  expect(restored).toEqual({
-    channelReplaced: true,
-    resultsPreserved: true,
-    processCalls: 1,
-    savedView: "late-orders",
-    resultsText: "Previously loaded rows",
-  });
-  await expect(page.locator("[data-sc-chart]")).toHaveClass(/is-ready/);
-  expect(await page.evaluate(() => ({
-    constructions: window.chartConstructions,
-    destroys: window.chartDestroyCalls,
-  }))).toEqual({constructions: 2, destroys: 1});
-  await expect(page.locator("[data-selecto-connection]")).toHaveText("Connecting");
+  await expect(page.locator("p")).toHaveText("Bob");
+  expect(requests).toBe(2);
 });
 
 test("a toolbar-hosted popstate reloads the exact Explorer history URL", async ({page}) => {
@@ -1681,7 +1642,7 @@ test("a legacy-menu popstate reloads the complete Explorer document", async ({pa
   await expect(page.locator("[data-graph]")).toHaveText("Monthly orders");
 });
 
-test("Back restores the previous applied query without rerunning it", async ({page}) => {
+test("Back requeries the previous applied query through the server", async ({page}) => {
   let documentRequests = 0;
   await page.route("http://selecto.test/**", async route => {
     documentRequests += 1;
@@ -1724,93 +1685,31 @@ test("Back restores the previous applied query without rerunning it", async ({pa
   await expect(page.locator("[data-grid-results]")).toHaveText("Saved grid results");
   await expect(page.locator("[data-sc-grid-cell]")).toBeChecked();
   expect(page.url()).toContain("query_library_view=test-grid");
-  expect(documentRequests).toBe(1);
+  expect(documentRequests).toBe(2);
 });
 
-test("Back rebuilds a graph from a clean history snapshot", async ({page}) => {
-  let documentRequests = 0;
-  await page.route("http://selecto.test/**", async route => {
-    documentRequests += 1;
-    await route.fulfill({contentType: "text/html", body: `
-      <nav data-host-menu>Tenant navigation</nav>
-      <section id="selecto-channel-orders" hx-ws:connect="/explorer/orders/ws">
-        <span data-selecto-connection class="is-live">Live</span>
-        <section id="selecto-surface-orders" data-sc-chart-src="/chart.js" data-sc-query-params="enabled">
-          <div data-sc-workspace>
-            <form action="/explorer/orders" method="get" data-sc-builder>
-              <input name="view" value="graph">
-            </form>
-            <section class="sc-results">
-              <div data-sc-chart data-chart-type="bar"
-                data-chart-data='{"labels":["Jan"],"datasets":[]}' aria-busy="true">
-                <div class="sc-chart-canvas"><canvas></canvas></div>
-                <div class="sc-chart-fallback">Fallback values</div>
-                <form action="/explorer/orders" method="get" hx-ws:send
-                  data-sc-graph-drilldown="0">
-                  <input name="view" value="detail">
-                  <input name="filter_value" value="Jan">
-                </form>
-              </div>
-            </section>
-          </div>
-        </section>
-      </section>
-    `});
+test("Back rebuilds graph markup under current authorization without any stored result HTML", async ({page}) => {
+  let actor = "Alice", requests = 0;
+  await page.route("http://selecto.test/**", route => {
+    requests++;
+    return route.fulfill({contentType: "text/html", body:
+      `<nav>Host navigation</nav><section id="selecto-surface-orders" data-sc-query-params="enabled">
+        <p data-graph>${actor}'s graph</p><canvas></canvas></section>`});
   });
   await page.goto("http://selecto.test/explorer/orders?view=graph");
-  await page.evaluate(() => {
-    window.chartConstructions = 0;
-    window.Chart = function (canvas) {
-      window.chartConstructions += 1;
-      canvas.width = 900;
-      canvas.height = 420;
-      canvas.style.width = "900px";
-      this.destroy = function () {};
-    };
-    window.Chart.register = function () {};
-    window.Chart.getChart = function () { return null; };
-    window.Chart.version = "test";
-    window.htmx = {process() {}};
-  });
   await page.addScriptTag({path: bundle});
-  await page.evaluate(() => document.dispatchEvent(new Event("DOMContentLoaded", {bubbles: true})));
-  await page.evaluate(() => document.dispatchEvent(
-    new CustomEvent("htmx:ws:after:connection", {bubbles: true})
-  ));
-  await expect(page.locator("[data-sc-chart]")).toHaveClass(/is-ready/);
   await page.evaluate(() => {
-    const drilldown = document.querySelector('[data-sc-graph-drilldown="0"]');
-    drilldown.addEventListener("submit", event => event.preventDefault(), {once: true});
-    drilldown.requestSubmit();
-    if (!window.history.state.selectoPendingNavigation) {
-      throw new Error("graph drilldown did not reserve its history entry during submit");
-    }
-    if (!window.sessionStorage.getItem(
-      "selecto-history:" + window.history.state.selectoSnapshot
-    )) {
-      throw new Error("graph history snapshot was not persisted for document restoration");
-    }
-    document.dispatchEvent(new CustomEvent("htmx:before:swap", {
-      detail: {target: document.querySelector(".sc-results")}
-    }));
-    document.querySelector("#selecto-surface-orders").outerHTML = `
-      <section id="selecto-surface-orders" data-sc-query-params="enabled"><div data-sc-workspace>
-        <section class="sc-results"><div data-detail-results>January orders</div></section>
-      </div></section>`;
-    document.dispatchEvent(new CustomEvent("htmx:ws:after:message:incoming", {
-      detail: {message: {json: () => Promise.resolve({
-        selecto: {url: "/explorer/orders?view=detail&filter_value=Jan"}
-      })}}
-    }));
+    document.dispatchEvent(new Event("DOMContentLoaded"));
+    history.pushState({selecto: true}, "", "?view=detail");
+    document.querySelector("[data-graph]").textContent = "Details";
+    sessionStorage.setItem("selecto-history:forged", '<section data-sc-history-version="2">Alice secret</section>');
   });
-  await expect.poll(() => page.url()).toContain("view=detail");
+  actor = "Bob";
   await page.goBack();
-  await expect(page.locator("[data-sc-chart]")).toHaveClass(/is-ready/);
-  await expect(page.locator("[data-sc-chart]")).not.toHaveClass(/is-fallback/);
-  await expect(page.locator("[data-sc-builder]")).toBeVisible();
-  await expect(page.locator("[data-host-menu]")).toHaveText("Tenant navigation");
-  expect(await page.evaluate(() => window.chartConstructions)).toBe(2);
-  expect(documentRequests).toBe(1);
+  await expect(page.locator("[data-graph]")).toHaveText("Bob's graph");
+  expect(page.url()).toContain("view=graph");
+  expect(requests).toBe(2);
+  expect(await page.evaluate(() => Object.keys(sessionStorage).filter(k => k.startsWith("selecto-history:")))).toEqual([]);
 });
 
 test("a reconnecting Explorer keeps drilldown and Back inside browser history", async ({page}) => {
@@ -1853,10 +1752,11 @@ test("a reconnecting Explorer keeps drilldown and Back inside browser history", 
   expect(page.url()).not.toContain("selecto_request_id");
   expect(await page.evaluate(() => window.sessionStorage.getItem(
     "selecto-history:" + window.history.state.selectoSnapshot
-  ))).not.toContain("selecto_request_id");
+  ))).toBeNull();
   await page.goBack();
   await expect(page.locator("[data-aggregate-results]")).toHaveText("Aggregate results");
   await expect(page.locator("[data-host-menu]")).toHaveText("Tenant navigation");
+  await page.addScriptTag({path: bundle});
   const staleResponseCancelled = await page.evaluate(async requestId => {
     let waiting;
     const detail = {
@@ -1871,7 +1771,7 @@ test("a reconnecting Explorer keeps drilldown and Back inside browser history", 
   expect(staleResponseCancelled).toBe(true);
   await expect(page.locator("[data-aggregate-results]")).toHaveText("Aggregate results");
   await expect(page.locator("[data-host-menu]")).toHaveText("Tenant navigation");
-  expect(documentRequests).toBe(1);
+  expect(documentRequests).toBe(2);
 });
 
 test("browser Back restores an Explorer history entry inside a legacy host frame", async ({page}) => {
@@ -1941,7 +1841,7 @@ test("browser Back restores an Explorer history entry inside a legacy host frame
   frame = page.frames().find(candidate => candidate.url().includes("/explorer/orders"));
   await expect(frame.locator("[data-aggregate-results]")).toHaveText("Aggregate results");
   await expect(page.frame({name: "x1"}).locator("[data-host-menu]")).toHaveText("Tenant navigation");
-  expect(explorerDocuments).toBe(1);
+  expect(explorerDocuments).toBe(2);
 });
 
 test("grid cells, axes, hover, and compact submission stay synchronized", async ({page}) => {

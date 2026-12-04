@@ -406,7 +406,8 @@ sub _surface ($self, $result, $public) {
     my $id = _escape($self->page->id);
     my $method = $public ? 'get' : 'post';
     my $ws_send = ($self->websocket_enabled // 1) ? ' hx-ws:send' : '';
-    my $html = qq{<section id="selecto-page-$id" class="sc-surface selecto-canned-page">};
+    my $privacy = $public ? 'enabled' : 'disabled';
+    my $html = qq{<section id="selecto-page-$id" class="sc-surface selecto-canned-page" data-sc-query-params="$privacy">};
     $html .= qq{<header class="sc-hero"><div class="sc-hero-heading"><h1>$title</h1></div>};
     $html .= $public ? qq{<div class="sc-hero-actions"><a class="sc-button sc-secondary" href="$path">Reset</a></div>}
         : '<div class="sc-hero-actions"><span class="sc-private-mode">Private URL mode</span></div>';
