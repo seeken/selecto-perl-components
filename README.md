@@ -707,8 +707,9 @@ Explorer-owned query transitions and persisted bfcache restoration requery
 under current authorization. All Explorer/canned result documents use
 `Cache-Control: private, no-store` and `Vary: Cookie, Authorization`.
 Ordinary Back navigation keeps checked rows and unsubmitted edits wherever the
-browser restores them; pagehide does not empty the DOM. Persisted pageshow
-clears retained results and reloads because authorization may have changed.
+browser restores them; non-persisted pagehide preserves the DOM. Persisted
+pagehide clears retained surfaces and canned dialogs before bfcache freezing;
+persisted pageshow reloads because authorization may have changed.
 Hosts changing login, tenant or permissions without full navigation must dispatch
 `selecto:context-changed` on `window`; this clears and reloads the surface.
 Private saved-query store/delete are unavailable, and retained saved-query links

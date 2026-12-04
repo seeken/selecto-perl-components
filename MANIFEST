@@ -111,6 +111,7 @@ t/query_builder.t
 t/query_library.t
 t/query_timeout.t
 t/readme_quick_start.t
+t/record_editor_action_errors.t
 t/record_editor_secret.t
 t/renderer.t
 t/retarget.t

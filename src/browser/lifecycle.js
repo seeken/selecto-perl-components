@@ -21,8 +21,9 @@
     } else scheduleSelectoWebSocketRecovery(750);
   });
 
-  window.addEventListener("pagehide", function () {
+  window.addEventListener("pagehide", function (event) {
     clearSelectoHistory();
+    if (event.persisted) discardSelectoSurface();
   });
 
   window.addEventListener("popstate", function (event) {

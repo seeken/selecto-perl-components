@@ -36,7 +36,8 @@ for (const event of ['popstate', 'pageshow', 'selecto:context-changed']) {
     actor='Bob';
     await page.evaluate(name => {
       window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true}));
-      if (!document.querySelector('input')) throw new Error('pagehide destroyed restorable form state');
+      if (document.querySelector('[id^="selecto-page-"]').childNodes.length) throw new Error('persisted pagehide retained private content');
+      if (document.querySelector('.sc-canned-record-dialog')) throw new Error('persisted pagehide retained a dialog');
       window.dispatchEvent(name==='pageshow' ? new PageTransitionEvent(name,{persisted:true}) : new Event(name));
     }, event);
     await expect(page.locator('p')).toHaveText('Bob');
@@ -63,6 +64,28 @@ for (const mode of ['enabled', 'disabled']) {
     actor = 'Bob';
     await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', {persisted: true})));
     await expect(page.locator('p')).toHaveText('Bob');
+    expect(requests).toBe(2);
+  });
+}
+
+for (const mode of ['enabled', 'disabled']) {
+  test(`canned ${mode} clears retained filters, rows and dialogs on persisted pagehide`, async ({page}) => {
+    let requests = 0;
+    await page.route('http://privacy.test/**', route => {
+      requests++;
+      return route.fulfill({contentType: 'text/html', body: `<section id="selecto-page-test" data-sc-query-params="${mode}"><input value="private filter"><p>retained row</p></section><dialog class="sc-canned-record-dialog">retained dialog</dialog>`});
+    });
+    await page.goto('http://privacy.test/canned');
+    await page.addScriptTag({path: canned});
+    await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide', {persisted: false})));
+    await expect(page.locator('input')).toHaveValue('private filter');
+    await expect(page.locator('.sc-canned-record-dialog')).toHaveCount(1);
+    await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide', {persisted: true})));
+    await expect(page.locator('#selecto-page-test')).toBeEmpty();
+    await expect(page.locator('.sc-canned-record-dialog')).toHaveCount(0);
+    expect(requests).toBe(1);
+    await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', {persisted: true})));
+    await expect(page.locator('input')).toHaveValue('private filter');
     expect(requests).toBe(2);
   });
 }

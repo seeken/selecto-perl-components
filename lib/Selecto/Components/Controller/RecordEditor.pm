@@ -375,10 +375,20 @@ sub _collections ($context, $record) {
 sub _actions ($controller, $context, $return_to) {
     my (@buttons, @panels);
     for my $action_id (@{$context->{editor}{actions} // []}) {
-        my $resolved = Selecto::Components::Actions->find(
-            $context->{config}, $context->{domain}, $controller, $action_id,
-            'preview', {ids => [$context->{target}]}, $context->{engine},
-        );
+        my $resolved;
+        my $resolved_ok = eval {
+            $resolved = Selecto::Components::Actions->find(
+                $context->{config}, $context->{domain}, $controller, $action_id,
+                'preview', {ids => [$context->{target}]}, $context->{engine},
+            );
+            1;
+        };
+        unless ($resolved_ok) {
+            $controller->app->log->error(
+                "Selecto record editor action $action_id discovery failed: $@",
+            );
+            next;
+        }
         next unless $resolved && $resolved->{decision}{status} eq 'enabled';
         my $action = $resolved->{action};
         my $eligible;

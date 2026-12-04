@@ -1,5 +1,6 @@
 package Selecto::Components::ReceiveBudget;
 use Mojo::Base -base, -signatures;
+use Mojo::Util qw(split_header);
 use Scalar::Util qw(weaken);
 
 # Install at transaction construction, before body parsing or route callbacks.
@@ -50,6 +51,7 @@ sub install ($class, $app, $paths) {
             $reject->(413) if length($query) > $bytes || $query_count > $occurrences;
             my ($size, $count, $started) = (length($query), $query_count, 0);
             my $upgrade = $multipart && !$weak->{selecto_receive_error};
+            $weak->{selecto_receive_multipart} = 1 if $upgrade;
             $body->auto_upgrade($upgrade ? 1 : 0);
             my $tail = '';
             my $guard = sub ($content) {
@@ -87,7 +89,15 @@ sub install ($class, $app, $paths) {
                         $part->on(body => sub ($part) {
                             $reject->(415) if defined($part->headers->content_type)
                                 && $part->headers->content_type =~ m{\Amultipart/}i;
-                            $reject->(415) if ($part->headers->content_disposition // '') =~ /;\s*filename\s*=/i;
+                            # Use the framework's parameter parser so whitespace separators,
+                            # quoted values and extended filenames follow the same
+                            # header grammar as other multipart metadata.
+                            for my $parameters (@{split_header($part->headers->content_disposition // '')}) {
+                                for (my $i = 0; $i < @$parameters; $i += 2) {
+                                    my $name = lc $parameters->[$i];
+                                    $reject->(415) if $name eq 'filename' || $name eq 'filename*';
+                                }
+                            }
                         });
                     });
                 });
@@ -95,6 +105,11 @@ sub install ($class, $app, $paths) {
         });
     });
     $app->hook(before_routes => sub ($c) {
+        # The upload classifier also accepts malformed disposition values that
+        # are not parameters. Refuse anything it classified as a file, too.
+        $c->req->{selecto_receive_error} = 415
+            if $c->req->{selecto_receive_multipart} && !$c->req->{selecto_receive_error}
+                && @{$c->req->uploads};
         if (my $status = $c->req->{selecto_receive_error}) {
             $c->res->headers->cache_control('no-store');
             $c->render(status => $status, text => 'Request exceeds the Selecto receive policy.');

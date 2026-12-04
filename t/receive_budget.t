@@ -83,4 +83,48 @@ subtest 'multipart counts raw bytes and parts before parsing across arbitrary ch
     $t->post_ok('/explore/products' => {'Content-Type' => 'multipart/form-data'} => form => {file => {content => 'fixture', filename => 'synthetic.txt'}})->status_is(415);
     $t->post_ok('/explore/products' => {'Content-Type' => 'multipart/form-data'} => form => {nested => {content => 'fixture', 'Content-Type' => 'multipart/mixed; boundary=inner'}})->status_is(415);
 };
+subtest 'multipart filename parameters are refused using the disposition grammar' => sub {
+    my $app = Mojolicious->new; $app->secrets(['filename-parameter-synthetic']);
+    my $spec = TestSelectoComponents::config();
+    my $factories = 0; my $factory = $spec->{engine_factory};
+    $spec->{engine_factory} = sub { $factories++; $factory->(@_) };
+    $app->plugin('Selecto::Components' => {explorers => {products => $spec}});
+    my $t = Test::Mojo->new($app);
+    my @parameters = (
+        '; filename="x.txt"', ' filename="x.txt"',
+        '; filename=x.txt', ' filename=x.txt',
+        '; FILENAME = "x.txt"', ' FILENAME = x.txt',
+        '; filename=""', ' filename=""',
+        "; filename*=UTF-8''x.txt", " filename*=UTF-8''x.txt",
+        '; filename*="x.txt"', ' filename*="x.txt"',
+        '; note="semicolon; filename=inside" filename="real.txt"',
+    );
+    for my $parameter (@parameters) {
+        my $body = "--test\r\nContent-Disposition: form-data; name=\"selected_id\"$parameter\r\n\r\nfile bytes\r\n--test--\r\n";
+        $t->post_ok('/explore/products' => {'Content-Type' => 'multipart/form-data; boundary=test'} => $body)
+            ->status_is(415, "file parameter $parameter refused before routing");
+        # Also split the header, parameter name and value across chunk boundaries.
+        my $req = $app->build_tx->req;
+        $req->parse("POST /explore/products HTTP/1.1\r\nHost: synthetic.test\r\nContent-Type: multipart/form-data; boundary=test\r\nTransfer-Encoding: chunked\r\n\r\n");
+        for my $byte (split //, $body) { $req->parse("1\r\n$byte\r\n"); }
+        $req->parse("0\r\n\r\n");
+        is $req->{selecto_receive_error}, 415, 'chunked filename parameter refused';
+    }
+    # The upload classifier recognizes a raw filename inside this malformed
+    # quoted value, even though the header parameter parser does not.
+    my $malformed = '--test' . "\r\n" .
+        'Content-Disposition: form-data; name="selected_id"; note="prefix filename="x.txt""' .
+        "\r\n\r\nfile bytes\r\n--test--\r\n";
+    $t->post_ok('/explore/products' => {'Content-Type' => 'multipart/form-data; boundary=test'} => $malformed)
+        ->status_is(415, 'framework-classified upload with malformed parameters is also refused');
+    is $factories, 0, 'no file spelling reaches the engine factory';
+    for my $disposition ('form-data; name="filename=ordinary-field"',
+            'form-data; name="a"; note="filename=x.txt; filename*=ordinary-value"') {
+        my $body = "--test\r\nContent-Disposition: $disposition\r\n\r\nordinary field\r\n--test--\r\n";
+        my $req = $app->build_tx->req;
+        $req->parse("POST /explore/products HTTP/1.1\r\nHost: synthetic.test\r\nContent-Type: multipart/form-data; boundary=test\r\nContent-Length: " . length($body) . "\r\n\r\n$body");
+        ok !$req->{selecto_receive_error}, 'filename text inside a quoted value is not a parameter';
+        is scalar(@{$req->uploads}), 0, 'ordinary field is not an upload';
+    }
+};
 done_testing;

@@ -1579,7 +1579,7 @@ test("a back-forward cache restore clears results and requeries current authoriz
   actor = "Bob";
   await page.evaluate(() => {
     window.dispatchEvent(new PageTransitionEvent("pagehide", {persisted: true}));
-    if (!document.body.textContent.includes("Alice")) throw new Error("pagehide destroyed restorable state");
+    if (document.querySelector("#selecto-surface-orders").childNodes.length) throw new Error("persisted pagehide retained old results");
     window.dispatchEvent(new PageTransitionEvent("pageshow", {persisted: true}));
   });
   await expect(page.locator("p")).toHaveText("Bob");

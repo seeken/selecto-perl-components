@@ -23,11 +23,14 @@ Revision history for Selecto-Components
       Missing/ineligible targets remain refusals; database and other admission
       exceptions return 500 and are logged at error, including execution checks.
     - History entries retain URLs and an Explorer ownership marker only. Reload
-      only owned query transitions, preserve DOM on pagehide and leave normal
+      only owned query transitions, preserve DOM on non-persisted pagehide and leave normal
       Back form restoration to the browser. Explorer/canned result responses
       use private, no-store and Vary: Cookie, Authorization. Persisted pageshow
-      re-queries because the authorization context may have changed; explicit
+      re-queries because the authorization context may have changed; persisted
+      pagehide clears retained surfaces and canned dialogs before freezing. Explicit
       selecto:context-changed still clears and reloads retained results.
+    - Keep record editors available when one action has an operational error:
+      log at error level and omit that action without exposing SQL in the form.
     - Bring CPAN lock tooling to selecto-perl CI parity: seed/lock agreement,
       exact SDK-core version constraints, isolated environment, unprivileged
       Linux guest builder, archive suffix handling, dynamic_config review flags,

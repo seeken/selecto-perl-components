@@ -7,6 +7,9 @@
     document.querySelectorAll('.sc-canned-record-dialog').forEach(function (dialog) { dialog.remove(); });
     return surfaces.length > 0;
   }
+  window.addEventListener("pagehide", function (event) {
+    if (event.persisted) clearCannedSurfaces();
+  });
   window.addEventListener("pageshow", function (event) {
     if (event.persisted && clearCannedSurfaces()) window.location.reload();
   });

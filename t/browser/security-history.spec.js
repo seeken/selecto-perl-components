@@ -13,12 +13,12 @@ async function privatePage(page) {
   await page.addScriptTag({path: bundle});
   await page.evaluate(() => document.dispatchEvent(new Event('DOMContentLoaded')));
 }
-test('private surfaces purge legacy history and never snapshot on initialization or pagehide', async ({page}) => {
+test('private persisted pagehide purges history and clears retained content', async ({page}) => {
   await privatePage(page);
   expect(await page.evaluate(() => Object.keys(sessionStorage).filter(k => k.startsWith('selecto-history:')))).toEqual([]);
   expect(await page.evaluate(() => history.state.selectoSnapshot)).toBeUndefined();
   await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide', {persisted: true})));
-  await expect(page.locator('#selecto-surface-private')).toContainText('secret-result');
+  await expect(page.locator('#selecto-surface-private')).toBeEmpty();
   expect(await page.evaluate(() => Object.keys(sessionStorage).filter(k => k.startsWith('selecto-history:')))).toEqual([]);
 });
 for (const event of ['pageshow', 'selecto:context-changed']) {
@@ -49,4 +49,12 @@ test('a public page refuses an unversioned legacy private snapshot', async ({pag
   });
   await expect(page.locator('p')).toHaveText('Reauthorized');
   expect(reloads).toBe(1);
+});
+
+test('private non-persisted pagehide preserves unsubmitted form state', async ({page}) => {
+  await privatePage(page);
+  await page.locator('input').fill('unsubmitted private edit');
+  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide', {persisted: false})));
+  await expect(page.locator('input')).toHaveValue('unsubmitted private edit');
+  await expect(page.locator('#selecto-surface-private')).toContainText('secret-result');
 });
