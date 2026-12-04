@@ -127,7 +127,7 @@ sub register ($self, $app, $plugin_config) {
                 && !$config->websocket_context;
         my $explorer = Selecto::Components::Explorer->new(config => $config);
         $explorers{$id} = $explorer;
-        $receive_paths{$config->path} = $config->limits;
+        $receive_paths{$config->path} = {limits => $config->limits, explorer => 1, max_action_rows => $config->max_action_rows};
         _routes(
             $routes, $route_prefix, $explorer, $origin_check,
             0 + $websocket_inactivity_timeout,
@@ -162,7 +162,7 @@ sub register ($self, $app, $plugin_config) {
             websocket_enabled => exists($spec->{websocket_enabled})
                 ? ($spec->{websocket_enabled} ? 1 : 0) : ($plugin_config->{websocket_enabled} // 1),
         );
-        $receive_paths{$path} = $component->limits;
+        $receive_paths{$path} = {limits => $component->limits};
         my $route_path = _mounted_route_path($path, $route_prefix);
         $routes->get($route_path)->to(cb => sub ($controller) { $component->handle($controller) });
         $routes->post($route_path)->to(cb => sub ($controller) { $component->handle($controller) });
@@ -195,6 +195,8 @@ sub _routes (
     my $config = $explorer->config;
     my $route_path = _mounted_route_path($config->path, $route_prefix);
     $routes->get($route_path)->to(cb => sub ($controller) {
+        $controller->res->headers->cache_control('private, no-store');
+        $controller->res->headers->vary('Cookie, Authorization');
         my $expanded = Selecto::Components::Controller::SavedQueries::_expand_saved_query(
             $controller, $explorer,
         );
@@ -234,6 +236,8 @@ sub _routes (
     });
 
     $routes->post($route_path)->to(cb => sub ($controller) {
+        $controller->res->headers->cache_control('private, no-store');
+        $controller->res->headers->vary('Cookie, Authorization');
         my $model = Selecto::Components::Controller::Explorer::_decorate_model(
             $controller,
             $explorer->model($controller, $controller->req->params->to_hash),
@@ -1113,7 +1117,9 @@ predicate (or C<< {predicate, parameters} >>).
 
 A hash of action ID to C<sub ($controller, {phase, action, row_ids})>, which
 returns C<< {$row_id => 0|1} >>. Use this only for rules that cannot be
-expressed as a domain C<eligibility_field>.
+expressed as a domain C<eligibility_field>. Phases include C<display>,
+C<preview>, C<lookup> and C<execute>; resolvers may run repeatedly within one
+request and must be read-only and safe to repeat.
 
 =item action_form_resolvers
 
@@ -1128,8 +1134,9 @@ C<($controller, $engine)> returns C<< {actor, policy, source} >>, each a
 nonempty scalar identity (at most 512 characters). Use the current principal,
 policy version/epoch and physical data-source identity; never take these from
 submitted form fields. Forms bind these identities plus explorer ID/path,
-session, tenant, domain and issue time. Missing or changed context requires a
-new form. Current scoped visibility is rechecked before a host save callback;
+session, tenant, domain and issue time. Missing context returns a clear 500
+and logs the required C<record_editor_context> setting. Changed context requires
+a new form. Current scoped visibility is rechecked before a host save callback;
 the host still owns atomic authorization and concurrency within its transaction.
 
 =item record_editor_handler

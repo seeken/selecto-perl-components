@@ -100,9 +100,15 @@ sub _run_action ($controller, $explorer) {
         Selecto::Components::Actions->admit_target($config, $controller,
             $resolved->{action}, $request->{selected_ids}, 'execute', $engine); 1;
     };
-    return Selecto::Components::_action_response($controller, $return_to, {
-        ok => 0, status => 403, message => 'That action is not available for the selected rows.',
-    }) unless $eligibility_ok;
+    unless ($eligibility_ok) {
+        my $error = $@;
+        my $refused = Selecto::Components::Actions->target_refused($error);
+        $controller->app->log->error("Selecto action target admission failed: $error") unless $refused;
+        return Selecto::Components::_action_response($controller, $return_to, {
+            ok => 0, status => $refused ? 403 : 500,
+            message => $refused ? 'That action is not available for the selected rows.' : 'The action could not be prepared.',
+        });
+    }
 
     my $handler = $config->action_handler($action_id);
     my $result;

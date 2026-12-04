@@ -200,3 +200,5 @@ lib/Selecto/Components/ReceiveBudget.pm
 t/security_lows.t
 t/receive_budget.t
 t/export_transfer.t
+t/action_transport.t
+t/lib/ActionTransportFixture.pm

@@ -696,6 +696,14 @@ sub close ($self) { $self->{closed} = 1; return $self; }
 package TestSelectoComponents::CarrierAdapter;
 
 use Mojo::Base 'Selecto::PostgreSQL', -signatures;
+# Keep PostgreSQL's text-search compiler, but route synthetic reads through
+# the fixture's guarded statement, budget, stream and overflow sentinel.
+sub bounded_result_statement { goto &TestSelectoComponents::Adapter::bounded_result_statement }
+sub bounded_stream_supported { 1 }
+sub query_budget_supported { 1 }
+sub bounded_direct_supported { 0 }
+sub begin_query_budget { goto &TestSelectoComponents::Adapter::begin_query_budget }
+sub stream_query { goto &TestSelectoComponents::Adapter::stream_query }
 
 sub execute_query ($self, $statement) {
     my %values = (

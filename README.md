@@ -547,8 +547,8 @@ contract. The canonical authorizer still checks every API request. Static
 Host stylesheets may set the Console's `--sac-accent` (primary colour),
 `--sac-teal` (secondary colour), and `--sac-on-accent` (text on the primary
 colour). The `theme` option emits these same properties through the
-same-origin theme stylesheet. Explorer history traversal always reloads the
-current query URL through the server, including hosted Explorer pages.
+same-origin theme stylesheet. Explorer-owned query history traversal reloads
+through the server; host router and hash navigation retain their page state.
 
 ## Optional add-ons
 
@@ -703,9 +703,12 @@ filters require every value, including an empty string, to be explicitly listed.
 
 Explorer history stores query URLs only. Results and form HTML are never
 stored in sessionStorage or restored from historical snapshots. Shareable
-history traversal and bfcache restoration clear the surface and requery the
-current URL under current authorization. Private Explorer and canned surfaces
-clear filters, rows and dialogs on pagehide and reload on persisted pageshow.
+Explorer-owned query transitions and persisted bfcache restoration requery
+under current authorization. All Explorer/canned result documents use
+`Cache-Control: private, no-store` and `Vary: Cookie, Authorization`.
+Ordinary Back navigation keeps checked rows and unsubmitted edits wherever the
+browser restores them; pagehide does not empty the DOM. Persisted pageshow
+clears retained results and reloads because authorization may have changed.
 Hosts changing login, tenant or permissions without full navigation must dispatch
 `selecto:context-changed` on `window`; this clears and reloads the surface.
 Private saved-query store/delete are unavailable, and retained saved-query links
@@ -713,22 +716,33 @@ redirect to the bare route without consulting storage.
 
 Record-editor hosts must configure `record_editor_context => sub ($c, $engine) {
 return {actor => $trusted_actor, policy => $policy_epoch, source => $source_id};
-}` using trusted request identities. Missing/invalid context refuses editor
-forms. Signatures bind all three identities and the explorer ID/path; saves
+}` using trusted request identities. Missing context returns a clear 500
+and logs an error naming `record_editor_context`; invalid context refuses forms. Signatures bind all three identities and the explorer ID/path; saves
 recheck current scoped visibility before the optional callback. Host mutation
 callbacks still enforce atomic business rules and concurrency in their transaction.
 
 Action form, choice and lookup data are resolved only after the submitted IDs
 pass current governed visibility, SQL `eligibility_field` and any host eligibility
 resolver. Missing, forged and ineligible targets are refused; lookup requests must
-carry selected IDs. The same checks run again before execution.
+carry selected IDs (`Actions->find` requires `{ids => [...]}`; lookups without
+`selected_id` return 404). Eligibility resolvers receive `display`, `preview`,
+`lookup` and `execute` phases and may run repeatedly per request. They must be
+read-only and safe to repeat. The same checks run again before execution.
+Admission queries are chunked to the core membership limit; database/admission
+exceptions return 500 and log at error, while absent/ineligible rows are refused.
 
 Component POST receive admission runs before form parsing, including chunked
 bodies. `limits.max_state_bytes` (at most the default 128 KiB receive ceiling)
-and `limits.max_generated_parameters` (at most 1,000 raw form occurrences) may
-be tightened per Explorer/canned page. Query bytes/occurrences count toward the
-same request budget. Multipart and compressed bodies are refused on these routes;
-ordinary form bodies and JSON retain later semantic admission as well.
+and `limits.max_generated_parameters` (at most 1,000 raw form occurrences or
+multipart parts) may be tightened per Explorer/canned page. Action POSTs add
+`max_action_rows` (default 1,000) to the occurrence cap so the full selection plus
+CSRF, return path and input fields fit. Query bytes/occurrences count toward the
+same request budget. Accepted content types are `application/x-www-form-urlencoded`,
+`multipart/form-data` and `application/json`; file parts, nested multipart,
+compressed bodies, missing and other content types return 415. Excess bytes or
+occurrences return 413 before parsing the excess chunk. Component routes alone
+receive this policy; host routes below the same path are unaffected. Ordinary
+form bodies and JSON retain later semantic admission as well.
 
 Exports require adapter transfer guards: SQL suppresses over-wide cells and
 returns a refusal sentinel before driver buffering. Batch size is calculated

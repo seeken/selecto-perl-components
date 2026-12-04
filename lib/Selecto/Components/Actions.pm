@@ -14,6 +14,8 @@ use Selecto::Components::Util qw(humanize);
 use Selecto::CoDomain ();
 use Selecto::DateShortcut ();
 use Storable qw(dclone);
+use Scalar::Util qw(blessed);
+use Selecto::Error ();
 
 my @LUCKY_CHARMS_MARKERS = (
     {
@@ -106,8 +108,12 @@ sub find ($class, $config, $domain, $controller, $id, $phase = 'preview', $targe
             die "Action domain changed\n" unless $engine->domain->fingerprint eq $domain->fingerprint;
             $class->admit_target($config, $controller, $action, $target->{ids}, $phase, $engine); 1 };
         unless ($admitted) {
-            $controller->app->log->debug("Selecto action target admission failed: $@")
-                if $controller && $controller->can('app');
+            my $error = $@;
+            unless ($class->target_refused($error)) {
+                $controller->app->log->error("Selecto action target admission failed: $error")
+                    if $controller && $controller->can('app');
+                die $error;
+            }
             return {action => $action, decision => {status => 'disabled', reason => 'That action is not available for the selected rows.'}};
         }
         $action = $class->_normalize_action($id, $actions->{$id}, $config, $controller, $domain);
@@ -127,19 +133,35 @@ sub admit_target ($class, $config, $controller, $action, $ids, $phase, $engine =
     my $sql_field = defined($field) && $field !~ /\A__/;
     die "Host eligibility requires a resolver\n"
         if defined($field) && !$sql_field && !$config->action_eligibility_resolver($action->{id});
-    my $query = Selecto::Query->new->select($pk, ($sql_field ? ($field) : ()))
-        ->where(Selecto::Expression->in($pk, @$ids))->limit(scalar(@$ids) + 1);
-    my $limits = $config->limits;
-    my $result = Selecto::BoundedQuery->all($engine, $query, limits => $limits,
-        max_rows => scalar(@$ids), canonical_values => 1, timeout_ms => $config->query_timeout_seconds * 1000);
+    my $limits = $config->limits->intersect($engine->limits);
+    my $chunk_size = $limits->get('max_filter_values');
+    $chunk_size = $limits->get('max_generated_parameters')
+        if $limits->get('max_generated_parameters') < $chunk_size;
+    Selecto::Error->throw('invalid_limits', 'Action admission requires a positive membership limit')
+        unless $chunk_size;
     my %eligible;
-    for my $row (@{$result->{rows}}) {
-        die "Ambiguous action target\n" if $eligible{$row->[0]}++;
-        die "Ineligible action target\n" if $sql_field && !$row->[1];
+    for (my $offset = 0; $offset < @$ids; $offset += $chunk_size) {
+        my $end = $offset + $chunk_size - 1;
+        $end = $#$ids if $end > $#$ids;
+        my @chunk = @$ids[$offset .. $end];
+        my $query = Selecto::Query->new->select($pk, ($sql_field ? ($field) : ()))
+            ->where(Selecto::Expression->in($pk, @chunk))->limit(scalar(@chunk) + 1);
+        my $result = Selecto::BoundedQuery->all($engine, $query, limits => $limits,
+            max_rows => scalar(@chunk), canonical_values => 1,
+            timeout_ms => $config->query_timeout_seconds * 1000);
+        for my $row (@{$result->{rows}}) {
+            Selecto::Error->throw('action_target_unavailable', 'Ambiguous action target') if $eligible{$row->[0]}++;
+            Selecto::Error->throw('action_target_unavailable', 'Ineligible action target') if $sql_field && !$row->[1];
+        }
     }
-    die "Action target is unavailable\n" if grep { !$eligible{"$_"} } @$ids;
+    Selecto::Error->throw('action_target_unavailable', 'Action target is unavailable')
+        if grep { !$eligible{"$_"} } @$ids;
     my $host = $class->row_eligibility($config, $controller, $action, $ids, $phase);
-    die "Ineligible action target\n" if defined($host) && grep { !$host->{"$_"} } @$ids;
+    Selecto::Error->throw('action_target_unavailable', 'Ineligible action target') if defined($host) && grep { !$host->{"$_"} } @$ids;
+}
+
+sub target_refused ($class, $error) {
+    return blessed($error) && $error->isa('Selecto::Error') && $error->code eq 'action_target_unavailable';
 }
 
 # Host-owned row state may narrow an existing select input to one choice.
@@ -927,7 +949,10 @@ Business-specific metadata is prepared by the host, for example:
 C<eligibility_field> names a boolean domain field, normally C<internal>. It
 is selected as a hidden column, so each row's selection control is governed
 by the same query. For rules that SQL cannot express, configure
-C<action_eligibility_resolvers> instead. That path is slower.
+C<action_eligibility_resolvers> instead. That path is slower. Resolvers receive
+C<($controller, {action, row_ids, phase})>; phases include C<preview>, C<lookup>
+and C<execute>. They can run several times per request and must be read-only
+and safe to repeat.
 
 =head2 Conditional forms (variants)
 

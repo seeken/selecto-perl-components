@@ -1579,7 +1579,7 @@ test("a back-forward cache restore clears results and requeries current authoriz
   actor = "Bob";
   await page.evaluate(() => {
     window.dispatchEvent(new PageTransitionEvent("pagehide", {persisted: true}));
-    if (document.body.textContent.includes("Alice")) throw new Error("retained rows before bfcache");
+    if (!document.body.textContent.includes("Alice")) throw new Error("pagehide destroyed restorable state");
     window.dispatchEvent(new PageTransitionEvent("pageshow", {persisted: true}));
   });
   await expect(page.locator("p")).toHaveText("Bob");
@@ -1600,14 +1600,15 @@ test("a toolbar-hosted popstate reloads the exact Explorer history URL", async (
     `});
   });
   const url = "http://selecto.test/explorer/orders?view=graph&page=3&filter_value=2024-10-01";
-  await page.goto(url);
+  await page.goto(url + "&temporary=yes");
   await page.addScriptTag({path: bundle});
   await page.evaluate(() => document.dispatchEvent(new Event("DOMContentLoaded")));
   await expect(page.locator("body")).toHaveClass(/toolbar-left-menu-open/);
 
-  await page.evaluate(() => {
+  await page.evaluate(url => {
+    history.replaceState({selecto: true}, "", url);
     window.dispatchEvent(new PopStateEvent("popstate", {state: window.history.state}));
-  });
+  }, url);
 
   await expect.poll(() => documentRequests).toBe(2);
   await expect(page).toHaveURL(url);
@@ -1629,12 +1630,13 @@ test("a legacy-menu popstate reloads the complete Explorer document", async ({pa
     `});
   });
   const url = "http://selecto.test/explorer/orders?view=graph&page=2";
-  await page.goto(url);
+  await page.goto(url + "&temporary=yes");
   await page.addScriptTag({path: bundle});
 
-  await page.evaluate(() => {
+  await page.evaluate(url => {
+    history.replaceState({selecto: true}, "", url);
     window.dispatchEvent(new PopStateEvent("popstate", {state: window.history.state}));
-  });
+  }, url);
 
   await expect.poll(() => documentRequests).toBe(2);
   await expect(page).toHaveURL(url);
@@ -1700,10 +1702,13 @@ test("Back rebuilds graph markup under current authorization without any stored 
   await page.addScriptTag({path: bundle});
   await page.evaluate(() => {
     document.dispatchEvent(new Event("DOMContentLoaded"));
-    history.pushState({selecto: true}, "", "?view=detail");
+    document.dispatchEvent(new CustomEvent("htmx:ws:after:message:incoming", {
+      detail: {message: {json: () => Promise.resolve({selecto: {url: "/explorer/orders?view=detail"}})}}
+    }));
     document.querySelector("[data-graph]").textContent = "Details";
     sessionStorage.setItem("selecto-history:forged", '<section data-sc-history-version="2">Alice secret</section>');
   });
+  await expect(page).toHaveURL(/view=detail/);
   actor = "Bob";
   await page.goBack();
   await expect(page.locator("[data-graph]")).toHaveText("Bob's graph");

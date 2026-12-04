@@ -257,7 +257,8 @@ sub handle ($self, $controller) {
     $self = $self->for_request($controller);
     my $domain = $self->page->domain;
     my $public = ($domain->components->{query_params} // 1) ? 1 : 0;
-    $controller->res->headers->cache_control('no-store') unless $public;
+    $controller->res->headers->cache_control('private, no-store');
+    $controller->res->headers->vary('Cookie, Authorization');
     if (!$public && $controller->req->method eq 'GET'
         && length($controller->req->url->query->to_string)) {
         return $controller->redirect_to($self->path);

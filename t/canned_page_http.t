@@ -62,7 +62,7 @@ my $public_spec = page_spec(0);
 $public_spec->{record_link} = {field => 'id', url_prefix => '/products/view?id='};
 $app->plugin('Selecto::Components' => {websocket_mode => 'public',pages => {products => $public_spec}});
 my $t = Test::Mojo->new($app);
-$t->get_ok('/products')->status_is(200)
+$t->get_ok('/products')->status_is(200)->header_is('Cache-Control', 'private, no-store')->header_like('Vary', qr/Cookie, Authorization/)
     ->content_like(qr/Alpha shoe/)
     ->content_unlike(qr/Beta shoe/)
     ->content_like(qr{[12]</strong> rows? matched});
@@ -123,7 +123,7 @@ $private->secrets(['canned-private-test']);
 $private->plugin('Selecto::Components' => {websocket_mode => 'public',pages => {products => page_spec(1)}});
 my $p = Test::Mojo->new($private);
 $p->get_ok('/products')->status_is(200)
-    ->header_is('Cache-Control', 'no-store')
+    ->header_is('Cache-Control', 'private, no-store')->header_like('Vary', qr/Cookie, Authorization/)
     ->element_exists('[id^=selecto-page-][data-sc-query-params=disabled]')
     ->element_exists('form[method=post]')
     ->content_unlike(qr/Beta shoe/);

@@ -16,6 +16,15 @@ checkout, into a fresh prefix, from a verified local-only mirror. Missing or
 dynamically requested unlisted dependencies fail closed; no public CPAN resolver
 is available during installation. Refresh deliberately with Perl 5.40.2 and
 `python3 ci/lock_deps.py --cache /path/to/archives`, then review the lock diff.
+Use `--check` to regenerate and compare without writing. The lock records the
+exact seeds from `ci/deps.txt` and `dynamic_config` review flags for all 42
+archives. Installation checks seed agreement and every requirement constraint
+against the locked providers and Perl 5.40.2 SDK core before downloading.
+Builders receive only PATH, LANG and SDKROOT plus isolated HOME, TMPDIR and
+cpanm home. The disposable Linux CI guest uses `--unprivileged`; VM installs
+without it fail. Local non-VM tooling can invoke `deps.py` directly without that
+flag. Dependency builds finish and their processes are terminated before sibling
+checkout.
 `python3 -B ci/test_deps.py` checks the offline installer boundary.
 
 The workflow runs the complete package verifier, mandatory native controls,

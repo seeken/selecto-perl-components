@@ -38,7 +38,7 @@ subtest 'finding 12: receive admission bounds fixed-length and chunked bodies be
     my $t=Test::Mojo->new($app);
     $t->post_ok('/explore/products'=>{'Content-Type'=>'application/x-www-form-urlencoded'}=>'a='.('x'x31))->status_is(413);
     is $factories,0,'ordinary HTTP refusal also precedes route processing';
-    $t->post_ok('/explore/products'=>{'Content-Type'=>'multipart/form-data; boundary=test'}=>'--test\r\n')->status_is(415);
+    $t->post_ok('/explore/products'=>{'Content-Type'=>'text/plain'}=>'not a form')->status_is(415);
 };
 
 subtest 'finding 12: canned POSTs share early byte and occurrence admission' => sub {
@@ -55,5 +55,32 @@ subtest 'finding 12: canned POSTs share early byte and occurrence admission' => 
     $t->post_ok('/private'=>{'Content-Type'=>'application/x-www-form-urlencoded'}=>'a=1&a=2&a=3&a=4')->status_is(413);
     $t->post_ok('/private'=>{'Content-Type'=>'application/x-www-form-urlencoded'}=>'x='.('a'x31))->status_is(413);
     is $calls,0,'private canned receive rejection runs before its engine factory';
+};
+subtest 'multipart counts raw bytes and parts before parsing across arbitrary chunks' => sub {
+    my $app = Mojolicious->new; $app->secrets(['multipart-budget-synthetic']);
+    my $spec = TestSelectoComponents::config();
+    $spec->{limits} = Selecto::Limits->new(max_state_bytes => 1024, max_generated_parameters => 3);
+    $app->plugin('Selecto::Components' => {explorers => {products => $spec}});
+    for my $chunked (0, 1) {
+        my $body = join('', map { "--test\r\nContent-Disposition: form-data; name=\"a\"\r\n\r\n$_\r\n" } 1..4) . "--test--\r\n";
+        my $req = $app->build_tx->req;
+        my $framing = $chunked ? "Transfer-Encoding: chunked" : 'Content-Length: ' . length($body);
+        $req->parse("POST /explore/products HTTP/1.1\r\nHost: synthetic.test\r\nContent-Type: multipart/form-data; boundary=test\r\n$framing\r\n\r\n");
+        # Every delimiter and header is split, including its CRLF.
+        for my $byte (split //, $body) { $req->parse($chunked ? "1\r\n$byte\r\n" : $byte); }
+        $req->parse("0\r\n\r\n") if $chunked;
+        is $req->{selecto_receive_error}, 413, 'four repeated multipart fields exceed three occurrences';
+        cmp_ok scalar(@{$req->content->parts}), '<=', 3, 'over-budget part was not allocated';
+    }
+    my $invalid = $app->build_tx->req;
+    $invalid->parse("POST /explore/products HTTP/1.1\r\nHost: synthetic.test\r\nContent-Type: multipart/form-data\r\nContent-Length: 2000\r\n\r\n");
+    $invalid->parse('x' x 2000);
+    ok $invalid->{selecto_receive_error}, 'missing boundary is refused';
+    is $invalid->content->asset->size, 0, 'already rejected multipart does not buffer any body bytes';
+    my $t = Test::Mojo->new($app);
+    $t->post_ok('/explore/products' => {'Content-Type' => 'multipart/form-data'} => form => {a => 'x' x 1024})->status_is(413);
+    $t->post_ok('/explore/products?a=1&a=2&a=3' => {'Content-Type' => 'multipart/form-data'} => form => {a => 4})->status_is(413);
+    $t->post_ok('/explore/products' => {'Content-Type' => 'multipart/form-data'} => form => {file => {content => 'fixture', filename => 'synthetic.txt'}})->status_is(415);
+    $t->post_ok('/explore/products' => {'Content-Type' => 'multipart/form-data'} => form => {nested => {content => 'fixture', 'Content-Type' => 'multipart/mixed; boundary=inner'}})->status_is(415);
 };
 done_testing;

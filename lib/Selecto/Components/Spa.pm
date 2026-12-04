@@ -305,7 +305,13 @@ sub _action ($self, $spa, $entry, $id, $phase, $body, $context) {
     $WIRE->refuse(422, 'invalid_action_request', 'Bulk action request is invalid.') unless $req->{valid};
     my $admitted = eval { Selecto::Components::Actions->admit_target(
         $config, $controller, $found->{action}, $req->{selected_ids}, $phase, $engine); 1 };
-    $WIRE->refuse(403, 'action_not_authorized', 'This action is not available for the selected rows.') unless $admitted;
+    unless ($admitted) {
+        my $error = $@;
+        $WIRE->refuse(403, 'action_not_authorized', 'This action is not available for the selected rows.')
+            if Selecto::Components::Actions->target_refused($error);
+        $controller->app->log->error("Selecto action target admission failed: $error");
+        $WIRE->refuse(500, 'action_admission_failed', 'The action could not be prepared.');
+    }
     my $binding = {domain => $entry->{descriptor}{id}, fingerprint => $entry->{domain}->fingerprint,
         action => $id, ids => $req->{selected_ids}, inputs => $req->{inputs}, groups => $req->{groups}};
     my $digest = sha256_hex($JSON->encode($binding));

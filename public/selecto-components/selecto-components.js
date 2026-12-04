@@ -2141,8 +2141,10 @@
     scheduleSelectoWebSocketRecovery(750);
   });
 
-  // History retains query URLs only. Every traversal obtains fresh results
-  // through the server, under its current authorization context.
+  // Never store result HTML in history. Ordinary document Back goes through
+  // no-store HTTP responses and leaves form restoration to the browser. A
+  // bfcache restore can cross an actor/tenant/policy change without HTTP.
+  var selectoRenderedHistoryUrl = window.location.pathname + window.location.search;
   window.addEventListener("pageshow", function (event) {
     clearSelectoHistory();
     if (event.persisted && document.querySelector('[id^="selecto-surface-"]')) {
@@ -2152,12 +2154,15 @@
 
   window.addEventListener("pagehide", function () {
     clearSelectoHistory();
-    discardSelectoSurface();
   });
 
-  window.addEventListener("popstate", function () {
-    activeSelectoRequestId = null;
+  window.addEventListener("popstate", function (event) {
+    if (!event.state || event.state.selecto !== true) return;
     if (!document.querySelector('[id^="selecto-surface-"]')) return;
+    // Anchors and host routers can traverse back to the same Explorer entry.
+    // Only an Explorer query transition requires new governed results.
+    if (window.location.pathname + window.location.search === selectoRenderedHistoryUrl) return;
+    activeSelectoRequestId = null;
     clearSelectoHistory(); discardSelectoSurface(); window.location.reload();
   });
 
@@ -2215,6 +2220,8 @@
     if (isPrivateSelectoSurface()) { clearSelectoHistory(); return; }
     url = localSelectoUrl(url);
     if (!url) return;
+    var historyUrl = new URL(url, window.location.href);
+    selectoRenderedHistoryUrl = historyUrl.pathname + historyUrl.search;
     var surface = document.querySelector('[id^="selecto-surface-"]');
     if (!surface || !window.history) return;
     if (surface.getAttribute("data-sc-query-params") !== "enabled") { clearSelectoHistory(); return; }

@@ -1,6 +1,39 @@
 Revision history for Selecto-Components
 
 0.5.0  Unreleased
+    - BREAKING: record-editor hosts must supply record_editor_context returning
+      trusted nonempty actor, policy and source identities (up to 512 characters
+      each), and configure their own application secret. Existing hosts without
+      context get an explicit 500 and an error log naming the missing setting.
+      Signed forms bind actor, policy, source, Explorer ID/path, session, tenant,
+      domain and issue time; earlier signatures must be replaced by fresh forms.
+    - BREAKING: Actions->find requires a target {ids => [...]}. Action lookups
+      without selected_id return 404. Eligibility resolvers now receive preview
+      and lookup phases as well as display/execute, and may run several times
+      per request; callbacks must be read-only and safe to repeat.
+    - BREAKING: component POSTs accept only application/x-www-form-urlencoded,
+      multipart/form-data (no files or nested multipart), or application/json.
+      Missing/other content types and compressed bodies return 415. Raw query
+      plus body bytes are limited by min(max_state_bytes, 131072); form field
+      occurrences/multipart parts by min(max_generated_parameters, 1000), plus
+      max_action_rows on action POSTs (default 1000 + 1000). Excess returns 413.
+      Host routes merely nested under an Explorer path are excluded.
+    - Chunk governed action admission by the core membership limit (100 by
+      default); the default 1000 selected rows work for both form encodings.
+      Missing/ineligible targets remain refusals; database and other admission
+      exceptions return 500 and are logged at error, including execution checks.
+    - History entries retain URLs and an Explorer ownership marker only. Reload
+      only owned query transitions, preserve DOM on pagehide and leave normal
+      Back form restoration to the browser. Explorer/canned result responses
+      use private, no-store and Vary: Cookie, Authorization. Persisted pageshow
+      re-queries because the authorization context may have changed; explicit
+      selecto:context-changed still clears and reloads retained results.
+    - Bring CPAN lock tooling to selecto-perl CI parity: seed/lock agreement,
+      exact SDK-core version constraints, isolated environment, unprivileged
+      Linux guest builder, archive suffix handling, dynamic_config review flags,
+      and lock_deps.py --check. The authenticated closure has 42 distributions.
+    - Update synthetic fixture adapters to implement bounded result execution
+      with the selecto-perl daybreak-ci read boundary.
     - Validate submitted and callback return_to against the exact Explorer
       path, retaining valid query/fragment state and falling back to its bare
       path. Check browser editor refresh, ordered navigation and failure
@@ -27,14 +60,14 @@ Revision history for Selecto-Components
       editor tokens to trusted actor, policy, source and Explorer context.
     - Check private saved-query availability before storage/delete callbacks.
       Keep only URLs in Explorer history; reauthorize through fresh server
-      requests on traversal, restored pages and context changes. Clear retained
-      private canned-page filters, results and dialogs at lifecycle boundaries.
+      requests on owned query traversal, persisted restoration and context
+      changes. Preserve browser-restorable forms on ordinary document Back.
     - Bound incoming component POST bytes and occurrences before parsing;
-      refuse compressed/multipart component bodies. Guard export cell widths
+      refuse compressed bodies and unsupported content types. Guard export cell widths
       and transfer batches before driver transfer for CSV/TSV/JSON/XLSX,
       preserving required database-context and tenant admission. Unsupported
       adapters refuse guarded exports.
-    - Lock the complete 67-distribution CPAN closure with exact archive URLs
+    - Lock the complete 42-distribution CPAN closure with exact archive URLs
       and SHA256 checks. Install from a verified offline mirror into a fresh
       prefix before loading sibling sources; refuse unlisted dependencies.
     - Use the related collections Selecto 0.5.0 returns decoded (array

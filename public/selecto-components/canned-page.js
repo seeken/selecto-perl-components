@@ -1,24 +1,17 @@
 (() => {
   "use strict";
 
-  function privateSurfaces() {
-    return document.querySelectorAll('[id^="selecto-page-"][data-sc-query-params="disabled"]');
-  }
-  function clearPrivate() {
-    var surfaces = privateSurfaces();
+  function clearCannedSurfaces() {
+    var surfaces = document.querySelectorAll('[id^="selecto-page-"]');
     surfaces.forEach(function (surface) { surface.replaceChildren(); });
     document.querySelectorAll('.sc-canned-record-dialog').forEach(function (dialog) { dialog.remove(); });
     return surfaces.length > 0;
   }
-  window.addEventListener("pagehide", clearPrivate);
   window.addEventListener("pageshow", function (event) {
-    if (event.persisted && clearPrivate()) window.location.reload();
-  });
-  window.addEventListener("popstate", function () {
-    if (clearPrivate()) window.location.reload();
+    if (event.persisted && clearCannedSurfaces()) window.location.reload();
   });
   window.addEventListener("selecto:context-changed", function () {
-    if (clearPrivate()) window.location.reload();
+    if (clearCannedSurfaces()) window.location.reload();
   });
 
   // Validate raw spelling before URL parsing normalizes slashes or controls.

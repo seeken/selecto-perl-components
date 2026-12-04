@@ -13,7 +13,7 @@ use Selecto::Engine;
 use Selecto::PostgreSQL;
 {
     package TextFilters::Adapter;
-    use Mojo::Base 'Selecto::PostgreSQL', -signatures;
+    use Mojo::Base 'TestSelectoComponents::Adapter', -signatures;
     sub execute_query ($self, $statement) {
         $self->{last} = $statement;
         return {columns => $statement->columns, rows => []};

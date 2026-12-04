@@ -17,14 +17,15 @@ for (const event of ['popstate', 'pageshow', 'selecto:context-changed']) {
     actor = 'Bob';
     await page.evaluate(name => {
       sessionStorage.setItem('selecto-history:alice', '<section id="selecto-surface-public" data-sc-query-params="enabled" data-sc-history-version="2"><p>Alice secret</p></section>');
-      window.dispatchEvent(name === 'pageshow' ? new PageTransitionEvent(name,{persisted:true}) : new PopStateEvent(name,{state:{selectoSnapshot:'alice'}}));
+      if (name === 'popstate') history.pushState({selecto:true}, '', '?page=2');
+      window.dispatchEvent(name === 'pageshow' ? new PageTransitionEvent(name,{persisted:true}) : new PopStateEvent(name,{state:{selecto:true,selectoSnapshot:'alice'}}));
       if (document.body.textContent.includes('Alice')) throw new Error('stale rows still visible');
     }, event);
     await expect(page.locator('p')).toHaveText('Bob');
     expect(requests).toBe(2);
-    expect(page.url()).toContain('?field=label');
+    expect(page.url()).toContain(event === 'popstate' ? '?page=2' : '?field=label');
   });
-  test(`finding 2: private canned ${event} clears filters, results and dialogs before reload`, async ({page}) => {
+  if (event !== 'popstate') test(`finding 2: private canned ${event} clears filters, results and dialogs before reload`, async ({page}) => {
     let actor = 'Alice', requests = 0;
     await page.route('http://privacy.test/**', route => {
       requests++;
@@ -35,11 +36,33 @@ for (const event of ['popstate', 'pageshow', 'selecto:context-changed']) {
     actor='Bob';
     await page.evaluate(name => {
       window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true}));
-      if (document.querySelector('input') || document.body.textContent.includes('Alice') || document.querySelector('dialog')) throw new Error('private content retained');
+      if (!document.querySelector('input')) throw new Error('pagehide destroyed restorable form state');
       window.dispatchEvent(name==='pageshow' ? new PageTransitionEvent(name,{persisted:true}) : new Event(name));
     }, event);
     await expect(page.locator('p')).toHaveText('Bob');
     expect(requests).toBe(2);
     expect(page.url()).toBe('http://privacy.test/private');
+  });
+}
+
+for (const mode of ['enabled', 'disabled']) {
+  test(`canned ${mode} preserves pagehide and host popstate, but reauthorizes persisted pageshow`, async ({page}) => {
+    let actor = 'Alice', requests = 0;
+    await page.route('http://privacy.test/**', route => {
+      requests++;
+      return route.fulfill({contentType: 'text/html', body: `<section id="selecto-page-test" data-sc-query-params="${mode}"><input value="draft"><p>${actor}</p></section>`});
+    });
+    await page.goto('http://privacy.test/canned');
+    await page.addScriptTag({path: canned});
+    await page.evaluate(() => {
+      window.dispatchEvent(new PageTransitionEvent('pagehide', {persisted: false}));
+      window.dispatchEvent(new PopStateEvent('popstate', {state: {hostTab: 'notes'}}));
+    });
+    await expect(page.locator('input')).toHaveValue('draft');
+    expect(requests).toBe(1);
+    actor = 'Bob';
+    await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', {persisted: true})));
+    await expect(page.locator('p')).toHaveText('Bob');
+    expect(requests).toBe(2);
   });
 }

@@ -140,4 +140,19 @@ ok(!$TestSelectoComponents::Adapter::LAST_WRITE, 'the issue time is covered by t
 like(eval { Selecto::Components::Config->new(%$bound_config, id => 'products', record_editor_max_age => 0); 1 }
     ? '' : $@, qr/record_editor_max_age/, 'record_editor_max_age must be positive');
 
+subtest 'missing record_editor_context is an explicit logged configuration error' => sub {
+    my $t = app_with(sub { $_[0]->secrets(['synthetic-config-context']) });
+    $t->get_ok($editor_url)->status_is(200);
+    my $form = $t->tx->res->dom->at('form[data-sc-record-editor-form]');
+    my %hidden = map { $_->attr('name') => $_->attr('value') } @{$form->find('input[type="hidden"]')->to_array};
+    my $config = $t->app->build_controller->selecto_components_explorer('products')->config;
+    $config->record_editor_context(undef);
+    my @logs;
+    $t->app->log->level('error')->on(message => sub { push @logs, [@_[1..$#_]] });
+    $t->get_ok($editor_url)->status_is(500)->content_like(qr/requires record_editor_context/);
+    $t->post_ok($editor_url => {Accept => 'application/json'} => form => {%hidden, %$edit})
+        ->status_is(500)->json_like('/message' => qr/requires record_editor_context/);
+    is scalar(grep { $_->[0] eq 'error' && join(' ', @$_) =~ /requires record_editor_context/ } @logs), 2,
+        'opening and saving log the missing host context';
+};
 done_testing;

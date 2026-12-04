@@ -39,7 +39,7 @@ sub show ($class, $controller, $explorer) {
     my $snapshot_json = $JSON->encode($snapshot);
     my $signed_at = time;
     my $signature = _signature($controller, $context, $snapshot_json, $signed_at);
-    return _error($controller, 500, 'The record editor is not available.')
+    return _error($controller, 500, $controller->stash('selecto_editor_configuration_error') // 'The record editor is not available.')
         unless defined $signature;
     my $html = _form($controller, $context, $record, $snapshot_json, $signature, $signed_at);
     $controller->res->headers->cache_control('no-store');
@@ -76,6 +76,9 @@ sub save ($class, $controller, $explorer) {
     my $snapshot_json = $controller->param('record_snapshot') // '';
     my $submitted_signature = $controller->param('record_signature') // '';
     my $expected_signature = _signature($controller, $context, $snapshot_json, $signed_at);
+    return Selecto::Components::_action_response($controller, $return_to, {
+        ok => 0, status => 500, message => $controller->stash('selecto_editor_configuration_error'),
+    }) if $controller->stash('selecto_editor_configuration_error');
     return Selecto::Components::_action_response($controller, $return_to, {
         ok => 0, status => 403,
         message => 'The record snapshot is invalid. Reload the row and try again.',
@@ -460,8 +463,16 @@ sub _signature ($controller, $context, $snapshot, $signed_at) {
         return undef;
     }
     my $resolver = $context->{config}->record_editor_context;
-    my $authority = eval { $resolver ? $resolver->($controller, $context->{engine}) : undef };
-    return undef unless ref($authority) eq 'HASH';
+    unless ($resolver) {
+        $app->log->error('Selecto record editor requires record_editor_context with actor, policy and source');
+        $controller->stash(selecto_editor_configuration_error => 'The record editor requires record_editor_context.');
+        return undef;
+    }
+    my $authority = eval { $resolver->($controller, $context->{engine}) };
+    unless (ref($authority) eq 'HASH') {
+        $app->log->error('Selecto record_editor_context must return actor, policy and source: ' . ($@ || 'invalid context'));
+        return undef;
+    }
     for my $key (qw(actor policy source)) {
         return undef unless defined($authority->{$key}) && !ref($authority->{$key})
             && length($authority->{$key}) && length($authority->{$key}) <= 512;
