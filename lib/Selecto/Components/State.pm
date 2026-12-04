@@ -19,6 +19,7 @@ use Selecto::AsOf ();
 use Selecto::QueryLibrary ();
 use Selecto::Components::InputBudget ();
 
+has 'read_clock';
 has [qw(query_options query_option_defaults as_of rows_of retarget retarget_auto view chart_type graph_show_table graph_series_group graph_palette graph_category_colors aggregate_grid aggregate_grid_colorize aggregate_grid_color_scale pivot_column pivot_totals pivot_column_values pivot_column_other pivot_column_top pivot_column_top_order pivot_column_top_measure pivot_column_value_null filter_groups row_click_action fields field_configs field_config_list filters groups group_configs measures measure_configs measure_config_list measure orders order direction limit page errors query_library_view query_library_materialized_view query_library_segments query_library_parameters query_library_choices query_library_defaults query_library_defaults_view)];
 
 sub parameter_names ($class) {
@@ -255,7 +256,7 @@ sub _parse_as_of ($class, $config, $input, $errors) {
     if (defined($as_of) && (ref($as_of) || length($as_of))) {
         my $valid = eval { Selecto::AsOf->validate($as_of); 1 };
         unless ($valid) {
-            push @$errors, 'as_of must be a valid ISO date or timestamp.';
+            push @$errors, 'as_of must be a valid ISO date or timestamp, or supported symbolic token.';
             $as_of = undef;
         }
     } else { $as_of = undef }

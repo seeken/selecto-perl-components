@@ -1065,12 +1065,12 @@ my $epoch_component_statement = $postgresql->compile(
     Selecto::Components::QueryBuilder->build($config, $epoch_domain, $epoch_state)->{query},
 );
 like $epoch_component_statement->sql,
-    qr/TO_CHAR\(TO_TIMESTAMP\("s0"\."actual_pickup"\), 'YYYY-MM'\) AS "actual_pickup"/,
+    qr/TO_CHAR\(\(TO_TIMESTAMP\("s0"\."actual_pickup"\) AT TIME ZONE \$1\), 'YYYY-MM'\) AS "actual_pickup"/,
     'epoch detail columns apply the selected date format';
 like $epoch_component_statement->sql,
-    qr/TO_TIMESTAMP\("s0"\."actual_pickup"\) BETWEEN \$1 AND \$2/,
+    qr/\(TO_TIMESTAMP\("s0"\."actual_pickup"\) AT TIME ZONE \$2\) BETWEEN \$3 AND \$4/,
     'epoch date range filters compare through a timestamp expression';
-is_deeply $epoch_component_statement->params, ['2026-01-01T00:00', '2026-03-31T23:59'],
+is_deeply $epoch_component_statement->params, ['UTC', 'UTC', '2026-01-01T00:00', '2026-03-31T23:59', 'UTC'],
     'epoch date filter controls retain bound date-time values';
 
 my $shortcut_state = Selecto::Components::State->from_input($config, $domain, {
@@ -1087,10 +1087,10 @@ my $shortcut_statement = $postgresql->compile(
     Selecto::Components::QueryBuilder->build($config, $domain, $shortcut_state)->{query},
 );
 like $shortcut_statement->sql,
-    qr/\("s0"\."created_on" >= CAST\(DATE_TRUNC\('year', CURRENT_DATE\) AS DATE\)\) AND \("s0"\."created_on" < CAST\(CAST\(DATE_TRUNC\('year', CURRENT_DATE\) AS DATE\) \+ MAKE_INTERVAL\(months => 12\) AS DATE\)\)/,
+    qr/DATE_TRUNC\('year', CAST\(\$1 AS DATE\)\).*DATE_TRUNC\('year', CAST\(\$2 AS DATE\)\)/,
     'date shortcut compiles to a half-open range from the database current date';
-is_deeply $shortcut_statement->params, [],
-    'date shortcut bounds follow the session, not server-bound dates';
+is_deeply $shortcut_statement->params, ['2026-03-15', '2026-03-15'],
+    'date shortcut bounds share the sampled session date';
 
 my $recurring_state = Selecto::Components::State->from_input($config, $domain, {
     q => 1,
@@ -1106,7 +1106,7 @@ my $recurring_statement = $postgresql->compile(
     Selecto::Components::QueryBuilder->build($config, $domain, $recurring_state)->{query},
 );
 like $recurring_statement->sql,
-    qr/TO_CHAR\("s0"\."created_on", 'MM-DD'\) >= TO_CHAR\(CAST\(DATE_TRUNC\('month', CURRENT_DATE\) AS DATE\), 'MM-DD'\)\).*TO_CHAR\("s0"\."created_on", 'MM-DD'\) <= TO_CHAR\(CURRENT_DATE, 'MM-DD'\)/,
+    qr/DATE_TRUNC\('month', CAST\(\$1 AS DATE\)\).*TO_CHAR\(CAST\(\$2 AS DATE\), 'MM-DD'\)/,
     'all-years date shortcut compiles as a recurring month/day range';
 
 my $collection_contract = $domain->contract;

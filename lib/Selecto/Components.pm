@@ -842,10 +842,21 @@ an alternative engine's title. Supply the page's original domain as
 C<label_domain> to retain its localization namespace and title term. Without
 query options, existing engine-domain localization is unchanged.
 
+=item default_timezone, clock
+
+Trusted host options for native reads and the canonical API/Console. An omitted
+query zone uses C<default_timezone>, then the connection session zone (UTC on
+SQLite). C<clock> is an ISO instant or a controller callback returning one;
+its calendar day is computed in the effective zone. Configure the adapter's
+C<default_timezone> and C<today> for library callers too. Canonical Explorer
+options may override these through C<canonical_explorer.default_timezone> and
+C<canonical_explorer.clock>. Successful API envelopes echo C<meta.timezone>.
+
 =item default_as_of, as_of_control
 
 An Explorer may set C<default_as_of =E<gt> '2026-03-15'> to seed a new
-builder with a read clock. ISO timestamps accepted by L<Selecto::Query/as_of>
+builder with a read clock. ISO timestamps and the symbolic tokens C<yesterday>, C<end_of_last_week>,
+C<end_of_last_month>, C<end_of_last_quarter> and C<end_of_last_year> accepted by L<Selecto::Query/as_of>
 are accepted too. Invalid defaults fail configuration validation. The default
 applies only to an unconfigured request (without C<q=1>); a configured URL
 without C<as_of> uses the real clock, so clearing a default survives saved
@@ -866,7 +877,8 @@ C<dates.months.12> use the existing domain i18n/localizer mechanism.
 C<as_of> is optional URL/POST/WebSocket state. It is validated by core, bound
 on every Explorer read, and carried through Detail drilldowns, counts,
 exports, saved queries, library selections and canonical API handoff. Relative
-shortcuts and month-range labels use the same day. An absent clock adds no
+shortcuts and month-range labels use the effective-zone day. Symbolic URL tokens
+remain unchanged in saved state; the runtime resolves them once for the read. An absent clock adds no
 URL parameter or SQL setting. Record writes and canonical metadata clocks
 continue to use their existing host policy.
 

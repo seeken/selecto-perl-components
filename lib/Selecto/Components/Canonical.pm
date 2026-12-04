@@ -37,6 +37,8 @@ sub register ($class, $routes, $config, $mounted_path) {
                 default_limit => $request_config->default_limit,
                 field_encodings => $config->canonical_field_encodings,
                 publish_domain => $config->canonical_publish_domain,
+                default_timezone => $request_config->default_timezone,
+                today => ref($request_config->clock) eq 'CODE' ? $request_config->clock->($controller) : $request_config->clock,
             );
             my $publication = $config->canonical_publication->($controller, $engine);
             die "Invalid canonical publication\n" unless defined($publication)
@@ -135,11 +137,12 @@ sub _add_catalog_routes ($config, $response) {
 sub _explorer ($config, $request_config, $engine, $publication, $controller) {
     my %options = %{$config->canonical_explorer};
     my $clock = ref($options{clock}) eq 'CODE' ? $options{clock}->($controller)
-        : $options{clock} // strftime('%Y-%m-%dT%H:%M:%SZ', gmtime);
+        : $options{clock} // (ref($request_config->clock) eq 'CODE' ? $request_config->clock->($controller) : $request_config->clock) // strftime('%Y-%m-%dT%H:%M:%SZ', gmtime);
     my %limits = (max_limit => $request_config->max_limit, %{$options{limits} // {}});
     return Selecto::API::Explorer->new(
         base_path => $config->canonical_api_path, id => $config->id, label => $config->title,
         publication => $publication, clock => $clock,
+        default_timezone => $options{default_timezone} // $request_config->default_timezone,
         default_limit => $request_config->default_limit, limits => \%limits,
         engine_limits => $request_config->limits->intersect($engine->limits),
         publish_domain => $config->canonical_publish_domain,
@@ -172,7 +175,7 @@ publication requires C<canonical_publish_domain =E<gt> 1>.
 The canonical base also serves C<remote_query.explorer.v1>, advertised in the
 manifest: C<GET .../explorer-features> and C<POST .../explorer-query> over
 L<Selecto::API::Explorer>. That gives the API Console its grouped aggregate
-queries. C<canonical_explorer> is a hash of explorer host options (C<clock>,
+queries. C<canonical_explorer> is a hash of explorer host options (C<clock>, C<default_timezone>,
 C<count_exact>, C<limits>, C<collection_limit>, C<supports>, C<services>,
 C<links>), empty by default; set it to C<0> to leave these routes out. The explorer POST has the same X-CSRF-Token and same-origin
 rules as C<POST .../query>. C<clock> is the trusted instant "today" is taken

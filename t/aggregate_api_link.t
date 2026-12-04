@@ -111,6 +111,7 @@ for my $backend ('sqlite', ($ENV{SELECTO_PERL_TEST_POSTGRES_URL} ? ('postgresql'
             domain => {fingerprint => $features->{domain}{fingerprint}}, features => {revision => $features->{revision}},
             query => {group_by => [qw(region channel)], select => ['region', 'channel', {aggregate => 'count', alias => 'count'},
                 {aggregate => 'sum', field => 'amount', alias => 'total_amount', ignore_nulls => 'auto'}],
+                timezone => $adapter->read_clock->{timezone},
                 filters => [{field => 'id', op => 'gte', value => 2}], row_format => 'arrays', limit => 25, offset => 0,
                 ($adapter->supports('rollup') ? (rollup => Mojo::JSON::true) : ())}},
             'decoded link is the expected envelope using the route feature bindings';

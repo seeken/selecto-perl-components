@@ -43,6 +43,21 @@ sub input_from_controller ($self, $controller) {
     return \%input;
 }
 
+# Trusted request snapshot, separate from the raw URL token. Bucket labels and
+# every compilation use the same effective date without rewriting saved state.
+sub _read_clock ($config, $engine, $state, $controller) {
+    my $clock = $config->clock;
+    $clock = $clock->($controller) if ref($clock) eq 'CODE';
+    my $read = $engine->adapter->read_clock(
+        default_timezone => $config->default_timezone, today => $clock);
+    $state->read_clock($read);
+    my $day = defined($state->as_of)
+        ? Selecto::AsOf->date(Selecto::AsOf->resolve($state->as_of, $read->{timezone}, $read->{today}), $read->{timezone})
+        : $read->{today};
+    $_->{as_of} = $day for values %{$state->group_configs};
+    return $read;
+}
+
 sub model ($self, $controller, $input = undef, $options = undef) {
     my $model_started = time;
     $options //= {};
@@ -58,7 +73,7 @@ sub model ($self, $controller, $input = undef, $options = undef) {
     my %cache_info = (hits => 0, misses => 0);
     my $cache_namespace;
     my $input_supplied = defined $input;
-    my $config = $self->config->for_request($controller, catalog_cache => $options->{catalog_cache});
+    my $config = $options->{_clock_config} // $self->config->for_request($controller, catalog_cache => $options->{catalog_cache});
     $cache_namespace = $options->{cache_namespace};
     _cache_identity($cache_namespace, 'namespace')
         if defined($cache_namespace) || ($result_cache && !$config->result_cache_namespace);
@@ -75,7 +90,7 @@ sub model ($self, $controller, $input = undef, $options = undef) {
     };
     my $ok = eval {
         my $setup_started = time;
-        $engine = $config->engine($controller, $input);
+        $engine = $options->{_clock_engine} // $config->engine($controller, $input);
         $cache_namespace //= $config->result_cache_namespace->($controller, $config)
             if $config->result_cache_namespace;
         $cache_namespace = encode_json([$options->{cache_scope}, $cache_namespace]) if exists($options->{cache_scope});
@@ -103,6 +118,13 @@ sub model ($self, $controller, $input = undef, $options = undef) {
         $model->{canonical_url} = $self->canonical_url($state, $engine->domain);
         my $setup_ms = _elapsed_ms($setup_started);
         return $model unless $state->valid;
+        if ($engine->adapter->can('_bounded_clock_scope_needed') && $engine->adapter->_bounded_clock_scope_needed) {
+            $model = $engine->adapter->_guarded_read(
+                Selecto::Statement->new(sql => 'SELECT 1', params => [], columns => [], adapter_name => $engine->adapter->name),
+                sub { $self->model($controller, $input, {%$options, _clock_engine => $engine, _clock_config => $config}) });
+            return 1;
+        }
+        local $engine->adapter->{_selecto_read_clock} = _read_clock($config, $engine, $state, $controller);
 
         _resolve_top_columns($config, $engine, $state);
         _resolve_formatted_pivot_values($config, $engine, $state);
@@ -388,6 +410,7 @@ sub prepare ($self, $controller, $input = undef) {
         canonical_url => $self->canonical_url($state, $engine->domain),
     };
     return $model unless $state->valid;
+    local $engine->adapter->{_selecto_read_clock} = _read_clock($config, $engine, $state, $controller);
     my $built = Selecto::Components::QueryBuilder->build(
         $config, $engine->domain, $state, {paginate => 1},
     );
@@ -446,14 +469,20 @@ sub _matched_rows ($controller, $engine, $built, $prepared, $config, $options) {
 # model the count response renders: config, domain, state, and result
 # {total_count, total_pages, total_known, count_ms}. Dies for a query the page
 # could not have deferred.
-sub count ($self, $controller) {
+sub count ($self, $controller, $read_engine = undef) {
     my $config = $self->config->for_request($controller);
-    my $engine = $config->engine($controller);
+    my $engine = $read_engine // $config->engine($controller);
     $config->limits($config->limits->intersect($engine->limits)) if $engine->can('limits');
     die "Counting later needs the query in the URL\n" unless $config->query_params_enabled($engine->domain);
     my $input = $self->input_from_controller($controller);
     my $state = Selecto::Components::State->from_input($config, $engine->domain, $input);
     die join('; ', @{$state->errors}) . "\n" unless $state->valid;
+    if ($engine->adapter->can('_bounded_clock_scope_needed') && $engine->adapter->_bounded_clock_scope_needed) {
+        return $engine->adapter->_guarded_read(
+            Selecto::Statement->new(sql => 'SELECT 1', params => [], columns => [], adapter_name => $engine->adapter->name),
+            sub { $self->count($controller, $engine) });
+    }
+    local $engine->adapter->{_selecto_read_clock} = _read_clock($config, $engine, $state, $controller);
     my $built = Selecto::Components::QueryBuilder->build(
         $config, $engine->domain, $state, {paginate => 1, rollup => _rollup_supported($engine), cube => _cube_supported($engine), grouping_sets => _grouping_sets_supported($engine)},
     );
@@ -1272,6 +1301,8 @@ sub stream_export ($self, $controller, $format) {
         $config, $engine->domain, $input,
     );
     die join('; ', @{$state->errors}) . "\n" unless $state->valid;
+    my $budget = Selecto::Components::ExportBudget->new($config, $engine, $controller);
+    local $engine->adapter->{_selecto_read_clock} = _read_clock($config, $engine, $state, $controller);
     my $built = Selecto::Components::QueryBuilder->build(
         $config, $engine->domain, $state,
         {paginate => 0, rollup => _rollup_supported($engine), cube => _cube_supported($engine), grouping_sets => _grouping_sets_supported($engine)},
@@ -1285,7 +1316,6 @@ sub stream_export ($self, $controller, $format) {
         config => $config, engine => $engine, domain => $engine->domain, state => $state,
         input => $input, result => $built,
     });
-    my $budget = Selecto::Components::ExportBudget->new($config, $engine, $controller);
     my $stream = Selecto::Components::ExportStream->new($engine, $built->{query}, $config);
     $budget->on_cancel(sub { eval { $stream->close } });
     $controller->on(finish => sub { eval { $stream->close }; eval { $budget->close } }) if $controller->can('on');
@@ -1375,6 +1405,8 @@ sub xlsx_file_export ($self, $controller) {
         $config, $engine->domain, $input,
     );
     die join('; ', @{$state->errors}) . "\n" unless $state->valid;
+    my $budget = Selecto::Components::ExportBudget->new($config, $engine, $controller);
+    local $engine->adapter->{_selecto_read_clock} = _read_clock($config, $engine, $state, $controller);
     my $built = Selecto::Components::QueryBuilder->build(
         $config, $engine->domain, $state,
         {paginate => 0, rollup => _rollup_supported($engine), cube => _cube_supported($engine), grouping_sets => _grouping_sets_supported($engine)},
@@ -1386,7 +1418,6 @@ sub xlsx_file_export ($self, $controller) {
         config => $config, engine => $engine, domain => $engine->domain, state => $state,
         input => $input, result => $built,
     });
-    my $budget = Selecto::Components::ExportBudget->new($config, $engine, $controller);
     my $spool = File::Temp->newdir('selecto-xlsx-XXXXXX', TMPDIR => 1, CLEANUP => 1);
     my ($output_handle, $output_path) = tempfile(DIR => "$spool", SUFFIX => '.xlsx', UNLINK => 0);
     close $output_handle or die "could not prepare Excel export file\n";

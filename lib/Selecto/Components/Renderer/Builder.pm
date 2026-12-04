@@ -478,7 +478,7 @@ sub _query_summary ($class, $state, $catalog, $governed_segments, $config = unde
             _h('Segment: ' . $_->{label}) . '</span>'
     } @$governed_segments;
     if (defined $state->as_of) {
-        my $day = Selecto::AsOf->date($state->as_of);
+        my $day = _as_of_day($state);
         my ($year, $month, $date) = split /-/, $day;
         my @months = qw(Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec);
         my $month_label = $config ? $config->localize($domain, "dates.months.$month", $months[$month - 1]) : $months[$month - 1];
@@ -495,14 +495,22 @@ sub _query_summary ($class, $state, $catalog, $governed_segments, $config = unde
         $chips . '</section>';
 }
 
+sub _as_of_day ($state) {
+    my $clock = $state->read_clock;
+    return Selecto::AsOf->date($state->as_of) unless $clock;
+    return Selecto::AsOf->date(
+        Selecto::AsOf->resolve($state->as_of, $clock->{timezone}, $clock->{today}), $clock->{timezone});
+}
+
 sub _as_of_control ($class, $model) {
     my ($config, $domain, $state) = @$model{qw(config domain state)};
     return defined($state->as_of) ? _hidden('as_of', $state->as_of) : '' unless $config->as_of_control;
     my $label = $config->localize($domain, 'explorer.as_of', 'As of');
     my $clear = $config->localize($domain, 'explorer.as_of_today', 'Today');
-    my $value = defined($state->as_of) ? Selecto::AsOf->date($state->as_of) : '';
-    # Preserve a timestamp from a saved URL until the user edits its date.
-    my $timestamp = defined($state->as_of) && $state->as_of =~ /T/;
+    my $value = defined($state->as_of) ? _as_of_day($state) : '';
+    # Preserve saved timestamps and symbolic intent until the date is edited.
+    my $timestamp = defined($state->as_of)
+        && ($state->as_of =~ /T/ || Selecto::AsOf->is_token($state->as_of));
     return '<div class="sc-control-row" data-sc-as-of-control><label>' . _h($label) .
         '<input type="date"' . ($timestamp ? '' : ' name="as_of"') .
         ' data-sc-as-of-date value="' . _h($value) . '"></label>' .

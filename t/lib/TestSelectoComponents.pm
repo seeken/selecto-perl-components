@@ -525,6 +525,11 @@ our $PAGE_ROWS = 2;
 our $CAPPED_ROWS = 42;
 
 sub name { return 'test'; }
+sub read_clock ($self, %options) {
+    my $zone = $options{timezone} // $options{default_timezone} // 'UTC';
+    return {timezone => $zone, today => Selecto::AsOf->date($options{today} // Selecto::AsOf->_now, $zone)};
+}
+
 sub bounded_result_statement ($self, $statement, %options) {
     my $copy = Selecto::Statement->new(sql => $statement->sql, params => $statement->params,
         columns => $statement->columns, adapter_name => $statement->adapter_name);
@@ -755,4 +760,10 @@ sub stash ($self, @args) {
 package TestSelectoComponents::Budget;
 sub check { 1 }
 sub close { 1 }
+1;
+
+package TestSelectoComponents::DBH;
+sub selectrow_array { return ('UTC', '2026-03-15') }
+package TestSelectoComponents::CompileDBH;
+our @ISA = ('TestSelectoComponents::DBH');
 1;

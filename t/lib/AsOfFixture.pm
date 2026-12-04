@@ -9,7 +9,7 @@ use Selecto;
 use Selecto::Components;
 
 sub app {
-    my ($backend) = @_;
+    my ($backend, %host_options) = @_;
     $backend //= 'sqlite';
     my $dbh;
     if ($backend eq 'postgresql') {
@@ -23,9 +23,7 @@ sub app {
     $dbh->do('INSERT INTO asof_events VALUES (?, ?, ?)', undef, @$_) for
         [1, '2026-03-15', 'East'], [2, '2026-03-14', 'East'], [3, '2026-03-09', 'West'],
         [4, '2026-03-08', 'West'], [5, '2026-02-15', 'East'];
-    # Relative-date shortcuts use the Perl process's local calendar day.
-    # SQLite CURRENT_DATE is UTC, which can be a different day at this instant.
-    my $today = strftime('%Y-%m-%d', localtime);
+    my ($today) = $dbh->selectrow_array('SELECT CURRENT_DATE');
     $dbh->do('INSERT INTO asof_events VALUES (6, ?, ?)', undef, $today, 'Now');
     my $domain = Selecto::Domain->parse({schema_version => 1, name => 'As of events',
         source => {source_table => 'asof_events', primary_key => 'id', fields => [qw(id day region)],
@@ -35,7 +33,7 @@ sub app {
             views => {today => {segments => ['today']}}},
         extensions => {i18n => {namespace => 'asof'}}}, strict => 1);
     my $adapter = Selecto->adapter($backend => (dbh => $dbh));
-    my %settings = (default_fields => [qw(id day region)], default_group => ['region'],
+    my %settings = (%host_options, default_fields => [qw(id day region)], default_group => ['region'],
         engine_factory => sub { Selecto::Engine->new(domain => $domain, adapter => $adapter) },
         defer_count => 0, measures => [{id => 'count', label => 'Count', aggregate => 'count'}]);
     my $app = Mojolicious->new;

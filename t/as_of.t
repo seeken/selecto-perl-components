@@ -22,7 +22,7 @@ for my $backend ('sqlite', ($ENV{SELECTO_PERL_TEST_POSTGRES_URL} ? ('postgresql'
         $t->get_ok('/events?q=1&field=id&filter_field=day&filter_op=date_shortcut&filter_value=today')
             ->status_is(200);
         is_deeply $t->tx->res->dom->find('.sc-results tbody tr td:first-child')->map('all_text')->to_array,
-            ['6'], 'unbound Today finds the fixture row in the process local timezone';
+            ['6'], 'unbound Today finds the fixture row in the database calendar day';
         my %base = (q => 1, field => 'id', order => 'id', filter_field => 'day',
             filter_op => 'date_shortcut', filter_value => 'today', as_of => '2026-03-15');
         my $model = sub {
@@ -60,11 +60,14 @@ for my $backend ('sqlite', ($ENV{SELECTO_PERL_TEST_POSTGRES_URL} ? ('postgresql'
         is_deeply $cleared->params, $ordinary->params, 'cleared SQL bindings identical';
         my $fixed = $compile->($round);
         unlike $fixed->sql, qr/CURRENT_DATE|2026-03-15|'now'/, 'read clock is bound';
-        for my $bad ('yesterday', '2026-02-29', '2026-03-15T25:00:00', ['2026-03-15', '2026-03-16'], {}) {
+        for my $bad ('YESTERDAY', '2026-02-29', '2026-03-15T25:00:00', ['2026-03-15', '2026-03-16'], {}) {
             my $state = Selecto::Components::State->from_input($config, $engine->domain, {%base, as_of => $bad});
             ok !$state->valid, 'invalid clock is a state error';
             like join(' ', @{$state->errors}), qr/as_of.*ISO/, 'clock error explained';
         }
+        my $symbolic = $model->(as_of => 'yesterday', filter_field => [], filter_op => [], filter_value => []);
+        is $symbolic->{state}->as_of, 'yesterday', 'symbolic clock remains raw in saved state';
+        is $symbolic->{state}->api_query_payload($config, $engine->domain)->{as_of}, 'yesterday', 'API handoff preserves token';
         my $stamp = $model->(as_of => '2026-03-16T00:30:00+02:00');
         is_deeply [map { 0 + $_->{id} } @{$stamp->{result}{records}}], [1], 'timestamp day normalized by core';
         for my $selection ({query_library_segment => 'today'}, {query_library_view => 'today'}) {
@@ -129,6 +132,23 @@ for my $backend ('sqlite', ($ENV{SELECTO_PERL_TEST_POSTGRES_URL} ? ('postgresql'
         $t->get_ok('/seeded?q=1&field=id')->status_is(200)->element_exists('input[data-sc-as-of-date][value=""]')->element_exists_not('[data-sc-as-of-summary]');
         $t->get_ok('/hidden')->status_is(200)->element_exists_not('[data-sc-as-of-control]')->element_exists('input[type=hidden][name=as_of][value="2026-03-15"]');
         $t->get_ok('/events?as_of=bad')->status_is(422);
+        for my $zone ('UTC', ($backend eq 'postgresql' ? ('America/Los_Angeles', 'Asia/Tokyo') : ())) {
+            my $pinned = AsOfFixture::app($backend, clock => '2026-03-15T03:30:00Z', default_timezone => $zone);
+            my $pc = $pinned->build_controller;
+            my $px = $pc->selecto_components_explorer('events');
+            my $today_model = $px->model($pc, {%base, as_of => ''});
+            is_deeply [map {0 + $_->{id}} @{$today_model->{result}{records}}],
+                [$zone eq 'America/Los_Angeles' ? 2 : 1], 'native trusted clock uses effective host zone';
+            my $token_model = $px->model($pc, {%base, as_of => 'yesterday'});
+            is $token_model->{state}->as_of, 'yesterday', 'host clock resolution preserves raw URL token';
+            is $token_model->{state}->read_clock->{timezone}, $zone, 'native state carries trusted effective zone';
+            my $pt = Test::Mojo->new($pinned);
+            my $expected_day = $zone eq 'America/Los_Angeles' ? '2026-03-13' : '2026-03-14';
+            $pt->get_ok('/events' => form => {%base, as_of => 'yesterday'})->status_is(200)
+              ->element_exists('input[data-sc-as-of-date][value="' . $expected_day . '"]')
+              ->element_exists('input[name=as_of][value="yesterday"]');
+
+        }
         my $bad_default = eval { Selecto::Components::Config->new(%$config, default_as_of => 'bad'); 1 };
         ok !$bad_default, 'invalid default rejected';
     };

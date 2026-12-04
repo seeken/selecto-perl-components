@@ -56,7 +56,8 @@ $t->get_ok('/api/items/openapi.json')->status_is(200)
 my $explorer_openapi = $t->tx->res->json;
 my $query_properties = $explorer_openapi->{paths}{'/api/items/explorer-query'}{post}{requestBody}
     {content}{'application/json'}{schema}{properties}{query}{properties};
-is $query_properties->{as_of}{type}, 'string', 'aggregate As of is published on the actual route';
+is $query_properties->{as_of}{anyOf}[0]{type}, 'string', 'aggregate As of ISO branch is published on the actual route';
+is_deeply $query_properties->{as_of}{anyOf}[1]{enum}, Selecto::AsOf->tokens, 'aggregate symbolic clocks are published';
 is_deeply $query_properties->{subtotal_position}{enum}, ['before', 'after'], 'placement contract is published';
 {
     my $original = $config->canonical_explorer;
@@ -109,4 +110,12 @@ ok eval { Selecto::Components::Config->new(%no_canonical) }, 'the default needs 
 
 eval { Selecto::Components::Config->new(%$config, canonical_explorer => {colour => 1}) };
 like $@, qr/unknown options: colour/, 'explorer options are closed';
+{
+    my $original = $config->canonical_explorer;
+    $config->canonical_explorer({%$original, default_timezone => 'America/Los_Angeles'});
+    $t->post_ok('/api/items/explorer-query' => {'X-CSRF-Token' => $csrf} => json => {
+        format => 'selecto.explorer-query', format_version => 1, query => {select => ['id'], as_of => 'yesterday'}})
+      ->status_is(200)->json_is('/meta/timezone', 'America/Los_Angeles')->json_is('/meta/as_of_date', '2026-03-13');
+    $config->canonical_explorer($original);
+}
 done_testing;

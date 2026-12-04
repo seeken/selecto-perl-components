@@ -1,6 +1,10 @@
 Revision history for Selecto-Components
 
 0.6.0  2026-12-14
+    - Accept symbolic as_of tokens in URL/POST/WebSocket state and API
+      handoffs. Native Explorer and Console hosts accept trusted clock and
+      default_timezone options; buckets and labels share the effective date.
+      Connection-zone sampling stays inside bounded read/export transactions.
     - Beta release. Install with the Selecto 0.6 family.
     - Picked fields, groups, measures, sort keys and filters are coloured by
       pick order rather than by a hash of the field name, so neighbouring

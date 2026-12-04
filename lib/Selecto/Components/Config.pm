@@ -20,6 +20,8 @@ has [qw(id title path engine_factory)];
 has views         => sub { return [qw(detail aggregate graph)] };
 has default_view  => 'detail';
 has 'default_as_of';
+has 'default_timezone';
+has 'clock';
 has query_options => sub { [] };
 has 'results_note_resolver';
 has 'label_domain';
@@ -112,6 +114,13 @@ sub new ($class, @args) {
     die "results_note_resolver must be a coderef\n"
         if defined($self->results_note_resolver) && ref($self->results_note_resolver) ne 'CODE';
     Selecto::AsOf->validate($self->default_as_of) if defined $self->default_as_of;
+    if (defined $self->default_timezone) {
+        require DateTime::TimeZone;
+        die "default_timezone must be a valid IANA timezone name\n"
+          if ref($self->default_timezone) || !DateTime::TimeZone->is_valid_name($self->default_timezone);
+    }
+    Selecto::AsOf->validate($self->clock) if defined($self->clock) && ref($self->clock) ne 'CODE';
+
     die "limits must be a Selecto::Limits object\n" unless blessed($self->limits) && $self->limits->isa('Selecto::Limits');
     die "explorer id must be a lowercase identifier\n"
         unless defined($self->id) && $self->id =~ /\A[a-z][a-z0-9_-]*\z/;
@@ -130,7 +139,7 @@ sub new ($class, @args) {
     }
     if (my $explorer = $self->canonical_explorer) {
         die "canonical_explorer must be an object of explorer host options\n" unless ref($explorer) eq 'HASH';
-        my %allowed = map { ($_ => 1) } qw(clock count_exact limits collection_limit supports services links);
+        my %allowed = map { ($_ => 1) } qw(clock default_timezone count_exact limits collection_limit supports services links);
         my @unknown = sort grep { !$allowed{$_} } keys %$explorer;
         die "canonical_explorer has unknown options: @unknown\n" if @unknown;
     }

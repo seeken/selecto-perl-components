@@ -987,3 +987,10 @@ use the existing same-origin stylesheet and all assets are packaged locally.
 ## SPA wire
 
 See [SPA wire host](docs/spa-wire.md) for the complete JSON wire, runnable in-memory example, CORS settings and verification commands.
+
+An Explorer can set trusted `clock` (ISO instant or controller callback) and
+`default_timezone` options. The default zone otherwise comes from the read
+connection; SQLite uses UTC. `canonical_explorer` can override these same
+options for the API Console publication. Read tokens such as `yesterday`
+remain symbolic in saved URLs and API handoffs. Native bucket labels and
+queries use the same effective date. API results echo `meta.timezone`.

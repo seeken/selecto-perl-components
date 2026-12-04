@@ -18,6 +18,11 @@ sub build ($class, $config, $domain, $state, $options = undef) {
     my $built = $state->view eq 'detail'
         ? $class->_detail($config, $domain, $state, $options)
         : $class->_aggregate($config, $domain, $state, $options);
+    if (my $clock = $state->read_clock) {
+        $built->{query} = $built->{query}->use_timezone($clock->{timezone});
+        $built->{query} = $built->{query}->as_of(Selecto::AsOf->resolve($state->as_of, $clock->{timezone}, $clock->{today}))
+          if defined $state->as_of;
+    }
     Selecto::Components::InputBudget->query($config->limits, $built->{query});
     my $retarget = $state->retarget;
     return $built unless defined $retarget;
