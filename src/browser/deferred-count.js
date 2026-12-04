@@ -9,8 +9,8 @@
     pending.forEach(function (matched) {
       if (matched.hasAttribute("data-sc-count-started")) return;
       matched.setAttribute("data-sc-count-started", "");
-      var url = matched.getAttribute("data-sc-deferred-count");
-      if (!url || url.charAt(0) !== "/" || url.charAt(1) === "/") return;
+      var url = localSelectoUrl(matched.getAttribute("data-sc-deferred-count"));
+      if (!url) return;
       var results = matched.closest('[id^="selecto-results-"]');
       fetch(url, {credentials: "same-origin", headers: {Accept: "application/json"}})
         .then(function (response) {

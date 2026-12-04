@@ -854,7 +854,10 @@
     var box = input.closest("[data-sc-pivot-values]");
     var item = box.closest("[data-sc-picker-set-item]");
     var form = input.closest("form");
-    var url = new URL(form.action.replace(/\/$/, "") + "/column-values", window.location.href);
+    var actionUrl = localSelectoUrl(form.getAttribute("action") || window.location.href);
+    if (!actionUrl) return;
+    var url = new URL(actionUrl);
+    url.pathname = url.pathname.replace(/\/$/, "") + "/column-values";
     var body = new URLSearchParams({field: item.dataset.field, term: input.value,
       csrf_token: form.dataset.scColumnValuesCsrf || ""});
     var clock = new FormData(form).get("as_of");

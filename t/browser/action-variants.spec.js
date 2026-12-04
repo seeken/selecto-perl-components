@@ -1,6 +1,12 @@
 import {expect, test} from '@playwright/test';
 import path from 'node:path';
 
+// URL interactions run in a real synthetic origin so same-origin guards apply.
+test.beforeEach(async ({page}) => {
+  await page.route('https://example.test/__fixture__', route => route.fulfill({body: ''}));
+  await page.goto('https://example.test/__fixture__');
+});
+
 const bundle = path.resolve('public/selecto-components/selecto-components.js');
 const spec = {
   inputs: [{id: 'complete', type: 'boolean', trim: 1}, {id: 'note', type: 'string'}],

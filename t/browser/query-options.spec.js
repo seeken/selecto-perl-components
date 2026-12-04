@@ -1,6 +1,11 @@
 import {expect, test} from '@playwright/test';
 import path from 'node:path';
 
+test.beforeEach(async ({page}) => {
+  await page.route('https://example.test/__fixture__', route => route.fulfill({body: ''}));
+  await page.goto('https://example.test/__fixture__');
+});
+
 const bundle = path.resolve('public/selecto-components/selecto-components.js');
 
 test('host controls rerun the form and reset pagination', async ({page}) => {

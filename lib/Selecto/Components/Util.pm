@@ -6,9 +6,20 @@ use warnings;
 use Exporter 'import';
 use Mojo::JSON qw(decode_json from_json);
 use Mojo::Util qw(xml_escape);
+use Mojo::URL ();
 use Selecto::Components::ResponseBudget ();
 
-our @EXPORT_OK = qw(decode_driver_json humanize html_escape trim);
+our @EXPORT_OK = qw(decode_driver_json humanize html_escape trim local_path);
+
+# Browser destinations must be root-relative paths, never URL authorities.
+sub local_path {
+    my ($value) = @_;
+    return undef unless defined($value) && !ref($value)
+        && $value =~ m{\A/(?!/)} && $value !~ /[\x00-\x20\x7f\\]/;
+    my $url = Mojo::URL->new("$value");
+    return undef if $url->is_abs || defined($url->host) || defined($url->userinfo);
+    return $url->to_string;
+}
 
 # Database drivers return JSON text as characters (DBD::Pg on a UTF-8
 # database, DBD::SQLite with sqlite_unicode) or as UTF-8 bytes.
@@ -52,9 +63,11 @@ This module is an internal part of L<Selecto::Components>. Its interface may
 change without notice; use the plugin and its documented host modules
 instead.
 
-It exports C<decode_driver_json>, C<html_escape>, C<humanize> and C<trim> on
+It exports C<decode_driver_json>, C<html_escape>, C<humanize>, C<trim> and
+C<local_path> on
 request. C<decode_driver_json> parses JSON text from a database driver,
-whether the driver returned characters or UTF-8 bytes.
+whether the driver returned characters or UTF-8 bytes. C<local_path> returns
+a root-relative local URL or C<undef> for an unsafe destination.
 
 =head1 SEE ALSO
 

@@ -2,6 +2,12 @@ import {expect, test} from "@playwright/test";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
 
+// URL interactions run in a real synthetic origin so same-origin guards apply.
+test.beforeEach(async ({page}) => {
+  await page.route('http://canned.test/__fixture__', route => route.fulfill({body: ''}));
+  await page.goto('http://canned.test/__fixture__');
+});
+
 const script = path.resolve(path.dirname(fileURLToPath(import.meta.url)),
   "../../public/selecto-components/canned-page.js");
 

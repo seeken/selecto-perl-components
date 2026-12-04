@@ -2,7 +2,7 @@ package Selecto::Components::RowActions;
 
 use Mojo::Base -base, -signatures;
 use Mojo::Util qw(url_escape);
-use Selecto::Components::Util qw(trim);
+use Selecto::Components::Util qw(local_path);
 
 sub catalog ($class, $domain, $config = undef) {
     return [] unless $domain && $domain->can('detail_actions');
@@ -151,13 +151,7 @@ sub _template_value ($values, $field, $complete, $escape) {
 }
 
 sub safe_url ($class, $value) {
-    return undef if !defined($value) || ref($value);
-    my $url = trim("$value");
-    return undef unless length($url);
-    return undef if $url =~ /[\x00-\x20\x7f\\]/ || $url =~ m{\A//}
-        || $url =~ /\A(?:javascript|data|vbscript):/i
-        || $url =~ /\A(?!https?:)[A-Za-z][A-Za-z0-9+.-]*:/i;
-    return $url;
+    return local_path($value);
 }
 
 1;
@@ -224,9 +218,9 @@ identifies the row. See L<Selecto::Components::RecordEditor>.
 
 C<{{field}}> placeholders are substituted from the row. In URLs the values are
 percent-encoded. A template whose placeholder has no value resolves to
-nothing. Executable schemes (C<javascript:>, C<data:>, C<vbscript:>),
-protocol-relative URLs and schemes other than C<http:> and C<https:> are
-refused.
+nothing. Destinations must be root-relative local paths. Absolute URLs,
+protocol-relative URLs, backslashes, whitespace and executable schemes are
+refused, including for C<external_link> actions.
 
 =head1 METHODS
 

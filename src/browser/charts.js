@@ -90,6 +90,9 @@
     if (!Number.isInteger(index) || index < 0) return false;
     var form = root.querySelector('[data-sc-graph-drilldown="' + index + '"]');
     if (!form) return false;
+    var action = localSelectoUrl(form.getAttribute("action") || window.location.href);
+    if (!action) return false;
+    form.action = action;
     if (typeof form.requestSubmit === "function") form.requestSubmit();
     else form.submit();
     return true;
@@ -459,7 +462,7 @@
     if (chartLibraryAvailable()) return Promise.resolve();
     if (chartLoadPromise) return chartLoadPromise;
     var surface = root && root.closest("[data-sc-chart-src]");
-    var source = surface && surface.dataset.scChartSrc;
+    var source = localSelectoUrl(surface && surface.dataset.scChartSrc);
     if (!source) return Promise.reject(new Error("Chart library URL is unavailable"));
     chartLoadPromise = new Promise(function (resolve, reject) {
       var script = document.createElement("script");

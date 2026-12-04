@@ -539,9 +539,8 @@
     var action;
     var resume;
     try {
-      action = new URL(form.action, window.location.href);
-      resume = new URL(form.getAttribute("data-selecto-template-resume-url"),
-        window.location.href);
+      action = new URL(localSelectoUrl(form.getAttribute("action")));
+      resume = new URL(localSelectoUrl(form.getAttribute("data-selecto-template-resume-url")));
     } catch (_error) { return; }
     var suffix = "/sources/" + sourceId;
     if (action.origin !== window.location.origin

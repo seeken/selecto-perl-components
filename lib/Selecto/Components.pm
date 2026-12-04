@@ -415,6 +415,15 @@ sub _mounted_route_path ($path, $prefix) {
 }
 
 sub _action_response ($controller, $return_to, $result) {
+    # The submitted return URL is already validated against the explorer path.
+    # Apply that same rule to callback output before serializing any response.
+    my $path = Mojo::URL->new($return_to)->path->to_string;
+    $result = {%$result};
+    $result->{return_to} = _safe_return_path($path, $result->{return_to})
+        if exists $result->{return_to};
+    if (ref($result->{records}) eq 'ARRAY') {
+        $result->{records} = [map { _safe_action_record($_, $path) } @{$result->{records}}];
+    }
     my $status = $result->{status} // ($result->{ok} ? 200 : 422);
     if (($controller->req->headers->accept // '') =~ m{application/json}i
         || ($controller->req->headers->header('X-Requested-With') // '') eq 'XMLHttpRequest') {
@@ -436,12 +445,25 @@ sub _csrf_valid ($controller) {
 }
 
 sub _safe_return_to ($config, $value) {
-    return $config->path unless defined($value) && !ref($value) && length($value);
-    my $url = Mojo::URL->new("$value");
-    return $config->path if $url->is_abs || defined($url->host)
-        || defined($url->userinfo) || $value =~ /[\x00-\x1f\x7f]/
-        || $url->path->to_string ne $config->path;
+    return _safe_return_path($config->path, $value);
+}
+
+sub _safe_return_path ($path, $value) {
+    my $local = Selecto::Components::Util::local_path($value);
+    return $path unless defined $local;
+    my $url = Mojo::URL->new($local);
+    return $path if $url->path->to_string ne $path;
     return $url->to_string;
+}
+
+sub _safe_action_record ($record, $default) {
+    return $record unless ref($record) eq 'HASH';
+    my %copy = %$record;
+    $copy{url} = Selecto::Components::Util::local_path($copy{url}) // $default
+        if exists $copy{url};
+    $copy{details} = [map { _safe_action_record($_, $default) } @{$copy{details}}]
+        if ref($copy{details}) eq 'ARRAY';
+    return \%copy;
 }
 
 sub _render_page ($controller, $model) {

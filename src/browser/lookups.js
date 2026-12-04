@@ -237,7 +237,9 @@
     portalLookup(query);
     positionLookup(query);
 
-    var url = new URL(query.dataset.scLookupUrl, window.location.href);
+    var lookupUrl = localSelectoUrl(query.dataset.scLookupUrl);
+    if (!lookupUrl) { lookupMessage(elements.results, "Lookup URL is unavailable."); return; }
+    var url = new URL(lookupUrl);
     url.searchParams.set("q", term);
     var form = query.closest("[data-sc-action-form]");
     var root = form && form.closest("[data-sc-bulk-action]");

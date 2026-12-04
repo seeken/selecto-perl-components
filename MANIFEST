@@ -193,3 +193,5 @@ lib/Selecto/Components/Spa/Pages.pm
 t/spa_wire.t
 integration/spa/evidence/central-result.json
 integration/spa/evidence/query-differential.json
+t/navigation_urls.t
+t/browser/navigation.spec.js

@@ -118,6 +118,8 @@
 
   function rememberSelectoHistory(url, push, pendingNavigation, requestId) {
     if (isPrivateSelectoSurface()) { clearSelectoHistory(); return; }
+    url = localSelectoUrl(url);
+    if (!url) return;
     var surface = document.querySelector('[id^="selecto-surface-"]');
     if (!surface || !window.history) return;
     if (surface.getAttribute("data-sc-query-params") !== "enabled") { clearSelectoHistory(); return; }
@@ -194,7 +196,9 @@
   function formNavigationUrl(form, submitter) {
     if (!form) return null;
     try {
-      var target = new URL(form.getAttribute("action") || window.location.href, window.location.href);
+      var local = localSelectoUrl(form.getAttribute("action") || window.location.href);
+      if (!local) return null;
+      var target = new URL(local);
       if (target.origin !== window.location.origin) return null;
       if ((form.getAttribute("method") || "get").toLowerCase() === "get") {
         var query = new URLSearchParams();
@@ -549,6 +553,9 @@
 
   function submitWithoutWebSocket(form, buttonLabel, submitter) {
     if (!form || form.dataset.scHttpSubmitting === "true") return;
+    var local = localSelectoUrl(form.getAttribute("action") || window.location.href);
+    if (!local) return;
+    form.action = local;
     form.dataset.scHttpSubmitting = "true";
     if (submitter && submitter.name) {
       var submittedValue = document.createElement("input");
@@ -568,7 +575,9 @@
   }
 
   function exportUrlFromBuilder(form, format) {
-    var target = new URL(form.getAttribute("action") || window.location.href, window.location.href);
+    var local = localSelectoUrl(form.getAttribute("action") || window.location.href);
+    if (!local) throw new Error("Export URL is unavailable");
+    var target = new URL(local);
     var query = new URLSearchParams();
     new FormData(form).forEach(function (value, name) {
       // The Explorer builder has no file controls, but do not turn one into
@@ -668,7 +677,10 @@
           }
           renderSelectoPerformance();
         }
-        if (typeof nextUrl === "string" && nextUrl.charAt(0) === "/") {
+        nextUrl = localSelectoUrl(nextUrl);
+        if (nextUrl) {
+          var localUrl = new URL(nextUrl);
+          nextUrl = localUrl.pathname + localUrl.search + localUrl.hash;
           updateSavedQueryStatus(nextUrl);
           var loadedId = document.querySelector('[data-sc-builder-query] input[name="saved_query_id"]');
           if (loadedId && loadedId.value) {

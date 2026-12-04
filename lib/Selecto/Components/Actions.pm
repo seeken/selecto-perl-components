@@ -858,7 +858,12 @@ hidden governed fields that are shown only in the confirmation card.
 
 A successful handler may return C<records> for result cards. Each record has
 C<id>, an optional C<label>, C<url>, C<summary>, C<marker>, and C<details>
-(C<< [{text => '...', url => '/...'}] >>). Labels, summaries and detail text
+(C<< [{text => '...', url => '/...'}] >>). Record and detail URLs must be
+root-relative local paths. A callback C<return_to> must match the current
+Explorer path (with optional query and fragment); invalid targets fall back
+to the bare Explorer path before JSON serialization.
+
+Labels, summaries and detail text
 are rendered as text; links must stay on the same origin. A marker matches a
 result to its existing group card; other results appear below the message.
 Business-specific metadata is prepared by the host, for example:

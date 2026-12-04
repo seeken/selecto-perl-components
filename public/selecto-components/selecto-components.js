@@ -38,6 +38,18 @@
       if (value !== control.dataset.scQueryOptionDefault) params.set(control.name, value);
     });
   }
+  // Validate raw spelling before URL parsing normalizes slashes or controls.
+  // Resolve against the document URL, never a host-provided <base> element.
+  function localSelectoUrl(value) {
+    if (typeof value !== "string" || !value || /[\x00-\x20\x7f\\]/.test(value)
+        || value.startsWith("//")) return "";
+    try {
+      var url = new URL(value, window.location.href);
+      if (!/^https?:$/.test(url.protocol) || url.origin !== window.location.origin
+          || url.username || url.password || url.pathname.startsWith("//")) return "";
+      return url.href;
+    } catch (_error) { return ""; }
+  }
 
   // Source: shell.js
   function activateBuilderTab(root, name, remember) {
@@ -288,6 +300,8 @@
   }
 
   function loadViewControls(root, panel, view) {
+    var controlsUrl = localSelectoUrl(root.dataset.scControlsUrl);
+    if (!controlsUrl) return;
     cancelViewControls(root);
     var request = {abort: new AbortController()};
     request.timer = window.setTimeout(function () {
@@ -299,7 +313,7 @@
     root.setAttribute("data-sc-controls-loading", "");
     root.setAttribute("aria-busy", "true");
     controlsStatus(root, "Loading view controls…");
-    fetch(root.dataset.scControlsUrl, {
+    fetch(controlsUrl, {
       method: "POST", credentials: "same-origin", signal: request.abort.signal,
       headers: {Accept: "application/json"}, body: body
     }).then(async function (response) {
@@ -524,6 +538,9 @@
     if (!Number.isInteger(index) || index < 0) return false;
     var form = root.querySelector('[data-sc-graph-drilldown="' + index + '"]');
     if (!form) return false;
+    var action = localSelectoUrl(form.getAttribute("action") || window.location.href);
+    if (!action) return false;
+    form.action = action;
     if (typeof form.requestSubmit === "function") form.requestSubmit();
     else form.submit();
     return true;
@@ -893,7 +910,7 @@
     if (chartLibraryAvailable()) return Promise.resolve();
     if (chartLoadPromise) return chartLoadPromise;
     var surface = root && root.closest("[data-sc-chart-src]");
-    var source = surface && surface.dataset.scChartSrc;
+    var source = localSelectoUrl(surface && surface.dataset.scChartSrc);
     if (!source) return Promise.reject(new Error("Chart library URL is unavailable"));
     chartLoadPromise = new Promise(function (resolve, reject) {
       var script = document.createElement("script");
@@ -924,7 +941,7 @@
   }
 
   function openResultRow(row) {
-    var url = row && row.dataset.scRowClickUrl;
+    var url = localSelectoUrl(row && row.dataset.scRowClickUrl);
     if (!url) return;
     if (row.dataset.scRowClickType === "iframe_modal"
         || row.dataset.scRowClickType === "record_editor") {
@@ -1035,6 +1052,8 @@
   }
 
   function loadRecordEditor(dialog, url, notice) {
+    url = localSelectoUrl(url);
+    if (!url) return Promise.resolve();
     var body = dialog.querySelector("[data-sc-row-editor-body]");
     var loading = dialog.querySelector("[data-sc-row-dialog-loading]");
     if (!body) return Promise.resolve();
@@ -1090,7 +1109,8 @@
     if (!rows.length) return;
     var nextIndex = Math.max(0, Math.min(Number(index) || 0, rows.length - 1));
     var row = rows[nextIndex];
-    var url = row.dataset.scRowClickUrl || "";
+    var url = localSelectoUrl(row.dataset.scRowClickUrl);
+    if (!url) return;
     var title = row.dataset.scRowClickTitle || "Details";
     var heading = dialog.querySelector("[data-sc-row-dialog-title]");
     var frame = dialog.querySelector("[data-sc-row-dialog-frame]");
@@ -1252,13 +1272,15 @@
       dialog._scRetiredFocus = retireEditedRow(current, true);
       return Promise.resolve({retired: true});
     }
-    var returnUrl = new URL(payload.return_to || window.location.href, window.location.href);
+    var returnTarget = localSelectoUrl(payload.return_to) || localSelectoUrl(window.location.href);
+    if (!returnTarget) return Promise.resolve({retired: true});
+    var returnUrl = new URL(returnTarget);
     var ordered = returnUrl.searchParams.getAll("order");
     if ((payload.changed_fields || []).some(function (field) { return ordered.includes(field); })) {
-      window.location.assign(returnUrl.pathname + returnUrl.search + returnUrl.hash);
+      window.location.assign(returnTarget);
       return Promise.resolve({navigating: true});
     }
-    return window.fetch(payload.return_to || window.location.href, {
+    return window.fetch(returnTarget, {
       credentials: "same-origin",
       headers: {"X-Requested-With": "XMLHttpRequest"}
     }).then(function (response) {
@@ -1277,7 +1299,7 @@
       current.replaceWith(imported);
       return {row: imported};
     }).catch(function () {
-      window.location.assign(payload.return_to || window.location.href);
+      window.location.assign(returnTarget);
       return {navigating: true};
     });
   }
@@ -1303,6 +1325,8 @@
     var form = event.target.closest && event.target.closest("[data-sc-record-editor-form]");
     if (!form || typeof window.fetch !== "function") return;
     event.preventDefault();
+    var actionUrl = localSelectoUrl(form.getAttribute("action") || window.location.href);
+    if (!actionUrl) return;
     if (!form.reportValidity()) return;
     var dialog = form.closest("[data-sc-row-dialog]");
     var submit = form.querySelector('button[type="submit"]');
@@ -1321,7 +1345,7 @@
       result.textContent = "";
       result.classList.remove("is-success", "is-error");
     }
-    window.fetch(form.action, {
+    window.fetch(actionUrl, {
       method: "POST", body: new FormData(form), credentials: "same-origin",
       headers: {"Accept": "application/json", "X-Requested-With": "XMLHttpRequest"}
     }).then(function (response) {
@@ -1405,6 +1429,8 @@
     var form = event.target.closest && event.target.closest("[data-sc-record-editor-action-form]");
     if (!form || typeof window.fetch !== "function") return;
     event.preventDefault();
+    var actionUrl = localSelectoUrl(form.getAttribute("action") || window.location.href);
+    if (!actionUrl) return;
     if (!form.reportValidity()) return;
     var dialog = form.closest("[data-sc-row-dialog]");
     var submit = form.querySelector('button[type="submit"]');
@@ -1419,7 +1445,7 @@
       result.textContent = "";
       result.classList.remove("is-success", "is-error");
     }
-    window.fetch(form.action, {
+    window.fetch(actionUrl, {
       method: "POST", body: new FormData(form), credentials: "same-origin",
       headers: {"Accept": "application/json", "X-Requested-With": "XMLHttpRequest"}
     }).then(function (response) {
@@ -1701,9 +1727,11 @@
   // channel, and a results-only render is no page to open on its own.
   function sendDrilldownTo(button, target) {
     var form = button.form;
+    var action = localSelectoUrl(form.getAttribute("action") || window.location.href);
+    if (!action) return;
     var copy = document.createElement("form");
     copy.hidden = true;
-    copy.action = form.action;
+    copy.action = action;
     copy.method = form.method || "get";
     copy.target = target;
     new FormData(form, button).forEach(function (value, name) {
@@ -1720,6 +1748,7 @@
   }
 
   function openDrilldownWindow(button) {
+    if (!localSelectoUrl(button.form.getAttribute("action") || window.location.href)) return;
     var name = "sc-drilldown-window-" + (++drilldownFrames);
     var width = Math.min(1280, Math.max(640, window.outerWidth - 80));
     var height = Math.min(900, Math.max(480, window.outerHeight - 80));
@@ -1728,6 +1757,7 @@
   }
 
   function openDrilldownDialog(button) {
+    if (!localSelectoUrl(button.form.getAttribute("action") || window.location.href)) return;
     var title = (button.getAttribute("aria-label") || button.textContent || "").trim()
       .replace(/^Show details for /, "") || "Details";
     var name = "sc-drilldown-frame-" + (++drilldownFrames);
@@ -1895,8 +1925,8 @@
     pending.forEach(function (matched) {
       if (matched.hasAttribute("data-sc-count-started")) return;
       matched.setAttribute("data-sc-count-started", "");
-      var url = matched.getAttribute("data-sc-deferred-count");
-      if (!url || url.charAt(0) !== "/" || url.charAt(1) === "/") return;
+      var url = localSelectoUrl(matched.getAttribute("data-sc-deferred-count"));
+      if (!url) return;
       var results = matched.closest('[id^="selecto-results-"]');
       fetch(url, {credentials: "same-origin", headers: {Accept: "application/json"}})
         .then(function (response) {
@@ -2180,6 +2210,8 @@
 
   function rememberSelectoHistory(url, push, pendingNavigation, requestId) {
     if (isPrivateSelectoSurface()) { clearSelectoHistory(); return; }
+    url = localSelectoUrl(url);
+    if (!url) return;
     var surface = document.querySelector('[id^="selecto-surface-"]');
     if (!surface || !window.history) return;
     if (surface.getAttribute("data-sc-query-params") !== "enabled") { clearSelectoHistory(); return; }
@@ -2256,7 +2288,9 @@
   function formNavigationUrl(form, submitter) {
     if (!form) return null;
     try {
-      var target = new URL(form.getAttribute("action") || window.location.href, window.location.href);
+      var local = localSelectoUrl(form.getAttribute("action") || window.location.href);
+      if (!local) return null;
+      var target = new URL(local);
       if (target.origin !== window.location.origin) return null;
       if ((form.getAttribute("method") || "get").toLowerCase() === "get") {
         var query = new URLSearchParams();
@@ -2611,6 +2645,9 @@
 
   function submitWithoutWebSocket(form, buttonLabel, submitter) {
     if (!form || form.dataset.scHttpSubmitting === "true") return;
+    var local = localSelectoUrl(form.getAttribute("action") || window.location.href);
+    if (!local) return;
+    form.action = local;
     form.dataset.scHttpSubmitting = "true";
     if (submitter && submitter.name) {
       var submittedValue = document.createElement("input");
@@ -2630,7 +2667,9 @@
   }
 
   function exportUrlFromBuilder(form, format) {
-    var target = new URL(form.getAttribute("action") || window.location.href, window.location.href);
+    var local = localSelectoUrl(form.getAttribute("action") || window.location.href);
+    if (!local) throw new Error("Export URL is unavailable");
+    var target = new URL(local);
     var query = new URLSearchParams();
     new FormData(form).forEach(function (value, name) {
       // The Explorer builder has no file controls, but do not turn one into
@@ -2730,7 +2769,10 @@
           }
           renderSelectoPerformance();
         }
-        if (typeof nextUrl === "string" && nextUrl.charAt(0) === "/") {
+        nextUrl = localSelectoUrl(nextUrl);
+        if (nextUrl) {
+          var localUrl = new URL(nextUrl);
+          nextUrl = localUrl.pathname + localUrl.search + localUrl.hash;
           updateSavedQueryStatus(nextUrl);
           var loadedId = document.querySelector('[data-sc-builder-query] input[name="saved_query_id"]');
           if (loadedId && loadedId.value) {
@@ -3816,7 +3858,10 @@
     var box = input.closest("[data-sc-pivot-values]");
     var item = box.closest("[data-sc-picker-set-item]");
     var form = input.closest("form");
-    var url = new URL(form.action.replace(/\/$/, "") + "/column-values", window.location.href);
+    var actionUrl = localSelectoUrl(form.getAttribute("action") || window.location.href);
+    if (!actionUrl) return;
+    var url = new URL(actionUrl);
+    url.pathname = url.pathname.replace(/\/$/, "") + "/column-values";
     var body = new URLSearchParams({field: item.dataset.field, term: input.value,
       csrf_token: form.dataset.scColumnValuesCsrf || ""});
     var clock = new FormData(form).get("as_of");
@@ -5122,7 +5167,8 @@
   }
 
   function loadTargetActionForm(form, ids) {
-    if (!form.dataset.scActionFormUrl) return;
+    var formUrl = localSelectoUrl(form.dataset.scActionFormUrl);
+    if (!formUrl) return;
     if (form._scFormAbort) form._scFormAbort.abort();
     var abort = new AbortController();
     form._scFormAbort = abort;
@@ -5134,7 +5180,7 @@
     if (submit) submit.disabled = true;
     fields.replaceChildren();
     fields.textContent = "Loading action form…";
-    var url = new URL(form.dataset.scActionFormUrl, window.location.href);
+    var url = new URL(formUrl);
     ids.forEach(function (id) { url.searchParams.append("selected_id", id); });
     appendQueryOptions(url.searchParams, form);
     window.fetch(url, {credentials: "same-origin", cache: "no-store", signal: abort.signal,
@@ -5422,7 +5468,9 @@
     portalLookup(query);
     positionLookup(query);
 
-    var url = new URL(query.dataset.scLookupUrl, window.location.href);
+    var lookupUrl = localSelectoUrl(query.dataset.scLookupUrl);
+    if (!lookupUrl) { lookupMessage(elements.results, "Lookup URL is unavailable."); return; }
+    var url = new URL(lookupUrl);
     url.searchParams.set("q", term);
     var form = query.closest("[data-sc-action-form]");
     var root = form && form.closest("[data-sc-bulk-action]");
@@ -5736,14 +5784,7 @@
 
   // Source: action-results.js
   function localActionResultUrl(value) {
-    if (!value || typeof value !== "string") return "";
-    try {
-      var url = new URL(value, window.location.href);
-      if (url.origin !== window.location.origin) return "";
-      return url.pathname + url.search + url.hash;
-    } catch (_error) {
-      return "";
-    }
+    return localSelectoUrl(value);
   }
 
   function actionResultLink(record) {
@@ -5834,6 +5875,8 @@
     if (!form || typeof window.fetch !== "function") return;
     if (form.matches("[data-sc-record-editor-action-form]")) return;
     event.preventDefault();
+    var actionUrl = localSelectoUrl(form.getAttribute("action") || window.location.href);
+    if (!actionUrl) return;
     if (form.dataset.scActionFormUrl && form.dataset.scActionFormReady !== "1") return;
     var root = form.closest("[data-sc-bulk-action]");
     var ids = selectedRowIds(root);
@@ -5853,7 +5896,7 @@
       result.classList.remove("is-success", "is-error");
     }
 
-    window.fetch(form.action, {
+    window.fetch(actionUrl, {
       method: "POST",
       body: new FormData(form),
       credentials: "same-origin",
@@ -6452,9 +6495,8 @@
     var action;
     var resume;
     try {
-      action = new URL(form.action, window.location.href);
-      resume = new URL(form.getAttribute("data-selecto-template-resume-url"),
-        window.location.href);
+      action = new URL(localSelectoUrl(form.getAttribute("action")));
+      resume = new URL(localSelectoUrl(form.getAttribute("data-selecto-template-resume-url")));
     } catch (_error) { return; }
     var suffix = "/sources/" + sourceId;
     if (action.origin !== window.location.origin

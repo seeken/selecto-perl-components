@@ -1,11 +1,28 @@
 (() => {
   "use strict";
 
+  // Validate raw spelling before URL parsing normalizes slashes or controls.
+  // Resolve against the document URL, never a host-provided <base> element.
+  function localCannedUrl(value) {
+    if (typeof value !== "string" || !value || /[\x00-\x20\x7f\\]/.test(value)
+        || value.startsWith("//")) return "";
+    try {
+      var url = new URL(value, window.location.href);
+      if (!/^https?:$/.test(url.protocol) || url.origin !== window.location.origin
+          || url.username || url.password || url.pathname.startsWith("//")) return "";
+      return url.href;
+    } catch (_error) { return ""; }
+  }
+
   // The link remains a normal local URL when JavaScript is unavailable or the
   // user explicitly asks to open it in another tab.
   document.addEventListener("click", (event) => {
     const link = event.target.closest?.("a[data-sc-canned-modal-link]");
-    if (!link || !link.closest(".selecto-canned-page") || event.button !== 0
+    if (!link || !link.closest(".selecto-canned-page")) return;
+    const url = localCannedUrl(link.getAttribute("href"));
+    if (!url) { event.preventDefault(); return; }
+    link.href = url;
+    if (event.button !== 0
       || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey
       || typeof HTMLDialogElement === "undefined"
       || typeof HTMLDialogElement.prototype.showModal !== "function") return;
@@ -46,7 +63,7 @@
       host.window.addEventListener("resize", place);
     }
     dialog.showModal();
-    frame.src = link.href;
+    frame.src = url;
     close.focus({ preventScroll: true });
   });
 
@@ -81,6 +98,9 @@
   document.addEventListener("submit", (event) => {
     const form = event.target;
     if (!(form instanceof HTMLFormElement) || !form.closest(".selecto-canned-page")) return;
+    const action = localCannedUrl(form.getAttribute("action") || window.location.href);
+    if (!action) { event.preventDefault(); event.stopImmediatePropagation(); return; }
+    form.action = action;
     const channel = form.closest('[hx-ws\\:connect]');
     const socket = channel && channel._htmx && channel._htmx.ws
       && channel._htmx.ws.connection && channel._htmx.ws.connection.socket;

@@ -94,8 +94,8 @@ is(
 );
 is(
     Selecto::Components::RowActions->safe_url('https://example.test/product/17'),
-    'https://example.test/product/17',
-    'explicit HTTPS destinations remain available',
+    undef,
+    'absolute destinations are refused at the server rendering boundary',
 );
 
 done_testing;

@@ -5,7 +5,7 @@
   }
 
   function openResultRow(row) {
-    var url = row && row.dataset.scRowClickUrl;
+    var url = localSelectoUrl(row && row.dataset.scRowClickUrl);
     if (!url) return;
     if (row.dataset.scRowClickType === "iframe_modal"
         || row.dataset.scRowClickType === "record_editor") {
@@ -116,6 +116,8 @@
   }
 
   function loadRecordEditor(dialog, url, notice) {
+    url = localSelectoUrl(url);
+    if (!url) return Promise.resolve();
     var body = dialog.querySelector("[data-sc-row-editor-body]");
     var loading = dialog.querySelector("[data-sc-row-dialog-loading]");
     if (!body) return Promise.resolve();
@@ -171,7 +173,8 @@
     if (!rows.length) return;
     var nextIndex = Math.max(0, Math.min(Number(index) || 0, rows.length - 1));
     var row = rows[nextIndex];
-    var url = row.dataset.scRowClickUrl || "";
+    var url = localSelectoUrl(row.dataset.scRowClickUrl);
+    if (!url) return;
     var title = row.dataset.scRowClickTitle || "Details";
     var heading = dialog.querySelector("[data-sc-row-dialog-title]");
     var frame = dialog.querySelector("[data-sc-row-dialog-frame]");
@@ -333,13 +336,15 @@
       dialog._scRetiredFocus = retireEditedRow(current, true);
       return Promise.resolve({retired: true});
     }
-    var returnUrl = new URL(payload.return_to || window.location.href, window.location.href);
+    var returnTarget = localSelectoUrl(payload.return_to) || localSelectoUrl(window.location.href);
+    if (!returnTarget) return Promise.resolve({retired: true});
+    var returnUrl = new URL(returnTarget);
     var ordered = returnUrl.searchParams.getAll("order");
     if ((payload.changed_fields || []).some(function (field) { return ordered.includes(field); })) {
-      window.location.assign(returnUrl.pathname + returnUrl.search + returnUrl.hash);
+      window.location.assign(returnTarget);
       return Promise.resolve({navigating: true});
     }
-    return window.fetch(payload.return_to || window.location.href, {
+    return window.fetch(returnTarget, {
       credentials: "same-origin",
       headers: {"X-Requested-With": "XMLHttpRequest"}
     }).then(function (response) {
@@ -358,7 +363,7 @@
       current.replaceWith(imported);
       return {row: imported};
     }).catch(function () {
-      window.location.assign(payload.return_to || window.location.href);
+      window.location.assign(returnTarget);
       return {navigating: true};
     });
   }
@@ -384,6 +389,8 @@
     var form = event.target.closest && event.target.closest("[data-sc-record-editor-form]");
     if (!form || typeof window.fetch !== "function") return;
     event.preventDefault();
+    var actionUrl = localSelectoUrl(form.getAttribute("action") || window.location.href);
+    if (!actionUrl) return;
     if (!form.reportValidity()) return;
     var dialog = form.closest("[data-sc-row-dialog]");
     var submit = form.querySelector('button[type="submit"]');
@@ -402,7 +409,7 @@
       result.textContent = "";
       result.classList.remove("is-success", "is-error");
     }
-    window.fetch(form.action, {
+    window.fetch(actionUrl, {
       method: "POST", body: new FormData(form), credentials: "same-origin",
       headers: {"Accept": "application/json", "X-Requested-With": "XMLHttpRequest"}
     }).then(function (response) {
@@ -486,6 +493,8 @@
     var form = event.target.closest && event.target.closest("[data-sc-record-editor-action-form]");
     if (!form || typeof window.fetch !== "function") return;
     event.preventDefault();
+    var actionUrl = localSelectoUrl(form.getAttribute("action") || window.location.href);
+    if (!actionUrl) return;
     if (!form.reportValidity()) return;
     var dialog = form.closest("[data-sc-row-dialog]");
     var submit = form.querySelector('button[type="submit"]');
@@ -500,7 +509,7 @@
       result.textContent = "";
       result.classList.remove("is-success", "is-error");
     }
-    window.fetch(form.action, {
+    window.fetch(actionUrl, {
       method: "POST", body: new FormData(form), credentials: "same-origin",
       headers: {"Accept": "application/json", "X-Requested-With": "XMLHttpRequest"}
     }).then(function (response) {

@@ -34,3 +34,15 @@
       if (value !== control.dataset.scQueryOptionDefault) params.set(control.name, value);
     });
   }
+  // Validate raw spelling before URL parsing normalizes slashes or controls.
+  // Resolve against the document URL, never a host-provided <base> element.
+  function localSelectoUrl(value) {
+    if (typeof value !== "string" || !value || /[\x00-\x20\x7f\\]/.test(value)
+        || value.startsWith("//")) return "";
+    try {
+      var url = new URL(value, window.location.href);
+      if (!/^https?:$/.test(url.protocol) || url.origin !== window.location.origin
+          || url.username || url.password || url.pathname.startsWith("//")) return "";
+      return url.href;
+    } catch (_error) { return ""; }
+  }

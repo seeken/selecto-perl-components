@@ -87,7 +87,8 @@
   }
 
   function loadTargetActionForm(form, ids) {
-    if (!form.dataset.scActionFormUrl) return;
+    var formUrl = localSelectoUrl(form.dataset.scActionFormUrl);
+    if (!formUrl) return;
     if (form._scFormAbort) form._scFormAbort.abort();
     var abort = new AbortController();
     form._scFormAbort = abort;
@@ -99,7 +100,7 @@
     if (submit) submit.disabled = true;
     fields.replaceChildren();
     fields.textContent = "Loading action form…";
-    var url = new URL(form.dataset.scActionFormUrl, window.location.href);
+    var url = new URL(formUrl);
     ids.forEach(function (id) { url.searchParams.append("selected_id", id); });
     appendQueryOptions(url.searchParams, form);
     window.fetch(url, {credentials: "same-origin", cache: "no-store", signal: abort.signal,

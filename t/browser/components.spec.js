@@ -2,6 +2,12 @@ import {expect, test} from "@playwright/test";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
 
+// URL interactions run in a real synthetic origin so same-origin guards apply.
+test.beforeEach(async ({page}) => {
+  await page.route('https://selecto.test/__fixture__', route => route.fulfill({body: ''}));
+  await page.goto('https://selecto.test/__fixture__');
+});
+
 const bundle = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../public/selecto-components/selecto-components.js");
 const htmxBundle = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../public/selecto-components/htmx.min.js");
 const websocketBundle = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../public/selecto-components/hx-ws.min.js");
@@ -638,7 +644,7 @@ test("a missing WebSocket connection falls back to the complete HTTP query", asy
 
   await expect.poll(() => page.evaluate(() => window.selectoHttpFallback)).not.toBeNull();
   expect(await page.evaluate(() => window.selectoHttpFallback)).toEqual({
-    action: "/explorer/truck",
+    action: "https://selecto.test/explorer/truck",
     values: [["q", "1"], ["field", "id"]],
   });
   await expect(page.locator("[data-selecto-connection]")).toHaveText("Reconnecting");
@@ -1350,16 +1356,17 @@ test("a legacy Chart global does not prevent Chart.js from loading", async ({pag
       </div>
     </section>
   `);
-  await page.evaluate(() => {
-    window.Chart = function LegacyChart() {};
-    const source = [
+  const source = [
       "window.Chart=function(){this.destroy=function(){}}",
       "window.Chart.register=function(){}",
       "window.Chart.getChart=function(){return null}",
       "window.Chart.version='loaded-chartjs'"
     ].join(";");
-    document.querySelector("[data-sc-chart-src]").dataset.scChartSrc =
-      "data:text/javascript," + encodeURIComponent(source);
+  await page.route("https://selecto.test/synthetic-chart.js", route =>
+    route.fulfill({contentType: "application/javascript", body: source}));
+  await page.evaluate(() => {
+    window.Chart = function LegacyChart() {};
+    document.querySelector("[data-sc-chart-src]").dataset.scChartSrc = "/synthetic-chart.js";
   });
   await page.addScriptTag({path: bundle});
   await page.evaluate(() => document.dispatchEvent(new Event("DOMContentLoaded", {bubbles: true})));
@@ -1486,13 +1493,13 @@ test("the Rows menu follows each view's page sizes", async ({page}) => {
 
 test("drilldown modifiers open a window, a tab, or a dialog, and say which", async ({page, context}) => {
   const opened = [];
-  await context.route("http://selecto.test/**", (route) => {
+  await context.route("https://selecto.test/**", (route) => {
     opened.push(route.request().url());
     route.fulfill({contentType: "text/html", body: "<title>Detail</title><p id=detail>Detail rows</p>"});
   });
   await load(page, `
     <table><tbody><tr><th>
-      <form class="sc-drilldown-form" action="http://selecto.test/explorer/orders" method="get">
+      <form class="sc-drilldown-form" action="https://selecto.test/explorer/orders" method="get">
         <input type="hidden" name="q" value="1"><input type="hidden" name="view" value="detail">
         <input type="hidden" name="filter_field" value="origin"><input type="hidden" name="filter_value" value="MI">
         <button class="sc-drilldown-value sc-rollup-level-1" type="submit">MI</button>
@@ -1527,7 +1534,7 @@ test("drilldown modifiers open a window, a tab, or a dialog, and say which", asy
   await expect(dialog).toBeVisible();
   await expect(dialog.locator("h3")).toHaveText("MI");
   await expect(page.frameLocator("dialog.sc-drilldown-dialog iframe").locator("#detail")).toHaveText("Detail rows");
-  expect(page.url()).toBe("about:blank");
+  expect(page.url()).toBe("https://selecto.test/__fixture__");
   await page.keyboard.press("Escape");
   await expect(page.locator("dialog.sc-drilldown-dialog")).toHaveCount(0);
   expect(opened.every((url) => new URL(url).searchParams.get("filter_value") === "MI")).toBe(true);
@@ -1537,7 +1544,7 @@ test("an export uses the columns currently selected in the builder", async ({pag
   await load(page, `
     <section id="selecto-surface-truck" data-sc-query-params="enabled">
       <a data-sc-export-format="tsv" href="/explorer/truck?q=1&format=tsv">TSV</a>
-      <form data-sc-builder action="http://selecto.test/explorer/truck">
+      <form data-sc-builder action="https://selecto.test/explorer/truck">
         <input name="q" value="1"><input name="view" value="detail">
         <input name="field" value="vin"><input name="field" value="lic_no">
         <input name="filter_field" value="status"><input name="filter_op" value="eq">
@@ -2001,7 +2008,7 @@ test("row dialog opens and navigates between result rows", async ({page}) => {
   await expect(page.locator("[data-sc-row-dialog-position]")).toHaveText("Row 1 of 2 on this page");
   await page.locator('[data-sc-row-dialog-nav="next"]').click();
   await expect(page.locator("[data-sc-row-dialog-title]")).toHaveText("Second");
-  await expect(page.locator("[data-sc-row-dialog-frame]")).toHaveAttribute("src", "/two");
+  await expect(page.locator("[data-sc-row-dialog-frame]")).toHaveAttribute("src", "https://selecto.test/two");
   await page.evaluate(() => { document.title = "Legacy Order 101"; });
   await expect(page).toHaveTitle("Order Explorer");
   await page.evaluate(() => {
@@ -2519,7 +2526,7 @@ test("a live submit made before the WebSocket opens is sent once it connects", a
   });
   // Held: nothing reaches the page's handlers and the page does not navigate.
   expect(await page.evaluate(() => window.sent)).toBe(0);
-  await expect(page).toHaveURL("about:blank");
+  await expect(page).toHaveURL("https://selecto.test/__fixture__");
   await page.evaluate(() => document.dispatchEvent(new CustomEvent("htmx:ws:after:connection", {bubbles: true})));
   await expect.poll(() => page.evaluate(() => window.sent)).toBe(1);
 });
@@ -2552,10 +2559,10 @@ test("action result records render host text and safe links in group cards and l
   const card = page.locator('[data-sc-group-action-card="pink"]');
   await expect(card).toHaveClass(/is-built/);
   const link = card.getByRole("link", {name: "Order 42", exact: true});
-  await expect(link).toHaveAttribute("href", "/orders/42");
+  await expect(link).toHaveAttribute("href", "https://selecto.test/orders/42");
   await expect(link).toHaveAttribute("target", "_blank");
   await expect(link).toHaveAttribute("rel", "noopener noreferrer");
-  await expect(card.getByRole("link", {name: "North Yard Carrier"})).toHaveAttribute("href", "/parties/501");
+  await expect(card.getByRole("link", {name: "North Yard Carrier"})).toHaveAttribute("href", "https://selecto.test/parties/501");
   const meta = card.locator(".sc-action-built-record-meta");
   await expect(meta.locator(":scope > :not(.sc-action-built-record-separator)"))
     .toHaveText(["3 orders", "North Yard Carrier", "Arc → Bay", "Orders 101, 102, 103"]);

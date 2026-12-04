@@ -117,12 +117,12 @@ sub new ($class, @args) {
     die "explorer title is required\n"
         unless defined($self->title) && !ref($self->title) && length($self->title);
     die "explorer path must start with /\n"
-        unless defined($self->path) && $self->path =~ m{\A/[A-Za-z0-9/_-]*\z};
+        unless defined($self->path) && $self->path =~ m{\A/(?!/)[A-Za-z0-9/_-]*\z};
     die "explorer engine_factory must be a coderef\n" unless ref($self->engine_factory) eq 'CODE';
     if (defined $self->canonical_api_path) {
         die "canonical_api_path must be an absolute path without a trailing slash\n"
             unless !ref($self->canonical_api_path)
-                && $self->canonical_api_path =~ m{\A/[A-Za-z0-9/_-]*[A-Za-z0-9_-]\z};
+                && $self->canonical_api_path =~ m{\A/(?!/)[A-Za-z0-9/_-]*[A-Za-z0-9_-]\z};
         for my $callback (qw(canonical_authorizer canonical_publication)) {
             die "$callback must be a host callback\n" unless ref($self->$callback) eq 'CODE';
         }

@@ -1,12 +1,5 @@
   function localActionResultUrl(value) {
-    if (!value || typeof value !== "string") return "";
-    try {
-      var url = new URL(value, window.location.href);
-      if (url.origin !== window.location.origin) return "";
-      return url.pathname + url.search + url.hash;
-    } catch (_error) {
-      return "";
-    }
+    return localSelectoUrl(value);
   }
 
   function actionResultLink(record) {
@@ -97,6 +90,8 @@
     if (!form || typeof window.fetch !== "function") return;
     if (form.matches("[data-sc-record-editor-action-form]")) return;
     event.preventDefault();
+    var actionUrl = localSelectoUrl(form.getAttribute("action") || window.location.href);
+    if (!actionUrl) return;
     if (form.dataset.scActionFormUrl && form.dataset.scActionFormReady !== "1") return;
     var root = form.closest("[data-sc-bulk-action]");
     var ids = selectedRowIds(root);
@@ -116,7 +111,7 @@
       result.classList.remove("is-success", "is-error");
     }
 
-    window.fetch(form.action, {
+    window.fetch(actionUrl, {
       method: "POST",
       body: new FormData(form),
       credentials: "same-origin",

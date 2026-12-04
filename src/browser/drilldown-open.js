@@ -34,9 +34,11 @@
   // channel, and a results-only render is no page to open on its own.
   function sendDrilldownTo(button, target) {
     var form = button.form;
+    var action = localSelectoUrl(form.getAttribute("action") || window.location.href);
+    if (!action) return;
     var copy = document.createElement("form");
     copy.hidden = true;
-    copy.action = form.action;
+    copy.action = action;
     copy.method = form.method || "get";
     copy.target = target;
     new FormData(form, button).forEach(function (value, name) {
@@ -53,6 +55,7 @@
   }
 
   function openDrilldownWindow(button) {
+    if (!localSelectoUrl(button.form.getAttribute("action") || window.location.href)) return;
     var name = "sc-drilldown-window-" + (++drilldownFrames);
     var width = Math.min(1280, Math.max(640, window.outerWidth - 80));
     var height = Math.min(900, Math.max(480, window.outerHeight - 80));
@@ -61,6 +64,7 @@
   }
 
   function openDrilldownDialog(button) {
+    if (!localSelectoUrl(button.form.getAttribute("action") || window.location.href)) return;
     var title = (button.getAttribute("aria-label") || button.textContent || "").trim()
       .replace(/^Show details for /, "") || "Details";
     var name = "sc-drilldown-frame-" + (++drilldownFrames);

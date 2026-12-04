@@ -246,6 +246,8 @@
   }
 
   function loadViewControls(root, panel, view) {
+    var controlsUrl = localSelectoUrl(root.dataset.scControlsUrl);
+    if (!controlsUrl) return;
     cancelViewControls(root);
     var request = {abort: new AbortController()};
     request.timer = window.setTimeout(function () {
@@ -257,7 +259,7 @@
     root.setAttribute("data-sc-controls-loading", "");
     root.setAttribute("aria-busy", "true");
     controlsStatus(root, "Loading view controls…");
-    fetch(root.dataset.scControlsUrl, {
+    fetch(controlsUrl, {
       method: "POST", credentials: "same-origin", signal: request.abort.signal,
       headers: {Accept: "application/json"}, body: body
     }).then(async function (response) {
