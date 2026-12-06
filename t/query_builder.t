@@ -1068,10 +1068,12 @@ like $epoch_component_statement->sql,
     qr/TO_CHAR\(\(TO_TIMESTAMP\("s0"\."actual_pickup"\) AT TIME ZONE \$1\), 'YYYY-MM'\) AS "actual_pickup"/,
     'epoch detail columns apply the selected date format';
 like $epoch_component_statement->sql,
-    qr/\(TO_TIMESTAMP\("s0"\."actual_pickup"\) AT TIME ZONE \$2\) BETWEEN \$3 AND \$4/,
-    'epoch date range filters compare through a timestamp expression';
-is_deeply $epoch_component_statement->params, ['UTC', 'UTC', '2026-01-01T00:00', '2026-03-31T23:59', 'UTC'],
-    'epoch date filter controls retain bound date-time values';
+    qr/"s0"\."actual_pickup" BETWEEN EXTRACT\(EPOCH FROM \(CAST\(\$2 AS TIMESTAMP\) AT TIME ZONE \$3\)\) AND EXTRACT\(EPOCH FROM \(CAST\(\$4 AS TIMESTAMP\) AT TIME ZONE \$5\)\)/,
+    'epoch date range filters compare raw storage with converted bounds';
+is_deeply $epoch_component_statement->params, ['UTC', '2026-01-01T00:00', 'UTC', '2026-03-31T23:59', 'UTC'],
+    'epoch date filter controls bind each date-time value and its effective zone';
+like $epoch_component_statement->sql, qr/ORDER BY "s0"\."actual_pickup" ASC/,
+    'epoch date range results sort by raw instant storage';
 
 my $shortcut_state = Selecto::Components::State->from_input($config, $domain, {
     q => 1,
