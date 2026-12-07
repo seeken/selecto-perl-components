@@ -1,6 +1,7 @@
 Revision history for Selecto-Components
 
 0.6.0  Unreleased
+    - Track the verified instant field-bound, grouped-window and exact epoch fixes.
     - Expect indexable bigint bounds for epoch timestamp-text filters.
     - Verify epoch filters and ordering against raw instant storage while
       retaining calendar conversion for formatted projections. Date shortcut
