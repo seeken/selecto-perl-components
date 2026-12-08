@@ -4,8 +4,10 @@ Selecto::Components is a [Mojolicious](https://mojolicious.org) plugin that
 adds a browser UI for exploring data to your application. It is built on
 [Selecto](https://github.com/seeken/selecto-perl), the Perl query library for
 governed domains. You describe the tables, columns and relationships users may
-reach as a `Selecto::Domain`. The plugin then renders pages where users build
-their own queries, and every query goes through Selecto's validation and SQL
+reach as a `Selecto::Domain`. A domain is one window onto the database, and an
+application usually has several over the same tables, so each page can have a
+domain of its own. The plugin then renders pages where users build their own
+queries, and every query goes through Selecto's validation and SQL
 compilation. The browser never sends SQL.
 
 What you get:
