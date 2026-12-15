@@ -192,6 +192,7 @@ integration/spa/reference.exs
 lib/Selecto/Components/Spa.pm
 lib/Selecto/Components/Spa/Pages.pm
 t/spa_wire.t
+t/spa_graph_extensions.t
 integration/spa/evidence/central-result.json
 integration/spa/evidence/query-differential.json
 t/navigation_urls.t
