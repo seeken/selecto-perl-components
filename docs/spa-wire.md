@@ -102,6 +102,22 @@ installs thin Mojolicious routes:
   `state.graph.palette`), `defer_count` (`defer_count` feature +
   `POST <base>/query/count`), and `max_grid_cells` / `max_grid_columns` /
   `max_grid_result_cells` (`gridLimits`, refusing overflows with `422 grid_limit_exceeded`).
+- **Identifier display formatting (`format: "plain"`):**
+  `Selecto::Components::Spa::Descriptor` automatically publishes `format: "plain"`
+  on numeric (`integer`, `decimal`, `float`) fields that the domain marks as
+  identifiers so ids, foreign keys, and reference numbers render without digit
+  grouping (matching the native Explorer, e.g. `9040` instead of `9,040`) across
+  detail cells, linked cells, aggregate group labels, and record modals:
+  - primary keys (root `primary_key` and joined schema `primary_key` / `target_primary_key`),
+  - association/join keys (`owner_key`, `related_key`, `dimension_key`, and scope keys),
+  - columns with explicit column metadata `format => 'plain'` (the recommended
+    canonical form for non-key reference numbers) or `identifier => 1` (also
+    supported as a semantic alias).
+  To opt a key column back into localized digit grouping, set `format => 'number'`
+  or `identifier => 0` in column metadata. Aggregate measures (`count`, `sum`,
+  etc.) never inherit `format: "plain"`, including a count of ids, and a user's
+  own column format (`state.fieldConfigs[field].format`) always takes precedence
+  over the field default.
 
 ### Native URLs, saved views, and link builders (including `selecto-perl-mcp`)
 

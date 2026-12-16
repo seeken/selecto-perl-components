@@ -93,9 +93,9 @@ sub build_orders_domain {
                 tenant_field => 'tenant_id',
                 fields       => [qw(id tenant_id name tier)],
                 columns      => {
-                    id        => { type => 'integer' },
+                    id        => { type => 'integer', ($opts{public_customer_id} ? () : (internal => 1)), ($opts{redact_customer_id} ? (redacted => 1) : ()) },
                     tenant_id => { type => 'integer', internal => 1 },
-                    name      => { type => 'string', label => 'Name', comparators => [qw(eq text_contains_ci)] },
+                    name      => { type => 'string', label => 'Name', comparators => [qw(eq text_contains_ci)], link => { url_template => '/customers/{{id}}', id_field => 'id' } },
                     tier      => { type => 'string', label => 'Tier' },
                 },
                 associations => {},
@@ -107,7 +107,7 @@ sub build_orders_domain {
                 columns      => {
                     id         => { type => 'integer' },
                     order_id   => { type => 'integer' },
-                    sku        => { type => 'string', label => 'SKU' },
+                    sku        => { type => 'string', label => 'SKU', sortable => JSON::PP::true },
                     qty        => { type => 'integer', label => 'Qty' },
                     line_cents => { type => 'integer', label => 'Line Total' },
                 },
@@ -1082,6 +1082,588 @@ subtest '10: show_sql, as_of, graph_palettes, defer_count, grid limits, and webs
       ->json_message_is('/domainId' => 'orders')
       ->json_message_is('/reason' => 'order_updated')
       ->finish_ok;
+};
+
+# ---------------------------------------------------------------------------
+# Subtest 11: Joined field links to internal ids, to-many unsortable, and
+#             component bundle descriptor/response validation
+# ---------------------------------------------------------------------------
+subtest '11: joined links to internal ids, to-many unsortable, and bundle validator' => sub {
+    my $redacted_cust_domain = build_orders_domain(hide_cost => 0, redact_customer_id => 1);
+    my $rich_config = Selecto::Components::Config->new(
+        id               => 'orders_rich',
+        title            => 'Orders Rich',
+        path             => '/explore/orders-rich',
+        default_fields   => [qw(id customer.name status_code total_cents lines.sku)],
+        defer_count      => 1,
+        as_of_control    => 1,
+        default_as_of    => '2026-06-15',
+        default_timezone => 'America/Denver',
+        graph_palettes   => { brand => ['#112233', '#445566'] },
+        engine_factory   => sub ($c) {
+            Selecto::Engine->new(domain => $admin_domain, adapter => $adapter, scope => { tenant => 7 });
+        },
+    );
+
+    my $service = Selecto::Components::Spa->new(secret => $secret);
+    my $spa = $service->api(domains => [
+        { config => $orders_config },
+        { config => $customers_config },
+        { config => $rich_config },
+    ]);
+    my $app = Mojolicious->new;
+    $service->mount($app, $spa, context => sub ($c) { +{ actor_id => 'alice', tenant_id => 7 } });
+    my $t = Test::Mojo->new($app);
+
+    # 11a. Joined customer.name links through internal customer.id (not public in descriptor)
+    $t->get_ok('/api/selecto/domains/orders' => { 'X-Role' => 'admin' })->status_is(200);
+    my $orders_desc = $t->tx->res->json;
+    my %by_id = map { $_->{id} => $_ } @{$orders_desc->{fields}};
+    ok !$by_id{'customer.id'}, 'internal customer.id is not exposed as a public descriptor field';
+    is_deeply $by_id{'customer.name'}{link}, {
+        urlTemplate => '/customers/{{id}}',
+        targetField => 'customer.id',
+    }, 'customer.name publishes link targeting internal customer.id';
+
+    # Direct user selection of internal customer.id is still refused with 403 hidden_field
+    $t->post_ok('/api/selecto/query' => { 'X-Role' => 'admin' } => json => {
+        schema   => 'selecto.spa.query-request/v1',
+        domainId => 'orders',
+        view     => 'detail',
+        state    => { selected => ['customer.id'] },
+        page     => { number => 1, size => 10 },
+    })->status_is(403)->json_is('/error/code' => 'hidden_field');
+
+    # Selecting customer.name succeeds and returns hidden customer.id values to build /customers/{{id}}
+    $t->post_ok('/api/selecto/query' => { 'X-Role' => 'admin' } => json => {
+        schema   => 'selecto.spa.query-request/v1',
+        domainId => 'orders',
+        view     => 'detail',
+        state    => {
+            selected => ['customer.name'],
+            orderBy  => [{ field => 'source.id', direction => 'asc' }],
+        },
+        page => { number => 1, size => 10 },
+    })->status_is(200);
+    my $link_res = $t->tx->res->json;
+    is scalar(@{$link_res->{rows}}), 4, 'detail query selecting customer.name returns all 4 tenant rows';
+    my %col_by_id = map { $_->{id} => $_ } @{$link_res->{columns}};
+    is_deeply $col_by_id{'customer.name'}{link}, {
+        urlTemplate => '/customers/{{id}}',
+        targetField => 'customer.id',
+    }, 'result column carries link metadata';
+    ok $col_by_id{'customer.id'}{hidden}, 'internal link target column is returned as hidden';
+    is $link_res->{rows}[0]{'customer.name'}, 'Acme Corp', 'first row has customer name';
+    is $link_res->{rows}[0]{'customer.id'}, 1, 'first row carries customer.id for /customers/{{id}}';
+    is $link_res->{rows}[1]{'customer.name'}, 'Beta LLC', 'second row has customer name';
+    is $link_res->{rows}[1]{'customer.id'}, 2, 'second row carries customer.id for /customers/{{id}}';
+
+    # Nested detail selecting BOTH customer.name (linked) and lines.sku (to-many) also succeeds!
+    $t->post_ok('/api/selecto/query' => { 'X-Role' => 'admin' } => json => {
+        schema   => 'selecto.spa.query-request/v1',
+        domainId => 'orders',
+        view     => 'detail',
+        state    => {
+            selected => ['customer.name', 'lines.sku'],
+            orderBy  => [{ field => 'source.id', direction => 'asc' }],
+        },
+        page => { number => 1, size => 10 },
+    })->status_is(200);
+    my $nested_res = $t->tx->res->json;
+    is scalar(@{$nested_res->{rows}}), 4, 'nested detail selecting customer.name + lines.sku returns rows';
+    my %nested_cols = map { $_->{id} => $_ } @{$nested_res->{columns}};
+    is_deeply $nested_cols{'customer.name'}{link}, {
+        urlTemplate => '/customers/{{id}}',
+        targetField => 'customer.id',
+    }, 'nested detail preserves customer.name link metadata';
+    ok $nested_cols{'customer.id'}{hidden}, 'nested detail returns hidden customer.id';
+    is $nested_res->{rows}[0]{'customer.id'}, 1, 'nested detail row carries customer.id';
+
+    # 11b. Query using each fixture Config's default_fields returns rows
+    for my $domain_id (qw(orders customers orders_rich)) {
+        $t->get_ok("/api/selecto/domains/$domain_id" => { 'X-Role' => 'admin' })->status_is(200);
+        my $d = $t->tx->res->json;
+        $t->post_ok('/api/selecto/query' => { 'X-Role' => 'admin' } => json => {
+            schema   => 'selecto.spa.query-request/v1',
+            domainId => $domain_id,
+            view     => 'detail',
+            state    => {
+                selected => $d->{defaults}{selected},
+                orderBy  => $d->{defaults}{orderBy},
+            },
+            page => { number => 1, size => 10 },
+        })->status_is(200);
+        ok scalar(@{$t->tx->res->json->{rows}}) > 0, "default_fields detail query returns rows for $domain_id";
+    }
+
+    # 11c. Native Explorer and SPA descriptor expose the exact same links (including when target is redacted!)
+    for my $case (
+        ['normal (internal customer.id)', $admin_domain, 1],
+        ['redacted customer.id',          $redacted_cust_domain, 0],
+    ) {
+        my ($label, $dom, $expect_customer_link) = @$case;
+        my $native_cat = $orders_config->field_catalog($dom);
+        my %native_links = map {
+            $_->{link} ? (Selecto::Components::Spa::Descriptor->wire_field_id($_->{path}) => $_->{link}{url_template}) : ()
+        } @$native_cat;
+        my $spa_desc = Selecto::Components::Spa->descriptor($orders_config, $dom);
+        my %spa_links = map {
+            $_->{link} ? ($_->{id} => $_->{link}{urlTemplate}) : ()
+        } @{$spa_desc->{fields}};
+        is_deeply \%spa_links, \%native_links, "native Explorer and SPA show the same links ($label)";
+        if ($expect_customer_link) {
+            is $spa_links{'customer.name'}, '/customers/{{id}}', "customer.name link present ($label)";
+        } else {
+            ok !exists($spa_links{'customer.name'}), "customer.name link omitted when target is redacted ($label)";
+        }
+    }
+
+    # 11d. Error messages name the field and distinguish link vs row action requirement
+    my $bad_link_desc = Selecto::Components::Spa->descriptor($orders_config, $redacted_cust_domain);
+    for my $f (@{$bad_link_desc->{fields}}) {
+        if ($f->{id} eq 'customer.name') {
+            $f->{link} = { urlTemplate => '/customers/{{id}}', targetField => 'customer.id' };
+        }
+    }
+    my $bad_link_spa = Selecto::API::Spa->new(domains => [{
+        descriptor => $bad_link_desc,
+        engine     => Selecto::Engine->new(domain => $redacted_cust_domain, adapter => $adapter, scope => { tenant => 7 }),
+    }]);
+    my $bad_link_resp = $bad_link_spa->request({
+        method => 'POST', path => '/api/selecto/query',
+        body   => {
+            schema => 'selecto.spa.query-request/v1', domainId => 'orders', view => 'detail',
+            state  => { selected => ['customer.name'] }, page => { number => 1, size => 5 },
+        },
+    });
+    is $bad_link_resp->{status}, 422, 'redacted link target refused with 422';
+    like $bad_link_resp->{json}{error}{message}, qr/Link on 'customer\.name' requires unavailable field 'customer\.id'/,
+        'link error names owning field and unavailable target field';
+
+    my $bad_action_desc = Selecto::Components::Spa->descriptor($orders_config, $admin_domain);
+    push @{$bad_action_desc->{rowActions}}, {
+        id             => 'broken_action',
+        name           => 'Broken',
+        type           => 'external_link',
+        requiredFields => ['source.nonexistent'],
+        payload        => { urlTemplate => '/orders/{{id}}' },
+    };
+    my $bad_action_spa = Selecto::API::Spa->new(domains => [{
+        descriptor => $bad_action_desc,
+        engine     => Selecto::Engine->new(domain => $admin_domain, adapter => $adapter, scope => { tenant => 7 }),
+    }]);
+    my $bad_action_resp = $bad_action_spa->request({
+        method => 'POST', path => '/api/selecto/query',
+        body   => {
+            schema => 'selecto.spa.query-request/v1', domainId => 'orders', view => 'detail',
+            state  => { selected => ['source.id'], rowClickAction => 'broken_action' },
+            page   => { number => 1, size => 5 },
+        },
+    });
+    is $bad_action_resp->{status}, 422, 'unavailable row-action required field refused with 422';
+    like $bad_action_resp->{json}{error}{message}, qr/Row action 'broken_action' requires unavailable field 'source\.nonexistent'/,
+        'row action error names action and unavailable field';
+
+    # 11e. To-many fields are marked sortable => false regardless of metadata, never chosen for default orderBy,
+    #      and refused in orderBy naming the field
+    ok $by_id{'lines.sku'}{relationship} && $by_id{'lines.sku'}{relationship}{cardinality} eq 'many',
+        'lines.sku has to-many relationship metadata';
+    is $by_id{'lines.sku'}{sortable}, JSON::PP::false,
+        'to-many lines.sku is marked sortable: false even when metadata sets sortable: true';
+    for my $ord (@{$orders_desc->{defaults}{orderBy} // []}) {
+        my $f = $by_id{$ord->{field}};
+        ok $f && $f->{sortable} && !(ref($f->{relationship}) eq 'HASH' && ($f->{relationship}{cardinality} // '') eq 'many'),
+            "default orderBy field $ord->{field} is sortable and not to-many";
+    }
+
+    # Refused by API naming the field
+    $t->post_ok('/api/selecto/query' => { 'X-Role' => 'admin' } => json => {
+        schema   => 'selecto.spa.query-request/v1',
+        domainId => 'orders',
+        view     => 'detail',
+        state    => {
+            selected => ['source.id', 'lines.sku'],
+            orderBy  => [{ field => 'lines.sku', direction => 'asc' }],
+        },
+        page => { number => 1, size => 10 },
+    })->status_is(422)->json_is('/error/code' => 'invalid_query');
+    like $t->tx->res->json->{error}{message}, qr/lines\.sku/, 'to-many orderBy refusal names lines.sku';
+
+    # Even a hand-written descriptor marking lines.sku sortable => true is still refused naming lines.sku
+    my $hand_desc = Selecto::Components::Spa->descriptor($orders_config, $admin_domain);
+    for my $f (@{$hand_desc->{fields}}) {
+        $f->{sortable} = JSON::PP::true if $f->{id} eq 'lines.sku';
+    }
+    my $hand_spa = Selecto::API::Spa->new(domains => [{
+        descriptor => $hand_desc,
+        engine     => Selecto::Engine->new(domain => $admin_domain, adapter => $adapter, scope => { tenant => 7 }),
+    }]);
+    my $hand_ord = $hand_spa->request({
+        method => 'POST', path => '/api/selecto/query',
+        body   => {
+            schema => 'selecto.spa.query-request/v1', domainId => 'orders', view => 'detail',
+            state  => { selected => ['source.id'], orderBy => [{ field => 'lines.sku', direction => 'asc' }] },
+            page   => { number => 1, size => 5 },
+        },
+    });
+    is $hand_ord->{status}, 422, 'hand-written sortable:true on to-many field still refused in orderBy';
+    like $hand_ord->{json}{error}{message}, qr/lines\.sku/, 'hand-written to-many orderBy refusal names lines.sku';
+
+    # 11f. Every generated descriptor passes BOTH fetchability checks AND the packaged selecto-elements.js validator!
+    my @all_descriptors = (
+        ['orders (admin)',               $orders_desc,                                                    $admin_domain],
+        ['orders (viewer)',              Selecto::Components::Spa->descriptor($orders_config, $viewer_domain), $viewer_domain],
+        ['orders (redacted customer.id)', Selecto::Components::Spa->descriptor($orders_config, $redacted_cust_domain), $redacted_cust_domain],
+        ['customers',                    Selecto::Components::Spa->descriptor($customers_config, $customers_domain), $customers_domain],
+        ['orders_rich',                  Selecto::Components::Spa->descriptor($rich_config, $admin_domain), $admin_domain],
+    );
+
+    for my $pair (@all_descriptors) {
+        my ($label, $desc, $dom) = @$pair;
+        my %pub = map { $_->{id} => $_ } @{$desc->{fields}};
+        for my $f (@{$desc->{fields}}) {
+            if (ref($f->{link}) eq 'HASH' && defined($f->{link}{targetField})) {
+                my $target = $f->{link}{targetField};
+                my $sel = Selecto::Components::Spa::Descriptor->domain_selector($target);
+                my $resolved = eval { $dom->resolve($sel) };
+                my $meta = $resolved ? $dom->field_metadata($sel) : undef;
+                ok $resolved && !(ref($meta) eq 'HASH' && ($meta->{hidden} || $meta->{redacted})),
+                    "$label: link target $target on $f->{id} is fetchable";
+            }
+            if (ref($f->{relationship}) eq 'HASH' && ($f->{relationship}{cardinality} // '') eq 'many') {
+                is $f->{sortable}, JSON::PP::false, "$label: to-many $f->{id} is marked sortable: false";
+            }
+        }
+        for my $ra (@{$desc->{rowActions} // []}, @{$desc->{detailActions} // []}) {
+            for my $req_field (@{$ra->{requiredFields} // []}) {
+                ok exists($pub{$req_field}), "$label: row action $ra->{id} requiredField $req_field is fetchable";
+            }
+        }
+    }
+
+    # Validate every generated descriptor + live responses + broken negative case via public/selecto-elements/selecto-elements.js
+    my $payload_dir = tempdir(CLEANUP => 1);
+    my $payload_file = "$payload_dir/bundle_check.json";
+    my $broken_desc = Selecto::Components::Spa->descriptor($orders_config, $admin_domain);
+    for my $f (@{$broken_desc->{fields}}) {
+        $f->{sortable} = JSON::PP::true if $f->{id} eq 'lines.sku';
+    }
+    open my $pfh, '>:raw', $payload_file or die "write $payload_file: $!";
+    print {$pfh} JSON::PP->new->utf8->encode({
+        descriptors => [map { +{ label => $_->[0], descriptor => $_->[1] } } @all_descriptors],
+        responses   => [
+            { label => 'detail link response',   response => $link_res },
+            { label => 'nested detail response', response => $nested_res },
+        ],
+        broken_to_many => $broken_desc,
+    });
+    close $pfh;
+
+    my $check_js = <<'END_JS';
+import fs from 'node:fs';
+import { pathToFileURL } from 'node:url';
+const [bundlePath, payloadPath] = process.argv.slice(2);
+const mod = await import(pathToFileURL(bundlePath).href);
+const data = JSON.parse(fs.readFileSync(payloadPath, 'utf8'));
+for (const item of data.descriptors) {
+  try {
+    mod.assertSelectoDomainDescriptor(item.descriptor);
+  } catch (err) {
+    console.error(`Descriptor failed [${item.label}]: ${err.message}`);
+    process.exit(1);
+  }
+}
+for (const item of data.responses) {
+  try {
+    mod.assertSelectoQueryResponse(item.response);
+  } catch (err) {
+    console.error(`Response failed [${item.label}]: ${err.message}`);
+    process.exit(1);
+  }
+}
+let rejected = false;
+try {
+  mod.assertSelectoDomainDescriptor(data.broken_to_many);
+} catch (err) {
+  rejected = /expected false for a to-many field/.test(String(err.message));
+}
+if (!rejected) {
+  console.error('Validator failed to reject broken to-many sortable:true descriptor');
+  process.exit(1);
+}
+console.log(`OK validated ${data.descriptors.length} descriptors and ${data.responses.length} responses`);
+END_JS
+    my $script_file = "$payload_dir/check.mjs";
+    open my $sfh, '>:raw', $script_file or die "write $script_file: $!";
+    print {$sfh} $check_js;
+    close $sfh;
+
+    my $bundle_path = 'public/selecto-elements/selecto-elements.js';
+    my $node_out = `node "$script_file" "$bundle_path" "$payload_file" 2>&1`;
+    is $? >> 8, 0, 'all generated descriptors and responses pass selecto-elements.js validator'
+        or diag $node_out;
+    like $node_out, qr/OK validated 5 descriptors and 2 responses/, 'bundle validator checked every descriptor and response';
+};
+
+subtest 'Identifier plain display format on orders fixture and native Explorer parity' => sub {
+    require Selecto::Components::Explorer;
+    require Selecto::Components::NumberFormat;
+    require Selecto::Components::Renderer;
+
+    # Insert an order and customer with id 9040 (>999) so digit grouping would visibly show as 9,040.
+    $dbh->do("INSERT INTO customers (id, tenant_id, name, tier) VALUES (9040, 7, 'Nine Thousand Co', 'enterprise')");
+    $dbh->do("INSERT INTO orders (id, tenant_id, customer_id, status_code, total_cents, cost_cents, created_at, epoch_ts, urgent)
+              VALUES (9040, 7, 9040, 'O', 9040, 4000, '2026-03-15T10:00:00Z', 1773568800, 0)");
+    $dbh->do("INSERT INTO order_lines (id, order_id, sku, qty, line_cents) VALUES (9040, 9040, 'SKU-9040', 1234, 9040)");
+
+    my $pub_domain = build_orders_domain(hide_cost => 0, public_customer_id => 1);
+    my $pub_desc   = Selecto::Components::Spa->descriptor($orders_config, $pub_domain);
+    my %by_id      = map { ($_->{id} => $_) } @{$pub_desc->{fields}};
+
+    is $by_id{'source.id'}{format},          'plain', 'primary key source.id publishes format: plain';
+    is $by_id{'source.customer_id'}{format}, 'plain', 'join owner_key source.customer_id publishes format: plain';
+    is $by_id{'customer.id'}{format},        'plain', 'public joined customer.id publishes format: plain';
+    is $by_id{'lines.id'}{format},           'plain', 'joined schema primary key lines.id publishes format: plain';
+    is $by_id{'lines.order_id'}{format},     'plain', 'join related_key lines.order_id publishes format: plain';
+    ok !exists($by_id{'source.total_cents'}{format}), 'quantity total_cents keeps default number grouping';
+    ok !exists($by_id{'lines.qty'}{format}),          'quantity lines.qty keeps default number grouping';
+    ok !exists($by_id{'source.status_code'}{format}), 'string join key status_code does not get plain number format';
+
+    # Metadata opt-in (format => 'plain' and identifier => 1) and opt-out (format => 'number' and identifier => 0)
+    my $meta_domain = Selecto::Domain->parse({
+        name   => 'RefNumbers',
+        source => {
+            source_table => 'orders',
+            primary_key  => 'id',
+            fields       => [qw(id customer_id total_cents cost_cents epoch_ts)],
+            columns      => {
+                id          => { type => 'integer', format => 'number' },
+                customer_id => { type => 'integer', identifier => 0 },
+                total_cents => { type => 'integer', format => 'plain' },
+                cost_cents  => { type => 'integer', identifier => 1 },
+                epoch_ts    => { type => 'integer' },
+            },
+            associations => {},
+        },
+    });
+    my $meta_cfg = Selecto::Components::Config->new(
+        id             => 'ref_numbers',
+        title          => 'Ref Numbers',
+        path           => '/refs',
+        engine_factory => sub { Selecto::Engine->new(domain => $meta_domain, adapter => $adapter) },
+    );
+    my $meta_desc = Selecto::Components::Spa->descriptor($meta_cfg, $meta_domain);
+    my %meta_by_id = map { ($_->{id} => $_) } @{$meta_desc->{fields}};
+    is $meta_by_id{'source.total_cents'}{format}, 'plain',  'column metadata format => plain publishes format: plain';
+    is $meta_by_id{'source.cost_cents'}{format},  'plain',  'column metadata identifier => 1 publishes format: plain';
+    is $meta_by_id{'source.id'}{format},          'number', 'explicit column metadata format => number overrides default PK rule';
+    ok !exists($meta_by_id{'source.customer_id'}{format}),  'explicit identifier => 0 opts out of plain format';
+    ok !exists($meta_by_id{'source.epoch_ts'}{format}),     'plain integer without metadata keeps default grouping';
+
+    # Run live SPA queries against the public-customer-id orders domain
+    my $pub_service = Selecto::Components::Spa->new(secret => 's' x 32);
+    my $pub_api = $pub_service->api(
+        domains => [{
+            id      => 'orders',
+            config  => $orders_config,
+            resolve => sub ($ctx, $spa) {
+                return Selecto::Engine->new(
+                    domain  => $pub_domain,
+                    adapter => $adapter,
+                    scope   => { tenant => 7 },
+                );
+            },
+        }],
+    );
+
+    # Detail query with unselected fieldConfigs entry
+    my $detail_res = $pub_api->request({
+        method => 'POST',
+        path   => '/api/selecto/query',
+        body   => {
+            schema   => 'selecto.spa.query-request/v1',
+            domainId => 'orders',
+            view     => 'detail',
+            state    => {
+                selected     => ['source.id', 'source.customer_id', 'customer.id', 'source.total_cents'],
+                fieldConfigs => { 'source.cost_cents' => { format => 'plain', alias => 'Unused' } },
+                orderBy      => [{ field => 'source.id', direction => 'asc' }],
+                groupBy      => [],
+                aggregates   => [],
+            },
+            filters => {
+                conjunction => 'and',
+                items       => [{ id => 'f9040', field => 'source.id', operator => 'equals', value => 9040 }],
+            },
+            page => { number => 1, size => 10 },
+        },
+        context => { tenant_id => 7, actor_id => 'alice' },
+    });
+    is $detail_res->{status}, 200, 'detail query with unselected fieldConfigs succeeds';
+    my %detail_col = map { ($_->{id} => $_) } @{$detail_res->{json}{columns}};
+    is $detail_col{'source.id'}{format},          'plain', 'linked source.id column carries format: plain';
+    ok ref($detail_col{'source.id'}{link}) eq 'HASH',      'source.id column keeps its object link';
+    is $detail_col{'source.customer_id'}{format}, 'plain', 'source.customer_id column carries format: plain';
+    is $detail_col{'customer.id'}{format},        'plain', 'joined customer.id column carries format: plain';
+    ok !exists($detail_col{'source.total_cents'}{format}), 'total_cents column keeps default grouping';
+    is $detail_res->{json}{rows}[0]{'source.id'}, 9040,    'detail row returns id 9040';
+
+    # User column format override wins over field default
+    my $override_res = $pub_api->request({
+        method => 'POST',
+        path   => '/api/selecto/query',
+        body   => {
+            schema   => 'selecto.spa.query-request/v1',
+            domainId => 'orders',
+            view     => 'detail',
+            state    => {
+                selected     => ['source.id'],
+                fieldConfigs => { 'source.id' => { format => 'number' } },
+                orderBy      => [{ field => 'source.id', direction => 'asc' }],
+                groupBy      => [],
+                aggregates   => [],
+            },
+            filters => {
+                conjunction => 'and',
+                items       => [{ id => 'f9040', field => 'source.id', operator => 'equals', value => 9040 }],
+            },
+            page => { number => 1, size => 10 },
+        },
+        context => { tenant_id => 7, actor_id => 'alice' },
+    });
+    is $override_res->{status}, 200, 'user format override detail query succeeds';
+    is $override_res->{json}{columns}[0]{format}, 'number', 'user fieldConfigs format overrides field default plain';
+
+    # Aggregate grouped by customer_id with count(id)
+    my $agg_res = $pub_api->request({
+        method => 'POST',
+        path   => '/api/selecto/query',
+        body   => {
+            schema   => 'selecto.spa.query-request/v1',
+            domainId => 'orders',
+            view     => 'aggregate',
+            state    => {
+                selected   => ['source.id'],
+                orderBy    => [],
+                groupBy    => ['source.customer_id'],
+                rollup     => JSON::PP::true,
+                aggregates => [{ field => 'source.id', function => 'count', alias => 'order_count' }],
+            },
+            filters => {
+                conjunction => 'and',
+                items       => [{ id => 'f9040', field => 'source.customer_id', operator => 'equals', value => 9040 }],
+            },
+            page => { number => 1, size => 10 },
+        },
+        context => { tenant_id => 7, actor_id => 'alice' },
+    });
+    is $agg_res->{status}, 200, 'aggregate grouped by customer_id succeeds';
+    is $agg_res->{json}{columns}[0]{id},     'source.customer_id', 'first aggregate column is customer_id group';
+    is $agg_res->{json}{columns}[0]{format}, 'plain',              'customer_id group column carries format: plain';
+    is $agg_res->{json}{columns}[1]{id},     'order_count',        'second aggregate column is count measure';
+    ok !exists($agg_res->{json}{columns}[1]{format}),              'count of id measure does NOT inherit plain format';
+
+    # Native Explorer rendering on the exact same 9040 order matches SPA plain text
+    my $native_engine = Selecto::Engine->new(
+        domain  => $pub_domain,
+        adapter => $adapter,
+        scope   => { tenant => 7 },
+    );
+    my $native_cfg = Selecto::Components::Config->new(
+        id             => 'orders_native',
+        title          => 'Orders',
+        path           => '/orders',
+        default_fields => [qw(id customer_id customer.id)],
+        engine_factory => sub { $native_engine },
+        measures       => [{ id => 'order_count', label => 'Order Count', field => 'id', aggregate => 'count' }],
+    );
+    my $native_explorer = Selecto::Components::Explorer->new(config => $native_cfg);
+    my $native_detail_model = $native_explorer->model(
+        undef,
+        {
+            q            => 1,
+            view         => 'detail',
+            field        => ['id', 'customer_id', 'customer.id'],
+            filter_field => ['id'],
+            filter_op    => ['eq'],
+            filter_value => ['9040'],
+        },
+    );
+    my $native_detail_html = Selecto::Components::Renderer->results_fragment($native_detail_model);
+    my $native_detail_dom  = Mojo::DOM->new($native_detail_html);
+    my @native_detail_cells = map { $_->all_text } $native_detail_dom->find('tbody tr td')->each;
+    is_deeply \@native_detail_cells, ['9040', '9040', '9040'],
+        'native Explorer shows 9040 (not 9,040) for linked id, customer_id, and customer.id';
+    is $native_detail_dom->at('tbody tr td a[href="/orders/9040"]')->all_text, '9040',
+        'native Explorer linked order id shows exact text 9040';
+
+    my $native_agg_model = $native_explorer->model(
+        undef,
+        {
+            q            => 1,
+            view         => 'aggregate',
+            field        => ['id'],
+            group        => ['customer_id'],
+            measure      => ['order_count'],
+            filter_field => ['customer_id'],
+            filter_op    => ['eq'],
+            filter_value => ['9040'],
+        },
+    );
+    my $native_agg_html = Selecto::Components::Renderer->results_fragment($native_agg_model);
+    my $native_agg_dom  = Mojo::DOM->new($native_agg_html);
+    my $native_group_node = $native_agg_dom->at('tbody tr.sc-rollup-detail td, tbody tr:not(.sc-rollup-total) td');
+    ok $native_group_node, 'native Explorer aggregate rendered a group row'
+        or diag "errors: " . JSON::PP::encode_json($native_agg_model->{state}->errors)
+            . " runtime: " . ($native_agg_model->{runtime_error} // '')
+            . " html: $native_agg_html";
+    is(($native_group_node ? $native_group_node->all_text : ''), '9040',
+        'native Explorer aggregate group label for customer_id shows 9040');
+    is(Selecto::Components::NumberFormat->format({ measure => 1, function => 'count', type => 'integer' }, 1234),
+        '1,234', 'native Explorer still groups count measures as 1,234');
+
+    # Validate the new descriptor + responses + unselected fieldConfigs via the synced selecto-elements.js bundle
+    my $id_dir  = tempdir(CLEANUP => 1);
+    my $id_json = "$id_dir/id_check.json";
+    open my $ifh, '>:raw', $id_json or die "write $id_json: $!";
+    print {$ifh} JSON::PP->new->utf8->encode({
+        descriptor => $pub_desc,
+        responses  => [$detail_res->{json}, $override_res->{json}, $agg_res->{json}],
+        unselected_request => {
+            schema   => 'selecto.spa.query-request/v1',
+            domainId => 'orders',
+            view     => 'detail',
+            state    => {
+                selected     => ['source.id'],
+                fieldConfigs => { 'source.customer_id' => { format => 'plain' } },
+                orderBy      => [],
+                groupBy      => [],
+                aggregates   => [],
+            },
+            filters => { conjunction => 'and', items => [] },
+            page    => { number => 1, size => 10 },
+        },
+    });
+    close $ifh;
+
+    my $id_mjs = "$id_dir/id_check.mjs";
+    open my $mfh, '>:raw', $id_mjs or die "write $id_mjs: $!";
+    print {$mfh} <<'END_ID_JS';
+import fs from 'node:fs';
+import { pathToFileURL } from 'node:url';
+const [bundlePath, payloadPath] = process.argv.slice(2);
+const mod = await import(pathToFileURL(bundlePath).href);
+const data = JSON.parse(fs.readFileSync(payloadPath, 'utf8'));
+mod.assertSelectoDomainDescriptor(data.descriptor);
+for (const r of data.responses) mod.assertSelectoQueryResponse(r);
+console.log('OK id-format bundle check');
+END_ID_JS
+    close $mfh;
+
+    my $id_out = `node "$id_mjs" "public/selecto-elements/selecto-elements.js" "$id_json" 2>&1`;
+    is $? >> 8, 0, 'synced selecto-elements.js accepts descriptor format:plain and unselected fieldConfigs'
+        or diag $id_out;
+    like $id_out, qr/OK id-format bundle check/, 'bundle id-format validation succeeded';
 };
 
 done_testing;

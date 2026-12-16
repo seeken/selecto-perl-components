@@ -116,7 +116,13 @@ sub request ($class, $service, $spa, $request, $id, $query_suffix) {
         my $id = $expression && $expression->kind eq 'field' ? _id($entry, $expression->arguments->[0]) : $name;
         $WIRE->refuse(403, 'hidden_field', 'Field is not exposed.') unless defined($id);
         my $f = $entry->{fields}{$id};
-        push @columns, {id => $id, label => $f ? $f->{label} : $name, type => $f ? $f->{type} : 'integer'};
+        my $is_field_expr = $expression && $expression->kind eq 'field';
+        push @columns, {
+            id    => $id,
+            label => $f ? $f->{label} : $name,
+            type  => $f ? $f->{type} : 'integer',
+            ($is_field_expr && $f && defined($f->{format}) ? (format => $f->{format}) : ()),
+        };
     }
     if (my $link = $spec->{record_link}) {
         $WIRE->refuse(422, 'invalid_page', 'Invalid record link.') unless ref($link) eq 'HASH'

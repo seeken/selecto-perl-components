@@ -989,6 +989,8 @@ sub _field_link ($domain, $path, $column) {
     my $resolved_id_field = defined($association) ? "$association.$id_field" : "$id_field";
     my $resolved = eval { $domain->resolve($resolved_id_field) };
     die "link id field $resolved_id_field for $path is not queryable\n" unless $resolved;
+    my $id_meta = $domain->field_metadata($resolved_id_field);
+    return undef if ref($id_meta) eq 'HASH' && ($id_meta->{hidden} || $id_meta->{redacted});
     return {
         url_template => "$template",
         id_field => $resolved_id_field,

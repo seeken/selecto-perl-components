@@ -50,6 +50,22 @@ my %SPA_AGGREGATES = map { $_ => 1 } qw(
     count count_distinct sum avg min max true_count false_count true_percentage
 );
 
+my @TEMPORAL_DISPLAY_FORMATS = qw(
+    iso8601 rfc3339_millis epoch_seconds epoch_milliseconds day time day_hour
+    week iso_week iso_week_date month quarter year month_of_year day_of_month
+    day_of_week day_of_week_num day_of_year hour timezone_offset
+);
+
+my %DISPLAY_FORMATS_BY_TYPE = (
+    integer  => { map { $_ => 1 } qw(number plain percent) },
+    decimal  => { map { $_ => 1 } qw(number plain percent) },
+    float    => { map { $_ => 1 } qw(number plain percent) },
+    date     => { map { $_ => 1 } (@TEMPORAL_DISPLAY_FORMATS, qw(date_short date_medium date_long)) },
+    datetime => { map { $_ => 1 } (@TEMPORAL_DISPLAY_FORMATS, qw(datetime_short datetime_medium)) },
+    time     => { map { $_ => 1 } qw(time_short time_medium) },
+    boolean  => { map { $_ => 1 } qw(yes_no) },
+);
+
 sub wire_field_id ($class, $path) {
     return undef unless defined($path) && !ref($path) && length($path);
     return index($path, '.') < 0 ? "source.$path" : "$path";
@@ -115,6 +131,7 @@ sub build ($class, $config, $domain, $controller = undef, %options) {
 
     my $catalog = $req->field_catalog($domain);
     my $filter_map = $req->filter_map($domain);
+    my $identifier_paths = _identifier_paths($domain);
 
     my (@fields, %field_by_selector, %field_by_id);
     for my $entry (@$catalog) {
@@ -123,10 +140,17 @@ sub build ($class, $config, $domain, $controller = undef, %options) {
         my $id = $class->wire_field_id($path);
         my $wire_type = $class->wire_type($entry->{type});
         my $meta = $domain->field_metadata($path);
+        my $display_format = _field_display_format($wire_type, $meta, $identifier_paths->{$path} ? 1 : 0);
+
+        my $is_many = $entry->{denormalizing} ? 1 : 0;
+        if (!$is_many && index($path, '.') >= 0) {
+            my $resolved_field = eval { $domain->resolve($path) };
+            $is_many = 1 if $resolved_field && grep { $_->cardinality eq 'many' } @{$resolved_field->{associations} // []};
+        }
 
         my $selectable   = _cap_flag($meta, [qw(selectable selectable? detail_selectable detail_selectable?)], 1);
         my $filterable   = _cap_flag($meta, [qw(filterable filterable? query_filterable query_filterable?)], 1);
-        my $sortable     = _cap_flag($meta, [qw(sortable sortable?)], 1);
+        my $sortable     = $is_many ? 0 : _cap_flag($meta, [qw(sortable sortable?)], 1);
         my $groupable    = _cap_flag($meta, [qw(groupable groupable?)], 1);
         my $aggregatable = _cap_flag($meta, [qw(aggregatable aggregatable?)], 1);
 
@@ -153,6 +177,7 @@ sub build ($class, $config, $domain, $controller = undef, %options) {
         $field{pickerHidden} = JSON::PP::true if $entry->{picker_hidden};
         $field{unit} = dclone($entry->{unit}) if ref($entry->{unit}) eq 'HASH';
         $field{behavior} = $entry->{behavior} if defined $entry->{behavior};
+        $field{format} = $display_format if defined $display_format;
         $field{htmlFormat} = $entry->{html_format} if defined $entry->{html_format};
         $field{choices} = $choices if $choices && @$choices;
 
@@ -161,7 +186,7 @@ sub build ($class, $config, $domain, $controller = undef, %options) {
             $field{source} = $parts[0];
             $field{path} = \@parts;
             $field{metadata} = { selectoSelector => $path };
-            if ($entry->{denormalizing}) {
+            if ($is_many) {
                 $field{relationship} = {
                     path            => [$parts[0]],
                     cardinality     => 'many',
@@ -173,11 +198,14 @@ sub build ($class, $config, $domain, $controller = undef, %options) {
             }
         }
         if (ref($entry->{link}) eq 'HASH' && defined($entry->{link}{url_template})) {
-            my $target = $class->wire_field_id($entry->{link}{id_field} // $domain->primary_key);
-            $field{link} = {
-                urlTemplate => $entry->{link}{url_template},
-                (defined($target) ? (targetField => $target) : ()),
-            };
+            my $target_sel = $entry->{link}{id_field} // $domain->primary_key;
+            if (_link_target_fetchable($domain, $path, $target_sel)) {
+                my $target = $class->wire_field_id($target_sel);
+                $field{link} = {
+                    urlTemplate => $entry->{link}{url_template},
+                    (defined($target) ? (targetField => $target) : ()),
+                };
+            }
         }
         if (ref($entry->{dimension}) eq 'HASH') {
             $field{dimension} = {
@@ -233,9 +261,13 @@ sub build ($class, $config, $domain, $controller = undef, %options) {
     my ($presets, $default_aggregates) = _build_measures($class, $req, $domain, \%field_by_selector, $pk_id, \@fields);
 
     my @default_order;
-    if (defined($pk_id) && exists($field_by_id{$pk_id}) && $field_by_id{$pk_id}{sortable}) {
+    my $is_sortable_field = sub ($f) {
+        return $f && $f->{sortable}
+            && !(ref($f->{relationship}) eq 'HASH' && ($f->{relationship}{cardinality} // '') eq 'many');
+    };
+    if (defined($pk_id) && $is_sortable_field->($field_by_id{$pk_id})) {
         @default_order = ({ field => $pk_id, direction => 'asc' });
-    } elsif (my ($first_sortable) = grep { $_->{sortable} } @fields) {
+    } elsif (my ($first_sortable) = grep { $is_sortable_field->($_) } @fields) {
         @default_order = ({ field => $first_sortable->{id}, direction => 'asc' });
     }
 
@@ -301,6 +333,70 @@ sub build ($class, $config, $domain, $controller = undef, %options) {
     }
 
     return $descriptor;
+}
+
+sub _link_target_fetchable ($domain, $owner_path, $target_sel) {
+    return 0 unless defined($target_sel) && !ref($target_sel) && length($target_sel);
+    my $resolved = eval { $domain->resolve($target_sel) };
+    return 0 unless $resolved;
+    my $meta = $domain->field_metadata($target_sel);
+    return 0 if ref($meta) eq 'HASH' && ($meta->{hidden} || $meta->{redacted});
+    my @assocs = @{$resolved->{associations} // []};
+    if (grep { $_->cardinality eq 'many' } @assocs) {
+        return 0 unless @assocs == 1;
+        my $owner_resolved = eval { $domain->resolve($owner_path) };
+        my @owner_assocs = $owner_resolved ? @{$owner_resolved->{associations} // []} : ();
+        return 0 unless @owner_assocs == 1
+            && ($owner_resolved->{association_path} // '') eq ($resolved->{association_path} // '');
+    }
+    return 1;
+}
+
+sub _identifier_paths ($domain) {
+    my %ids;
+    for my $pk (@{$domain->primary_keys // []}) {
+        $ids{$pk} = 1 if defined($pk) && !ref($pk) && length($pk);
+    }
+    my $walk;
+    $walk = sub ($associations, $prefix) {
+        return unless ref($associations) eq 'HASH';
+        for my $name (keys %$associations) {
+            my $assoc = $associations->{$name};
+            next unless blessed($assoc);
+            my $assoc_path = length($prefix) ? "$prefix.$name" : $name;
+            for my $owner_key (grep { defined && !ref && length } (
+                $assoc->owner_key,
+                $assoc->dimension_key,
+                $assoc->source_scope_key,
+            )) {
+                $ids{length($prefix) ? "$prefix.$owner_key" : $owner_key} = 1;
+            }
+            for my $rel_key (grep { defined && !ref && length } (
+                $assoc->related_key,
+                $assoc->target_primary_key,
+                $assoc->target_scope_key,
+            )) {
+                $ids{"$assoc_path.$rel_key"} = 1;
+            }
+            $walk->($assoc->associations, $assoc_path);
+        }
+    };
+    $walk->($domain->associations, '');
+    return \%ids;
+}
+
+sub _field_display_format ($wire_type, $meta, $is_identifier) {
+    my $allowed = $DISPLAY_FORMATS_BY_TYPE{$wire_type};
+    if (ref($meta) eq 'HASH' && defined($meta->{format}) && !ref($meta->{format})) {
+        return "$meta->{format}" if $allowed && $allowed->{$meta->{format}};
+    }
+    if ($wire_type eq 'integer' || $wire_type eq 'decimal' || $wire_type eq 'float') {
+        if (ref($meta) eq 'HASH' && exists($meta->{identifier})) {
+            return $meta->{identifier} ? 'plain' : undef;
+        }
+        return 'plain' if $is_identifier;
+    }
+    return undef;
 }
 
 sub _cap_flag ($meta, $keys, $default) {
@@ -476,7 +572,7 @@ sub _build_query_library ($class, $config, $domain, $field_by_selector) {
                 my ($f, $dir) = ref($item) eq 'HASH' ? ($item->{field}, $item->{direction} // 'asc')
                     : ref($item) eq 'ARRAY' ? ($item->[0], $item->[1] // 'asc')
                     : ($item, 'asc');
-                next unless defined($f) && exists($field_by_selector->{$f});
+                next unless defined($f) && exists($field_by_selector->{$f}) && $field_by_selector->{$f}{sortable};
                 push @order_by, { field => $field_by_selector->{$f}{id}, direction => lc($dir) eq 'desc' ? 'desc' : 'asc' };
             }
         }
