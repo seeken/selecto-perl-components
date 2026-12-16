@@ -5008,6 +5008,7 @@ function ql(e, t) {
 			"relativeMultiplier",
 			"colorBy",
 			"patternBy",
+			"palette",
 			"colorPalette",
 			"referenceLines"
 		], "snapshot.state.graph"), o(e.yAxis, "snapshot.state.graph.yAxis"), r(e.measures, "snapshot.state.graph.measures", (e, t) => {
@@ -5163,6 +5164,7 @@ function su(e, t) {
 		...s === void 0 ? {} : { relativeMultiplier: s },
 		...n.colorBy === void 0 ? {} : { colorBy: du(n.colorBy, `${t}.colorBy`) },
 		...n.patternBy === void 0 ? {} : { patternBy: du(n.patternBy, `${t}.patternBy`) },
+		...n.palette === void 0 ? {} : { palette: du(n.palette, `${t}.palette`) },
 		...n.colorPalette && typeof n.colorPalette == "object" && !Array.isArray(n.colorPalette) ? { colorPalette: n.colorPalette } : {},
 		...Array.isArray(n.referenceLines) ? { referenceLines: n.referenceLines } : {}
 	};
@@ -11921,11 +11923,13 @@ function cy(e) {
 	}), s = /* @__PURE__ */ I({
 		locale: Intl.DateTimeFormat().resolvedOptions().locale,
 		timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
-	}), c = /* @__PURE__ */ I(), l = /* @__PURE__ */ I(null), u = /* @__PURE__ */ I(!1), d = /* @__PURE__ */ I(!1), f = /* @__PURE__ */ I(null), p = /* @__PURE__ */ I([]), m = /* @__PURE__ */ I(null), h = /* @__PURE__ */ I([]), g = /* @__PURE__ */ I(!1), _ = 0, v = 0, y = null, b = !1, x = q(() => n.value?.fields ?? []), S = q(() => n.value?.views.find((e) => e.id === r.value)), C = q(() => u.value || d.value), w = q(() => o.value.number > 1), ee = q(() => {
-		let e = l.value?.page?.totalRows, t = l.value?.metadata?.canonical?.hasMore;
-		return e === void 0 && typeof t == "boolean" ? t : e === void 0 ? (l.value?.rows.length ?? 0) >= o.value.size : o.value.number * o.value.size < e;
+	}), c = /* @__PURE__ */ I(), l = /* @__PURE__ */ I(null), u = /* @__PURE__ */ I(!1), d = /* @__PURE__ */ I(!1), f = /* @__PURE__ */ I(null), p = /* @__PURE__ */ I([]), m = /* @__PURE__ */ I(null), h = /* @__PURE__ */ I([]), g = /* @__PURE__ */ I(!1), _ = 0, v = 0, y = null, b = null, x = !1, S = q(() => n.value?.fields ?? []), C = q(() => n.value?.views.find((e) => e.id === r.value)), w = q(() => u.value || d.value), ee = q(() => o.value.number > 1), te = q(() => {
+		let e = l.value?.page?.totalRows, t = l.value?.page?.hasMore;
+		if (e === void 0 && typeof t == "boolean") return t;
+		let n = l.value?.metadata?.canonical?.hasMore;
+		return e === void 0 && typeof n == "boolean" ? n : e === void 0 ? (l.value?.rows.length ?? 0) >= o.value.size : o.value.number * o.value.size < e;
 	});
-	async function te() {
+	async function T() {
 		let n = ++_;
 		u.value = !0, f.value = null;
 		try {
@@ -11935,111 +11939,111 @@ function cy(e) {
 			let i = e.initialSnapshot, a = e.domainId ?? i?.domainId ?? r[0]?.id;
 			if (!a) throw Error("No Selecto domains were returned by the host.");
 			let o = await e.adapter.getDomain(a);
-			n === _ && (Ae(o, i), await xe());
+			n === _ && (je(o, i), await Se());
 		} catch (e) {
-			n === _ && (f.value = Le(e));
+			n === _ && (f.value = Re(e));
 		} finally {
 			n === _ && (u.value = !1);
 		}
 	}
-	async function T(t) {
+	async function ne(t) {
 		let n = ++_;
-		Ie(), u.value = !0, f.value = null;
+		Le(), u.value = !0, f.value = null;
 		try {
 			let r = await e.adapter.getDomain(t);
-			n === _ && (Ae(r), await xe());
+			n === _ && (je(r), await Se());
 		} catch (e) {
-			n === _ && (f.value = Le(e));
+			n === _ && (f.value = Re(e));
 		} finally {
 			n === _ && (u.value = !1);
 		}
 	}
-	function ne(e) {
+	function re(e) {
 		r.value = e, e !== "aggregate" && (i.value = {
 			...i.value,
 			aggregateGrid: !1
-		}), Pe(), l.value = null;
-	}
-	function re(e) {
-		let { columns: t, ...n } = i.value;
-		i.value = {
-			...n,
-			selected: e,
-			fieldConfigs: Fe(i.value.fieldConfigs, e)
-		}, Pe();
+		}), Fe(), l.value = null;
 	}
 	function ie(e) {
 		let { columns: t, ...n } = i.value;
 		i.value = {
 			...n,
-			...Gp(e, i.value.fieldConfigs)
-		}, Pe();
+			selected: e,
+			fieldConfigs: Ie(i.value.fieldConfigs, e)
+		}, Fe();
 	}
 	function E(e) {
 		let { columns: t, ...n } = i.value;
 		i.value = {
 			...n,
-			fieldConfigs: Fe(e, i.value.selected)
-		}, l.value = null;
+			...Gp(e, i.value.fieldConfigs)
+		}, Fe();
 	}
 	function ae(e) {
+		let { columns: t, ...n } = i.value;
+		i.value = {
+			...n,
+			fieldConfigs: Ie(e, i.value.selected)
+		}, l.value = null;
+	}
+	function D(e) {
 		i.value = {
 			...i.value,
 			preventDenormalization: e
-		}, Pe(), l.value = null;
+		}, Fe(), l.value = null;
 	}
-	function D(e) {
+	function O(e) {
 		i.value = {
 			...i.value,
 			rowClickAction: e
 		}, l.value = null;
 	}
-	function O(e) {
+	function k(e) {
 		let t = i.value.graph, n = t?.seriesGroup !== void 0 && e.includes(t.seriesGroup);
 		i.value = {
 			...i.value,
-			...t?.seriesGroup !== void 0 && !n ? { graph: ve(t) } : {},
+			...t?.seriesGroup !== void 0 && !n ? { graph: ye(t) } : {},
 			groupBy: e,
 			aggregateGrid: e.length === 2 && i.value.aggregateGrid === !0,
-			groupConfigs: Fe(i.value.groupConfigs, e)
-		}, Pe();
-	}
-	function k(e) {
-		i.value = {
-			...i.value,
-			groupConfigs: Fe(e, i.value.groupBy)
-		}, l.value = null;
+			groupConfigs: Ie(i.value.groupConfigs, e)
+		}, Fe();
 	}
 	function oe(e) {
+		i.value = {
+			...i.value,
+			groupConfigs: Ie(e, i.value.groupBy)
+		}, l.value = null;
+	}
+	function A(e) {
 		let { aggregateGridColorize: t, ...n } = i.value;
 		i.value = {
 			...e ? i.value : n,
 			aggregateGrid: e,
 			rollup: !e && i.value.rollup
-		}, l.value = null, Pe();
+		}, l.value = null, Fe();
 	}
-	function A(e) {
+	function se(e) {
 		let { aggregateGridColorize: t, ...n } = i.value;
 		i.value = e && i.value.aggregateGrid ? {
 			...n,
 			aggregateGridColorize: !0
 		} : n;
 	}
-	function se(e) {
+	function ce(e) {
 		let { aggregateGridColorScale: t, ...n } = i.value;
 		i.value = e === "log" ? {
 			...n,
 			aggregateGridColorScale: "log"
 		} : n;
 	}
-	function ce(e) {
+	function le(e) {
 		i.value = {
 			...i.value,
 			rollup: e,
 			aggregateGrid: !e && i.value.aggregateGrid
-		}, Pe();
+		}, Fe();
 	}
-	function le(e, t) {
+	function ue(e, t) {
 		let n = i.value.graph, r = n?.measures ? ry(ny(n.measures, e.length, t)) : void 0, { measures: a, ...o } = n ?? {};
 		i.value = {
 			...i.value,
@@ -12049,42 +12053,42 @@ function cy(e) {
 			} : o } : {},
 			aggregates: e,
 			aggregateGrid: e.length === 1 && i.value.aggregateGrid === !0
-		}, Pe();
-	}
-	function ue(e) {
-		a.value = e, Pe();
+		}, Fe();
 	}
 	function de(e) {
+		a.value = e, Fe();
+	}
+	function fe(e) {
 		i.value = {
 			...i.value,
 			orderBy: e
-		}, Pe();
+		}, Fe();
 	}
-	async function fe(t, r) {
+	async function pe(t, r) {
 		let a = { ...i.value.queryOptions ?? {} }, o = n.value?.queryOptions?.find((e) => e.name === t);
 		o && r === o.default ? delete a[t] : a[t] = r;
 		let { queryOptions: s, ...c } = i.value;
 		if (i.value = Object.keys(a).length > 0 ? {
 			...c,
 			queryOptions: a
-		} : c, Pe(), l.value = null, n.value) try {
+		} : c, Fe(), l.value = null, n.value) try {
 			let t = await e.adapter.getDomain(n.value.id, { queryOptions: a });
 			n.value = t;
 		} catch {}
 	}
-	function pe(e, t = !1) {
+	function me(e, t = !1) {
 		let a = n.value?.queryLibrary?.views.find((t) => t.id === e.view), { columns: o, ...s } = i.value;
 		i.value = {
 			...t && a ? s : i.value,
 			...t && a ? {
 				selected: a.preset.selected,
-				fieldConfigs: Fe(i.value.fieldConfigs, a.preset.selected),
+				fieldConfigs: Ie(i.value.fieldConfigs, a.preset.selected),
 				orderBy: a.preset.orderBy
 			} : {},
 			queryLibrary: e
-		}, t && a && (r.value = "detail"), Pe(), l.value = null;
+		}, t && a && (r.value = "detail"), Fe(), l.value = null;
 	}
-	function me(e) {
+	function he(e) {
 		i.value = {
 			...i.value,
 			graph: {
@@ -12093,17 +12097,17 @@ function cy(e) {
 			}
 		}, l.value = null;
 	}
-	function he(e) {
+	function ge(e) {
 		let t = i.value.graph ?? {};
 		i.value = {
 			...i.value,
 			graph: e && i.value.groupBy.includes(e) ? {
-				...ve(t),
+				...ye(t),
 				seriesGroup: e
-			} : ve(t)
+			} : ye(t)
 		};
 	}
-	function ge(e) {
+	function j(e) {
 		let { showTable: t, ...n } = i.value.graph ?? {};
 		i.value = {
 			...i.value,
@@ -12113,14 +12117,14 @@ function cy(e) {
 			} : n
 		};
 	}
-	function j(e, t) {
+	function _e(e, t) {
 		let n = { ...i.value.graph ?? {} };
-		t == null || t === !1 || e === "valueScale" && t === "linear" || e === "xScale" && t === "linear" ? delete n[e] : n[e] = t, i.value = {
+		t == null || t === !1 || t === "" || e === "valueScale" && t === "linear" || e === "xScale" && t === "linear" ? delete n[e] : n[e] = t, i.value = {
 			...i.value,
 			graph: n
 		}, l.value = null;
 	}
-	function _e(e) {
+	function ve(e) {
 		let { measures: t, ...n } = i.value.graph ?? {}, r = ry(e);
 		i.value = {
 			...i.value,
@@ -12130,38 +12134,38 @@ function cy(e) {
 			} : n
 		}, l.value = null;
 	}
-	function ve(e) {
+	function ye(e) {
 		let { series: t, seriesGroup: n, ...r } = e;
 		return r;
 	}
-	function ye(e) {
+	function be(e) {
 		o.value = {
 			...o.value,
 			number: Math.max(1, Math.trunc(e))
 		};
 	}
-	function be(e) {
+	function xe(e) {
 		o.value = {
 			number: 1,
 			size: Math.min(500, Math.max(1, Math.trunc(e)))
 		};
 	}
-	async function xe() {
+	async function Se() {
 		let t = n.value;
-		if (m.value = null, Se(t), !t?.capabilities.includes("saved_views") || !e.adapter.listSavedViews) {
+		if (m.value = null, Ce(t), !t?.capabilities.includes("saved_views") || !e.adapter.listSavedViews) {
 			p.value = [];
 			return;
 		}
 		g.value = !0;
 		try {
-			p.value = Ne(await e.adapter.listSavedViews(t.id));
+			p.value = Pe(await e.adapter.listSavedViews(t.id));
 		} catch (e) {
-			m.value = Le(e);
+			m.value = Re(e);
 		} finally {
 			g.value = !1;
 		}
 	}
-	async function Se(t) {
+	async function Ce(t) {
 		if (h.value = [], !(!t?.protocolFeatures?.includes("saved_views_v2") || !e.adapter.listSavedViewTargets)) try {
 			let r = await e.adapter.listSavedViewTargets(t.id);
 			n.value?.id === t.id && (h.value = r);
@@ -12169,8 +12173,8 @@ function cy(e) {
 			h.value = [];
 		}
 	}
-	async function Ce(t, n = {}) {
-		let r = Oe();
+	async function M(t, n = {}) {
+		let r = ke();
 		if (!r || !e.adapter.saveView) throw Error("Saved queries are not available.");
 		m.value = null;
 		let i = await e.adapter.saveView({
@@ -12184,13 +12188,13 @@ function cy(e) {
 			...n.revision ? { revision: n.revision } : {},
 			...n.target ? { target: n.target } : {}
 		});
-		return p.value = Ne([...p.value.filter((e) => e.id !== i.id && (n.operation !== void 0 || e.name !== i.name)), i]), i;
+		return p.value = Pe([...p.value.filter((e) => e.id !== i.id && (n.operation !== void 0 || e.name !== i.name)), i]), i;
 	}
-	async function M(t, r) {
+	async function we(t, r) {
 		if (!n.value || !e.adapter.deleteSavedView) throw Error("Saved queries are not available.");
 		m.value = null, await e.adapter.deleteSavedView(n.value.id, t, r), p.value = p.value.filter((e) => e.id !== t);
 	}
-	function we(e) {
+	function Te(e) {
 		if (!n.value || e.domainId !== n.value.id) throw Error("Saved query belongs to another domain.");
 		let t = {
 			schema: Tl.queryRequest,
@@ -12205,83 +12209,121 @@ function cy(e) {
 		};
 		xp(n.value, t), r.value = e.view, i.value = t.state, a.value = e.filters, o.value = t.page, l.value = null;
 	}
-	async function Te() {
-		let t = Oe();
+	async function N() {
+		let t = ke();
 		if (!t) return null;
 		try {
-			Me(n.value, t), xp(n.value, t);
+			Ne(n.value, t), xp(n.value, t);
 		} catch (e) {
-			return Ie(), f.value = Le(e), null;
+			return Le(), f.value = Re(e), null;
 		}
-		y?.abort();
-		let r = new AbortController();
-		y = r;
-		let i = ++v;
+		y?.abort(), b?.abort(), b = null;
+		let i = new AbortController();
+		y = i;
+		let a = ++v;
 		d.value = !0, f.value = null;
+		let o = r.value === "detail" && n.value?.protocolFeatures?.includes("defer_count") === !0 && e.adapter.countQuery !== void 0 ? {
+			...t,
+			deferCount: !0
+		} : t;
 		try {
-			let n = await e.adapter.execute(t, { signal: r.signal });
-			return i === v ? (l.value = n, n) : null;
+			let n = await e.adapter.execute(o, { signal: i.signal });
+			if (a !== v) return null;
+			if (l.value = n, n.page?.countDeferred && e.adapter.countQuery) {
+				let n = new AbortController();
+				b = n, e.adapter.countQuery(t, { signal: n.signal }).then((e) => {
+					if (a !== v || !l.value) return;
+					let t = l.value, n = e.debug ? {
+						...t.debug ?? {},
+						...e.debug.countSql === void 0 ? {} : { countSql: e.debug.countSql },
+						...e.debug.countParams === void 0 ? {} : { countParams: e.debug.countParams }
+					} : t.debug;
+					l.value = {
+						...t,
+						page: t.page ? {
+							...t.page,
+							totalRows: e.totalRows,
+							countDeferred: !1
+						} : t.page,
+						...n ? { debug: n } : {}
+					};
+				}).catch(() => {
+					a === v && l.value?.page?.countDeferred && (l.value = {
+						...l.value,
+						page: {
+							...l.value.page,
+							countDeferred: !1
+						}
+					});
+				}).finally(() => {
+					b === n && (b = null);
+				});
+			}
+			return n;
 		} catch (e) {
-			return i === v && !Re(e) && (f.value = Le(e)), null;
+			return a === v && !ze(e) && (f.value = Re(e)), null;
 		} finally {
-			i === v && (d.value = !1, y === r && (y = null));
+			a === v && (d.value = !1, y === i && (y = null));
 		}
 	}
-	async function N(t) {
-		if (Ie(), f.value = null, n.value?.id === t.domainId) try {
-			return je(n.value, t), !0;
+	async function Ee(t) {
+		if (Le(), f.value = null, n.value?.id === t.domainId) try {
+			return F(n.value, t), !0;
 		} catch (e) {
-			return f.value = Le(e), !1;
+			return f.value = Re(e), !1;
 		}
 		let r = ++_;
 		u.value = !0;
 		try {
 			let n = await e.adapter.getDomain(t.domainId);
-			return r === _ && (Ae(n, t), await xe(), !0);
+			return r === _ && (je(n, t), await Se(), !0);
 		} catch (e) {
-			return r === _ && (f.value = Le(e)), !1;
+			return r === _ && (f.value = Re(e)), !1;
 		} finally {
 			r === _ && (u.value = !1);
 		}
 	}
-	function Ee(e) {
-		Ie(), l.value = e;
-	}
-	function P() {
-		let e = Oe();
-		return e ? zl(e) : null;
+	function P(e) {
+		Le(), l.value = e;
 	}
 	function Oe() {
+		let e = ke();
+		return e ? zl(e) : null;
+	}
+	function ke() {
 		return n.value ? {
 			schema: Tl.queryRequest,
 			domainId: n.value.id,
 			view: r.value,
-			state: n.value.metadata?.canonical ? i.value : em(ke(i.value), n.value.protocolFeatures?.includes("column_occurrences") === !0),
+			state: n.value.metadata?.canonical ? i.value : em(Ae(i.value), n.value.protocolFeatures?.includes("column_occurrences") === !0),
 			filters: a.value,
 			page: o.value,
 			presentation: s.value,
 			...c.value ? { publication: c.value } : {}
 		} : null;
 	}
-	function ke(e) {
+	function Ae(e) {
 		if (e.aggregateGrid) return e;
 		let { aggregateGridColorize: t, aggregateGridColorScale: n, ...r } = e;
 		return r;
 	}
-	function Ae(t, u) {
+	function je(t, u) {
 		n.value = t, r.value = t.views[0]?.id ?? "detail", i.value = Al(t), a.value = kl(), o.value = {
 			number: 1,
 			size: e.pageSize ?? 30
-		}, l.value = null, p.value = [], m.value = null, c.value = F(t), s.value = {
+		}, l.value = null, p.value = [], m.value = null, c.value = Me(t);
+		let d = (t.metadata?.canonical)?.supports?.timezones === "utc";
+		s.value = {
 			locale: Intl.DateTimeFormat().resolvedOptions().locale,
-			timezone: (t.metadata?.canonical)?.supports?.timezones === "utc" ? "UTC" : Intl.DateTimeFormat().resolvedOptions().timeZone
-		}, u && u.domainId === t.id && je(t, u);
+			timezone: d ? "UTC" : t.asOf?.defaultTimezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
+			...t.asOf?.defaultAsOf ? { asOf: t.asOf.defaultAsOf } : {}
+		}, u && u.domainId === t.id && F(t, u);
 	}
-	function je(e, t) {
+	function F(e, t) {
 		let n = Bl(t);
-		r.value = n.view, i.value = n.state, a.value = n.filters, o.value = n.page, c.value = n.publication ?? F(e), n.presentation && (s.value = n.presentation), l.value = null, Me(e, Oe()), xp(e, n);
+		r.value = n.view, i.value = n.state, a.value = n.filters, o.value = n.page, c.value = n.publication ?? Me(e), n.presentation && (s.value = n.presentation), l.value = null, Ne(e, ke()), xp(e, n);
 	}
-	function F(e) {
+	function Me(e) {
 		if (!e.release) return;
 		let t = e.metadata?.canonical;
 		return {
@@ -12289,100 +12331,107 @@ function cy(e) {
 			...t?.publication ? { publication: t.publication } : {}
 		};
 	}
-	function Me(e, t) {
-		let n = F(e);
+	function Ne(e, t) {
+		let n = Me(e);
 		if (t.publication && n && (t.publication.fingerprint !== n.fingerprint || t.publication.publication !== void 0 && t.publication.publication !== n.publication)) throw Error("Unresolved saved state: the domain publication changed. Reload the domain before running this query.");
 	}
-	function Ne(e) {
+	function Pe(e) {
 		return [...e].sort((e, t) => (e.folder ?? "").localeCompare(t.folder ?? "", void 0, { sensitivity: "base" }) || e.name.localeCompare(t.name, void 0, { sensitivity: "base" }));
 	}
-	function Pe() {
+	function Fe() {
 		o.value.number !== 1 && (o.value = {
 			...o.value,
 			number: 1
 		});
 	}
-	function Fe(e, t) {
+	function Ie(e, t) {
 		let n = new Set(t);
 		return Object.fromEntries(Object.entries(e ?? {}).filter(([e]) => n.has(e)));
 	}
-	function Ie() {
-		y?.abort(), y = null, v += 1, d.value = !1;
-	}
-	function Le(e) {
-		return e instanceof Error ? e.message : String(e);
+	function Le() {
+		y?.abort(), y = null, b?.abort(), b = null, v += 1, d.value = !1;
 	}
 	function Re(e) {
+		return e instanceof Error ? e.message : String(e);
+	}
+	function ze(e) {
 		return e instanceof Error && e.name === "AbortError";
 	}
-	let ze = e.adapter.subscribeInvalidations?.(() => {
-		!l.value || b || (b = !0, queueMicrotask(() => {
-			b = !1, Te();
+	let Be = e.adapter.subscribeInvalidations?.(() => {
+		!l.value || x || (x = !0, queueMicrotask(() => {
+			x = !1, N();
 		}));
 	});
 	return De(() => {
-		Ie(), ze?.();
+		Le(), Be?.();
 	}), {
 		domains: t,
 		domain: n,
 		activeView: r,
-		activeViewDescriptor: S,
+		activeViewDescriptor: C,
 		state: i,
 		filters: a,
-		fields: x,
+		fields: S,
 		page: o,
-		canPreviousPage: w,
-		canNextPage: ee,
+		canPreviousPage: ee,
+		canNextPage: te,
 		result: l,
-		loading: C,
+		loading: w,
 		error: f,
 		savedViews: p,
 		savedViewError: m,
 		savedViewTargets: h,
 		loadingSavedViews: g,
-		load: te,
-		selectDomain: T,
-		setView: ne,
-		setSelected: re,
-		setColumns: ie,
-		setFieldConfigs: E,
-		setPreventDenormalization: ae,
-		setRowClickAction: D,
-		setGroupBy: O,
-		setGroupConfigs: k,
-		setRollup: ce,
-		setAggregateGrid: oe,
-		setGridColorize: A,
-		setGridColorScale: se,
-		setAggregates: le,
-		setFilters: ue,
-		setOrderBy: de,
-		setQueryOption: fe,
-		setQueryLibrary: pe,
-		setChartType: me,
-		setGraphSeries: he,
-		setGraphShowTable: ge,
-		setGraphOption: j,
-		setGraphMeasures: _e,
-		setPage: ye,
-		setPageSize: be,
-		refreshSavedViews: xe,
-		saveCurrentView: Ce,
-		deleteSavedView: M,
-		applySavedView: we,
+		load: T,
+		selectDomain: ne,
+		setView: re,
+		setSelected: ie,
+		setColumns: E,
+		setFieldConfigs: ae,
+		setPreventDenormalization: D,
+		setRowClickAction: O,
+		setGroupBy: k,
+		setGroupConfigs: oe,
+		setRollup: le,
+		setAggregateGrid: A,
+		setGridColorize: se,
+		setGridColorScale: ce,
+		setAggregates: ue,
+		setFilters: de,
+		setOrderBy: fe,
+		setQueryOption: pe,
+		setQueryLibrary: me,
+		setChartType: he,
+		setGraphSeries: ge,
+		setGraphShowTable: j,
+		setGraphOption: _e,
+		setGraphMeasures: ve,
+		setPage: be,
+		setPageSize: xe,
+		refreshSavedViews: Se,
+		saveCurrentView: M,
+		deleteSavedView: we,
+		applySavedView: Te,
 		presentation: s,
 		setTimezone: (e) => {
 			s.value = {
 				...s.value,
 				timezone: e
-			}, Pe(), l.value = null;
+			}, Fe(), l.value = null;
 		},
-		currentRequest: Oe,
-		currentSnapshot: P,
-		restoreSnapshot: N,
-		showResult: Ee,
-		cancel: Ie,
-		execute: Te
+		setAsOf: (e) => {
+			let t = e?.trim(), { asOf: n, ...r } = s.value;
+			s.value = t ? {
+				...r,
+				asOf: t
+			} : r, Fe(), l.value = null;
+		},
+		currentRequest: ke,
+		currentSnapshot: Oe,
+		restoreSnapshot: Ee,
+		showResult: P,
+		cancel: Le,
+		execute: N
 	};
 }
 //#endregion
@@ -12569,7 +12618,7 @@ function hy(e) {
 	}
 	if (t.page !== void 0) {
 		let e = Q(t.page, "response.page");
-		jy(e.number, "response.page.number"), jy(e.size, "response.page.size"), My(e.totalRows, "response.page.totalRows");
+		jy(e.number, "response.page.number"), jy(e.size, "response.page.size"), My(e.totalRows, "response.page.totalRows"), Ey(e.hasMore, "response.page.hasMore"), Ey(e.countDeferred, "response.page.countDeferred");
 	}
 	if (t.chart !== void 0) {
 		let e = Q(t.chart, "response.chart");
@@ -12808,8 +12857,43 @@ var Gy = class extends Error {
 	}
 };
 function Ky(e = {}) {
-	let t = qy(e.baseUrl ?? "/api/selecto"), n = fy(e), r = e.validateResponses ?? !0;
-	async function i(r, i) {
+	let t = qy(e.baseUrl ?? "/api/selecto"), n = fy(e), r = e.validateResponses ?? !0, i = e.wsUrl, a, o = /* @__PURE__ */ new Set(), s = null, c = null;
+	function l(e, t) {
+		if (typeof WebSocket > "u") return null;
+		try {
+			let n = typeof window < "u" && window.location ? window.location.href : "http://localhost", r = new URL(e, n);
+			return r.protocol === "http:" ? r.protocol = "ws:" : r.protocol === "https:" && (r.protocol = "wss:"), r.protocol !== "ws:" && r.protocol !== "wss:" ? null : (t && !r.searchParams.has("domain") && r.searchParams.set("domain", t), r.toString());
+		} catch {
+			return null;
+		}
+	}
+	function u() {
+		if (o.size === 0 || !i) return;
+		let e = l(i, a);
+		if (!(!e || s && c === e && (s.readyState === WebSocket.OPEN || s.readyState === WebSocket.CONNECTING))) {
+			if (s) {
+				try {
+					s.close();
+				} catch {}
+				s = null, c = null;
+			}
+			try {
+				let t = new WebSocket(e);
+				s = t, c = e, t.addEventListener("message", (e) => {
+					try {
+						let t = JSON.parse(String(e.data));
+						if (t?.type !== "invalidate" || t.domainId && a && t.domainId !== a) return;
+						o.forEach((e) => e());
+					} catch {}
+				}), t.addEventListener("close", () => {
+					s === t && (s = null, c = null);
+				});
+			} catch {
+				s = null, c = null;
+			}
+		}
+	}
+	async function d(r, i) {
 		let a = typeof e.headers == "function" ? e.headers() : e.headers, o = new Headers(a);
 		o.set("accept", "application/json"), i?.body !== void 0 && o.set("content-type", "application/json");
 		let s = typeof e.locale == "function" ? e.locale() : e.locale;
@@ -12832,34 +12916,59 @@ function Ky(e = {}) {
 	}
 	return {
 		async listDomains() {
-			let e = await i("/domains");
+			let e = await d("/domains");
 			if (!Array.isArray(e)) throw Error("Selecto domains response must be an array.");
 			return r && e.forEach(my), e;
 		},
-		async getDomain(e, t) {
-			let n = new URLSearchParams();
-			if (t?.queryOptions) for (let [e, r] of Object.entries(t.queryOptions)) r != null && r !== "" && n.set(e, r);
-			let a = n.toString() ? `?${n.toString()}` : "", o = await i(`/domains/${encodeURIComponent(e)}${a}`);
-			return r && my(o), o;
+		async getDomain(t, n) {
+			let o = new URLSearchParams();
+			if (n?.queryOptions) for (let [e, t] of Object.entries(n.queryOptions)) t != null && t !== "" && o.set(e, t);
+			let s = o.toString() ? `?${o.toString()}` : "", c = await d(`/domains/${encodeURIComponent(t)}${s}`);
+			r && my(c);
+			let l = c;
+			return a = l.id, !e.wsUrl && l.artifacts?.websocket && (i = l.artifacts.websocket), u(), l;
 		},
 		execute(t, n) {
-			return e.validateRequests ? this.getDomain(t.domainId).then((e) => (xp(e, t), a(t, n?.signal))) : a(t, n?.signal);
+			return e.validateRequests ? this.getDomain(t.domainId).then((e) => (xp(e, t), f(t, n?.signal))) : f(t, n?.signal);
+		},
+		async countQuery(e, t) {
+			let n = await d("/query/count", {
+				method: "POST",
+				body: JSON.stringify(e),
+				signal: t?.signal
+			});
+			if (!n || typeof n.totalRows != "number" || !Number.isInteger(n.totalRows) || n.totalRows < 0) throw Error("Selecto query count response must include a non-negative integer totalRows.");
+			return {
+				...n.schema ? { schema: n.schema } : {},
+				totalRows: n.totalRows,
+				...n.debug ? { debug: n.debug } : {}
+			};
+		},
+		subscribeInvalidations(e) {
+			return o.add(e), u(), () => {
+				if (o.delete(e), o.size === 0 && s) {
+					try {
+						s.close();
+					} catch {}
+					s = null, c = null;
+				}
+			};
 		},
 		async listSavedViews(e) {
-			return await i(`/saved-views?domain=${encodeURIComponent(e)}`);
+			return await d(`/saved-views?domain=${encodeURIComponent(e)}`);
 		},
 		async saveView(e) {
-			return await i("/saved-views", {
+			return await d("/saved-views", {
 				method: "POST",
 				body: JSON.stringify(e)
 			});
 		},
 		async deleteSavedView(e, t, n) {
 			let r = new URLSearchParams({ domain: e });
-			n && r.set("revision", n), await i(`/saved-views/${encodeURIComponent(t)}?${r}`, { method: "DELETE" });
+			n && r.set("revision", n), await d(`/saved-views/${encodeURIComponent(t)}?${r}`, { method: "DELETE" });
 		},
 		async listSavedViewTargets(e) {
-			let t = await i(`/saved-views/targets?domain=${encodeURIComponent(e)}`);
+			let t = await d(`/saved-views/targets?domain=${encodeURIComponent(e)}`);
 			return r && zy(t), t.targets;
 		},
 		async lookupActionInput(e, t) {
@@ -12868,20 +12977,20 @@ function Ky(e = {}) {
 				q: e.query
 			});
 			e.selectedIds.forEach((e) => n.append("selectedIds[]", String(e)));
-			let a = await i(`/actions/${encodeURIComponent(e.actionId)}/lookups/${encodeURIComponent(e.inputId)}?${n}`, { signal: t?.signal });
-			return r && Ry(a), a;
+			let i = await d(`/actions/${encodeURIComponent(e.actionId)}/lookups/${encodeURIComponent(e.inputId)}?${n}`, { signal: t?.signal });
+			return r && Ry(i), i;
 		},
 		async listPages() {
-			let e = await i("/pages");
+			let e = await d("/pages");
 			if (!e || !Array.isArray(e.pages)) throw Error("Selecto page list must contain a pages array.");
 			return e.pages;
 		},
 		async getPage(e) {
-			let t = await i(`/pages/${encodeURIComponent(e)}`);
+			let t = await d(`/pages/${encodeURIComponent(e)}`);
 			return r && By(t), t;
 		},
 		async queryPage(e, t) {
-			let n = await i(`/pages/${encodeURIComponent(e.pageId)}/query`, {
+			let n = await d(`/pages/${encodeURIComponent(e.pageId)}/query`, {
 				method: "POST",
 				body: JSON.stringify(e),
 				signal: t?.signal
@@ -12892,50 +13001,50 @@ function Ky(e = {}) {
 			let t = new URLSearchParams({
 				domain: e.domainId,
 				editor: e.editorId
-			}), n = await i(`/records/${encodeURIComponent(String(e.recordId))}/editor?${t}`);
+			}), n = await d(`/records/${encodeURIComponent(String(e.recordId))}/editor?${t}`);
 			return r && Hy(n), n;
 		},
 		async saveRecord(e) {
-			let t = await i(`/records/${encodeURIComponent(String(e.recordId))}/editor`, {
+			let t = await d(`/records/${encodeURIComponent(String(e.recordId))}/editor`, {
 				method: "POST",
 				body: JSON.stringify(e)
 			});
 			return r && Uy(t), t;
 		},
 		async refreshRows(e) {
-			let t = await i("/rows/refresh", {
+			let t = await d("/rows/refresh", {
 				method: "POST",
 				body: JSON.stringify(e)
 			});
 			return r && Wy(t), t;
 		},
 		async previewAction(e, t) {
-			let n = await i(`/actions/${encodeURIComponent(e)}/preview`, {
+			let n = await d(`/actions/${encodeURIComponent(e)}/preview`, {
 				method: "POST",
 				body: JSON.stringify(t)
 			});
 			return r && _y(n), n;
 		},
 		async applyAction(e, t) {
-			let n = await i(`/actions/${encodeURIComponent(e)}/apply`, {
+			let n = await d(`/actions/${encodeURIComponent(e)}/apply`, {
 				method: "POST",
 				body: JSON.stringify(t)
 			});
 			return r && vy(n), n;
 		},
 		async export(t, n) {
-			return e.validateRequests && xp(await this.getDomain(t.domainId), t), await o(t, n);
+			return e.validateRequests && xp(await this.getDomain(t.domainId), t), await p(t, n);
 		}
 	};
-	async function a(e, t) {
-		let n = await i("/query", {
+	async function f(e, t) {
+		let n = await d("/query", {
 			method: "POST",
 			body: JSON.stringify(e),
 			signal: t
 		});
 		return r && hy(n), n;
 	}
-	async function o(r, i) {
+	async function p(r, i) {
 		let a = typeof e.headers == "function" ? e.headers() : e.headers, o = new Headers(a);
 		o.set("accept", "*/*");
 		let s = typeof e.locale == "function" ? e.locale() : e.locale;
@@ -16053,7 +16162,10 @@ var yS = [
 }), Ow = {
 	class: "selecto-panel",
 	"aria-label": "Graph options"
-}, kw = { class: "selecto-control selecto-control--wide selecto-graph-options" }, Aw = ["value"], jw = ["value"], Mw = { class: "selecto-control selecto-control--wide selecto-graph-options" }, Nw = ["value", "disabled"], Pw = ["value"], Fw = { key: 0 }, Iw = { class: "selecto-control selecto-control--wide selecto-graph-options" }, Lw = ["value"], Rw = { class: "selecto-control selecto-control--wide selecto-graph-options" }, zw = ["value"], Bw = { class: "selecto-rollup-control" }, Vw = ["checked"], Hw = { class: "selecto-rollup-control" }, Uw = ["checked"], Ww = /* @__PURE__ */ sr({
+}, kw = { class: "selecto-control selecto-control--wide selecto-graph-options" }, Aw = ["value"], jw = ["value"], Mw = { class: "selecto-control selecto-control--wide selecto-graph-options" }, Nw = ["value", "disabled"], Pw = ["value"], Fw = { key: 0 }, Iw = {
+	key: 0,
+	class: "selecto-control selecto-control--wide selecto-graph-options"
+}, Lw = ["value"], Rw = ["value"], zw = { class: "selecto-control selecto-control--wide selecto-graph-options" }, Bw = ["value"], Vw = { class: "selecto-control selecto-control--wide selecto-graph-options" }, Hw = ["value"], Uw = { class: "selecto-rollup-control" }, Ww = ["checked"], Gw = { class: "selecto-rollup-control" }, Kw = ["checked"], qw = /* @__PURE__ */ sr({
 	__name: "GraphOptions",
 	props: {
 		modelValue: {},
@@ -16062,7 +16174,9 @@ var yS = [
 		showTable: { type: Boolean },
 		valueScale: {},
 		showValues: { type: Boolean },
-		relativeMultiplier: {}
+		relativeMultiplier: {},
+		palettes: {},
+		palette: {}
 	},
 	emits: [
 		"update:modelValue",
@@ -16070,10 +16184,11 @@ var yS = [
 		"update:showTable",
 		"update:valueScale",
 		"update:showValues",
-		"update:relativeMultiplier"
+		"update:relativeMultiplier",
+		"update:palette"
 	],
 	setup(e) {
-		let t = [
+		let t = e, n = q(() => Object.keys(t.palettes ?? {})), r = [
 			{
 				value: "bar",
 				label: "Bar"
@@ -16111,62 +16226,70 @@ var yS = [
 				label: "Scatter"
 			}
 		];
-		function n(e) {
+		function i(e) {
 			return e.target.value;
 		}
-		return (r, i) => (B(), V("section", Ow, [
-			i[15] ||= U("div", { class: "selecto-panel__header" }, [U("h2", null, "Chart")], -1),
-			U("label", kw, [i[6] ||= U("span", null, "Chart type", -1), U("select", {
+		return (t, a) => (B(), V("section", Ow, [
+			a[18] ||= U("div", { class: "selecto-panel__header" }, [U("h2", null, "Chart")], -1),
+			U("label", kw, [a[7] ||= U("span", null, "Chart type", -1), U("select", {
 				value: e.modelValue,
 				"aria-label": "Chart type",
-				onChange: i[0] ||= (e) => r.$emit("update:modelValue", n(e))
-			}, [(B(), V(z, null, R(t, (e) => U("option", {
+				onChange: a[0] ||= (e) => t.$emit("update:modelValue", i(e))
+			}, [(B(), V(z, null, R(r, (e) => U("option", {
 				key: e.value,
 				value: e.value
 			}, M(e.label), 9, jw)), 64))], 40, Aw)]),
 			U("label", Mw, [
-				i[8] ||= U("span", null, "Separate series by", -1),
+				a[9] ||= U("span", null, "Separate series by", -1),
 				U("select", {
 					value: e.seriesGroup ?? "",
 					"aria-label": "Separate series by",
 					disabled: e.groups.length < 1,
-					onChange: i[1] ||= (e) => r.$emit("update:seriesGroup", n(e) || void 0)
-				}, [i[7] ||= U("option", { value: "" }, "One series per measure", -1), (B(!0), V(z, null, R(e.groups, (e) => (B(), V("option", {
+					onChange: a[1] ||= (e) => t.$emit("update:seriesGroup", i(e) || void 0)
+				}, [a[8] ||= U("option", { value: "" }, "One series per measure", -1), (B(!0), V(z, null, R(e.groups, (e) => (B(), V("option", {
 					key: e.id,
 					value: e.id
 				}, M(e.label), 9, Pw))), 128))], 40, Nw),
 				e.groups.length < 1 ? (B(), V("small", Fw, "Add a group to draw one series per group value.")) : K("", !0)
 			]),
-			U("label", Iw, [i[10] ||= U("span", null, "Value scale", -1), U("select", {
+			n.value.length > 0 ? (B(), V("label", Iw, [a[11] ||= U("span", null, "Color palette", -1), U("select", {
+				value: e.palette ?? "",
+				"aria-label": "Color palette",
+				onChange: a[2] ||= (e) => t.$emit("update:palette", i(e) || void 0)
+			}, [a[10] ||= U("option", { value: "" }, "Default palette", -1), (B(!0), V(z, null, R(n.value, (e) => (B(), V("option", {
+				key: e,
+				value: e
+			}, M(e), 9, Rw))), 128))], 40, Lw)])) : K("", !0),
+			U("label", zw, [a[13] ||= U("span", null, "Value scale", -1), U("select", {
 				value: e.valueScale ?? "linear",
 				"aria-label": "Value scale",
-				onChange: i[2] ||= (e) => r.$emit("update:valueScale", n(e))
-			}, [...i[9] ||= [U("option", { value: "linear" }, "Linear", -1), U("option", { value: "log" }, "Logarithmic", -1)]], 40, Lw)]),
-			U("label", Rw, [i[12] ||= U("span", null, "Relative multiplier", -1), U("select", {
+				onChange: a[3] ||= (e) => t.$emit("update:valueScale", i(e))
+			}, [...a[12] ||= [U("option", { value: "linear" }, "Linear", -1), U("option", { value: "log" }, "Logarithmic", -1)]], 40, Bw)]),
+			U("label", Vw, [a[15] ||= U("span", null, "Relative multiplier", -1), U("select", {
 				value: e.relativeMultiplier ?? "",
 				"aria-label": "Relative multiplier",
-				onChange: i[3] ||= (e) => r.$emit("update:relativeMultiplier", n(e) || null)
-			}, [...i[11] ||= [
+				onChange: a[4] ||= (e) => t.$emit("update:relativeMultiplier", i(e) || null)
+			}, [...a[14] ||= [
 				U("option", { value: "" }, "Off", -1),
 				U("option", { value: "min" }, "× min (lower is better)", -1),
 				U("option", { value: "max" }, "× max (higher is better)", -1)
-			]], 40, zw)]),
-			U("label", Bw, [U("input", {
+			]], 40, Hw)]),
+			U("label", Uw, [U("input", {
 				type: "checkbox",
 				checked: !!e.showValues,
-				onChange: i[4] ||= (e) => r.$emit("update:showValues", e.target.checked)
-			}, null, 40, Vw), i[13] ||= U("span", null, [U("strong", null, "Show value labels on bars"), U("small", null, "Annotates bar tips with exact values and optional relative multipliers.")], -1)]),
-			U("label", Hw, [U("input", {
+				onChange: a[5] ||= (e) => t.$emit("update:showValues", e.target.checked)
+			}, null, 40, Ww), a[16] ||= U("span", null, [U("strong", null, "Show value labels on bars"), U("small", null, "Annotates bar tips with exact values and optional relative multipliers.")], -1)]),
+			U("label", Gw, [U("input", {
 				type: "checkbox",
 				checked: e.showTable,
-				onChange: i[5] ||= (e) => r.$emit("update:showTable", e.target.checked)
-			}, null, 40, Uw), i[14] ||= U("span", null, [U("strong", null, "Show aggregate data below the graph"), U("small", null, "A series group draws one line or bar set per value. The table shows the underlying aggregate rows.")], -1)])
+				onChange: a[6] ||= (e) => t.$emit("update:showTable", e.target.checked)
+			}, null, 40, Kw), a[17] ||= U("span", null, [U("strong", null, "Show aggregate data below the graph"), U("small", null, "A series group draws one line or bar set per value. The table shows the underlying aggregate rows.")], -1)])
 		]));
 	}
 });
 //#endregion
 //#region src/lib/pagination.ts
-function Gw(e, t, n) {
+function Jw(e, t, n) {
 	if (n === void 0 || !Number.isFinite(n)) return [e];
 	let r = Math.max(1, Math.ceil(n / Math.max(1, t)));
 	return r <= 7 ? Array.from({ length: r }, (e, t) => t + 1) : [.../* @__PURE__ */ new Set([
@@ -16177,17 +16300,20 @@ function Gw(e, t, n) {
 }
 //#endregion
 //#region src/components/PaginationControls.vue?vue&type=script&setup=true&lang.ts
-var Kw = ["aria-label", "aria-busy"], qw = { class: "selecto-pagination__summary" }, Jw = { key: 0 }, Yw = {
+var Yw = ["aria-label", "aria-busy"], Xw = { class: "selecto-pagination__summary" }, Zw = { key: 0 }, Qw = {
+	key: 1,
+	class: "selecto-pagination__counting"
+}, $w = {
 	class: "selecto-pagination__status",
 	role: "status",
 	"aria-live": "polite"
-}, Xw = { class: "selecto-pagination__buttons" }, Zw = ["disabled", "aria-disabled"], Qw = [
+}, eT = { class: "selecto-pagination__buttons" }, tT = ["disabled", "aria-disabled"], nT = [
 	"aria-label",
 	"aria-current",
 	"disabled",
 	"aria-disabled",
 	"onClick"
-], $w = ["disabled", "aria-disabled"], eT = /* @__PURE__ */ sr({
+], rT = ["disabled", "aria-disabled"], iT = /* @__PURE__ */ sr({
 	__name: "PaginationControls",
 	props: {
 		page: {},
@@ -16206,7 +16332,7 @@ var Kw = ["aria-label", "aria-busy"], qw = { class: "selecto-pagination__summary
 		"page"
 	],
 	setup(e, { emit: t }) {
-		let n = e, r = t, i = $h(), a = (e, t) => i.value(e, t), o = q(() => n.pendingPage !== null && n.pendingPage !== void 0), s = q(() => o.value || n.locked === !0), c = q(() => Gw(n.page.number, n.page.size, n.response?.totalRows));
+		let n = e, r = t, i = $h(), a = (e, t) => i.value(e, t), o = q(() => n.pendingPage !== null && n.pendingPage !== void 0), s = q(() => o.value || n.locked === !0), c = q(() => Jw(n.page.number, n.page.size, n.response?.totalRows));
 		function l(e, t) {
 			s.value || n.loading || (e === "previous" ? r("previous") : e === "next" ? r("next") : t !== void 0 && r("page", t));
 		}
@@ -16214,18 +16340,18 @@ var Kw = ["aria-label", "aria-busy"], qw = { class: "selecto-pagination__summary
 			class: j(["selecto-pagination", { "is-loading": o.value }]),
 			"aria-label": "Results pagination, " + e.position,
 			"aria-busy": o.value ? "true" : void 0
-		}, [U("div", qw, [
+		}, [U("div", Xw, [
 			U("strong", null, M(a("pagination.page", { number: e.page.number })), 1),
-			e.response?.totalRows === void 0 ? K("", !0) : (B(), V("span", Jw, M(a("pagination.totalRows", { count: e.response.totalRows })), 1)),
-			U("span", Yw, M(o.value ? a("pagination.loadingPage", { number: e.pendingPage }) : ""), 1)
-		]), U("div", Xw, [
+			e.response?.totalRows === void 0 ? e.response?.countDeferred ? (B(), V("span", Qw, "Counting…")) : K("", !0) : (B(), V("span", Zw, M(a("pagination.totalRows", { count: e.response.totalRows })), 1)),
+			U("span", $w, M(o.value ? a("pagination.loadingPage", { number: e.pendingPage }) : ""), 1)
+		]), U("div", eT, [
 			U("button", {
 				class: j(["selecto-button", { "is-loading": o.value && e.pendingControl === "previous" }]),
 				type: "button",
 				disabled: !s.value && (e.loading || !e.canPrevious),
 				"aria-disabled": s.value ? "true" : void 0,
 				onClick: n[0] ||= (e) => l("previous")
-			}, [W(L(Vm), { "aria-hidden": "true" }), G(" " + M(a("pagination.previous")), 1)], 10, Zw),
+			}, [W(L(Vm), { "aria-hidden": "true" }), G(" " + M(a("pagination.previous")), 1)], 10, tT),
 			(B(!0), V(z, null, R(c.value, (t) => (B(), V("button", {
 				key: t,
 				class: j(["selecto-button", { "is-loading": o.value && e.pendingControl === "page" && e.pendingPage === t }]),
@@ -16235,20 +16361,20 @@ var Kw = ["aria-label", "aria-busy"], qw = { class: "selecto-pagination__summary
 				disabled: !s.value && (e.loading || t === e.page.number),
 				"aria-disabled": s.value ? "true" : void 0,
 				onClick: (e) => l("page", t)
-			}, M(t), 11, Qw))), 128)),
+			}, M(t), 11, nT))), 128)),
 			U("button", {
 				class: j(["selecto-button", { "is-loading": o.value && e.pendingControl === "next" }]),
 				type: "button",
 				disabled: !s.value && (e.loading || !e.canNext),
 				"aria-disabled": s.value ? "true" : void 0,
 				onClick: n[1] ||= (e) => l("next")
-			}, [G(M(a("pagination.next")) + " ", 1), W(L(Hm), { "aria-hidden": "true" })], 10, $w)
-		])], 10, Kw));
+			}, [G(M(a("pagination.next")) + " ", 1), W(L(Hm), { "aria-hidden": "true" })], 10, rT)
+		])], 10, Yw));
 	}
-}), tT = {
+}), aT = {
 	class: "selecto-promoted-filters",
 	"aria-label": "View Controller quick filters"
-}, nT = { class: "selecto-promoted-filters__heading" }, rT = ["disabled"], iT = { class: "selecto-promoted-filters__grid" }, aT = /* @__PURE__ */ sr({
+}, oT = { class: "selecto-promoted-filters__heading" }, sT = ["disabled"], cT = { class: "selecto-promoted-filters__grid" }, lT = /* @__PURE__ */ sr({
 	__name: "PromotedFilters",
 	props: {
 		fields: {},
@@ -16257,12 +16383,12 @@ var Kw = ["aria-label", "aria-busy"], qw = { class: "selecto-pagination__summary
 	},
 	emits: ["update:rule", "run"],
 	setup(e) {
-		return (t, n) => (B(), V("section", tT, [U("div", nT, [n[1] ||= U("div", null, [U("small", null, "View Controller"), U("strong", null, "Quick filters")], -1), U("button", {
+		return (t, n) => (B(), V("section", aT, [U("div", oT, [n[1] ||= U("div", null, [U("small", null, "View Controller"), U("strong", null, "Quick filters")], -1), U("button", {
 			class: "selecto-button selecto-button--primary",
 			type: "button",
 			disabled: e.loading,
 			onClick: n[0] ||= (e) => t.$emit("run")
-		}, [W(L(Xm), { "aria-hidden": "true" }), G(" " + M(e.loading ? "Running" : "Run query"), 1)], 8, rT)]), U("div", iT, [(B(!0), V(z, null, R(e.rules, (n) => (B(), H(qh, {
+		}, [W(L(Xm), { "aria-hidden": "true" }), G(" " + M(e.loading ? "Running" : "Run query"), 1)], 8, sT)]), U("div", cT, [(B(!0), V(z, null, R(e.rules, (n) => (B(), H(qh, {
 			key: n.id,
 			appearance: "promoted",
 			fields: e.fields,
@@ -16276,34 +16402,34 @@ var Kw = ["aria-label", "aria-busy"], qw = { class: "selecto-pagination__summary
 			"onUpdate:modelValue"
 		]))), 128))])]));
 	}
-}), oT = ["aria-label"], sT = { class: "selecto-panel__header" }, cT = { class: "selecto-query-library" }, lT = { class: "selecto-control selecto-control--wide" }, uT = ["value"], dT = ["value"], fT = {
+}), uT = ["aria-label"], dT = { class: "selecto-panel__header" }, fT = { class: "selecto-query-library" }, pT = { class: "selecto-control selecto-control--wide" }, mT = ["value"], hT = ["value"], gT = {
 	key: 0,
 	class: "selecto-help"
-}, pT = {
+}, _T = {
 	key: 1,
 	class: "selecto-picker-hint"
-}, mT = {
+}, vT = {
 	key: 2,
 	class: "selecto-query-library__segments"
-}, hT = [
+}, yT = [
 	"checked",
 	"disabled",
 	"onChange"
-], gT = {
+], bT = {
 	key: 3,
 	class: "selecto-query-library__parameters"
-}, _T = [
+}, xT = [
 	"value",
 	"aria-label",
 	"onChange"
-], vT = [
+], ST = [
 	"type",
 	"step",
 	"value",
 	"required",
 	"aria-label",
 	"onInput"
-], yT = { key: 2 }, bT = /* @__PURE__ */ sr({
+], CT = { key: 2 }, wT = /* @__PURE__ */ sr({
 	__name: "QueryLibraryPanel",
 	props: {
 		library: {},
@@ -16370,21 +16496,21 @@ var Kw = ["aria-label", "aria-busy"], qw = { class: "selecto-pagination__summary
 		return (t, n) => (B(), V("section", {
 			class: "selecto-panel",
 			"aria-label": e.section === "filters" ? "Governed filters" : "Query library"
-		}, [U("div", sT, [U("h2", null, M(e.section === "filters" ? "Governed filters" : "Named views"), 1), U("span", null, M(e.section === "filters" ? o.value.size : +!!i.value), 1)]), U("div", cT, [
+		}, [U("div", dT, [U("h2", null, M(e.section === "filters" ? "Governed filters" : "Named views"), 1), U("span", null, M(e.section === "filters" ? o.value.size : +!!i.value), 1)]), U("div", fT, [
 			e.section === "filters" ? K("", !0) : (B(), V(z, { key: 0 }, [
 				n[2] ||= U("p", { class: "selecto-picker-hint" }, "Named views seed editable Detail columns and ordering once.", -1),
-				U("label", lT, [n[1] ||= U("span", null, "Named view", -1), U("select", {
+				U("label", pT, [n[1] ||= U("span", null, "Named view", -1), U("select", {
 					value: e.modelValue.view ?? "",
 					"aria-label": "Named query view",
 					onChange: c
 				}, [n[0] ||= U("option", { value: "" }, "Custom query", -1), (B(!0), V(z, null, R(e.library.views, (e) => (B(), V("option", {
 					key: e.id,
 					value: e.id
-				}, M(e.label), 9, dT))), 128))], 40, uT)]),
-				i.value?.description ? (B(), V("p", fT, M(i.value.description), 1)) : K("", !0)
+				}, M(e.label), 9, hT))), 128))], 40, mT)]),
+				i.value?.description ? (B(), V("p", gT, M(i.value.description), 1)) : K("", !0)
 			], 64)),
-			e.section === "view" ? K("", !0) : (B(), V("p", pT, " Named segments add governed constraints alongside the visual filters. ")),
-			e.section !== "view" && e.library.segments.length > 0 ? (B(), V("fieldset", mT, [n[3] ||= U("legend", null, "Segments", -1), (B(!0), V(z, null, R(e.library.segments, (e) => (B(), V("label", {
+			e.section === "view" ? K("", !0) : (B(), V("p", _T, " Named segments add governed constraints alongside the visual filters. ")),
+			e.section !== "view" && e.library.segments.length > 0 ? (B(), V("fieldset", vT, [n[3] ||= U("legend", null, "Segments", -1), (B(!0), V(z, null, R(e.library.segments, (e) => (B(), V("label", {
 				key: e.id,
 				class: "selecto-check-row"
 			}, [U("input", {
@@ -16392,8 +16518,8 @@ var Kw = ["aria-label", "aria-busy"], qw = { class: "selecto-pagination__summary
 				checked: o.value.has(e.id),
 				disabled: a.value.has(e.id),
 				onChange: (t) => l(e.id)
-			}, null, 40, hT), U("span", null, [U("strong", null, M(e.label), 1), U("small", null, M(e.description ?? e.id), 1)])]))), 128))])) : K("", !0),
-			e.section !== "view" && s.value.length > 0 ? (B(), V("div", gT, [(B(!0), V(z, null, R(s.value, (e) => (B(), V("label", {
+			}, null, 40, yT), U("span", null, [U("strong", null, M(e.label), 1), U("small", null, M(e.description ?? e.id), 1)])]))), 128))])) : K("", !0),
+			e.section !== "view" && s.value.length > 0 ? (B(), V("div", bT, [(B(!0), V(z, null, R(s.value, (e) => (B(), V("label", {
 				key: e.id,
 				class: "selecto-control selecto-control--wide"
 			}, [
@@ -16407,7 +16533,7 @@ var Kw = ["aria-label", "aria-busy"], qw = { class: "selecto-pagination__summary
 					U("option", { value: "" }, "Choose", -1),
 					U("option", { value: "true" }, "True", -1),
 					U("option", { value: "false" }, "False", -1)
-				]], 40, _T)) : (B(), V("input", {
+				]], 40, xT)) : (B(), V("input", {
 					key: 1,
 					type: p(e.type),
 					step: m(e.type),
@@ -16415,18 +16541,18 @@ var Kw = ["aria-label", "aria-busy"], qw = { class: "selecto-pagination__summary
 					required: e.required,
 					"aria-label": e.label,
 					onInput: (t) => u(e.id, h(t))
-				}, null, 40, vT)),
-				e.description ? (B(), V("small", yT, M(e.description), 1)) : K("", !0)
+				}, null, 40, ST)),
+				e.description ? (B(), V("small", CT, M(e.description), 1)) : K("", !0)
 			]))), 128))])) : K("", !0)
-		])], 8, oT));
+		])], 8, uT));
 	}
-}), xT = (e, t) => JSON.stringify([e, t]), ST = (e) => JSON.stringify([
+}), TT = (e, t) => JSON.stringify([e, t]), ET = (e) => JSON.stringify([
 	e.field,
 	e.operator,
 	e.value ?? null,
 	e.groupConfig ?? null
-]), CT = (e) => e == null ? "[NULL]" : String(e);
-function wT(e, t = 1e4) {
+]), DT = (e) => e == null ? "[NULL]" : String(e);
+function OT(e, t = 1e4) {
 	if (!Number.isInteger(t) || t < 100 || t > 1e5) throw Error("Invalid grid limit.");
 	let n = e.columns.filter((e) => !e.hidden);
 	if (n.length !== 3 || e.rows.length > t) throw Error("Grid requires two groups, one measure and a bounded result.");
@@ -16434,15 +16560,15 @@ function wT(e, t = 1e4) {
 	if (e.rows.forEach((t, o) => {
 		let s = e.rowMeta?.[o]?.drilldowns?.find((e) => e.constraints.length === 2)?.constraints;
 		if (!s || e.rowMeta?.[o]?.rollupKind === "subtotal" || e.rowMeta?.[o]?.rollupKind === "total") throw Error("Host did not provide governed grid drilldown constraints.");
-		let [c, l] = s, u = ST(c), d = ST(l), f = xT(u, d);
+		let [c, l] = s, u = ET(c), d = ET(l), f = TT(u, d);
 		if (a.has(f)) throw Error("Grid contains duplicate governed cells.");
 		r.set(u, {
 			key: u,
-			label: CT(t[n[0].id]),
+			label: DT(t[n[0].id]),
 			constraint: c
 		}), i.set(d, {
 			key: d,
-			label: CT(t[n[1].id]),
+			label: DT(t[n[1].id]),
 			constraint: l
 		}), a.set(f, t[n[2].id]);
 	}), r.size * i.size > t) throw Error("Grid is too large. Add filters or lower-cardinality groups.");
@@ -16455,13 +16581,13 @@ function wT(e, t = 1e4) {
 		measureLabel: n[2].label
 	};
 }
-function TT(e, t, n = 50) {
+function kT(e, t, n = 50) {
 	let r = JSON.stringify(t);
 	if (e.some((e) => JSON.stringify(e) === r)) return e.filter((e) => JSON.stringify(e) !== r);
 	if (e.length >= n) throw Error("Select at most " + n + " cells or axes.");
 	return [...e, t];
 }
-function ET(e, t, n) {
+function AT(e, t, n) {
 	if (!t.length || t.length > 50) throw Error("Select between 1 and 50 cells or axes.");
 	let r = new Map(e.rows.map((e) => [e.key, e])), i = new Map(e.columns.map((e) => [e.key, e]));
 	return {
@@ -16482,13 +16608,13 @@ function ET(e, t, n) {
 		}]
 	};
 }
-function DT(e, t, n = "linear") {
+function jT(e, t, n = "linear") {
 	let r = typeof e == "number" ? e : typeof e == "string" && e.trim() !== "" ? Number(e) : NaN;
 	if (!Number.isFinite(r) || r <= 0 || t == null || !(t > 0)) return null;
 	let i = n === "log" ? Math.log(r + 1) / Math.log(t + 1) : r / t;
 	return 10 + (Math.min(10, Math.max(1, Math.ceil(i * 10))) - 1) * 6;
 }
-function OT(e) {
+function MT(e) {
 	let t = null;
 	return e.cells.forEach((e) => {
 		let n = typeof e == "number" ? e : Number(e);
@@ -16497,29 +16623,29 @@ function OT(e) {
 }
 //#endregion
 //#region src/components/AggregateGrid.vue?vue&type=script&setup=true&lang.ts
-var kT = {
+var NT = {
 	key: 0,
 	role: "alert"
-}, AT = {
+}, PT = {
 	key: 1,
 	class: "selecto-results",
 	"aria-label": "Aggregate grid"
-}, jT = ["disabled"], MT = ["disabled"], NT = {
+}, FT = ["disabled"], IT = ["disabled"], LT = {
 	key: 0,
 	role: "alert"
-}, PT = { class: "selecto-table-wrap" }, FT = { class: "selecto-table" }, IT = { scope: "col" }, LT = [
+}, RT = { class: "selecto-table-wrap" }, zT = { class: "selecto-table" }, BT = { scope: "col" }, VT = [
 	"aria-label",
 	"aria-pressed",
 	"onClick"
-], RT = { scope: "row" }, zT = [
+], HT = { scope: "row" }, UT = [
 	"aria-label",
 	"aria-pressed",
 	"onClick"
-], BT = ["data-selecto-grid-heat"], VT = [
+], WT = ["data-selecto-grid-heat"], GT = [
 	"aria-label",
 	"aria-pressed",
 	"onClick"
-], HT = /* @__PURE__ */ sr({
+], KT = /* @__PURE__ */ sr({
 	__name: "AggregateGrid",
 	props: {
 		response: {},
@@ -16532,7 +16658,7 @@ var kT = {
 		let n = e, r = t, i = q(() => {
 			try {
 				return {
-					grid: wT(n.response),
+					grid: OT(n.response),
 					error: ""
 				};
 			} catch (e) {
@@ -16548,46 +16674,46 @@ var kT = {
 		let s = (e) => a.value.some((t) => JSON.stringify(t) === JSON.stringify(e));
 		function c(e) {
 			try {
-				a.value = TT(a.value, e), o.value = "";
+				a.value = kT(a.value, e), o.value = "";
 			} catch (e) {
 				o.value = String(e);
 			}
 		}
 		function l(e, t) {
-			let n = i.value.grid?.cells.get(xT(e, t));
+			let n = i.value.grid?.cells.get(TT(e, t));
 			return n == null ? "—" : String(n);
 		}
-		let u = q(() => n.response.gridColor ? n.response.gridColor.maximum : i.value.grid ? OT(i.value.grid) : null);
+		let u = q(() => n.response.gridColor ? n.response.gridColor.maximum : i.value.grid ? MT(i.value.grid) : null);
 		function d(e, t) {
 			if (!n.colorize) return;
-			let r = DT(i.value.grid?.cells.get(xT(e, t)), u.value, n.response.gridColor?.scale ?? n.colorScale ?? "linear");
+			let r = jT(i.value.grid?.cells.get(TT(e, t)), u.value, n.response.gridColor?.scale ?? n.colorScale ?? "linear");
 			return r === null ? void 0 : { background: `color-mix(in srgb, var(--selecto-accent) ${r}%, var(--selecto-panel))` };
 		}
 		function f(e, t) {
 			if (!n.colorize) return;
-			let r = DT(i.value.grid?.cells.get(xT(e, t)), u.value, n.response.gridColor?.scale ?? n.colorScale ?? "linear");
+			let r = jT(i.value.grid?.cells.get(TT(e, t)), u.value, n.response.gridColor?.scale ?? n.colorScale ?? "linear");
 			return r === null ? void 0 : String(r);
 		}
 		function p() {
-			i.value.grid && r("drilldown", ET(i.value.grid, a.value, n.filters));
+			i.value.grid && r("drilldown", AT(i.value.grid, a.value, n.filters));
 		}
-		return (e, t) => i.value.grid ? (B(), V("section", AT, [
+		return (e, t) => i.value.grid ? (B(), V("section", PT, [
 			t[1] ||= U("h2", null, "Aggregate grid", -1),
 			t[2] ||= U("p", null, "Select cells or whole axes. Selections are combined as a union.", -1),
 			U("button", {
 				type: "button",
 				disabled: !a.value.length,
 				onClick: p
-			}, "Drill down selected (" + M(a.value.length) + ")", 9, jT),
+			}, "Drill down selected (" + M(a.value.length) + ")", 9, FT),
 			U("button", {
 				type: "button",
 				disabled: !a.value.length,
 				onClick: t[0] ||= (e) => a.value = []
-			}, "Clear grid selection", 8, MT),
-			o.value ? (B(), V("p", NT, M(o.value), 1)) : K("", !0),
-			U("div", PT, [U("table", FT, [
+			}, "Clear grid selection", 8, IT),
+			o.value ? (B(), V("p", LT, M(o.value), 1)) : K("", !0),
+			U("div", RT, [U("table", zT, [
 				U("caption", null, M(i.value.grid.rowLabel) + " by " + M(i.value.grid.columnLabel) + ": " + M(i.value.grid.measureLabel), 1),
-				U("thead", null, [U("tr", null, [U("th", IT, M(i.value.grid.rowLabel), 1), (B(!0), V(z, null, R(i.value.grid.columns, (e) => (B(), V("th", {
+				U("thead", null, [U("tr", null, [U("th", BT, M(i.value.grid.rowLabel), 1), (B(!0), V(z, null, R(i.value.grid.columns, (e) => (B(), V("th", {
 					key: e.key,
 					scope: "col"
 				}, [U("button", {
@@ -16601,8 +16727,8 @@ var kT = {
 						kind: "column",
 						column: e.key
 					})
-				}, M(e.label), 9, LT)]))), 128))])]),
-				U("tbody", null, [(B(!0), V(z, null, R(i.value.grid.rows, (e) => (B(), V("tr", { key: e.key }, [U("th", RT, [U("button", {
+				}, M(e.label), 9, VT)]))), 128))])]),
+				U("tbody", null, [(B(!0), V(z, null, R(i.value.grid.rows, (e) => (B(), V("tr", { key: e.key }, [U("th", HT, [U("button", {
 					type: "button",
 					"aria-label": "Select row " + e.label,
 					"aria-pressed": s({
@@ -16613,7 +16739,7 @@ var kT = {
 						kind: "row",
 						row: e.key
 					})
-				}, M(e.label), 9, zT)]), (B(!0), V(z, null, R(i.value.grid.columns, (t) => (B(), V("td", {
+				}, M(e.label), 9, UT)]), (B(!0), V(z, null, R(i.value.grid.columns, (t) => (B(), V("td", {
 					key: t.key,
 					style: fe(d(e.key, t.key)),
 					"data-selecto-grid-heat": f(e.key, t.key)
@@ -16630,38 +16756,38 @@ var kT = {
 						row: e.key,
 						column: t.key
 					})
-				}, M(l(e.key, t.key)), 9, VT)], 12, BT))), 128))]))), 128))])
+				}, M(l(e.key, t.key)), 9, GT)], 12, WT))), 128))]))), 128))])
 			])])
-		])) : (B(), V("p", kT, M(i.value.error), 1));
+		])) : (B(), V("p", NT, M(i.value.error), 1));
 	}
-}), UT = { class: "selecto-row-modal__header" }, WT = { key: 0 }, GT = {
+}), qT = { class: "selecto-row-modal__header" }, JT = { key: 0 }, YT = {
 	key: 0,
 	class: "selecto-row-modal__navigation",
 	"aria-label": "Result row navigation"
-}, KT = ["disabled"], qT = ["disabled"], JT = {
+}, XT = ["disabled"], ZT = ["disabled"], QT = {
 	key: 1,
 	class: "selecto-row-modal__actions",
 	"aria-label": "Actions for this row"
-}, YT = ["onClick"], XT = { class: "selecto-row-modal__body" }, ZT = { class: "selecto-iframe-toolbar" }, QT = ["href"], $T = [
+}, $T = ["onClick"], eE = { class: "selecto-row-modal__body" }, tE = { class: "selecto-iframe-toolbar" }, nE = ["href"], rE = [
 	"src",
 	"title",
 	"sandbox",
 	"referrerpolicy",
 	"allow"
-], eE = {
+], iE = {
 	key: 1,
 	class: "selecto-empty selecto-empty--large",
 	role: "alert"
-}, tE = {
+}, aE = {
 	key: 1,
 	class: "selecto-row-detail-grid"
-}, nE = {
+}, oE = {
 	key: 0,
 	class: "selecto-row-detail-nested"
-}, rE = { class: "selecto-table-wrap" }, iE = ["aria-label"], aE = { key: 0 }, oE = ["colspan"], sE = {
+}, sE = { class: "selecto-table-wrap" }, cE = ["aria-label"], lE = { key: 0 }, uE = ["colspan"], dE = {
 	key: 1,
 	class: "selecto-row-detail-field"
-}, cE = { class: "selecto-row-modal__footer" }, lE = /* @__PURE__ */ sr({
+}, fE = { class: "selecto-row-modal__footer" }, pE = /* @__PURE__ */ sr({
 	__name: "RowDetailModal",
 	props: {
 		response: {},
@@ -16759,41 +16885,41 @@ var kT = {
 			"aria-labelledby": c,
 			tabindex: "-1"
 		}, [
-			U("header", UT, [U("div", null, [
+			U("header", qT, [U("div", null, [
 				U("span", null, M(e.action?.type === "iframe_modal" ? "External page" : "Detail row"), 1),
 				U("h2", { id: c }, M(h.value), 1),
-				g.value ? (B(), V("p", WT, M(g.value), 1)) : K("", !0)
+				g.value ? (B(), V("p", JT, M(g.value), 1)) : K("", !0)
 			]), U("button", {
 				class: "selecto-modal-close",
 				type: "button",
 				"aria-label": "Close row details",
 				onClick: i[0] ||= (e) => a("close")
 			}, [W(L(th), { "aria-hidden": "true" })])]),
-			f.value && e.response.rows.length > 1 ? (B(), V("nav", GT, [
+			f.value && e.response.rows.length > 1 ? (B(), V("nav", YT, [
 				U("button", {
 					type: "button",
 					disabled: e.rowIndex === 0,
 					onClick: i[1] ||= (t) => a("navigate", e.rowIndex - 1)
-				}, [W(L(Vm), { "aria-hidden": "true" }), i[5] ||= G(" Previous ", -1)], 8, KT),
+				}, [W(L(Vm), { "aria-hidden": "true" }), i[5] ||= G(" Previous ", -1)], 8, XT),
 				U("span", null, "Record " + M(e.rowIndex + 1) + " of " + M(e.response.rows.length), 1),
 				U("button", {
 					type: "button",
 					disabled: e.rowIndex >= e.response.rows.length - 1,
 					onClick: i[2] ||= (t) => a("navigate", e.rowIndex + 1)
-				}, [i[6] ||= G(" Next ", -1), W(L(Hm), { "aria-hidden": "true" })], 8, qT)
+				}, [i[6] ||= G(" Next ", -1), W(L(Hm), { "aria-hidden": "true" })], 8, ZT)
 			])) : K("", !0),
-			o.value.length > 0 ? (B(), V("section", JT, [(B(!0), V(z, null, R(o.value, (e) => (B(), V("button", {
+			o.value.length > 0 ? (B(), V("section", QT, [(B(!0), V(z, null, R(o.value, (e) => (B(), V("button", {
 				key: e.id,
 				class: j(["selecto-button selecto-button--small", { "selecto-button--danger": e.destructive }]),
 				type: "button",
 				onClick: (t) => a("action", e, l.value[e.selection.targetField])
-			}, M(e.label), 11, YT))), 128))])) : K("", !0),
-			U("div", XT, [e.action?.type === "iframe_modal" ? (B(), V(z, { key: 0 }, [U("div", ZT, [i[8] ||= U("p", null, "This page is supplied by the domain host.", -1), _.value ? (B(), V("a", {
+			}, M(e.label), 11, $T))), 128))])) : K("", !0),
+			U("div", eE, [e.action?.type === "iframe_modal" ? (B(), V(z, { key: 0 }, [U("div", tE, [i[8] ||= U("p", null, "This page is supplied by the domain host.", -1), _.value ? (B(), V("a", {
 				key: 0,
 				href: _.value,
 				target: "_blank",
 				rel: "noopener noreferrer"
-			}, [i[7] ||= G(" Open in new tab ", -1), W(L(Wm), { "aria-hidden": "true" })], 8, QT)) : K("", !0)]), _.value ? (B(), V("iframe", {
+			}, [i[7] ||= G(" Open in new tab ", -1), W(L(Wm), { "aria-hidden": "true" })], 8, nE)) : K("", !0)]), _.value ? (B(), V("iframe", {
 				key: 0,
 				class: "selecto-row-modal__iframe",
 				src: _.value,
@@ -16802,7 +16928,7 @@ var kT = {
 				referrerpolicy: m.value,
 				allow: e.action.payload.allow,
 				loading: "lazy"
-			}, null, 8, $T)) : (B(), V("div", eE, " This row did not produce a safe external-page URL. "))], 64)) : (B(), V("div", tE, [(B(!0), V(z, null, R(u.value, (t) => (B(), V(z, { key: t.id }, [t.type === "nested" ? (B(), V("section", nE, [U("h3", null, M(x(t)), 1), U("div", rE, [U("table", {
+			}, null, 8, rE)) : (B(), V("div", iE, " This row did not produce a safe external-page URL. "))], 64)) : (B(), V("div", aE, [(B(!0), V(z, null, R(u.value, (t) => (B(), V(z, { key: t.id }, [t.type === "nested" ? (B(), V("section", oE, [U("h3", null, M(x(t)), 1), U("div", sE, [U("table", {
 				class: "selecto-nested-table",
 				"aria-label": `${x(t)} row details`
 			}, [U("thead", null, [U("tr", null, [(B(!0), V(z, null, R(t.nestedFields ?? [], (e) => (B(), V("th", {
@@ -16811,11 +16937,11 @@ var kT = {
 			}, M(S(e)), 3))), 128))])]), U("tbody", null, [(B(!0), V(z, null, R(C(t), (n, r) => (B(), V("tr", { key: r }, [(B(!0), V(z, null, R(t.nestedFields ?? [], (t) => (B(), V("td", {
 				key: t.id,
 				class: j({ "selecto-numeric": ee(t.type) })
-			}, M(w(n[t.key], t.type, e.columnConfigs?.[t.id], t.encoding)), 3))), 128))]))), 128)), C(t).length === 0 ? (B(), V("tr", aE, [U("td", {
+			}, M(w(n[t.key], t.type, e.columnConfigs?.[t.id], t.encoding)), 3))), 128))]))), 128)), C(t).length === 0 ? (B(), V("tr", lE, [U("td", {
 				colspan: t.nestedFields?.length ?? 1,
 				class: "selecto-nested-empty"
-			}, "No data", 8, oE)])) : K("", !0)])], 8, iE)])])) : (B(), V("div", sE, [U("dt", null, M(x(t)), 1), U("dd", { class: j({ "selecto-numeric": ee(t.type) }) }, M(w(l.value[t.id], t.type, e.columnConfigs?.[t.id], t.encoding) || "—"), 3)]))], 64))), 128))]))]),
-			U("footer", cE, [U("button", {
+			}, "No data", 8, uE)])) : K("", !0)])], 8, cE)])])) : (B(), V("div", dE, [U("dt", null, M(x(t)), 1), U("dd", { class: j({ "selecto-numeric": ee(t.type) }) }, M(w(l.value[t.id], t.type, e.columnConfigs?.[t.id], t.encoding) || "—"), 3)]))], 64))), 128))]))]),
+			U("footer", fE, [U("button", {
 				class: "selecto-button",
 				type: "button",
 				onClick: i[3] ||= (e) => a("close")
@@ -16825,10 +16951,10 @@ var kT = {
 });
 //#endregion
 //#region src/lib/recordEditor.ts
-function uE(e) {
+function mE(e) {
 	return !e.readonly && e.control !== "datetime-local" && e.type !== "datetime";
 }
-function dE(e) {
+function hE(e) {
 	if (!e.some((e) => (e.section ?? "") !== "")) return [{
 		label: "",
 		fields: e
@@ -16842,26 +16968,26 @@ function dE(e) {
 		});
 	}), t;
 }
-function fE(e, t) {
+function gE(e, t) {
 	if (e == null) return "";
 	let n = String(e);
 	return t === "datetime-local" && (n = n.replace(" ", "T").replace(/(?:Z|[+-]\d\d:?\d\d)$/u, "")), n;
 }
-function pE(e) {
+function _E(e) {
 	return e == null || String(e) === "" ? "—" : String(e);
 }
-function mE(e) {
+function vE(e) {
 	let t = {};
 	return e.editor.fields.forEach((n) => {
-		if (!uE(n)) return;
+		if (!mE(n)) return;
 		let r = e.values[n.field];
-		t[n.field] = n.control === "checkbox" ? r === !0 || r === 1 || r === "1" || r === "true" : fE(r, n.control);
+		t[n.field] = n.control === "checkbox" ? r === !0 || r === 1 || r === "1" || r === "true" : gE(r, n.control);
 	}), t;
 }
-function hE(e) {
+function yE(e) {
 	return JSON.stringify(Object.keys(e).sort().map((t) => [t, e[t]]));
 }
-function gE(e, t) {
+function bE(e, t) {
 	let n = e.options ?? [], r = new Set(n.map((e) => String(e.value))), i = t !== "", a = [];
 	return (e.nullable || !i) && a.push({
 		value: "",
@@ -16876,8 +17002,8 @@ function gE(e, t) {
 		label: e.label
 	})), a;
 }
-function _E(e, t, n) {
-	let r = Object.fromEntries(e.editor.fields.filter(uE).map((e) => [e.field, n[e.field] ?? ""]));
+function xE(e, t, n) {
+	let r = Object.fromEntries(e.editor.fields.filter(mE).map((e) => [e.field, n[e.field] ?? ""]));
 	return {
 		schema: "selecto.spa.record-save-request/v1",
 		domainId: e.domainId,
@@ -16887,7 +17013,7 @@ function _E(e, t, n) {
 		values: r
 	};
 }
-function vE(e) {
+function SE(e) {
 	let t = {};
 	return (e ?? []).forEach((e) => {
 		let n = /^values\.(.+)$/u.exec(e.path ?? "");
@@ -16896,22 +17022,22 @@ function vE(e) {
 }
 //#endregion
 //#region src/components/SelectoRecordEditor.vue?vue&type=script&setup=true&lang.ts
-var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
+var CE = { class: "selecto-row-modal__header" }, wE = { key: 0 }, TE = {
 	key: 0,
 	class: "selecto-row-modal__navigation",
 	"aria-label": "Result row navigation"
-}, SE = ["disabled"], CE = ["disabled"], wE = { class: "selecto-row-modal__body" }, TE = {
+}, EE = ["disabled"], DE = ["disabled"], OE = { class: "selecto-row-modal__body" }, kE = {
 	key: 0,
 	class: "selecto-note",
 	role: "status"
-}, EE = {
+}, AE = {
 	key: 1,
 	class: "selecto-alert",
 	role: "alert"
-}, DE = { class: "selecto-record-editor__identity" }, OE = ["aria-label"], kE = { key: 0 }, AE = { class: "selecto-record-editor__fields" }, jE = ["data-field"], ME = ["for"], NE = {
+}, jE = { class: "selecto-record-editor__identity" }, ME = ["aria-label"], NE = { key: 0 }, PE = { class: "selecto-record-editor__fields" }, FE = ["data-field"], IE = ["for"], LE = {
 	key: 0,
 	"aria-hidden": "true"
-}, PE = ["id"], FE = [
+}, RE = ["id"], zE = [
 	"id",
 	"onUpdate:modelValue",
 	"rows",
@@ -16920,19 +17046,19 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 	"aria-invalid",
 	"aria-describedby",
 	"disabled"
-], IE = [
+], BE = [
 	"id",
 	"onUpdate:modelValue",
 	"required",
 	"aria-invalid",
 	"aria-describedby",
 	"disabled"
-], LE = ["value", "disabled"], RE = [
+], VE = ["value", "disabled"], HE = [
 	"id",
 	"onUpdate:modelValue",
 	"aria-describedby",
 	"disabled"
-], zE = [
+], UE = [
 	"id",
 	"onUpdate:modelValue",
 	"type",
@@ -16942,11 +17068,11 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 	"aria-invalid",
 	"aria-describedby",
 	"disabled"
-], BE = ["id"], VE = ["id"], HE = ["aria-label"], UE = { class: "selecto-table-wrap" }, WE = { class: "selecto-nested-table" }, GE = { key: 0 }, KE = ["colspan"], qE = { class: "selecto-record-editor__footer" }, JE = ["disabled"], YE = {
+], WE = ["id"], GE = ["id"], KE = ["aria-label"], qE = { class: "selecto-table-wrap" }, JE = { class: "selecto-nested-table" }, YE = { key: 0 }, XE = ["colspan"], ZE = { class: "selecto-record-editor__footer" }, QE = ["disabled"], $E = {
 	key: 3,
 	class: "selecto-record-editor__actions",
 	"aria-labelledby": "selecto-record-editor-actions"
-}, XE = ["disabled", "onClick"], ZE = "The record was reloaded with its newer values.", QE = /* @__PURE__ */ sr({
+}, eD = ["disabled", "onClick"], tD = "The record was reloaded with its newer values.", nD = /* @__PURE__ */ sr({
 	__name: "SelectoRecordEditor",
 	props: {
 		adapter: {},
@@ -16965,7 +17091,7 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 		"navigate"
 	],
 	setup(e, { expose: t, emit: n }) {
-		let r = pc(), i = e, a = n, o = hs(), s = /* @__PURE__ */ I(null), c = `selecto-record-editor-${Math.random().toString(36).slice(2)}`, l = /* @__PURE__ */ I(null), u = /* @__PURE__ */ I(""), d = /* @__PURE__ */ Lt({}), f = /* @__PURE__ */ I({}), p = /* @__PURE__ */ I(!1), m = /* @__PURE__ */ I(!1), h = /* @__PURE__ */ I(null), g = /* @__PURE__ */ I(null), _ = /* @__PURE__ */ I("success"), v = /* @__PURE__ */ I(!1), y = /* @__PURE__ */ I({}), b = 0, x = q(() => i.title ?? l.value?.editor.title ?? "Edit record"), S = q(() => dE(l.value?.editor.fields ?? [])), C = q(() => hE({ ...d }) !== hE(f.value));
+		let r = pc(), i = e, a = n, o = hs(), s = /* @__PURE__ */ I(null), c = `selecto-record-editor-${Math.random().toString(36).slice(2)}`, l = /* @__PURE__ */ I(null), u = /* @__PURE__ */ I(""), d = /* @__PURE__ */ Lt({}), f = /* @__PURE__ */ I({}), p = /* @__PURE__ */ I(!1), m = /* @__PURE__ */ I(!1), h = /* @__PURE__ */ I(null), g = /* @__PURE__ */ I(null), _ = /* @__PURE__ */ I("success"), v = /* @__PURE__ */ I(!1), y = /* @__PURE__ */ I({}), b = 0, x = q(() => i.title ?? l.value?.editor.title ?? "Edit record"), S = q(() => hE(l.value?.editor.fields ?? [])), C = q(() => yE({ ...d }) !== yE(f.value));
 		sc(s, { onEscape: T });
 		async function w(e = null) {
 			if (!i.adapter.loadRecordEditor) {
@@ -16990,7 +17116,7 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 		}
 		function ee(e) {
 			l.value = e, u.value = e.originalToken;
-			let t = mE(e);
+			let t = vE(e);
 			Object.keys(d).forEach((e) => {
 				delete d[e];
 			}), Object.assign(d, t), f.value = { ...t };
@@ -17000,7 +17126,7 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 			if (!(!e || !i.adapter.saveRecord || !C.value)) {
 				m.value = !0, g.value = null, v.value = !1, y.value = {};
 				try {
-					let t = await i.adapter.saveRecord(_E(e, u.value, { ...d }));
+					let t = await i.adapter.saveRecord(xE(e, u.value, { ...d }));
 					t.authorized && t.values && t.originalToken ? ee({
 						...e,
 						values: t.values,
@@ -17009,7 +17135,7 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 					}) : f.value = { ...d }, g.value = t.message, _.value = "success", a("saved", t);
 				} catch (e) {
 					let t = e;
-					y.value = vE(t.issues), v.value = t.code === "record_changed" || t.code === "invalid_record_token", g.value = t.message ?? "The record could not be saved.", _.value = "error";
+					y.value = SE(t.issues), v.value = t.code === "record_changed" || t.code === "invalid_record_token", g.value = t.message ?? "The record could not be saved.", _.value = "error";
 				} finally {
 					m.value = !1;
 				}
@@ -17041,30 +17167,30 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 			"aria-labelledby": c,
 			tabindex: "-1"
 		}, [
-			U("header", yE, [U("div", null, [
+			U("header", CE, [U("div", null, [
 				n[4] ||= U("span", null, "Record editor", -1),
 				U("h2", { id: c }, M(x.value), 1),
-				l.value?.editor.description ? (B(), V("p", bE, M(l.value.editor.description), 1)) : K("", !0)
+				l.value?.editor.description ? (B(), V("p", wE, M(l.value.editor.description), 1)) : K("", !0)
 			]), U("button", {
 				class: "selecto-modal-close",
 				type: "button",
 				"aria-label": "Close record editor",
 				onClick: T
 			}, [W(L(th), { "aria-hidden": "true" })])]),
-			e.navigation && e.navigation.total > 1 ? (B(), V("nav", xE, [
+			e.navigation && e.navigation.total > 1 ? (B(), V("nav", TE, [
 				U("button", {
 					type: "button",
 					disabled: e.navigation.index === 0,
 					onClick: n[0] ||= (e) => ne(-1)
-				}, [W(L(Vm), { "aria-hidden": "true" }), n[5] ||= G(" Previous ", -1)], 8, SE),
+				}, [W(L(Vm), { "aria-hidden": "true" }), n[5] ||= G(" Previous ", -1)], 8, EE),
 				U("span", null, "Record " + M(e.navigation.index + 1) + " of " + M(e.navigation.total), 1),
 				U("button", {
 					type: "button",
 					disabled: e.navigation.index >= e.navigation.total - 1,
 					onClick: n[1] ||= (e) => ne(1)
-				}, [n[6] ||= G(" Next ", -1), W(L(Hm), { "aria-hidden": "true" })], 8, CE)
+				}, [n[6] ||= G(" Next ", -1), W(L(Hm), { "aria-hidden": "true" })], 8, DE)
 			])) : K("", !0),
-			U("div", wE, [p.value ? (B(), V("p", TE, "Loading record…")) : h.value ? (B(), V("div", EE, [G(M(h.value) + " ", 1), U("button", {
+			U("div", OE, [p.value ? (B(), V("p", kE, "Loading record…")) : h.value ? (B(), V("div", AE, [G(M(h.value) + " ", 1), U("button", {
 				class: "selecto-button selecto-button--small",
 				type: "button",
 				onClick: n[2] ||= (e) => w()
@@ -17074,18 +17200,18 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 				novalidate: "",
 				onSubmit: rs(te, ["prevent"])
 			}, [
-				U("p", DE, [n[7] ||= U("strong", null, "Record:", -1), G(" " + M(l.value.recordId), 1)]),
+				U("p", jE, [n[7] ||= U("strong", null, "Record:", -1), G(" " + M(l.value.recordId), 1)]),
 				(B(!0), V(z, null, R(S.value, (e) => (B(), V("section", {
 					key: e.label || "fields",
 					class: "selecto-record-editor__section",
 					"aria-label": e.label || void 0
-				}, [e.label ? (B(), V("h3", kE, M(e.label), 1)) : K("", !0), U("div", AE, [(B(!0), V(z, null, R(e.fields, (e) => (B(), V("div", {
+				}, [e.label ? (B(), V("h3", NE, M(e.label), 1)) : K("", !0), U("div", PE, [(B(!0), V(z, null, R(e.fields, (e) => (B(), V("div", {
 					key: e.field,
-					class: j(["selecto-record-editor__field", { "is-readonly": !L(uE)(e) }]),
+					class: j(["selecto-record-editor__field", { "is-readonly": !L(mE)(e) }]),
 					"data-field": e.field
 				}, [
-					U("label", { for: re(e.field) }, [G(M(e.label), 1), e.required && L(uE)(e) ? (B(), V("span", NE, " *")) : K("", !0)], 8, ME),
-					L(uE)(e) ? e.control === "textarea" ? Pn((B(), V("textarea", {
+					U("label", { for: re(e.field) }, [G(M(e.label), 1), e.required && L(mE)(e) ? (B(), V("span", LE, " *")) : K("", !0)], 8, IE),
+					L(mE)(e) ? e.control === "textarea" ? Pn((B(), V("textarea", {
 						key: 1,
 						id: re(e.field),
 						"onUpdate:modelValue": (t) => d[e.field] = t,
@@ -17095,7 +17221,7 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 						"aria-invalid": y.value[e.field] ? "true" : void 0,
 						"aria-describedby": ie(e),
 						disabled: m.value
-					}, null, 8, FE)), [[Wo, d[e.field]]]) : e.control === "select" ? Pn((B(), V("select", {
+					}, null, 8, zE)), [[Wo, d[e.field]]]) : e.control === "select" ? Pn((B(), V("select", {
 						key: 2,
 						id: re(e.field),
 						"onUpdate:modelValue": (t) => d[e.field] = t,
@@ -17103,18 +17229,18 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 						"aria-invalid": y.value[e.field] ? "true" : void 0,
 						"aria-describedby": ie(e),
 						disabled: m.value
-					}, [(B(!0), V(z, null, R(L(gE)(e, f.value[e.field] ?? ""), (e) => (B(), V("option", {
+					}, [(B(!0), V(z, null, R(L(bE)(e, f.value[e.field] ?? ""), (e) => (B(), V("option", {
 						key: `${e.legacy ? "legacy:" : ""}${e.value}`,
 						value: e.value,
 						disabled: e.disabled
-					}, M(e.label), 9, LE))), 128))], 8, IE)), [[Jo, d[e.field]]]) : e.control === "checkbox" ? Pn((B(), V("input", {
+					}, M(e.label), 9, VE))), 128))], 8, BE)), [[Jo, d[e.field]]]) : e.control === "checkbox" ? Pn((B(), V("input", {
 						key: 3,
 						id: re(e.field),
 						"onUpdate:modelValue": (t) => d[e.field] = t,
 						type: "checkbox",
 						"aria-describedby": ie(e),
 						disabled: m.value
-					}, null, 8, RE)), [[Go, d[e.field]]]) : Pn((B(), V("input", {
+					}, null, 8, HE)), [[Go, d[e.field]]]) : Pn((B(), V("input", {
 						key: 4,
 						id: re(e.field),
 						"onUpdate:modelValue": (t) => d[e.field] = t,
@@ -17125,33 +17251,33 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 						"aria-invalid": y.value[e.field] ? "true" : void 0,
 						"aria-describedby": ie(e),
 						disabled: m.value
-					}, null, 8, zE)), [[Qo, d[e.field]]]) : (B(), V("output", {
+					}, null, 8, UE)), [[Qo, d[e.field]]]) : (B(), V("output", {
 						key: 0,
 						id: re(e.field),
 						class: "selecto-record-editor__readonly"
-					}, M(L(pE)(l.value.values[e.field])), 9, PE)),
+					}, M(L(_E)(l.value.values[e.field])), 9, RE)),
 					e.help ? (B(), V("small", {
 						key: 5,
 						id: `${re(e.field)}-help`,
 						class: "selecto-record-editor__help"
-					}, M(e.help), 9, BE)) : K("", !0),
+					}, M(e.help), 9, WE)) : K("", !0),
 					y.value[e.field] ? (B(), V("small", {
 						key: 6,
 						id: `${re(e.field)}-error`,
 						class: "selecto-record-editor__error"
-					}, M(y.value[e.field]), 9, VE)) : K("", !0)
-				], 10, jE))), 128))])], 8, OE))), 128)),
+					}, M(y.value[e.field]), 9, GE)) : K("", !0)
+				], 10, FE))), 128))])], 8, ME))), 128)),
 				(B(!0), V(z, null, R(l.value.editor.collections, (e) => (B(), V("section", {
 					key: e.id,
 					class: "selecto-record-editor__collection",
 					"aria-label": e.label
-				}, [U("h3", null, M(e.label), 1), U("div", UE, [U("table", WE, [U("thead", null, [U("tr", null, [(B(!0), V(z, null, R(e.fields, (e) => (B(), V("th", {
+				}, [U("h3", null, M(e.label), 1), U("div", qE, [U("table", JE, [U("thead", null, [U("tr", null, [(B(!0), V(z, null, R(e.fields, (e) => (B(), V("th", {
 					key: e.field,
 					scope: "col"
-				}, M(e.label), 1))), 128))])]), U("tbody", null, [(B(!0), V(z, null, R(l.value.collections[e.id] ?? [], (t, n) => (B(), V("tr", { key: n }, [(B(!0), V(z, null, R(e.fields, (e) => (B(), V("td", { key: e.field }, M(L(pE)(t[e.field])), 1))), 128))]))), 128)), (l.value.collections[e.id] ?? []).length === 0 ? (B(), V("tr", GE, [U("td", {
+				}, M(e.label), 1))), 128))])]), U("tbody", null, [(B(!0), V(z, null, R(l.value.collections[e.id] ?? [], (t, n) => (B(), V("tr", { key: n }, [(B(!0), V(z, null, R(e.fields, (e) => (B(), V("td", { key: e.field }, M(L(_E)(t[e.field])), 1))), 128))]))), 128)), (l.value.collections[e.id] ?? []).length === 0 ? (B(), V("tr", YE, [U("td", {
 					colspan: e.fields.length,
 					class: "selecto-nested-empty"
-				}, M(e.emptyLabel ?? "No records."), 9, KE)])) : K("", !0)])])])], 8, HE))), 128)),
+				}, M(e.emptyLabel ?? "No records."), 9, XE)])) : K("", !0)])])])], 8, KE))), 128)),
 				g.value ? (B(), V("div", {
 					key: 0,
 					class: j(["selecto-record-editor__result", `is-${_.value}`]),
@@ -17160,9 +17286,9 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 					key: 0,
 					class: "selecto-button selecto-button--small",
 					type: "button",
-					onClick: n[3] ||= (e) => w(ZE)
+					onClick: n[3] ||= (e) => w(tD)
 				}, " Reload the record ")) : K("", !0)], 2)) : K("", !0),
-				U("footer", qE, [U("button", {
+				U("footer", ZE, [U("button", {
 					class: "selecto-button",
 					type: "button",
 					onClick: T
@@ -17170,8 +17296,8 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 					class: "selecto-button selecto-button--primary",
 					type: "submit",
 					disabled: m.value || !C.value
-				}, M(m.value ? "Saving…" : l.value.editor.submitLabel ?? "Save changes"), 9, JE)])
-			], 32)) : K("", !0), l.value && l.value.actions.length > 0 ? (B(), V("section", YE, [
+				}, M(m.value ? "Saving…" : l.value.editor.submitLabel ?? "Save changes"), 9, QE)])
+			], 32)) : K("", !0), l.value && l.value.actions.length > 0 ? (B(), V("section", $E, [
 				n[8] ||= U("h3", { id: "selecto-record-editor-actions" }, "Operational actions", -1),
 				n[9] ||= U("p", null, "Choose an action to open its form. Actions run separately from profile Save.", -1),
 				U("div", null, [(B(!0), V(z, null, R(l.value.actions, (e) => (B(), V("button", {
@@ -17180,11 +17306,11 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 					type: "button",
 					disabled: m.value,
 					onClick: (t) => a("action", e, l.value.recordId)
-				}, M(e.label), 9, XE))), 128))])
+				}, M(e.label), 9, eD))), 128))])
 			])) : K("", !0)])
 		], 2)], 16)], 8, ["to"]));
 	}
-}), $E = { class: "selecto-row-modal__header" }, eD = { class: "selecto-row-modal__body" }, tD = { class: "selecto-iframe-toolbar" }, nD = ["href"], rD = ["src", "title"], iD = /* @__PURE__ */ sr({
+}), rD = { class: "selecto-row-modal__header" }, iD = { class: "selecto-row-modal__body" }, aD = { class: "selecto-iframe-toolbar" }, oD = ["href"], sD = ["src", "title"], cD = /* @__PURE__ */ sr({
 	__name: "SelectoLinkModal",
 	props: {
 		href: {},
@@ -17201,28 +17327,28 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 			"aria-modal": "true",
 			"aria-labelledby": o,
 			tabindex: "-1"
-		}, [U("header", $E, [U("div", null, [s[2] ||= U("span", null, "Linked page", -1), U("h2", { id: o }, M(e.title), 1)]), U("button", {
+		}, [U("header", rD, [U("div", null, [s[2] ||= U("span", null, "Linked page", -1), U("h2", { id: o }, M(e.title), 1)]), U("button", {
 			class: "selecto-modal-close",
 			type: "button",
 			"aria-label": "Close linked page",
 			onClick: s[0] ||= (e) => r("close")
-		}, [W(L(th), { "aria-hidden": "true" })])]), U("div", eD, [U("div", tD, [s[4] ||= U("p", null, "This page is supplied by the domain host.", -1), U("a", {
+		}, [W(L(th), { "aria-hidden": "true" })])]), U("div", iD, [U("div", aD, [s[4] ||= U("p", null, "This page is supplied by the domain host.", -1), U("a", {
 			href: e.href,
 			target: "_blank",
 			rel: "noopener noreferrer"
-		}, [s[3] ||= G("Open in new tab ", -1), W(L(Wm), { "aria-hidden": "true" })], 8, nD)]), U("iframe", {
+		}, [s[3] ||= G("Open in new tab ", -1), W(L(Wm), { "aria-hidden": "true" })], 8, oD)]), U("iframe", {
 			class: "selecto-row-modal__iframe",
 			src: e.href,
 			title: e.title,
 			sandbox: "allow-scripts",
 			referrerpolicy: "strict-origin-when-cross-origin",
 			loading: "lazy"
-		}, null, 8, rD)])], 512)], 16)], 8, ["to"]));
+		}, null, 8, sD)])], 512)], 16)], 8, ["to"]));
 	}
-}), aD = {
+}), lD = {
 	class: "selecto-panel selecto-rows-control",
 	"aria-label": "Rows"
-}, oD = ["value", "disabled"], sD = ["value"], cD = /* @__PURE__ */ sr({
+}, uD = ["value", "disabled"], dD = ["value"], fD = /* @__PURE__ */ sr({
 	__name: "RowsControl",
 	props: {
 		modelValue: {},
@@ -17243,7 +17369,7 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 		function a(e) {
 			r("update:modelValue", Number(e.target.value));
 		}
-		return (t, n) => (B(), V("section", aD, [
+		return (t, n) => (B(), V("section", lD, [
 			n[1] ||= U("div", { class: "selecto-panel__header" }, [U("h2", null, "Rows")], -1),
 			U("label", null, [n[0] ||= U("span", null, "Rows per page", -1), U("select", {
 				value: e.modelValue,
@@ -17253,48 +17379,48 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 			}, [(B(!0), V(z, null, R(i.value, (e) => (B(), V("option", {
 				key: e,
 				value: e
-			}, M(e), 9, sD))), 128))], 40, oD)]),
+			}, M(e), 9, dD))), 128))], 40, uD)]),
 			n[2] ||= U("p", null, "Changes apply when you run the query.", -1)
 		]));
 	}
-}), lD = {
+}), pD = {
 	class: "selecto-saved-queries",
 	"aria-labelledby": "selecto-saved-queries-heading"
-}, uD = { class: "selecto-saved-query-heading" }, dD = { id: "selecto-saved-queries-heading" }, fD = ["disabled"], pD = {
+}, mD = { class: "selecto-saved-query-heading" }, hD = { id: "selecto-saved-queries-heading" }, gD = ["disabled"], _D = {
 	key: 0,
 	class: "selecto-note"
-}, mD = {
+}, vD = {
 	key: 1,
 	class: "selecto-alert",
 	role: "alert"
-}, hD = {
+}, yD = {
 	key: 2,
 	class: "selecto-note",
 	role: "status"
-}, gD = {
+}, bD = {
 	key: 3,
 	class: "selecto-note"
-}, _D = {
+}, xD = {
 	key: 4,
 	class: "selecto-saved-query-list"
-}, vD = [
+}, SD = [
 	"title",
 	"disabled",
 	"onClick"
-], yD = {
+], CD = {
 	key: 0,
 	class: "selecto-saved-query-scope"
-}, bD = {
+}, wD = {
 	key: 1,
 	class: "selecto-saved-query-folder"
-}, xD = { key: 2 }, SD = ["disabled", "onClick"], CD = [
+}, TD = { key: 2 }, ED = ["disabled", "onClick"], DD = [
 	"disabled",
 	"aria-label",
 	"onClick"
-], wD = {
+], OD = {
 	key: 0,
 	class: "selecto-control"
-}, TD = ["disabled"], ED = ["value"], DD = { class: "selecto-control" }, OD = ["disabled"], kD = ["disabled"], AD = { key: 1 }, jD = { role: "status" }, MD = { class: "selecto-saved-query-confirm" }, ND = ["disabled"], PD = ["disabled"], FD = /* @__PURE__ */ sr({
+}, kD = ["disabled"], AD = ["value"], jD = { class: "selecto-control" }, MD = ["disabled"], ND = ["disabled"], PD = { key: 1 }, FD = { role: "status" }, ID = { class: "selecto-saved-query-confirm" }, LD = ["disabled"], RD = ["disabled"], zD = /* @__PURE__ */ sr({
 	__name: "SavedQueryPanel",
 	props: {
 		savedViews: {},
@@ -17347,16 +17473,16 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 		function f(e) {
 			return `${e.charAt(0).toUpperCase()}${e.slice(1)} view`;
 		}
-		return (t, n) => (B(), V("section", lD, [
-			U("header", uD, [U("h2", dD, M(a("saved.title")), 1), U("button", {
+		return (t, n) => (B(), V("section", pD, [
+			U("header", mD, [U("h2", hD, M(a("saved.title")), 1), U("button", {
 				class: "selecto-saved-query-refresh",
 				type: "button",
 				disabled: e.busy,
 				onClick: n[0] ||= (e) => t.$emit("refresh")
-			}, " Refresh ", 8, fD)]),
-			e.v2 && e.loaded?.readonly ? (B(), V("p", pD, M(a("saved.readOnly")), 1)) : K("", !0),
-			e.error ? (B(), V("p", mD, M(e.error), 1)) : K("", !0),
-			e.loading ? (B(), V("p", hD, "Loading saved queries…")) : e.savedViews.length === 0 ? (B(), V("p", gD, M(a("saved.none")), 1)) : (B(), V("ul", _D, [(B(!0), V(z, null, R(e.savedViews, (n) => (B(), V("li", {
+			}, " Refresh ", 8, gD)]),
+			e.v2 && e.loaded?.readonly ? (B(), V("p", _D, M(a("saved.readOnly")), 1)) : K("", !0),
+			e.error ? (B(), V("p", vD, M(e.error), 1)) : K("", !0),
+			e.loading ? (B(), V("p", yD, "Loading saved queries…")) : e.savedViews.length === 0 ? (B(), V("p", bD, M(a("saved.none")), 1)) : (B(), V("ul", xD, [(B(!0), V(z, null, R(e.savedViews, (n) => (B(), V("li", {
 				key: n.id,
 				class: j({ "is-loaded": e.loaded?.id === n.id })
 			}, [
@@ -17366,75 +17492,75 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 					title: f(n.view),
 					disabled: e.busy,
 					onClick: (e) => t.$emit("apply", n)
-				}, M(n.name), 9, vD),
-				e.v2 ? (B(), V("span", yD, M(d(n)), 1)) : K("", !0),
-				e.v2 && n.folder ? (B(), V("small", bD, M(n.folder), 1)) : K("", !0),
-				n.readonly ? K("", !0) : (B(), V("div", xD, [e.v2 ? K("", !0) : (B(), V("button", {
+				}, M(n.name), 9, SD),
+				e.v2 ? (B(), V("span", CD, M(d(n)), 1)) : K("", !0),
+				e.v2 && n.folder ? (B(), V("small", wD, M(n.folder), 1)) : K("", !0),
+				n.readonly ? K("", !0) : (B(), V("div", TD, [e.v2 ? K("", !0) : (B(), V("button", {
 					key: 0,
 					class: "selecto-button selecto-button--small",
 					type: "button",
 					disabled: e.busy,
 					onClick: (e) => t.$emit("save", { name: n.name })
-				}, " Update ", 8, SD)), U("button", {
+				}, " Update ", 8, ED)), U("button", {
 					class: "selecto-saved-query-delete",
 					type: "button",
 					disabled: e.busy,
 					"aria-label": `Delete saved query ${n.name}`,
 					onClick: (e) => t.$emit("delete", n)
-				}, " Delete ", 8, CD)]))
+				}, " Delete ", 8, DD)]))
 			], 2))), 128))])),
 			U("form", {
 				class: "selecto-saved-query-form",
 				onSubmit: rs(l, ["prevent"])
 			}, [
-				e.v2 && e.targets.length > 0 ? (B(), V("label", wD, [n[4] ||= U("span", null, "Save for", -1), Pn(U("select", {
+				e.v2 && e.targets.length > 0 ? (B(), V("label", OD, [n[4] ||= U("span", null, "Save for", -1), Pn(U("select", {
 					"onUpdate:modelValue": n[1] ||= (e) => s.value = e,
 					required: "",
 					disabled: e.busy
 				}, [(B(!0), V(z, null, R(e.targets, (e) => (B(), V("option", {
 					key: e.id,
 					value: e.id
-				}, M(e.label), 9, ED))), 128))], 8, TD), [[Jo, s.value]])])) : K("", !0),
-				U("label", DD, [n[5] ||= U("span", null, "Name", -1), Pn(U("input", {
+				}, M(e.label), 9, AD))), 128))], 8, kD), [[Jo, s.value]])])) : K("", !0),
+				U("label", jD, [n[5] ||= U("span", null, "Name", -1), Pn(U("input", {
 					"onUpdate:modelValue": n[2] ||= (e) => o.value = e,
 					maxlength: "30",
 					autocomplete: "off",
 					placeholder: "e.g. Active catalog",
 					required: "",
 					disabled: e.busy
-				}, null, 8, OD), [[Wo, o.value]])]),
+				}, null, 8, MD), [[Wo, o.value]])]),
 				U("button", {
 					class: "selecto-button selecto-button--primary",
 					type: "submit",
 					disabled: e.busy || o.value.trim() === ""
-				}, M(e.busy ? "Saving…" : e.v2 ? a("saved.saveNew") : a("saved.saveCurrent")), 9, kD),
-				e.v2 ? K("", !0) : (B(), V("p", AD, "Saving an existing name updates it after the host validates the complete query again."))
+				}, M(e.busy ? "Saving…" : e.v2 ? a("saved.saveNew") : a("saved.saveCurrent")), 9, ND),
+				e.v2 ? K("", !0) : (B(), V("p", PD, "Saving an existing name updates it after the host validates the complete query again."))
 			], 32),
 			e.v2 && e.loaded && !e.loaded.readonly && e.loaded.revision ? (B(), V("form", {
 				key: 5,
 				class: "selecto-saved-query-form selecto-saved-query-update",
 				onSubmit: rs(u, ["prevent"])
 			}, [
-				U("p", jD, "Editing " + M(e.loaded.name) + " — " + M(e.dirty ? "unsaved changes" : "unchanged"), 1),
-				U("label", MD, [Pn(U("input", {
+				U("p", FD, "Editing " + M(e.loaded.name) + " — " + M(e.dirty ? "unsaved changes" : "unchanged"), 1),
+				U("label", ID, [Pn(U("input", {
 					"onUpdate:modelValue": n[3] ||= (e) => c.value = e,
 					type: "checkbox",
 					required: "",
 					disabled: e.busy
-				}, null, 8, ND), [[Go, c.value]]), n[6] ||= U("span", null, "Replace this saved view with the current query", -1)]),
+				}, null, 8, LD), [[Go, c.value]]), n[6] ||= U("span", null, "Replace this saved view with the current query", -1)]),
 				U("button", {
 					class: "selecto-button",
 					type: "submit",
 					disabled: e.busy || !c.value
-				}, M(a("saved.update")), 9, PD)
+				}, M(a("saved.update")), 9, RD)
 			], 32)) : K("", !0)
 		]));
 	}
-}), ID = { class: "selecto-selection-config selecto-order-direction" }, LD = [
+}), BD = { class: "selecto-selection-config selecto-order-direction" }, VD = [
 	"value",
 	"aria-label",
 	"onChange"
-], RD = /* @__PURE__ */ sr({
+], HD = /* @__PURE__ */ sr({
 	__name: "SortBuilder",
 	props: {
 		fields: {},
@@ -17472,139 +17598,143 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 			noun: "sort fields",
 			"onUpdate:modelValue": a
 		}, {
-			config: Nn(({ field: e }) => [U("label", ID, [n[1] ||= U("span", null, "Direction", -1), U("select", {
+			config: Nn(({ field: e }) => [U("label", BD, [n[1] ||= U("span", null, "Direction", -1), U("select", {
 				value: s(e.id)?.direction ?? "asc",
 				"aria-label": `Direction for ${e.label}`,
 				onChange: (t) => o(e.id, t)
-			}, [...n[0] ||= [U("option", { value: "asc" }, "Ascending", -1), U("option", { value: "desc" }, "Descending", -1)]], 40, LD)])]),
+			}, [...n[0] ||= [U("option", { value: "asc" }, "Ascending", -1), U("option", { value: "desc" }, "Descending", -1)]], 40, VD)])]),
 			_: 1
 		}, 8, ["model-value", "fields"]));
 	}
-}), zD = ["data-selecto-color-scheme"], BD = { class: "selecto-masthead" }, VD = { class: "selecto-brand" }, HD = { class: "selecto-product" }, UD = { class: "selecto-explorer__topbar" }, WD = { class: "selecto-explorer__identity" }, GD = { class: "selecto-eyebrow" }, KD = {
+}), UD = ["data-selecto-color-scheme"], WD = { class: "selecto-masthead" }, GD = { class: "selecto-brand" }, KD = { class: "selecto-product" }, qD = { class: "selecto-explorer__topbar" }, JD = { class: "selecto-explorer__identity" }, YD = { class: "selecto-eyebrow" }, XD = {
 	key: 0,
 	class: "selecto-contract-line"
-}, qD = { class: "selecto-contract-badge" }, JD = ["title"], YD = { class: "selecto-explorer__actions" }, XD = {
+}, ZD = { class: "selecto-contract-badge" }, QD = ["title"], $D = { class: "selecto-explorer__actions" }, eO = {
 	key: 0,
 	class: "selecto-private-mode"
-}, ZD = ["href"], QD = {
+}, tO = ["href"], nO = {
 	key: 2,
 	class: "selecto-export-options",
 	role: "group",
 	"aria-label": "Export all matched rows"
-}, $D = [
+}, rO = [
 	"aria-label",
 	"disabled",
 	"onClick"
-], eO = ["href"], tO = ["href"], nO = { class: "selecto-control" }, rO = ["value", "disabled"], iO = ["value"], aO = {
+], iO = ["href"], aO = ["href"], oO = { class: "selecto-control" }, sO = ["value", "disabled"], cO = ["value"], lO = {
 	key: 0,
 	class: "selecto-alert",
 	role: "alert"
-}, oO = {
+}, uO = {
 	key: 1,
 	class: "selecto-alert",
 	role: "alert"
-}, sO = {
+}, dO = {
 	key: 2,
 	class: "selecto-canonical-notice",
 	"data-selecto-canonical-unsupported": ""
-}, cO = ["data-selecto-unsupported-feature"], lO = {
+}, fO = ["data-selecto-unsupported-feature"], pO = {
 	key: 3,
 	class: "selecto-action-notice",
 	role: "status"
-}, uO = {
+}, mO = {
 	key: 4,
 	class: "selecto-root-mode",
 	role: "group",
 	"aria-label": "Query mode"
-}, dO = ["name", "checked"], fO = { key: 0 }, pO = [
+}, hO = ["name", "checked"], gO = { key: 0 }, _O = [
 	"name",
 	"checked",
 	"disabled"
-], mO = { key: 1 }, hO = [
+], vO = { key: 1 }, yO = [
 	"name",
 	"checked",
 	"disabled"
-], gO = {
+], bO = {
 	key: 2,
 	role: "status"
-}, _O = {
+}, xO = {
 	key: 3,
 	role: "status"
-}, vO = { key: 7 }, yO = ["data-selecto-refusal-reason", "data-selecto-refusal-family"], bO = { class: "selecto-builder-tray-header" }, xO = ["aria-label", "title"], SO = { key: 0 }, CO = {
+}, SO = { key: 7 }, CO = ["data-selecto-refusal-reason", "data-selecto-refusal-family"], wO = { class: "selecto-builder-tray-header" }, TO = ["aria-label", "title"], EO = { key: 0 }, DO = {
 	class: "selecto-builder-tabs",
 	role: "tablist",
 	"aria-label": "Explorer sections"
-}, wO = ["aria-selected"], TO = ["aria-selected"], EO = ["aria-selected"], DO = {
+}, OO = ["aria-selected"], kO = ["aria-selected"], AO = ["aria-selected"], jO = {
 	id: "selecto-builder-view-panel",
 	class: "selecto-builder-panel",
 	role: "tabpanel",
 	"aria-labelledby": "selecto-builder-view-tab"
-}, OO = {
+}, MO = {
 	class: "selecto-tabs",
 	"aria-label": "View mode"
-}, kO = ["onClick"], AO = {
+}, NO = ["onClick"], PO = {
 	key: 0,
 	class: "selecto-rollup-control selecto-denormalization-control"
-}, jO = {
+}, FO = {
 	class: "selecto-row-click-control",
 	"aria-labelledby": "selecto-row-click-heading"
-}, MO = { class: "selecto-control" }, NO = ["value"], PO = {
+}, IO = { class: "selecto-control" }, LO = ["value"], RO = {
 	key: 0,
 	class: "selecto-row-click-control__description"
-}, FO = {
+}, zO = {
 	key: 0,
 	class: "selecto-grid-options"
-}, IO = ["disabled"], LO = ["checked", "disabled"], RO = { class: "selecto-control" }, zO = ["value", "disabled"], BO = {
+}, BO = ["disabled"], VO = ["checked", "disabled"], HO = { class: "selecto-control" }, UO = ["value", "disabled"], WO = {
 	key: 1,
 	class: "selecto-rollup-control"
-}, VO = {
+}, GO = {
 	key: 0,
 	id: "selecto-builder-saved-panel",
 	class: "selecto-builder-panel",
 	role: "tabpanel",
 	"aria-labelledby": "selecto-builder-saved-tab"
-}, HO = {
+}, KO = {
 	id: "selecto-builder-filters-panel",
 	class: "selecto-builder-panel",
 	role: "tabpanel",
 	"aria-labelledby": "selecto-builder-filters-tab"
-}, UO = {
+}, qO = {
 	key: 1,
 	class: "selecto-artifact-links",
 	"aria-label": "Published domain artifacts"
-}, WO = ["href"], GO = {
+}, JO = ["href"], YO = {
 	key: 2,
 	role: "status"
-}, KO = {
+}, XO = {
 	key: 3,
 	class: "selecto-query-options",
 	"data-selecto-query-options": ""
-}, qO = {
+}, ZO = {
 	key: 0,
 	class: "selecto-rollup-control"
-}, JO = ["checked", "onChange"], YO = {
+}, QO = ["checked", "onChange"], $O = {
 	key: 1,
 	class: "selecto-control"
-}, XO = ["value", "onChange"], ZO = ["value"], QO = ["href"], $O = {
+}, ek = ["value", "onChange"], tk = ["value"], nk = ["href"], rk = {
 	key: 4,
+	class: "selecto-as-of-controls",
+	"data-selecto-as-of": ""
+}, ik = { class: "selecto-control" }, ak = ["value"], ok = { class: "selecto-control" }, sk = ["value"], ck = {
+	key: 5,
 	class: "selecto-control"
-}, ek = ["value", "disabled"], tk = {
+}, lk = ["value", "disabled"], uk = {
 	class: "selecto-builder-run",
 	"aria-label": "Run query controls"
-}, nk = ["disabled"], rk = ["aria-busy"], ik = ["aria-label"], ak = {
+}, dk = ["disabled"], fk = ["aria-busy"], pk = ["aria-label"], mk = {
 	key: 0,
 	class: "selecto-note selecto-results-note",
 	role: "status",
 	"data-selecto-results-note": ""
-}, ok = {
+}, hk = {
 	key: 2,
 	class: "selecto-bulk-action-bar",
 	"aria-label": "Actions for selected rows"
-}, sk = [
+}, gk = [
 	"disabled",
 	"title",
 	"onClick"
-], ck = /* @__PURE__ */ sr({
+], _k = /* @__PURE__ */ sr({
 	__name: "SelectoExplorer",
 	props: {
 		adapter: {},
@@ -17627,7 +17757,7 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 			set: (e) => {
 				m.value = e ? "root" : "basic";
 			}
-		}), g = /* @__PURE__ */ I(null), _ = /* @__PURE__ */ I(null), v = /* @__PURE__ */ I(!1), y = /* @__PURE__ */ I(null), b = /* @__PURE__ */ I(null), x = 0, S = /* @__PURE__ */ I(!1), C = /* @__PURE__ */ I(null), w = /* @__PURE__ */ I(!1), ee = /* @__PURE__ */ I(null), te = 0, T = /* @__PURE__ */ I(!1), ne = /* @__PURE__ */ I(!1), re = q(() => p.value !== null || T.value), ie = q(() => u.value !== null || ne.value), E = q(() => !!N.value && !w.value && !v.value && (!!C.value || !!_.value || re.value || ie.value)), ae = fr(), D = mr(), O = /* @__PURE__ */ I(null), k = /* @__PURE__ */ I(null), oe = /* @__PURE__ */ I(null), A = /* @__PURE__ */ I(null), se = /* @__PURE__ */ I(null), ce = new Qv(), le = null, ue = !1, de = !1, pe = /* @__PURE__ */ I("view"), me = /* @__PURE__ */ I(!1), he = /* @__PURE__ */ I(null), ge = /* @__PURE__ */ I(null), _e = /* @__PURE__ */ I(null), ve = /* @__PURE__ */ I(!1), ye = /* @__PURE__ */ I(null), be = /* @__PURE__ */ I({}), xe = /* @__PURE__ */ I({}), Se = /* @__PURE__ */ I(null), Ce = /* @__PURE__ */ I(null), we = [
+		}), g = /* @__PURE__ */ I(null), _ = /* @__PURE__ */ I(null), v = /* @__PURE__ */ I(!1), y = /* @__PURE__ */ I(null), b = /* @__PURE__ */ I(null), x = 0, S = /* @__PURE__ */ I(!1), C = /* @__PURE__ */ I(null), w = /* @__PURE__ */ I(!1), ee = /* @__PURE__ */ I(null), te = 0, T = /* @__PURE__ */ I(!1), ne = /* @__PURE__ */ I(!1), re = q(() => p.value !== null || T.value), ie = q(() => u.value !== null || ne.value), E = q(() => !!N.value && !w.value && !v.value && (!!C.value || !!_.value || re.value || ie.value)), ae = pr(), D = hr(), O = /* @__PURE__ */ I(null), k = /* @__PURE__ */ I(null), oe = /* @__PURE__ */ I(null), A = /* @__PURE__ */ I(null), se = /* @__PURE__ */ I(null), ce = new Qv(), le = null, ue = !1, de = !1, pe = /* @__PURE__ */ I("view"), me = /* @__PURE__ */ I(!1), he = /* @__PURE__ */ I(null), ge = /* @__PURE__ */ I(null), _e = /* @__PURE__ */ I(null), ve = /* @__PURE__ */ I(!1), ye = /* @__PURE__ */ I(null), be = /* @__PURE__ */ I({}), xe = /* @__PURE__ */ I({}), Se = /* @__PURE__ */ I(null), Ce = /* @__PURE__ */ I(null), we = [
 			{
 				format: "xlsx",
 				label: "Excel"
@@ -17644,55 +17774,55 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 				format: "json",
 				label: "JSON"
 			}
-		], { domains: Te, domain: N, activeView: Ee, state: P, fields: De, filters: Oe, page: ke, canPreviousPage: Ae, canNextPage: je, result: F, loading: Me, error: Ne, savedViews: Pe, savedViewError: Fe, savedViewTargets: Ie, loadingSavedViews: Le, load: Re, selectDomain: ze, setView: Be, setColumns: Ve, setPreventDenormalization: He, setRowClickAction: Ue, setGroupBy: We, setGroupConfigs: Ge, setRollup: Ke, setAggregateGrid: qe, setGridColorize: Je, setGridColorScale: Ye, setAggregates: Xe, setFilters: Ze, setOrderBy: Qe, setQueryOption: $e, setQueryLibrary: et, setChartType: tt, setGraphSeries: nt, setGraphShowTable: rt, setGraphOption: it, setGraphMeasures: at, setPage: ot, setPageSize: st, refreshSavedViews: ct, saveCurrentView: lt, deleteSavedView: ut, applySavedView: dt, presentation: ft, setTimezone: pt, currentRequest: mt, currentSnapshot: ht, restoreSnapshot: gt, showResult: _t, cancel: vt, execute: yt } = cy({
+		], { domains: Te, domain: N, activeView: Ee, state: P, fields: De, filters: Oe, page: ke, canPreviousPage: Ae, canNextPage: je, result: F, loading: Me, error: Ne, savedViews: Pe, savedViewError: Fe, savedViewTargets: Ie, loadingSavedViews: Le, load: Re, selectDomain: ze, setView: Be, setColumns: Ve, setPreventDenormalization: He, setRowClickAction: Ue, setGroupBy: We, setGroupConfigs: Ge, setRollup: Ke, setAggregateGrid: qe, setGridColorize: Je, setGridColorScale: Ye, setAggregates: Xe, setFilters: Ze, setOrderBy: Qe, setQueryOption: $e, setQueryLibrary: et, setChartType: tt, setGraphSeries: nt, setGraphShowTable: rt, setGraphOption: it, setGraphMeasures: at, setPage: ot, setPageSize: st, refreshSavedViews: ct, saveCurrentView: lt, deleteSavedView: ut, applySavedView: dt, presentation: ft, setTimezone: pt, setAsOf: mt, currentRequest: ht, currentSnapshot: gt, restoreSnapshot: _t, showResult: vt, cancel: yt, execute: bt } = cy({
 			adapter: n.adapter,
 			domainId: n.domainId,
 			pageSize: n.pageSize,
 			initialSnapshot: ae
-		}), bt = /* @__PURE__ */ I(!1), xt = q({
-			get: () => Ct.value.has("graph_series") ? P.value.graph?.showTable === !0 : bt.value,
+		}), xt = /* @__PURE__ */ I(!1), St = q({
+			get: () => wt.value.has("graph_series") ? P.value.graph?.showTable === !0 : xt.value,
 			set: (e) => {
-				Ct.value.has("graph_series") ? rt(e) : bt.value = e;
+				wt.value.has("graph_series") ? rt(e) : xt.value = e;
 			}
-		}), St = q(() => P.value.groupBy.map((e) => ({
+		}), Ct = q(() => P.value.groupBy.map((e) => ({
 			id: e,
 			label: P.value.groupConfigs?.[e]?.alias || De.value.find((t) => t.id === e)?.label || e
-		}))), Ct = q(() => new Set(N.value?.protocolFeatures ?? [])), wt = q(() => hf(N.value)), Tt = q(() => N.value?.metadata?.canonical?.supports), Et = q(() => we.filter((e) => !Tt.value?.export || Tt.value.export.includes(e.format))), Dt = q(() => !!(D && !ae && N.value && !gf(N.value, "service.saved_views"))), Ot = q(() => Tt.value?.aggregates === !1), kt = q(() => {
+		}))), wt = q(() => new Set(N.value?.protocolFeatures ?? [])), Tt = q(() => hf(N.value)), Et = q(() => N.value?.metadata?.canonical?.supports), Dt = q(() => we.filter((e) => !Et.value?.export || Et.value.export.includes(e.format))), Ot = q(() => !!(D && !ae && N.value && !gf(N.value, "service.saved_views"))), kt = q(() => Et.value?.aggregates === !1), At = q(() => {
 			let e = N.value?.metadata?.canonical, t = F.value?.metadata?.canonical, n = N.value?.release;
 			return Ee.value === "detail" && (e?.profile === "remote_query.v1" || e?.profile === "remote_query.explorer.v1") && !!(n?.fingerprint && n?.id) && e.fingerprint === n?.fingerprint && e.publication === n?.id && t?.fingerprint === e.fingerprint && t?.publication === e.publication;
-		}), At = q(() => Wp(P.value, Ct.value.has("column_occurrences"))), jt = q(() => {
+		}), jt = q(() => Wp(P.value, wt.value.has("column_occurrences"))), Mt = q(() => {
 			let e = n.headerLinks ?? [], t = Array.isArray(N.value?.metadata?.headerLinks) ? N.value?.metadata?.headerLinks : [];
 			return (e.length > 0 ? e : t).filter((e) => e && typeof e.label == "string" && e.label.length > 0 && typeof e.href == "string" && /^\/(?![/\\])[^\s"'<>\\]*$/.test(e.href));
 		});
-		async function Mt(e, t) {
-			await $e(e, t), await Fn();
+		async function Nt(e, t) {
+			await $e(e, t), await In();
 		}
-		let Nt = q(() => {
+		let Pt = q(() => {
 			let e = n.apiConsoleUrl ?? N.value?.artifacts?.apiConsole;
-			if (m.value !== "basic" || !e || n.urlState !== "shareable" || !n.apiConsoleUrl && !Ct.value.has("api_console")) return null;
-			let t = mt(), r = N.value?.views.find((e) => e.kind === "detail");
+			if (m.value !== "basic" || !e || n.urlState !== "shareable" || !n.apiConsoleUrl && !wt.value.has("api_console")) return null;
+			let t = ht(), r = N.value?.views.find((e) => e.kind === "detail");
 			return !t || !r ? null : uy(e, {
 				...t,
 				view: r.id
 			});
-		}), Pt = q(() => F.value?.page ? {
+		}), Ft = q(() => F.value?.page ? {
 			number: F.value.page.number,
 			size: F.value.page.size
-		} : ke.value), Ft = q(() => Pe.value.find((e) => e.id === se.value?.id) ?? null), It = /* @__PURE__ */ I(null), Lt = q(() => {
-			let e = ht(), t = Ft.value;
+		} : ke.value), It = q(() => Pe.value.find((e) => e.id === se.value?.id) ?? null), Lt = /* @__PURE__ */ I(null), Rt = q(() => {
+			let e = gt(), t = It.value;
 			return !!(t && e && !Zv(Tu(t), Tu(e)));
-		}), Rt = q(() => {
+		}), zt = q(() => {
 			let e = se.value;
 			if (!e) return n.title;
-			let t = Ft.value, r = It.value;
+			let t = It.value, r = Lt.value;
 			return t && r && !Zv(Tu(t), Tu(r)) ? `${t?.name ?? e.name} (modified)` : t?.name ?? e.name;
-		}), zt = q(() => N.value?.capabilities.includes("saved_views") === !0 && n.adapter.listSavedViews !== void 0 && n.adapter.saveView !== void 0 && n.adapter.deleteSavedView !== void 0), Bt = q(() => {
+		}), Bt = q(() => N.value?.capabilities.includes("saved_views") === !0 && n.adapter.listSavedViews !== void 0 && n.adapter.saveView !== void 0 && n.adapter.deleteSavedView !== void 0), Vt = q(() => {
 			let e = N.value;
-			return e ? (Ct.value.has("action_presentation") && e.actions ? e.actions : e.bulkActions ?? []).filter((e) => !e.inputs.some((e) => e.type === "lookup") || Ct.value.has("action_lookups") && n.adapter.lookupActionInput !== void 0) : [];
-		}), Vt = q(() => N.value?.capabilities.includes("bulk_actions") === !0 && n.adapter.previewAction !== void 0 && n.adapter.applyAction !== void 0), Ht = (e) => e.selection.presentation ?? "toolbar", Ut = q(() => Vt.value ? Bt.value.filter((e) => Ht(e) === "toolbar") : []), Wt = q(() => Vt.value ? Bt.value.filter((e) => Ht(e) === "row_inline") : []), Gt = q(() => Vt.value ? Bt.value.filter((e) => Ht(e) === "row_dialog") : []), Kt = q(() => Ut.value.length > 0), qt = /* @__PURE__ */ I(null), Jt = q({
+			return e ? (wt.value.has("action_presentation") && e.actions ? e.actions : e.bulkActions ?? []).filter((e) => !e.inputs.some((e) => e.type === "lookup") || wt.value.has("action_lookups") && n.adapter.lookupActionInput !== void 0) : [];
+		}), Ht = q(() => N.value?.capabilities.includes("bulk_actions") === !0 && n.adapter.previewAction !== void 0 && n.adapter.applyAction !== void 0), Ut = (e) => e.selection.presentation ?? "toolbar", Wt = q(() => Ht.value ? Vt.value.filter((e) => Ut(e) === "toolbar") : []), Gt = q(() => Ht.value ? Vt.value.filter((e) => Ut(e) === "row_inline") : []), Kt = q(() => Ht.value ? Vt.value.filter((e) => Ut(e) === "row_dialog") : []), qt = q(() => Wt.value.length > 0), Jt = /* @__PURE__ */ I(null), Yt = q({
 			get: () => P.value.preventDenormalization !== !1,
 			set: (e) => He(e)
-		}), Yt = {
+		}), Xt = {
 			id: "__default_modal__",
 			name: "Built-in detail modal",
 			description: "Open the clicked result in the standard row-detail modal.",
@@ -17702,39 +17832,39 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 				size: "lg",
 				navigationEnabled: !0
 			}
-		}, Xt = q(() => [Yt, ...Ct.value.has("row_actions") && N.value?.rowActions ? N.value.rowActions.filter((e) => e.type !== "record_editor" || Ct.value.has("record_editor") && n.adapter.loadRecordEditor !== void 0 && n.adapter.saveRecord !== void 0) : N.value?.detailActions ?? []]), Zt = q({
+		}, Zt = q(() => [Xt, ...wt.value.has("row_actions") && N.value?.rowActions ? N.value.rowActions.filter((e) => e.type !== "record_editor" || wt.value.has("record_editor") && n.adapter.loadRecordEditor !== void 0 && n.adapter.saveRecord !== void 0) : N.value?.detailActions ?? []]), Qt = q({
 			get: () => P.value.rowClickAction ?? "__default_modal__",
 			set: (e) => {
 				_e.value = null, Ue(e);
 			}
-		}), Qt = q(() => Xt.value.find((e) => e.id === Zt.value)), $t = q(() => {
-			let e = Qt.value;
-			if (!(Zt.value === "__default_modal__" || !e)) return e.type === "modal" || e.type === "iframe_modal" ? e : void 0;
-		}), en = q(() => Qt.value?.type === "record_editor" ? Qt.value : null), tn = q(() => {
-			let e = en.value?.payload.targetField, t = e && _e.value !== null ? F.value?.rows[_e.value]?.[e] : void 0;
+		}), $t = q(() => Zt.value.find((e) => e.id === Qt.value)), en = q(() => {
+			let e = $t.value;
+			if (!(Qt.value === "__default_modal__" || !e)) return e.type === "modal" || e.type === "iframe_modal" ? e : void 0;
+		}), tn = q(() => $t.value?.type === "record_editor" ? $t.value : null), nn = q(() => {
+			let e = tn.value?.payload.targetField, t = e && _e.value !== null ? F.value?.rows[_e.value]?.[e] : void 0;
 			return typeof t == "string" || typeof t == "number" ? t : null;
-		}), nn = q(() => {
-			let e = en.value?.payload.title, t = _e.value === null ? void 0 : F.value?.rows[_e.value];
+		}), rn = q(() => {
+			let e = tn.value?.payload.title, t = _e.value === null ? void 0 : F.value?.rows[_e.value];
 			return e && t ? hg(e, t, !1) : void 0;
-		}), rn = /* @__PURE__ */ I(null), an = /* @__PURE__ */ I(null), on = /* @__PURE__ */ I(/* @__PURE__ */ new Map()), sn = q(() => {
+		}), an = /* @__PURE__ */ I(null), on = /* @__PURE__ */ I(null), sn = /* @__PURE__ */ I(/* @__PURE__ */ new Map()), cn = q(() => {
 			let e = N.value?.primaryKey;
 			if (e) return e.includes(".") ? e : `source.${e}`;
-		}), cn = q({
+		}), ln = q({
 			get: () => P.value.groupBy,
 			set: (e) => We(e)
-		}), ln = q(() => P.value.groupConfigs ?? {}), un = q({
+		}), un = q(() => P.value.groupConfigs ?? {}), dn = q({
 			get: () => P.value.aggregateGrid === !0,
 			set: (e) => qe(e)
-		}), dn = q({
+		}), fn = q({
 			get: () => P.value.rollup !== !1,
 			set: (e) => Ke(e)
-		}), fn = q({
+		}), pn = q({
 			get: () => P.value.orderBy,
 			set: (e) => Qe(e)
-		}), pn = q({
+		}), mn = q({
 			get: () => Oe.value,
 			set: (e) => Ze(e)
-		}), mn = q(() => De.value.filter((e) => (e.filterOperators?.length ?? 0) > 0)), hn = q(() => vn(De.value)), gn = q(() => [...De.value.filter((e) => e.aggregatable), ...(N.value?.aggregatePresets ?? []).flatMap((e) => {
+		}), hn = q(() => De.value.filter((e) => (e.filterOperators?.length ?? 0) > 0)), gn = q(() => yn(De.value)), _n = q(() => [...De.value.filter((e) => e.aggregatable), ...(N.value?.aggregatePresets ?? []).flatMap((e) => {
 			let t = De.value.find((t) => t.id === e.field);
 			return t ? [{
 				...t,
@@ -17746,8 +17876,8 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 					sourceLabel: t.label
 				}
 			}] : [];
-		})]), _n = q(() => De.value.filter((e) => e.sortable));
-		function vn(e) {
+		})]), vn = q(() => De.value.filter((e) => e.sortable));
+		function yn(e) {
 			let t = new Set(e.map((e) => e.id)), n = /* @__PURE__ */ new Set();
 			return e.filter((e) => {
 				if (!e.groupable) return !1;
@@ -17756,15 +17886,15 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 				return n.has(r) || t.has(e.dimension.displayField) && e.id !== e.dimension.displayField ? !1 : (n.add(r), !0);
 			});
 		}
-		let yn = q(() => De.value.some((e) => e.relationship?.cardinality === "many")), bn = q(() => !!(N.value?.capabilities.includes("export") && n.adapter.export)), Sn = q(() => {
+		let bn = q(() => De.value.some((e) => e.relationship?.cardinality === "many")), Sn = q(() => !!(N.value?.capabilities.includes("export") && n.adapter.export)), Cn = q(() => {
 			let e = N.value?.queryLibrary, t = P.value.queryLibrary;
 			if (!e || !t) return /* @__PURE__ */ new Set();
 			let n = e.views.find((e) => e.id === t.view)?.segments ?? [];
 			return /* @__PURE__ */ new Set([...n, ...t.segments]);
-		}), Cn = q(() => or(Oe.value) + Sn.value.size), wn = q(() => lr(Oe.value)), Tn = q(() => {
+		}), wn = q(() => sr(Oe.value) + Cn.value.size), Tn = q(() => ur(Oe.value)), En = q(() => {
 			if (Ee.value === "detail") return {
 				...P.value.fieldConfigs ?? {},
-				...qp(At.value)
+				...qp(jt.value)
 			};
 			let e = { ...P.value.groupConfigs ?? {} };
 			return P.value.aggregates.forEach((t) => {
@@ -17774,75 +17904,75 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 					...t.format ? { format: t.format } : {}
 				};
 			}), e;
-		}), En = {
+		}), Dn = {
 			queryContract: "Query contract",
 			writeContract: "Write contract",
 			operationsManifest: "Operations manifest",
 			subscriptionCollection: "Domain subscriptions",
 			domain: "Published domain"
-		}, Dn = q(() => Object.entries(N.value?.artifacts ?? {}).filter((e) => e[0] !== "apiConsole" && typeof e[1] == "string" && e[1].length > 0).map(([e, t]) => ({
+		}, On = q(() => Object.entries(N.value?.artifacts ?? {}).filter((e) => e[0] !== "apiConsole" && e[0] !== "websocket" && typeof e[1] == "string" && e[1].length > 0).map(([e, t]) => ({
 			name: e,
 			href: t,
-			label: En[e] ?? ar(e)
+			label: Dn[e] ?? or(e)
 		})));
-		function On(e) {
+		function kn(e) {
 			let t = e.target.value;
 			m.value = "basic", p.value = null, u.value = null, d.value = null, T.value = !1, ne.value = !1, S.value = !1, pe.value = "view", se.value = null, se.value = null, de = !0, ze(t);
 		}
-		function kn(e) {
+		function An(e) {
 			return e === "aggregate" ? qm : e === "graph" ? zm : e === "map" ? Ym : Qm;
 		}
-		async function An(e, t) {
-			await Nn(e, "page", t);
-		}
-		async function jn(e) {
-			await Nn(Pt.value.number - 1, "previous", e);
+		async function jn(e, t) {
+			await Fn(e, "page", t);
 		}
 		async function Mn(e) {
-			await Nn(Pt.value.number + 1, "next", e);
+			await Fn(Ft.value.number - 1, "previous", e);
 		}
-		async function Nn(e, t, n) {
+		async function Nn(e) {
+			await Fn(Ft.value.number + 1, "next", e);
+		}
+		async function Fn(e, t, n) {
 			ot(e), k.value = ke.value.number, oe.value = t, A.value = n;
 			try {
-				await Fn({ collapseBuilder: !1 });
+				await In({ collapseBuilder: !1 });
 			} finally {
 				k.value = null, oe.value = null, A.value = null;
 			}
 		}
-		async function Fn(e = {}) {
-			if (s.value || Dt.value) return;
-			_e.value = null, on.value = /* @__PURE__ */ new Map(), e.collapseBuilder !== !1 && (me.value = !0);
-			let t = vr(e.history !== "replace", !0), n = await yt();
+		async function In(e = {}) {
+			if (s.value || Ot.value) return;
+			_e.value = null, sn.value = /* @__PURE__ */ new Map(), e.collapseBuilder !== !1 && (me.value = !0);
+			let t = yr(e.history !== "replace", !0), n = await bt();
 			n && t && le === t.selectoKey && ce.set(t.selectoKey, n);
 		}
-		function In(e, t, n) {
-			let r = be.value[e] ?? [], i = Yn(t), a = r.filter((e) => Yn(e) !== i);
+		function Ln(e, t, n) {
+			let r = be.value[e] ?? [], i = Xn(t), a = r.filter((e) => Xn(e) !== i);
 			n && a.push(t), be.value = {
 				...be.value,
 				[e]: a
 			};
 		}
-		function Ln(e, t, n) {
-			let r = Yn(t), i = { ...xe.value[e] ?? {} };
+		function Rn(e, t, n) {
+			let r = Xn(t), i = { ...xe.value[e] ?? {} };
 			n === null ? delete i[r] : i[r] = n, xe.value = {
 				...xe.value,
 				[e]: i
 			};
 		}
-		function Rn(e) {
+		function zn(e) {
 			if (e.selection.mode === "multiple") return be.value[e.id] ?? [];
 			if (!F.value) return [];
 			let t = xe.value[e.id] ?? {};
 			return F.value.rows.flatMap((n) => {
 				let r = n[e.selection.targetField];
-				return (typeof r == "string" || typeof r == "number") && t[Yn(r)] ? [r] : [];
+				return (typeof r == "string" || typeof r == "number") && t[Xn(r)] ? [r] : [];
 			});
 		}
-		function zn(e) {
+		function Bn(e) {
 			if (e.selection.mode !== "groups") return [];
 			let t = xe.value[e.id] ?? {};
 			return e.selection.palette.slice(0, e.selection.maxGroups).flatMap((n) => {
-				let r = Rn(e).filter((e) => t[Yn(e)] === n.id);
+				let r = zn(e).filter((e) => t[Xn(e)] === n.id);
 				return r.length > 0 ? [{
 					markerId: n.id,
 					selectedIds: r,
@@ -17850,23 +17980,23 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 				}] : [];
 			});
 		}
-		function Bn(e) {
+		function Hn(e) {
 			if (!F.value) return [];
-			let t = new Set(Rn(e).map(Yn));
+			let t = new Set(zn(e).map(Xn));
 			return F.value.rows.flatMap((n) => {
 				let r = n[e.selection.targetField];
-				return (typeof r == "string" || typeof r == "number") && t.has(Yn(r)) ? [{
+				return (typeof r == "string" || typeof r == "number") && t.has(Xn(r)) ? [{
 					id: r,
 					row: n
 				}] : [];
 			});
 		}
-		async function Hn(e) {
+		async function Un(e) {
 			let t = Se.value;
 			if (!t) return;
-			let n = qt.value;
-			if (Ce.value = e.message || `${t.label} applied to ${e.appliedCount ?? (n ? 1 : Rn(t).length)} rows.`, Se.value = null, qt.value = null, n) {
-				!await qn([n.id]) && en.value ? _e.value = null : rn.value?.reload("The action was completed.");
+			let n = Jt.value;
+			if (Ce.value = e.message || `${t.label} applied to ${e.appliedCount ?? (n ? 1 : zn(t).length)} rows.`, Se.value = null, Jt.value = null, n) {
+				!await Jn([n.id]) && tn.value ? _e.value = null : an.value?.reload("The action was completed.");
 				return;
 			}
 			be.value = {
@@ -17875,64 +18005,64 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 			}, xe.value = {
 				...xe.value,
 				[t.id]: {}
-			}, await Fn({ history: "replace" });
+			}, await In({ history: "replace" });
 		}
-		function Un(e) {
-			qt.value = null, Se.value = e;
+		function Wn(e) {
+			Jt.value = null, Se.value = e;
 		}
-		function Wn(e, t, n) {
+		function Gn(e, t, n) {
 			let r = F.value?.rows[n] ?? {};
-			qt.value = {
+			Jt.value = {
 				id: t,
 				row: r
 			}, Se.value = e;
 		}
-		function Gn() {
-			Se.value = null, qt.value = null;
+		function Kn() {
+			Se.value = null, Jt.value = null;
 		}
-		function Kn(e, t, n) {
-			let r = Bt.value.find((t) => t.id === e);
+		function qn(e, t, n) {
+			let r = Vt.value.find((t) => t.id === e);
 			if (!r) return;
-			let i = new Set(t.map(Yn)), a = be.value[e] ?? [];
+			let i = new Set(t.map(Xn)), a = be.value[e] ?? [];
 			if (!n) {
 				be.value = {
 					...be.value,
-					[e]: a.filter((e) => !i.has(Yn(e)))
+					[e]: a.filter((e) => !i.has(Xn(e)))
 				};
 				return;
 			}
-			let o = [...a], s = new Set(a.map(Yn));
+			let o = [...a], s = new Set(a.map(Xn));
 			for (let e of t) {
 				if (o.length >= r.selection.maxSelected) break;
-				s.has(Yn(e)) || o.push(e);
+				s.has(Xn(e)) || o.push(e);
 			}
 			be.value = {
 				...be.value,
 				[e]: o
 			};
 		}
-		async function qn(e, t = []) {
-			let r = mt();
+		async function Jn(e, t = []) {
+			let r = ht();
 			if (!r || !F.value) return !1;
-			if (!Ct.value.has("row_refresh") || !n.adapter.refreshRows || xg(r, t) || r.view !== "detail") return await Fn({
+			if (!wt.value.has("row_refresh") || !n.adapter.refreshRows || xg(r, t) || r.view !== "detail") return await In({
 				history: "replace",
 				collapseBuilder: !1
 			}), !0;
 			try {
-				let t = await n.adapter.refreshRows(bg(r, e)), i = Sg(F.value, t, on.value);
-				return _t(i.response), on.value = i.tombstones, t.tombstones.length === 0;
+				let t = await n.adapter.refreshRows(bg(r, e)), i = Sg(F.value, t, sn.value);
+				return vt(i.response), sn.value = i.tombstones, t.tombstones.length === 0;
 			} catch {
-				return await Fn({
+				return await In({
 					history: "replace",
 					collapseBuilder: !1
 				}), !0;
 			}
 		}
-		async function Jn(e) {
-			let t = _e.value, n = tn.value;
+		async function Yn(e) {
+			let t = _e.value, n = nn.value;
 			if (t !== null && n !== null) {
 				if (!e.authorized) {
-					on.value = new Map(on.value).set(t, "unavailable"), F.value?.page?.totalRows !== void 0 && _t({
+					sn.value = new Map(sn.value).set(t, "unavailable"), F.value?.page?.totalRows !== void 0 && vt({
 						...F.value,
 						page: {
 							...F.value.page,
@@ -17941,15 +18071,15 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 					}), _e.value = null;
 					return;
 				}
-				e.changedFields.length !== 0 && (!await qn([n], e.changedFields) || e.closeDialog) && (_e.value = null);
+				e.changedFields.length !== 0 && (!await Jn([n], e.changedFields) || e.closeDialog) && (_e.value = null);
 			}
 		}
-		function Yn(e) {
+		function Xn(e) {
 			return `${typeof e}:${String(e)}`;
 		}
-		function Xn(e) {
-			if (Ee.value !== "detail" || Zt.value === "") return;
-			let t = Qt.value;
+		function Zn(e) {
+			if (Ee.value !== "detail" || Qt.value === "") return;
+			let t = $t.value;
 			if (t?.type === "external_link") {
 				let n = F.value?.rows[e], r = n && t.payload.urlTemplate ? gg(hg(t.payload.urlTemplate, n, !0)) : null;
 				r && _g(r, t.payload.target ?? "_self");
@@ -17957,7 +18087,7 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 			}
 			_e.value = e;
 		}
-		async function Zn(e) {
+		async function Qn(e) {
 			ve.value = !0, ye.value = null;
 			try {
 				let t = e.operation === "update" && e.view ? await lt(e.name, {
@@ -17971,44 +18101,44 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 				se.value = {
 					id: t.id,
 					name: t.name
-				}, vr(!1, Yv(globalThis.history?.state)?.executed ?? !1);
+				}, yr(!1, Yv(globalThis.history?.state)?.executed ?? !1);
 			} catch (e) {
-				ye.value = Qn(e);
+				ye.value = $n(e);
 			} finally {
 				ve.value = !1;
 			}
 		}
-		function Qn(e) {
+		function $n(e) {
 			let t = e instanceof Error ? e.message : String(e);
 			return e?.code === "stale_saved_view" ? (ct(), `${t} Saved queries were reloaded; review the newer version before updating.`) : t;
 		}
-		async function $n(e) {
+		async function er(e) {
 			ve.value = !0, ye.value = null;
 			try {
 				await ut(e.id, e.revision), se.value?.id === e.id && (se.value = null);
 			} catch (e) {
-				ye.value = Qn(e);
+				ye.value = $n(e);
 			} finally {
 				ve.value = !1;
 			}
 		}
-		async function er(e) {
+		async function tr(e) {
 			ye.value = null;
 			try {
 				dt(e), se.value = {
 					id: e.id,
 					name: e.name
-				}, pe.value = "view", await Fn();
+				}, pe.value = "view", await In();
 			} catch (e) {
 				ye.value = e instanceof Error ? e.message : String(e);
 			}
 		}
-		async function tr(e) {
-			let t = mt(), r = t && t.state.aggregateGrid && t.view === "aggregate" && Ct.value.has("grid_export") ? {
+		async function nr(e) {
+			let t = ht(), r = t && t.state.aggregateGrid && t.view === "aggregate" && wt.value.has("grid_export") ? {
 				...t,
 				exportShape: "grid"
 			} : t;
-			if (!(!r || !n.adapter.export || Dt.value)) {
+			if (!(!r || !n.adapter.export || Ot.value)) {
 				he.value = e, ge.value = null;
 				try {
 					let t = await n.adapter.export(r, e), i = URL.createObjectURL(t.data), a = document.createElement("a");
@@ -18020,10 +18150,10 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 				}
 			}
 		}
-		async function nr(e) {
-			Ze(e), Be("detail"), await Fn();
-		}
 		async function rr(e) {
+			Ze(e), Be("detail"), await In();
+		}
+		async function ir(e) {
 			let t = Oe.value, n = e.constraints.map((e, t) => ({
 				id: `drilldown-${Date.now()}-${t}`,
 				promoted: !0,
@@ -18035,33 +18165,33 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 			Ze({
 				conjunction: "and",
 				items: r
-			}), Be("detail"), await Fn();
-		}
-		function ir(e) {
-			return `${e.slice(0, 14)}…${e.slice(-8)}`;
+			}), Be("detail"), await In();
 		}
 		function ar(e) {
-			return e.replace(/([a-z])([A-Z])/gu, "$1 $2").replaceAll("_", " ").toLowerCase();
+			return `${e.slice(0, 14)}…${e.slice(-8)}`;
 		}
 		function or(e) {
-			return e.items.reduce((e, t) => e + (sr(t) ? 1 : or(t)), 0);
+			return e.replace(/([a-z])([A-Z])/gu, "$1 $2").replaceAll("_", " ").toLowerCase();
 		}
 		function sr(e) {
-			return "field" in e;
+			return e.items.reduce((e, t) => e + (lr(t) ? 1 : sr(t)), 0);
 		}
 		function lr(e) {
-			return e.items.flatMap((e) => sr(e) ? e.promoted ? [e] : [] : lr(e));
+			return "field" in e;
 		}
-		function ur(e, t) {
-			Ze(dr(Oe.value, e, t));
+		function ur(e) {
+			return e.items.flatMap((e) => lr(e) ? e.promoted ? [e] : [] : ur(e));
 		}
-		function dr(e, t, n) {
+		function dr(e, t) {
+			Ze(fr(Oe.value, e, t));
+		}
+		function fr(e, t, n) {
 			return {
 				...e,
-				items: e.items.map((e) => sr(e) ? e.id === t ? n : e : dr(e, t, n))
+				items: e.items.map((e) => lr(e) ? e.id === t ? n : e : fr(e, t, n))
 			};
 		}
-		function fr() {
+		function pr() {
 			if (p.value !== null || u.value !== null) return null;
 			if (n.initialState) try {
 				return Tu(n.initialState);
@@ -18077,72 +18207,72 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 				return s.value = `Unresolved saved state: ${e instanceof Error ? e.message : String(e)}`, null;
 			}
 		}
-		async function pr() {
+		async function mr() {
 			N.value && (s.value = null, await ze(N.value.id));
 		}
-		function mr() {
+		function hr() {
 			if (globalThis.location === void 0 || n.urlState === "disabled") return null;
 			let e = Yv(globalThis.history?.state);
 			return e?.savedView ? e.savedView.id : n.urlState === "shareable" ? new URLSearchParams(globalThis.location.search).get(Rl) : null;
 		}
-		function hr() {
+		function _r() {
 			return n.urlState !== "disabled" && globalThis.location !== void 0 && globalThis.history !== void 0;
 		}
-		function _r(e) {
+		function vr(e) {
 			let t = new URL(globalThis.location.href);
 			return t.searchParams.delete(Ll), t.searchParams.delete(eb), t.searchParams.delete(Rl), n.urlState === "shareable" && (Ul(e.snapshot, t.searchParams), e.savedView && t.searchParams.set(Rl, e.savedView.id)), t;
 		}
-		function vr(e, t) {
+		function yr(e, t) {
 			if (m.value !== "basic") return null;
-			let r = ht();
+			let r = gt();
 			if (!r) return null;
-			It.value = r;
-			let i = e || !hr() ? null : Yv(globalThis.history.state), a = i && Zv(i.snapshot, r) ? {
+			Lt.value = r;
+			let i = e || !_r() ? null : Yv(globalThis.history.state), a = i && Zv(i.snapshot, r) ? {
 				...i,
 				snapshot: r,
 				executed: t || i.executed,
 				savedView: se.value ?? i.savedView
 			} : Jv(r, t, se.value);
-			if (a.savedView || delete a.savedView, !hr()) return le = a.selectoKey, a;
-			let o = _r(a), s = Xv(globalThis.history.state, a);
+			if (a.savedView || delete a.savedView, !_r()) return le = a.selectoKey, a;
+			let o = vr(a), s = Xv(globalThis.history.state, a);
 			try {
 				e ? globalThis.history.pushState(s, "", o) : globalThis.history.replaceState(s, "", o);
 			} catch {}
 			return le = a.selectoKey, O.value = n.urlState === "shareable" ? o.toString() : null, a;
 		}
-		async function yr(e) {
+		async function br(e) {
 			if (e.state?.selectoNested === !0) {
-				vt(), m.value = "nested";
+				yt(), m.value = "nested";
 				let t = nb(e.state);
 				u.value = t.raw, d.value = t.error, f.value = t.refusal ?? null, await xn(), await g.value?.restoreState(t.raw, t.error, t.refusal ?? null);
 				return;
 			}
 			if (e.state?.selectoRoot === !0 && typeof e.state.rootStateRaw == "string") {
-				h.value ||= (vt(), p.value = e.state.rootStateRaw, S.value = e.state.rootExecuted === !0, !0);
+				h.value ||= (yt(), p.value = e.state.rootStateRaw, S.value = e.state.rootExecuted === !0, !0);
 				return;
 			}
 			m.value !== "basic" && (m.value = "basic", p.value = null, u.value = null, S.value = !1);
-			let t = Yv(e.state) ?? xr();
+			let t = Yv(e.state) ?? Sr();
 			if (t) {
 				ue = !0;
 				try {
-					await br(t);
+					await xr(t);
 				} finally {
 					ue = !1;
 				}
 			}
 		}
-		async function br(e) {
-			if (le = e.selectoKey, _e.value = null, Se.value = null, k.value = null, oe.value = null, !await gt(e.snapshot)) return;
-			se.value = e.savedView ?? null, It.value = e.snapshot, O.value = n.urlState === "shareable" ? globalThis.location.href : null;
+		async function xr(e) {
+			if (le = e.selectoKey, _e.value = null, Se.value = null, k.value = null, oe.value = null, !await _t(e.snapshot)) return;
+			se.value = e.savedView ?? null, Lt.value = e.snapshot, O.value = n.urlState === "shareable" ? globalThis.location.href : null;
 			let t = ce.get(e.selectoKey);
-			if (t) _t(t);
+			if (t) vt(t);
 			else if (e.executed) {
-				let t = await yt();
+				let t = await bt();
 				t && le === e.selectoKey && ce.set(e.selectoKey, t);
 			}
 		}
-		function xr() {
+		function Sr() {
 			if (n.urlState !== "shareable") return null;
 			try {
 				let e = Wl(new URLSearchParams(globalThis.location.search));
@@ -18152,7 +18282,7 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 			}
 		}
 		Vn(() => N.value?.id, (e) => {
-			!e || ue || Ne.value || s.value || Dt.value || (vr(de, !1), de = !1);
+			!e || ue || Ne.value || s.value || Ot.value || (yr(de, !1), de = !1);
 		}, { flush: "post" }), Vn(() => N.value?.id, async (e) => {
 			let t = ++te;
 			if (C.value = null, ee.value = null, !e || !n.adapter.getRootPredicateContext) {
@@ -18190,9 +18320,9 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 				t === x && (v.value = !1);
 			}
 		});
-		function Sr(e) {
-			if (h.value && (T.value = !0), m.value === "nested" && (ne.value = !0), vt(), m.value = e, S.value = !1, e === "basic") {
-				if (hr()) {
+		function Cr(e) {
+			if (h.value && (T.value = !0), m.value === "nested" && (ne.value = !0), yt(), m.value = e, S.value = !1, e === "basic") {
+				if (_r()) {
 					let e = {
 						...globalThis.history.state,
 						selectoRoot: !1,
@@ -18200,7 +18330,7 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 					};
 					delete e.rootStateRaw, delete e.rootExecuted, delete e.nestedStateRaw, globalThis.history.replaceState(e, "");
 				}
-				vr(!1, !1);
+				yr(!1, !1);
 			}
 		}
 		return Vn(Pe, (e) => {
@@ -18209,12 +18339,12 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 			t && (se.value = {
 				id: t.id,
 				name: t.name
-			}, vr(!1, Yv(globalThis.history?.state)?.executed ?? !1));
-		}), Vn(Rt, (e) => r("titlechange", e), { immediate: !0 }), Vn(F, () => {
+			}, yr(!1, Yv(globalThis.history?.state)?.executed ?? !1));
+		}), Vn(zt, (e) => r("titlechange", e), { immediate: !0 }), Vn(F, () => {
 			be.value = {}, xe.value = {}, Se.value = null;
 		}), Dr(() => {
-			let e = n.urlState !== "disabled" && hr() ? Yv(globalThis.history.state) : null;
-			if (hr() && globalThis.addEventListener("popstate", yr), n.urlState === "private" && globalThis.location !== void 0) {
+			let e = n.urlState !== "disabled" && _r() ? Yv(globalThis.history.state) : null;
+			if (_r() && globalThis.addEventListener("popstate", br), n.urlState === "private" && globalThis.location !== void 0) {
 				let e = new URL(globalThis.location.href);
 				(e.searchParams.has("selecto_state") || e.searchParams.has("selecto_saved_view") || e.searchParams.has("nested_state")) && (e.searchParams.delete(Ll), e.searchParams.delete(eb), e.searchParams.delete(Rl), globalThis.history.replaceState(globalThis.history.state, "", e));
 			}
@@ -18222,129 +18352,129 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 				if (!(m.value !== "basic" || !e?.executed || !ae || Ne.value || s.value || !Zv(e.snapshot, ae) || e.snapshot.page?.number !== ae.page?.number || e.snapshot.page?.size !== ae.page?.size)) {
 					ue = !0;
 					try {
-						await br(e);
+						await xr(e);
 					} finally {
 						ue = !1;
 					}
 				}
 			});
 		}), Ar(() => {
-			globalThis.removeEventListener?.("popstate", yr);
+			globalThis.removeEventListener?.("popstate", br);
 		}), (t, n) => (B(), V("section", {
 			class: "selecto-explorer selecto-theme-scope",
 			"aria-label": "Selecto explorer",
 			style: fe(o.value.style),
 			"data-selecto-color-scheme": o.value.scheme
 		}, [
-			U("div", BD, [U("div", null, [U("span", VD, M(a("explorer.brand")), 1), U("span", HD, M(a("explorer.product")), 1)]), U("span", { class: j(["selecto-connection", { "selecto-connection--live": L(N) }]) }, M(L(N) ? a("explorer.connected") : a("explorer.connecting")), 3)]),
-			U("header", UD, [U("div", WD, [U("div", null, [
-				U("p", GD, M(L(N)?.name ?? a("explorer.loadingDomains")), 1),
-				U("h1", null, M(Rt.value), 1),
+			U("div", WD, [U("div", null, [U("span", GD, M(a("explorer.brand")), 1), U("span", KD, M(a("explorer.product")), 1)]), U("span", { class: j(["selecto-connection", { "selecto-connection--live": L(N) }]) }, M(L(N) ? a("explorer.connected") : a("explorer.connecting")), 3)]),
+			U("header", qD, [U("div", JD, [U("div", null, [
+				U("p", YD, M(L(N)?.name ?? a("explorer.loadingDomains")), 1),
+				U("h1", null, M(zt.value), 1),
 				U("p", null, M(L(N)?.description ?? a("explorer.defaultDescription")), 1),
-				L(N) ? (B(), V("div", KD, [U("span", qD, [W(L($m), { "aria-hidden": "true" }), G(" " + M(L(N).release ? `${L(N).release.id} v${L(N).release.version}` : "Unreleased descriptor"), 1)]), L(N).release ? (B(), V("code", {
+				L(N) ? (B(), V("div", XD, [U("span", ZD, [W(L($m), { "aria-hidden": "true" }), G(" " + M(L(N).release ? `${L(N).release.id} v${L(N).release.version}` : "Unreleased descriptor"), 1)]), L(N).release ? (B(), V("code", {
 					key: 0,
 					title: L(N).release.fingerprint
-				}, M(ir(L(N).release.fingerprint)), 9, JD)) : K("", !0)])) : K("", !0)
-			])]), U("div", YD, [
-				e.urlState === "private" ? (B(), V("span", XD, [W(L($m), { "aria-hidden": "true" }), G(" " + M(a("explorer.privateUrl")), 1)])) : m.value === "basic" && e.urlState === "shareable" && O.value ? (B(), V("a", {
+				}, M(ar(L(N).release.fingerprint)), 9, QD)) : K("", !0)])) : K("", !0)
+			])]), U("div", $D, [
+				e.urlState === "private" ? (B(), V("span", eO, [W(L($m), { "aria-hidden": "true" }), G(" " + M(a("explorer.privateUrl")), 1)])) : m.value === "basic" && e.urlState === "shareable" && O.value ? (B(), V("a", {
 					key: 1,
 					class: "selecto-button",
 					href: O.value
-				}, M(a("explorer.permalink")), 9, ZD)) : K("", !0),
-				bn.value ? (B(), V("div", QD, [U("span", null, [W(L(Um), { "aria-hidden": "true" }), G(" " + M(a("explorer.exportAll")), 1)]), (B(!0), V(z, null, R(Et.value, (e) => (B(), V("button", {
+				}, M(a("explorer.permalink")), 9, tO)) : K("", !0),
+				Sn.value ? (B(), V("div", nO, [U("span", null, [W(L(Um), { "aria-hidden": "true" }), G(" " + M(a("explorer.exportAll")), 1)]), (B(!0), V(z, null, R(Dt.value, (e) => (B(), V("button", {
 					key: e.format,
 					class: "selecto-button selecto-button--small",
 					type: "button",
 					"aria-label": `Export all matched rows as ${e.label}`,
-					disabled: L(Me) || he.value !== null || Dt.value,
-					onClick: (t) => tr(e.format)
-				}, M(he.value === e.format ? a("explorer.preparing") : e.label), 9, $D))), 128))])) : K("", !0),
-				(B(!0), V(z, null, R(jt.value, (e) => (B(), V("a", {
+					disabled: L(Me) || he.value !== null || Ot.value,
+					onClick: (t) => nr(e.format)
+				}, M(he.value === e.format ? a("explorer.preparing") : e.label), 9, rO))), 128))])) : K("", !0),
+				(B(!0), V(z, null, R(Mt.value, (e) => (B(), V("a", {
 					key: `${e.href}:${e.label}`,
 					class: "selecto-button",
 					href: e.href,
 					"data-selecto-header-link": ""
-				}, M(e.label), 9, eO))), 128)),
-				Nt.value ? (B(), V("a", {
+				}, M(e.label), 9, iO))), 128)),
+				Pt.value ? (B(), V("a", {
 					key: 3,
 					class: "selecto-button",
-					href: Nt.value,
+					href: Pt.value,
 					target: "_blank",
 					rel: "noopener",
 					"data-selecto-api-console": "",
 					title: "Open the current Detail query in the API Console"
-				}, "API", 8, tO)) : K("", !0),
-				U("label", nO, [U("span", null, M(a("explorer.domain")), 1), U("select", {
+				}, "API", 8, aO)) : K("", !0),
+				U("label", oO, [U("span", null, M(a("explorer.domain")), 1), U("select", {
 					value: L(N)?.id,
 					disabled: L(Me),
-					onChange: On
+					onChange: kn
 				}, [(B(!0), V(z, null, R(L(Te), (e) => (B(), V("option", {
 					key: e.id,
 					value: e.id
-				}, M(e.name), 9, iO))), 128))], 40, rO)])
+				}, M(e.name), 9, cO))), 128))], 40, sO)])
 			])]),
-			Dt.value ? (B(), V("div", aO, "Saved views are unavailable for this canonical publication. Open a full shared query state instead.")) : K("", !0),
-			ge.value || L(Ne) || s.value ? (B(), V("div", oO, [G(M(s.value ?? ge.value ?? L(Ne)) + " ", 1), L(N) && (s.value || L(Ne)?.includes("Unresolved saved state") || L(Ne)?.includes("Unknown selected field")) ? (B(), V("button", {
+			Ot.value ? (B(), V("div", lO, "Saved views are unavailable for this canonical publication. Open a full shared query state instead.")) : K("", !0),
+			ge.value || L(Ne) || s.value ? (B(), V("div", uO, [G(M(s.value ?? ge.value ?? L(Ne)) + " ", 1), L(N) && (s.value || L(Ne)?.includes("Unresolved saved state") || L(Ne)?.includes("Unknown selected field")) ? (B(), V("button", {
 				key: 0,
 				class: "selecto-button",
 				type: "button",
-				onClick: pr
+				onClick: mr
 			}, "Reset query")) : K("", !0)])) : K("", !0),
-			wt.value.length > 0 ? (B(), V("details", sO, [U("summary", null, "Canonical API: " + M(wt.value.length) + " explorer features are unavailable for this publication", 1), U("ul", null, [(B(!0), V(z, null, R(wt.value, (e) => (B(), V("li", {
+			Tt.value.length > 0 ? (B(), V("details", dO, [U("summary", null, "Canonical API: " + M(Tt.value.length) + " explorer features are unavailable for this publication", 1), U("ul", null, [(B(!0), V(z, null, R(Tt.value, (e) => (B(), V("li", {
 				key: e.id,
 				"data-selecto-unsupported-feature": e.id
-			}, [U("strong", null, M(e.label), 1), G(": " + M(e.reason), 1)], 8, cO))), 128))])])) : K("", !0),
-			Ce.value ? (B(), V("div", lO, M(Ce.value), 1)) : K("", !0),
-			E.value ? (B(), V("div", uO, [
+			}, [U("strong", null, M(e.label), 1), G(": " + M(e.reason), 1)], 8, fO))), 128))])])) : K("", !0),
+			Ce.value ? (B(), V("div", pO, M(Ce.value), 1)) : K("", !0),
+			E.value ? (B(), V("div", mO, [
 				U("label", null, [U("input", {
 					type: "radio",
 					name: L(c),
 					checked: m.value === "basic",
 					"aria-label": "Basic query",
-					onChange: n[0] ||= (e) => Sr("basic")
-				}, null, 40, dO), n[46] ||= G(" Basic ", -1)]),
-				e.adapter.getRootPredicateContext || re.value ? (B(), V("label", fO, [U("input", {
+					onChange: n[0] ||= (e) => Cr("basic")
+				}, null, 40, hO), n[49] ||= G(" Basic ", -1)]),
+				e.adapter.getRootPredicateContext || re.value ? (B(), V("label", gO, [U("input", {
 					type: "radio",
 					name: L(c),
 					checked: h.value,
 					disabled: !C.value,
 					"aria-label": "Recursive predicates",
-					onChange: n[1] ||= (e) => Sr("root")
-				}, null, 40, pO), n[47] ||= G(" Root predicates ", -1)])) : K("", !0),
-				e.adapter.getNestedDetailContext || ie.value ? (B(), V("label", mO, [U("input", {
+					onChange: n[1] ||= (e) => Cr("root")
+				}, null, 40, _O), n[50] ||= G(" Root predicates ", -1)])) : K("", !0),
+				e.adapter.getNestedDetailContext || ie.value ? (B(), V("label", vO, [U("input", {
 					type: "radio",
 					name: L(c),
 					checked: m.value === "nested",
 					disabled: !_.value,
 					"aria-label": "Nested detail",
-					onChange: n[2] ||= (e) => Sr("nested")
-				}, null, 40, hO), n[48] ||= G(" Nested detail ", -1)])) : K("", !0),
-				e.adapter.getRootPredicateContext ? (B(), V("span", gO, M(w.value ? "Checking recursive support…" : C.value ? "Recursive predicates available" : "Recursive predicates unavailable"), 1)) : K("", !0),
-				e.adapter.getNestedDetailContext ? (B(), V("span", _O, M(v.value ? "Checking nested support…" : _.value ? "Nested detail available" : "Nested detail unavailable"), 1)) : K("", !0),
+					onChange: n[2] ||= (e) => Cr("nested")
+				}, null, 40, yO), n[51] ||= G(" Nested detail ", -1)])) : K("", !0),
+				e.adapter.getRootPredicateContext ? (B(), V("span", bO, M(w.value ? "Checking recursive support…" : C.value ? "Recursive predicates available" : "Recursive predicates unavailable"), 1)) : K("", !0),
+				e.adapter.getNestedDetailContext ? (B(), V("span", xO, M(v.value ? "Checking nested support…" : _.value ? "Nested detail available" : "Nested detail unavailable"), 1)) : K("", !0),
 				re.value && !h.value ? (B(), V("button", {
 					key: 4,
 					type: "button",
 					class: "selecto-button",
-					onClick: n[3] ||= (e) => Sr("root")
+					onClick: n[3] ||= (e) => Cr("root")
 				}, "Restore recursive state")) : K("", !0),
 				ie.value && m.value !== "nested" ? (B(), V("button", {
 					key: 5,
 					type: "button",
 					class: "selecto-button",
-					onClick: n[4] ||= (e) => Sr("nested")
+					onClick: n[4] ||= (e) => Cr("nested")
 				}, "Restore nested state")) : K("", !0),
 				m.value !== "basic" && !(h.value ? C.value : _.value) ? (B(), V("button", {
 					key: 6,
 					type: "button",
 					class: "selecto-button",
-					onClick: n[5] ||= (e) => Sr("basic")
+					onClick: n[5] ||= (e) => Cr("basic")
 				}, "Back to flat query")) : K("", !0),
-				ee.value ? (B(), V("p", vO, M(ee.value), 1)) : K("", !0),
+				ee.value ? (B(), V("p", SO, M(ee.value), 1)) : K("", !0),
 				y.value ? (B(), V("p", {
 					key: 8,
 					"data-selecto-refusal-reason": b.value?.reason,
 					"data-selecto-refusal-family": b.value?.family
-				}, M(y.value), 9, yO)) : K("", !0)
+				}, M(y.value), 9, CO)) : K("", !0)
 			])) : K("", !0),
 			(B(), H(gr, null, [L(N) && h.value && !w.value ? (B(), H(dx, {
 				key: `root:${L(N).id}`,
@@ -18392,7 +18522,7 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 				class: j(["selecto-explorer__sidebar", { "is-builder-collapsed": me.value }]),
 				"aria-label": "Query controls"
 			}, [
-				U("div", bO, [U("button", {
+				U("div", wO, [U("button", {
 					class: "selecto-builder-toggle",
 					type: "button",
 					"aria-label": me.value ? a("explorer.expandBuilder") : a("explorer.collapseBuilder"),
@@ -18404,8 +18534,8 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 				})) : (B(), H(L(Vm), {
 					key: 1,
 					"aria-hidden": "true"
-				}))], 8, xO), me.value ? K("", !0) : (B(), V("span", SO, M(a("explorer.queryBuilder")), 1))]),
-				Pn(U("nav", CO, [
+				}))], 8, TO), me.value ? K("", !0) : (B(), V("span", EO, M(a("explorer.queryBuilder")), 1))]),
+				Pn(U("nav", DO, [
 					U("button", {
 						id: "selecto-builder-view-tab",
 						class: j(["selecto-builder-tab", { "selecto-builder-tab--active": pe.value === "view" }]),
@@ -18414,7 +18544,7 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 						"aria-controls": "selecto-builder-view-panel",
 						"aria-selected": pe.value === "view",
 						onClick: n[7] ||= (e) => pe.value = "view"
-					}, M(a("explorer.tabView")), 11, wO),
+					}, M(a("explorer.tabView")), 11, OO),
 					U("button", {
 						id: "selecto-builder-filters-tab",
 						class: j(["selecto-builder-tab", { "selecto-builder-tab--active": pe.value === "filters" }]),
@@ -18423,8 +18553,8 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 						"aria-controls": "selecto-builder-filters-panel",
 						"aria-selected": pe.value === "filters",
 						onClick: n[8] ||= (e) => pe.value = "filters"
-					}, [G(M(a("explorer.tabFilters")) + " ", 1), U("span", null, M(Cn.value), 1)], 10, TO),
-					zt.value ? (B(), V("button", {
+					}, [G(M(a("explorer.tabFilters")) + " ", 1), U("span", null, M(wn.value), 1)], 10, kO),
+					Bt.value ? (B(), V("button", {
 						key: 0,
 						id: "selecto-builder-saved-tab",
 						class: j(["selecto-builder-tab", { "selecto-builder-tab--active": pe.value === "saved" }]),
@@ -18433,10 +18563,10 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 						"aria-controls": "selecto-builder-saved-panel",
 						"aria-selected": pe.value === "saved",
 						onClick: n[9] ||= (e) => pe.value = "saved"
-					}, M(a("explorer.tabSaved")), 11, EO)) : K("", !0)
+					}, M(a("explorer.tabSaved")), 11, AO)) : K("", !0)
 				], 512), [[io, !me.value]]),
-				Pn(U("section", DO, [
-					L(N).queryLibrary && L(P).queryLibrary ? (B(), H(bT, {
+				Pn(U("section", jO, [
+					L(N).queryLibrary && L(P).queryLibrary ? (B(), H(wT, {
 						key: 0,
 						section: "view",
 						library: L(N).queryLibrary,
@@ -18444,17 +18574,17 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 						"onUpdate:modelValue": n[10] ||= (e) => L(et)(e),
 						onApplyView: n[11] ||= (e) => L(et)(e, !0)
 					}, null, 8, ["library", "model-value"])) : K("", !0),
-					U("nav", OO, [(B(!0), V(z, null, R(L(N).views, (e) => (B(), V("button", {
+					U("nav", MO, [(B(!0), V(z, null, R(L(N).views, (e) => (B(), V("button", {
 						key: e.id,
 						class: j(["selecto-tab", { "selecto-tab--active": L(Ee) === e.id }]),
 						type: "button",
 						onClick: (t) => L(Be)(e.id)
-					}, [(B(), H(zr(kn(e.kind)), { "aria-hidden": "true" })), U("span", null, M(e.label), 1)], 10, kO))), 128))]),
+					}, [(B(), H(zr(An(e.kind)), { "aria-hidden": "true" })), U("span", null, M(e.label), 1)], 10, NO))), 128))]),
 					L(Ee) === "detail" ? (B(), V(z, { key: 1 }, [
 						W(hw, {
 							"model-value": L(P).selected,
-							occurrences: At.value,
-							repeatable: Ct.value.has("column_occurrences"),
+							occurrences: jt.value,
+							repeatable: wt.value.has("column_occurrences"),
 							fields: L(De),
 							title: "Columns",
 							"onUpdate:occurrences": L(Ve)
@@ -18465,24 +18595,24 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 							"fields",
 							"onUpdate:occurrences"
 						]),
-						yn.value && L(gf)(L(N), "detail.denormalization") ? (B(), V("label", AO, [Pn(U("input", {
-							"onUpdate:modelValue": n[12] ||= (e) => Jt.value = e,
+						bn.value && L(gf)(L(N), "detail.denormalization") ? (B(), V("label", PO, [Pn(U("input", {
+							"onUpdate:modelValue": n[12] ||= (e) => Yt.value = e,
 							type: "checkbox"
-						}, null, 512), [[Go, Jt.value]]), n[49] ||= U("span", null, [U("strong", null, "Prevent Denormalization"), U("small", null, "Show related to-many data in nested tables so each source record stays on one row.")], -1)])) : K("", !0),
-						U("section", jO, [
-							n[52] ||= U("div", null, [U("h2", { id: "selecto-row-click-heading" }, "Row click"), U("p", null, "Open one result by itself or show a domain-configured page in a modal.")], -1),
-							U("label", MO, [n[51] ||= U("span", null, "Action", -1), Pn(U("select", { "onUpdate:modelValue": n[13] ||= (e) => Zt.value = e }, [n[50] ||= U("option", { value: "" }, "None", -1), (B(!0), V(z, null, R(Xt.value, (e) => (B(), V("option", {
+						}, null, 512), [[Go, Yt.value]]), n[52] ||= U("span", null, [U("strong", null, "Prevent Denormalization"), U("small", null, "Show related to-many data in nested tables so each source record stays on one row.")], -1)])) : K("", !0),
+						U("section", FO, [
+							n[55] ||= U("div", null, [U("h2", { id: "selecto-row-click-heading" }, "Row click"), U("p", null, "Open one result by itself or show a domain-configured page in a modal.")], -1),
+							U("label", IO, [n[54] ||= U("span", null, "Action", -1), Pn(U("select", { "onUpdate:modelValue": n[13] ||= (e) => Qt.value = e }, [n[53] ||= U("option", { value: "" }, "None", -1), (B(!0), V(z, null, R(Zt.value, (e) => (B(), V("option", {
 								key: e.id,
 								value: e.id
-							}, M(e.name), 9, NO))), 128))], 512), [[Jo, Zt.value]])]),
-							Qt.value?.description ? (B(), V("p", PO, M(Qt.value.description), 1)) : K("", !0)
+							}, M(e.name), 9, LO))), 128))], 512), [[Jo, Qt.value]])]),
+							$t.value?.description ? (B(), V("p", RO, M($t.value.description), 1)) : K("", !0)
 						]),
-						W(RD, {
-							modelValue: fn.value,
-							"onUpdate:modelValue": n[14] ||= (e) => fn.value = e,
-							fields: _n.value
+						W(HD, {
+							modelValue: pn.value,
+							"onUpdate:modelValue": n[14] ||= (e) => pn.value = e,
+							fields: vn.value
 						}, null, 8, ["modelValue", "fields"]),
-						W(cD, {
+						W(fD, {
 							"model-value": L(ke).size,
 							loading: L(Me),
 							"onUpdate:modelValue": L(st)
@@ -18493,11 +18623,11 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 						])
 					], 64)) : (B(), V(z, { key: 2 }, [
 						W(hw, {
-							modelValue: cn.value,
-							"onUpdate:modelValue": n[15] ||= (e) => cn.value = e,
+							modelValue: ln.value,
+							"onUpdate:modelValue": n[15] ||= (e) => ln.value = e,
 							kind: "group",
-							configs: ln.value,
-							fields: hn.value,
+							configs: un.value,
+							fields: gn.value,
 							title: "Group by",
 							"onUpdate:configs": L(Ge)
 						}, null, 8, [
@@ -18508,10 +18638,10 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 						]),
 						W(gC, {
 							"model-value": L(P).aggregates,
-							fields: gn.value,
+							fields: _n.value,
 							"allow-null-zero": L(gf)(L(N), "aggregate.nulls_zero"),
 							features: L(N).protocolFeatures ?? [],
-							"graph-measures": L(Ee) === "graph" && Ct.value.has("graph_series") ? L(P).graph?.measures ?? [] : void 0,
+							"graph-measures": L(Ee) === "graph" && wt.value.has("graph_series") ? L(P).graph?.measures ?? [] : void 0,
 							"transform-catalog": L(N).graphTransformCatalog ?? [],
 							title: "Measures",
 							"onUpdate:modelValue": n[16] ||= (e, t) => L(Xe)(e, t),
@@ -18525,44 +18655,47 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 							"transform-catalog",
 							"onUpdate:graphMeasures"
 						]),
-						L(Ee) === "aggregate" && L(N).capabilities.includes("aggregate_grid") ? (B(), V("fieldset", FO, [
-							n[57] ||= U("legend", null, "Grid display", -1),
+						L(Ee) === "aggregate" && L(N).capabilities.includes("aggregate_grid") ? (B(), V("fieldset", zO, [
+							n[60] ||= U("legend", null, "Grid display", -1),
 							U("label", null, [Pn(U("input", {
-								"onUpdate:modelValue": n[17] ||= (e) => un.value = e,
+								"onUpdate:modelValue": n[17] ||= (e) => dn.value = e,
 								type: "checkbox",
 								disabled: L(P).groupBy.length !== 2 || L(P).aggregates.length !== 1
-							}, null, 8, IO), [[Go, un.value]]), n[53] ||= G("Aggregate grid (two groups, one measure)", -1)]),
-							Ct.value.has("grid_colorize") ? (B(), V(z, { key: 0 }, [U("label", null, [U("input", {
+							}, null, 8, BO), [[Go, dn.value]]), n[56] ||= G("Aggregate grid (two groups, one measure)", -1)]),
+							wt.value.has("grid_colorize") ? (B(), V(z, { key: 0 }, [U("label", null, [U("input", {
 								checked: L(P).aggregateGridColorize === !0,
 								type: "checkbox",
 								disabled: !L(P).aggregateGrid,
 								onChange: n[18] ||= (e) => L(Je)(e.target.checked)
-							}, null, 40, LO), n[54] ||= G("Heat map colors", -1)]), U("label", RO, [n[56] ||= U("span", null, "Color scale", -1), U("select", {
+							}, null, 40, VO), n[57] ||= G("Heat map colors", -1)]), U("label", HO, [n[59] ||= U("span", null, "Color scale", -1), U("select", {
 								value: L(P).aggregateGridColorScale ?? "linear",
 								disabled: !L(P).aggregateGrid,
 								"aria-label": "Color scale",
 								onChange: n[19] ||= (e) => L(Ye)(e.target.value)
-							}, [...n[55] ||= [U("option", { value: "linear" }, "Linear", -1), U("option", { value: "log" }, "Log", -1)]], 40, zO)])], 64)) : K("", !0)
+							}, [...n[58] ||= [U("option", { value: "linear" }, "Linear", -1), U("option", { value: "log" }, "Log", -1)]], 40, UO)])], 64)) : K("", !0)
 						])) : K("", !0),
-						L(Ee) === "aggregate" && L(gf)(L(N), "aggregate.rollup") ? (B(), V("label", BO, [Pn(U("input", {
-							"onUpdate:modelValue": n[20] ||= (e) => dn.value = e,
+						L(Ee) === "aggregate" && L(gf)(L(N), "aggregate.rollup") ? (B(), V("label", WO, [Pn(U("input", {
+							"onUpdate:modelValue": n[20] ||= (e) => fn.value = e,
 							type: "checkbox"
-						}, null, 512), [[Go, dn.value]]), n[58] ||= U("span", null, [U("strong", null, "Rollup"), U("small", null, "Include subtotals and a grand total. Group values open the matching Detail rows.")], -1)])) : K("", !0),
-						L(Ee) === "graph" ? (B(), H(Ww, {
+						}, null, 512), [[Go, fn.value]]), n[61] ||= U("span", null, [U("strong", null, "Rollup"), U("small", null, "Include subtotals and a grand total. Group values open the matching Detail rows.")], -1)])) : K("", !0),
+						L(Ee) === "graph" ? (B(), H(qw, {
 							key: 2,
-							"show-table": xt.value,
-							"onUpdate:showTable": n[21] ||= (e) => xt.value = e,
+							"show-table": St.value,
+							"onUpdate:showTable": n[21] ||= (e) => St.value = e,
 							"model-value": L(P).graph?.chartType ?? "bar",
-							groups: St.value,
+							groups: Ct.value,
 							"series-group": L(P).graph?.seriesGroup,
 							"value-scale": L(P).graph?.valueScale,
 							"show-values": L(P).graph?.showValues,
 							"relative-multiplier": L(P).graph?.relativeMultiplier ?? null,
+							palettes: L(N).graphPalettes,
+							palette: L(P).graph?.palette,
 							"onUpdate:modelValue": L(tt),
 							"onUpdate:seriesGroup": L(nt),
 							"onUpdate:valueScale": n[22] ||= (e) => L(it)("valueScale", e),
 							"onUpdate:showValues": n[23] ||= (e) => L(it)("showValues", e),
-							"onUpdate:relativeMultiplier": n[24] ||= (e) => L(it)("relativeMultiplier", e)
+							"onUpdate:relativeMultiplier": n[24] ||= (e) => L(it)("relativeMultiplier", e),
+							"onUpdate:palette": n[25] ||= (e) => L(it)("palette", e)
 						}, null, 8, [
 							"show-table",
 							"model-value",
@@ -18571,23 +18704,25 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 							"value-scale",
 							"show-values",
 							"relative-multiplier",
+							"palettes",
+							"palette",
 							"onUpdate:modelValue",
 							"onUpdate:seriesGroup"
 						])) : K("", !0)
 					], 64))
 				], 512), [[io, !me.value && pe.value === "view"]]),
-				zt.value ? Pn((B(), V("section", VO, [W(FD, {
+				Bt.value ? Pn((B(), V("section", GO, [W(zD, {
 					"saved-views": L(Pe),
 					loading: L(Le),
 					busy: ve.value,
 					error: ye.value ?? L(Fe),
-					v2: Ct.value.has("saved_views_v2"),
+					v2: wt.value.has("saved_views_v2"),
 					targets: L(Ie),
-					loaded: Ft.value,
-					dirty: Lt.value,
-					onSave: Zn,
-					onApply: er,
-					onDelete: $n,
+					loaded: It.value,
+					dirty: Rt.value,
+					onSave: Qn,
+					onApply: tr,
+					onDelete: er,
 					onRefresh: L(ct)
 				}, null, 8, [
 					"saved-views",
@@ -18600,59 +18735,73 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 					"dirty",
 					"onRefresh"
 				])], 512)), [[io, !me.value && pe.value === "saved"]]) : K("", !0),
-				Pn(U("section", HO, [L(N).queryLibrary && L(P).queryLibrary ? (B(), H(bT, {
+				Pn(U("section", KO, [L(N).queryLibrary && L(P).queryLibrary ? (B(), H(wT, {
 					key: 0,
 					section: "filters",
 					library: L(N).queryLibrary,
 					"model-value": L(P).queryLibrary,
-					"onUpdate:modelValue": n[25] ||= (e) => L(et)(e),
-					onApplyView: n[26] ||= (e) => L(et)(e, !0)
+					"onUpdate:modelValue": n[26] ||= (e) => L(et)(e),
+					onApplyView: n[27] ||= (e) => L(et)(e, !0)
 				}, null, 8, ["library", "model-value"])) : K("", !0), W(Dw, {
-					modelValue: pn.value,
-					"onUpdate:modelValue": n[27] ||= (e) => pn.value = e,
-					fields: mn.value,
+					modelValue: mn.value,
+					"onUpdate:modelValue": n[28] ||= (e) => mn.value = e,
+					fields: hn.value,
 					"allow-recursive": L(gf)(L(N), "filters.groups")
 				}, null, 8, [
 					"modelValue",
 					"fields",
 					"allow-recursive"
 				])], 512), [[io, !me.value && pe.value === "filters"]]),
-				Dn.value.length > 0 && !me.value ? (B(), V("nav", UO, [n[59] ||= U("h2", null, "Published artifacts", -1), (B(!0), V(z, null, R(Dn.value, (e) => (B(), V("a", {
+				On.value.length > 0 && !me.value ? (B(), V("nav", qO, [n[62] ||= U("h2", null, "Published artifacts", -1), (B(!0), V(z, null, R(On.value, (e) => (B(), V("a", {
 					key: e.name,
 					href: e.href
-				}, [U("span", null, M(e.label), 1), W(L(Wm), { "aria-hidden": "true" })], 8, WO))), 128))])) : K("", !0),
-				Ot.value && !me.value ? (B(), V("p", GO, "This host supports Detail queries. Aggregate, Graph and optional workflows are unavailable.")) : K("", !0),
-				L(N).queryOptions?.length && !me.value ? (B(), V("fieldset", KO, [n[60] ||= U("legend", null, "Query options", -1), (B(!0), V(z, null, R(L(N).queryOptions, (e) => (B(), V("div", {
+				}, [U("span", null, M(e.label), 1), W(L(Wm), { "aria-hidden": "true" })], 8, JO))), 128))])) : K("", !0),
+				kt.value && !me.value ? (B(), V("p", YO, "This host supports Detail queries. Aggregate, Graph and optional workflows are unavailable.")) : K("", !0),
+				L(N).queryOptions?.length && !me.value ? (B(), V("fieldset", XO, [n[63] ||= U("legend", null, "Query options", -1), (B(!0), V(z, null, R(L(N).queryOptions, (e) => (B(), V("div", {
 					key: e.name,
 					class: "selecto-query-option"
-				}, [e.control === "checkbox" && e.choices.length === 2 ? (B(), V("label", qO, [U("input", {
+				}, [e.control === "checkbox" && e.choices.length === 2 ? (B(), V("label", ZO, [U("input", {
 					type: "checkbox",
 					checked: (L(P).queryOptions?.[e.name] ?? e.default) === e.choices[1].value,
-					onChange: (t) => Mt(e.name, t.target.checked ? e.choices[1].value : e.choices[0].value)
-				}, null, 40, JO), U("span", null, [U("strong", null, M(e.checkboxLabel || e.label), 1)])])) : (B(), V("label", YO, [U("span", null, M(e.label), 1), U("select", {
+					onChange: (t) => Nt(e.name, t.target.checked ? e.choices[1].value : e.choices[0].value)
+				}, null, 40, QO), U("span", null, [U("strong", null, M(e.checkboxLabel || e.label), 1)])])) : (B(), V("label", $O, [U("span", null, M(e.label), 1), U("select", {
 					value: L(P).queryOptions?.[e.name] ?? e.default,
-					onChange: (t) => Mt(e.name, t.target.value)
+					onChange: (t) => Nt(e.name, t.target.value)
 				}, [(B(!0), V(z, null, R(e.choices, (e) => (B(), V("option", {
 					key: e.value,
 					value: e.value
-				}, M(e.label), 9, ZO))), 128))], 40, XO)])), e.helpLink ? (B(), V("a", {
+				}, M(e.label), 9, tk))), 128))], 40, ek)])), e.helpLink ? (B(), V("a", {
 					key: 2,
 					class: "selecto-link",
 					href: e.helpLink.href
-				}, M(e.helpLink.label), 9, QO)) : K("", !0)]))), 128))])) : K("", !0),
-				L(N).metadata?.canonical && !me.value ? (B(), V("label", $O, [n[61] ||= U("span", null, "Query timezone", -1), U("input", {
+				}, M(e.helpLink.label), 9, nk)) : K("", !0)]))), 128))])) : K("", !0),
+				L(N).asOf?.enabled && !me.value ? (B(), V("fieldset", rk, [
+					n[66] ||= U("legend", null, "As of", -1),
+					U("label", ik, [n[64] ||= U("span", null, "As of", -1), U("input", {
+						"aria-label": "As of",
+						type: "text",
+						placeholder: "YYYY-MM-DD or ISO-8601",
+						value: L(ft).asOf ?? "",
+						onChange: n[29] ||= (e) => L(mt)(e.target.value)
+					}, null, 40, ak)]),
+					U("label", ok, [n[65] ||= U("span", null, "Query timezone", -1), U("input", {
+						"aria-label": "Query timezone",
+						value: L(ft).timezone ?? "UTC",
+						onChange: n[30] ||= (e) => L(pt)(e.target.value)
+					}, null, 40, sk)])
+				])) : L(N).metadata?.canonical && !me.value ? (B(), V("label", ck, [n[67] ||= U("span", null, "Query timezone", -1), U("input", {
 					"aria-label": "Query timezone",
 					value: L(ft).timezone ?? "UTC",
-					disabled: Tt.value?.timezones === "utc",
-					onChange: n[28] ||= (e) => L(pt)(e.target.value)
-				}, null, 40, ek)])) : K("", !0),
-				Pn(U("footer", tk, [U("span", null, [U("strong", null, M(a("explorer.readyToQuery")), 1), U("small", null, M(a("explorer.applyTogether")), 1)]), U("button", {
+					disabled: Et.value?.timezones === "utc",
+					onChange: n[31] ||= (e) => L(pt)(e.target.value)
+				}, null, 40, lk)])) : K("", !0),
+				Pn(U("footer", uk, [U("span", null, [U("strong", null, M(a("explorer.readyToQuery")), 1), U("small", null, M(a("explorer.applyTogether")), 1)]), U("button", {
 					id: "selecto-builder-run-button",
 					class: "selecto-button selecto-button--primary",
 					type: "button",
-					disabled: L(Me) || !L(N) || s.value !== null || Dt.value,
-					onClick: n[29] ||= (e) => Fn()
-				}, [W(L(Xm), { "aria-hidden": "true" }), U("span", null, M(L(Me) ? a("explorer.running") : a("explorer.runQuery")), 1)], 8, nk)], 512), [[io, !me.value]])
+					disabled: L(Me) || !L(N) || s.value !== null || Ot.value,
+					onClick: n[32] ||= (e) => In()
+				}, [W(L(Xm), { "aria-hidden": "true" }), U("span", null, M(L(Me) ? a("explorer.running") : a("explorer.runQuery")), 1)], 8, dk)], 512), [[io, !me.value]])
 			], 2), U("main", {
 				class: "selecto-explorer__main",
 				"aria-label": "Results",
@@ -18670,32 +18819,32 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 				}),
 				U("strong", null, M(a("explorer.runningQuery")), 1),
 				U("span", null, M(a("explorer.preparingResults")), 1)
-			])], 8, ik)) : (B(), V(z, { key: 1 }, [
-				L(F)?.resultsNote ? (B(), V("div", ak, M(L(F).resultsNote), 1)) : K("", !0),
-				wn.value.length > 0 ? (B(), H(aT, {
+			])], 8, pk)) : (B(), V(z, { key: 1 }, [
+				L(F)?.resultsNote ? (B(), V("div", mk, M(L(F).resultsNote), 1)) : K("", !0),
+				Tn.value.length > 0 ? (B(), H(lT, {
 					key: 1,
-					fields: mn.value,
-					rules: wn.value,
+					fields: hn.value,
+					rules: Tn.value,
 					loading: L(Me),
-					"onUpdate:rule": ur,
-					onRun: n[30] ||= (e) => Fn()
+					"onUpdate:rule": dr,
+					onRun: n[33] ||= (e) => In()
 				}, null, 8, [
 					"fields",
 					"rules",
 					"loading"
 				])) : K("", !0),
-				Kt.value && L(F) && L(Ee) === "detail" ? (B(), V("section", ok, [n[62] ||= U("div", null, [U("strong", null, "Selected-row actions"), U("span", null, "Each action keeps its own selection.")], -1), (B(!0), V(z, null, R(Ut.value, (e) => (B(), V("button", {
+				qt.value && L(F) && L(Ee) === "detail" ? (B(), V("section", hk, [n[68] ||= U("div", null, [U("strong", null, "Selected-row actions"), U("span", null, "Each action keeps its own selection.")], -1), (B(!0), V(z, null, R(Wt.value, (e) => (B(), V("button", {
 					key: e.id,
 					class: j(["selecto-button", { "selecto-button--danger": e.destructive }]),
 					type: "button",
-					disabled: Rn(e).length < (e.selection.minSelected ?? 1),
+					disabled: zn(e).length < (e.selection.minSelected ?? 1),
 					title: (e.selection.minSelected ?? 1) > 1 ? `Select at least ${e.selection.minSelected} rows` : void 0,
-					onClick: (t) => Un(e)
-				}, [G(M(e.label) + " ", 1), U("span", null, M(Rn(e).length), 1)], 10, sk))), 128))])) : K("", !0),
-				L(F)?.page && !L(P).aggregateGrid ? (B(), H(eT, {
+					onClick: (t) => Wn(e)
+				}, [G(M(e.label) + " ", 1), U("span", null, M(zn(e).length), 1)], 10, gk))), 128))])) : K("", !0),
+				L(F)?.page && !L(P).aggregateGrid ? (B(), H(iT, {
 					key: 3,
 					position: "top",
-					page: Pt.value,
+					page: Ft.value,
 					response: L(F).page,
 					"can-previous": L(Ae),
 					"can-next": L(je),
@@ -18703,9 +18852,9 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 					"pending-page": A.value === "top" ? k.value : null,
 					"pending-control": oe.value,
 					locked: k.value !== null,
-					onPrevious: n[31] ||= (e) => jn("top"),
-					onNext: n[32] ||= (e) => Mn("top"),
-					onPage: n[33] ||= (e) => An(e, "top")
+					onPrevious: n[34] ||= (e) => Mn("top"),
+					onNext: n[35] ||= (e) => Nn("top"),
+					onPage: n[36] ||= (e) => jn(e, "top")
 				}, null, 8, [
 					"page",
 					"response",
@@ -18716,13 +18865,13 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 					"pending-control",
 					"locked"
 				])) : K("", !0),
-				L(P).aggregateGrid && L(Ee) === "aggregate" && L(F) ? (B(), H(HT, {
+				L(P).aggregateGrid && L(Ee) === "aggregate" && L(F) ? (B(), H(KT, {
 					key: 4,
 					response: L(F),
 					filters: L(Oe),
 					colorize: L(P).aggregateGridColorize === !0,
 					"color-scale": L(P).aggregateGridColorScale ?? "linear",
-					onDrilldown: nr
+					onDrilldown: rr
 				}, null, 8, [
 					"response",
 					"filters",
@@ -18733,27 +18882,27 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 					response: L(F),
 					"active-view": L(Ee),
 					"chart-type": L(P).graph?.chartType ?? "bar",
-					"column-configs": Tn.value,
+					"column-configs": En.value,
 					loading: L(Me) && k.value === null,
-					"exact-scalars": kt.value,
-					"row-click-enabled": L(Ee) === "detail" && Zt.value !== "",
-					"bulk-actions": Kt.value ? Ut.value : [],
+					"exact-scalars": At.value,
+					"row-click-enabled": L(Ee) === "detail" && Qt.value !== "",
+					"bulk-actions": qt.value ? Wt.value : [],
 					"action-selections": be.value,
 					"action-group-assignments": xe.value,
-					"inline-actions": Wt.value,
-					tombstones: on.value,
-					"record-id-field": sn.value,
+					"inline-actions": Gt.value,
+					tombstones: sn.value,
+					"record-id-field": cn.value,
 					"group-by": L(P).groupBy,
 					"series-group": L(P).graph?.seriesGroup,
-					"show-graph-table": xt.value,
-					onDrilldown: rr,
-					onRowclick: Xn,
-					onToggleaction: In,
-					onAssignaction: Ln,
-					onSelectpage: Kn,
-					onRowaction: Wn,
-					onOpenlink: n[34] ||= (e) => an.value = e,
-					onRefreshresults: n[35] ||= (e) => Fn({
+					"show-graph-table": St.value,
+					onDrilldown: ir,
+					onRowclick: Zn,
+					onToggleaction: Ln,
+					onAssignaction: Rn,
+					onSelectpage: qn,
+					onRowaction: Gn,
+					onOpenlink: n[37] ||= (e) => on.value = e,
+					onRefreshresults: n[38] ||= (e) => In({
 						history: "replace",
 						collapseBuilder: !1
 					})
@@ -18775,10 +18924,10 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 					"series-group",
 					"show-graph-table"
 				])),
-				L(F)?.page && !L(P).aggregateGrid ? (B(), H(eT, {
+				L(F)?.page && !L(P).aggregateGrid ? (B(), H(iT, {
 					key: 6,
 					position: "bottom",
-					page: Pt.value,
+					page: Ft.value,
 					response: L(F).page,
 					"can-previous": L(Ae),
 					"can-next": L(je),
@@ -18786,9 +18935,9 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 					"pending-page": A.value === "bottom" ? k.value : null,
 					"pending-control": oe.value,
 					locked: k.value !== null,
-					onPrevious: n[36] ||= (e) => jn("bottom"),
-					onNext: n[37] ||= (e) => Mn("bottom"),
-					onPage: n[38] ||= (e) => An(e, "bottom")
+					onPrevious: n[39] ||= (e) => Mn("bottom"),
+					onNext: n[40] ||= (e) => Nn("bottom"),
+					onPage: n[41] ||= (e) => jn(e, "bottom")
 				}, null, 8, [
 					"page",
 					"response",
@@ -18799,17 +18948,17 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 					"pending-control",
 					"locked"
 				])) : K("", !0)
-			], 64))], 8, rk)], 2)) : K("", !0),
-			_e.value !== null && L(F) && L(Ee) === "detail" && Zt.value !== "" && !en.value ? (B(), H(lE, {
+			], 64))], 8, fk)], 2)) : K("", !0),
+			_e.value !== null && L(F) && L(Ee) === "detail" && Qt.value !== "" && !tn.value ? (B(), H(pE, {
 				key: 6,
 				response: L(F),
 				"row-index": _e.value,
-				action: $t.value,
-				"column-configs": Tn.value,
-				"row-actions": Gt.value,
-				onClose: n[39] ||= (e) => _e.value = null,
-				onNavigate: n[40] ||= (e) => _e.value = e,
-				onAction: n[41] ||= (e, t) => Wn(e, t, _e.value)
+				action: en.value,
+				"column-configs": En.value,
+				"row-actions": Kt.value,
+				onClose: n[42] ||= (e) => _e.value = null,
+				onNavigate: n[43] ||= (e) => _e.value = e,
+				onAction: n[44] ||= (e, t) => Gn(e, t, _e.value)
 			}, null, 8, [
 				"response",
 				"row-index",
@@ -18817,24 +18966,24 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 				"column-configs",
 				"row-actions"
 			])) : K("", !0),
-			_e.value !== null && L(F) && en.value && L(N) && tn.value !== null ? (B(), H(QE, {
+			_e.value !== null && L(F) && tn.value && L(N) && nn.value !== null ? (B(), H(nD, {
 				key: 7,
 				ref_key: "recordEditor",
-				ref: rn,
+				ref: an,
 				adapter: e.adapter,
 				"domain-id": L(N).id,
-				"editor-id": en.value.payload.editor,
-				"record-id": tn.value,
-				title: nn.value,
-				size: en.value.payload.size ?? "lg",
-				navigation: en.value.payload.navigationEnabled === !1 ? null : {
+				"editor-id": tn.value.payload.editor,
+				"record-id": nn.value,
+				title: rn.value,
+				size: tn.value.payload.size ?? "lg",
+				navigation: tn.value.payload.navigationEnabled === !1 ? null : {
 					index: _e.value,
 					total: L(F).rows.length
 				},
-				onClose: n[42] ||= (e) => _e.value = null,
-				onNavigate: n[43] ||= (e) => _e.value = Math.max(0, Math.min(L(F).rows.length - 1, _e.value + e)),
-				onSaved: Jn,
-				onAction: n[44] ||= (e, t) => Wn(e, t, _e.value)
+				onClose: n[45] ||= (e) => _e.value = null,
+				onNavigate: n[46] ||= (e) => _e.value = Math.max(0, Math.min(L(F).rows.length - 1, _e.value + e)),
+				onSaved: Yn,
+				onAction: n[47] ||= (e, t) => Gn(e, t, _e.value)
 			}, null, 8, [
 				"adapter",
 				"domain-id",
@@ -18844,22 +18993,22 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 				"size",
 				"navigation"
 			])) : K("", !0),
-			an.value ? (B(), H(iD, {
+			on.value ? (B(), H(cD, {
 				key: 8,
-				href: an.value.href,
-				title: an.value.title,
-				onClose: n[45] ||= (e) => an.value = null
+				href: on.value.href,
+				title: on.value.title,
+				onClose: n[48] ||= (e) => on.value = null
 			}, null, 8, ["href", "title"])) : K("", !0),
 			Se.value && L(N) ? (B(), H(BC, {
 				key: 9,
 				action: Se.value,
 				adapter: e.adapter,
 				"domain-id": L(N).id,
-				"selected-ids": qt.value ? [qt.value.id] : Rn(Se.value),
-				groups: qt.value ? [] : zn(Se.value),
-				"selected-rows": qt.value ? [qt.value] : Bn(Se.value),
-				onClose: Gn,
-				onApplied: Hn
+				"selected-ids": Jt.value ? [Jt.value.id] : zn(Se.value),
+				groups: Jt.value ? [] : Bn(Se.value),
+				"selected-rows": Jt.value ? [Jt.value] : Hn(Se.value),
+				onClose: Kn,
+				onApplied: Un
 			}, null, 8, [
 				"action",
 				"adapter",
@@ -18868,12 +19017,12 @@ var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 				"groups",
 				"selected-rows"
 			])) : K("", !0)
-		], 12, zD));
+		], 12, UD));
 	}
 });
 //#endregion
 //#region src/runtimeConfig.ts
-function lk(e) {
+function vk(e) {
 	return {
 		baseUrl: e.VITE_SELECTO_API_BASE_URL || void 0,
 		mode: e.VITE_SELECTO_API_MODE || "auto",
@@ -18883,7 +19032,7 @@ function lk(e) {
 		bearerToken: e.VITE_SELECTO_BEARER_TOKEN || void 0
 	};
 }
-function uk(e, t) {
+function yk(e, t) {
 	if (!e || typeof e != "object" || Array.isArray(e)) throw Error("Selecto config must be an object");
 	let n = e, r = [
 		"baseUrl",
@@ -18920,40 +19069,40 @@ function uk(e, t) {
 	}
 	return n;
 }
-async function dk(e = {}) {
+async function bk(e = {}) {
 	let t = await (e.fetch ?? globalThis.fetch)(new URL("config.json", e.pageUrl ?? document.baseURI), {
 		cache: "no-store",
 		credentials: "same-origin",
 		redirect: "error"
 	});
 	if (!t.ok && t.status !== 404) throw Error(`Selecto config load failed: HTTP ${t.status}`);
-	let n = t.status === 404 ? {} : uk(await t.json(), !1), r = uk(e.injected ?? {}, !0);
-	return uk({
-		...lk(e.env ?? {}),
+	let n = t.status === 404 ? {} : yk(await t.json(), !1), r = yk(e.injected ?? {}, !0);
+	return yk({
+		...vk(e.env ?? {}),
 		...n,
 		...r
 	}, !0);
 }
 //#endregion
 //#region src/elements.ts
-var fk = ["\n:host {\n  display: block;\n  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;\n  font-synthesis: none;\n  text-rendering: optimizeLegibility;\n}\n:host([hidden]) {\n  display: none;\n}\n.selecto-wc-root {\n  display: block;\n  min-width: 0;\n}\n", "[aria-label=Aggregate\\ grid] button[aria-pressed]{border:1px solid var(--selecto-line,#cbd5d8);min-width:2.5rem;min-height:2rem;color:inherit;cursor:pointer;background:0 0;border-radius:.35rem;padding:.35rem .6rem}[aria-label=Aggregate\\ grid] button[aria-pressed=true]{outline-offset:-2px;color:#174a2c;background:#eaf7ef;outline:2px solid #176b55;font-weight:700}[aria-label=Aggregate\\ grid] button:focus-visible{outline-offset:2px;outline:3px solid #2856a6}:root{color:#1f2937;font-synthesis:none;text-rendering:optimizelegibility;background:#f6f7f9;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif}.selecto-action-notice{color:#174a2c;background:#eaf7ef;border:1px solid #8bc7a2;border-radius:8px;margin:0 24px 16px;padding:12px 16px;font-weight:700}.selecto-bulk-action-bar{border:1px solid var(--selecto-line,#cbd5d8);background:var(--selecto-panel-2,#f7faf9);border-radius:10px;align-items:center;gap:10px;margin-bottom:12px;padding:12px 14px;display:flex}.selecto-bulk-action-bar>div{gap:2px;margin-right:auto;display:grid}.selecto-bulk-action-bar>div span{color:var(--selecto-muted,#5c6b6e);font-size:.78rem}.selecto-bulk-action-bar .selecto-button>span{font-variant-numeric:tabular-nums;background:#1420231a;border-radius:999px;place-items:center;min-width:1.5rem;min-height:1.5rem;display:inline-grid}.selecto-button--danger{color:#8f2222!important;background:#fff4f4!important;border-color:#b53d3d!important}.selecto-button--danger.selecto-button--primary{color:#fff!important;background:#a92f2f!important}.selecto-table th.selecto-action-column,.selecto-table td.selecto-action-column{text-align:center;white-space:nowrap;width:1%;min-width:94px}.selecto-action-marker-choices{align-items:center;gap:5px;display:inline-flex}.selecto-action-marker{border:2px solid var(--selecto-marker-color,currentColor);width:28px;height:28px;color:var(--selecto-marker-color,inherit);cursor:pointer;background:0 0;border-radius:999px;place-items:center;padding:0;font-size:.95rem;line-height:1;display:inline-grid}.selecto-action-marker--filled{background:var(--selecto-marker-color,currentColor);color:#07100b;box-shadow:inset 0 0 0 3px #fff}.selecto-action-grouped-row{animation:.18s ease-out selecto-action-row-settle}.selecto-action-target-missing{color:#8a9698}.selecto-action-dialog-backdrop{z-index:1300}.selecto-action-dialog{background:#fff;border:1px solid #aebabc;border-radius:14px;grid-template-rows:auto minmax(0,1fr) auto;width:min(780px,100vw - 36px);max-height:min(860px,100vh - 36px);display:grid;overflow:hidden;box-shadow:0 24px 70px #14202347}.selecto-action-dialog>header,.selecto-action-dialog>footer{border-bottom:1px solid #d9e0e1;align-items:center;gap:12px;padding:18px 20px;display:flex}.selecto-action-dialog>header>div{gap:4px;margin-right:auto;display:grid}.selecto-action-dialog>header h2,.selecto-action-dialog>header p{margin:0}.selecto-action-dialog>footer{background:#f5f8f7;border-top:1px solid #d9e0e1;border-bottom:0;justify-content:flex-end}.selecto-action-dialog__body{overscroll-behavior:contain;gap:16px;padding:20px;display:grid;overflow:auto}.selecto-action-confirmation,.selecto-action-fields,.selecto-action-preview{background:#fbfcfc;border:1px solid #d5ddde;border-radius:10px;gap:12px;padding:14px;display:grid}.selecto-action-confirmation>div:first-child,.selecto-action-group-card>header{align-items:center;gap:10px;display:flex}.selecto-action-confirmation h3,.selecto-action-fields h3,.selecto-action-preview p{margin:0}.selecto-action-confirmation>div:first-child>span,.selecto-action-group-card>header small{color:#5d6b6e;font-variant-numeric:tabular-nums;margin-left:auto}.selecto-action-groups{gap:12px;display:grid}.selecto-action-group-card{background:var(--selecto-panel);border:1px solid #d8dfe0;border-radius:8px;gap:12px;padding:12px;display:grid}.selecto-action-group-card>header{border-bottom:3px solid;padding-bottom:8px}.selecto-action-group-card ul,.selecto-action-selected-rows{gap:6px;margin:0;padding:0;list-style:none;display:grid}.selecto-action-group-card li,.selecto-action-selected-rows li{background:#f3f6f5;border-radius:6px;flex-wrap:wrap;gap:6px 12px;padding:8px 10px;display:flex}.selecto-action-group-card li span,.selecto-action-selected-rows li span{color:#526164}.selecto-action-fields{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}.selecto-action-fields h3{grid-column:1/-1}.selecto-action-field span{justify-content:space-between;gap:12px;display:flex}.selecto-action-field em{color:#8b3d24;text-transform:uppercase;font-size:.7rem;font-style:normal}.selecto-action-field textarea{resize:vertical;min-height:84px}@media (width<=700px){.selecto-bulk-action-bar{flex-direction:column;align-items:stretch}.selecto-action-dialog>footer{flex-direction:column-reverse;align-items:stretch}}body{min-width:320px;margin:0}button,input,select{font:inherit}.selecto-explorer{color:#1f2937;background:#f6f7f9;min-height:100vh}.selecto-explorer__topbar{background:var(--selecto-panel);border-bottom:1px solid #d7dce3;justify-content:space-between;align-items:center;gap:20px;padding:18px 22px;display:flex}.selecto-explorer__identity{align-items:center;gap:12px;min-width:0;display:flex}.selecto-explorer__identity h1,.selecto-results h2,.selecto-panel h2{letter-spacing:0;margin:0;line-height:1.2}.selecto-explorer__identity h1{font-size:1.15rem}.selecto-explorer__identity p,.selecto-results p{color:#64748b;margin:3px 0 0;font-size:.9rem}.selecto-contract-line{flex-wrap:wrap;align-items:center;gap:7px;margin-top:7px;display:flex}.selecto-contract-badge{color:#0f766e;background:#eef7f4;border:1px solid #b7ded5;border-radius:999px;align-items:center;gap:5px;padding:3px 8px;font-size:.72rem;font-weight:700;display:inline-flex}.selecto-contract-badge svg{width:13px;height:13px}.selecto-contract-line code{color:#64748b;font-size:.7rem}.selecto-explorer__icon{color:#0f766e;background:#eef7f4;border:1px solid #d7dce3;border-radius:8px;width:34px;height:34px;padding:7px}.selecto-explorer__actions{align-items:end;gap:12px;display:flex}.selecto-export-options{flex-wrap:wrap;align-self:end;align-items:center;gap:6px;display:flex}.selecto-export-options>span{color:#64748b;text-transform:uppercase;align-items:center;gap:5px;font-size:.72rem;font-weight:800;display:inline-flex}.selecto-export-options>span svg{width:14px;height:14px}.selecto-control{color:#475569;gap:5px;min-width:210px;font-size:.78rem;font-weight:700;display:grid}.selecto-control select,.selecto-control input,.selecto-filter-row select,.selecto-filter-row input,.selecto-compact-select{color:#1f2937;background:var(--selecto-panel);border:1px solid #cbd5e1;border-radius:6px;min-height:36px;padding:0 10px}.selecto-control--wide{min-width:0}.selecto-control small,.selecto-help{color:#64748b;margin:0;font-size:.75rem;font-weight:400}.selecto-private-mode{color:#7c2d12;align-items:center;gap:6px;font-size:.78rem;font-weight:700;display:inline-flex}.selecto-private-mode svg{width:15px;height:15px}.selecto-button,.selecto-icon-button,.selecto-tab{color:#334155;cursor:pointer;background:#fff;border:1px solid #cbd5e1;border-radius:6px;justify-content:center;align-items:center;gap:8px;min-height:36px;display:inline-flex}.selecto-button{padding:0 14px;font-weight:700}a.selecto-button{text-decoration:none}.selecto-button--small{min-height:32px;padding:0 9px;font-size:.75rem}.selecto-button svg,.selecto-icon-button svg,.selecto-tab svg{width:16px;height:16px}.selecto-button--primary{color:#fff;background:#0f766e;border-color:#0f766e}.selecto-button:disabled{cursor:not-allowed;opacity:.6}.selecto-icon-button{width:34px;padding:0}.selecto-canonical-notice{border:1px solid var(--selecto-border,#d8dee8);border-radius:6px;margin:12px 22px 0;padding:8px 12px;font-size:.875rem}.selecto-canonical-notice summary{cursor:pointer}.selecto-canonical-notice ul{margin:8px 0 0;padding-left:20px}.selecto-alert{color:#8a1f1f;background:#fff3f3;border:1px solid #f1b6b6;border-radius:6px;margin:16px 22px 0;padding:10px 12px}.selecto-explorer__workspace{grid-template-columns:minmax(280px,360px) minmax(0,1fr);min-height:calc(100vh - 72px);display:grid}.selecto-explorer__workspace.is-builder-collapsed{grid-template-columns:58px minmax(0,1fr)}.selecto-explorer__sidebar{background:#fbfcfd;border-right:1px solid #d7dce3;align-content:start;gap:14px;padding:16px;display:grid}.selecto-explorer__sidebar.is-builder-collapsed{width:58px;min-height:54px;box-shadow:none;padding:8px;overflow:hidden}.selecto-builder-tray-header{align-items:center;min-height:36px;display:flex}.selecto-builder-tray-header>span{color:var(--selecto-muted);letter-spacing:.08em;text-transform:uppercase;font-size:.72rem;font-weight:900}.selecto-builder-toggle{border:1px solid var(--selecto-border);width:36px;height:36px;color:var(--selecto-ink);background:var(--selecto-control-bg);cursor:pointer;border-radius:9px;flex:0 0 36px;place-items:center;margin-right:10px;display:grid}.selecto-builder-toggle:hover,.selecto-builder-toggle:focus-visible{border-color:var(--selecto-accent);color:var(--selecto-accent)}.selecto-builder-toggle svg{width:18px}.selecto-explorer__sidebar.is-builder-collapsed .selecto-builder-toggle{margin-right:0}.selecto-builder-run{background:var(--selecto-panel);border:1px solid #d7dce3;border-radius:10px;justify-content:space-between;align-items:center;gap:14px;padding:12px;display:flex}.selecto-builder-run>span{gap:2px;display:grid}.selecto-builder-run strong{font-size:.82rem}.selecto-builder-run small{color:#64748b;font-size:.7rem}.selecto-explorer__main{min-width:0;padding:16px}.selecto-tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;display:grid}.selecto-tab{white-space:nowrap;padding:0 10px}.selecto-tab--active{color:#0f766e;background:#eef7f4;border-color:#0f766e}.selecto-panel,.selecto-results{background:var(--selecto-panel);border:1px solid #d7dce3;border-radius:8px}.selecto-panel__header,.selecto-results__header{border-bottom:1px solid #e2e8f0;justify-content:space-between;align-items:center;gap:12px;padding:12px;display:flex}.selecto-panel h2,.selecto-results h2{font-size:.95rem}.selecto-panel__header span,.selecto-results__header span{color:#64748b;font-size:.8rem}.selecto-panel__header-actions{align-items:center;gap:8px;display:inline-flex}.selecto-field-list,.selecto-filter-list,.selecto-aggregate-list,.selecto-sort-list{gap:4px;max-height:320px;padding:8px;display:grid;overflow:auto}.selecto-field-picker__search{padding:8px 8px 0}.selecto-field-picker__search input{box-sizing:border-box;border:1px solid #cbd5e1;border-radius:6px;width:100%;min-height:36px;padding:0 10px}.selecto-selected-fields{border-bottom:1px solid #e2e8f0;gap:4px;margin:8px;padding-bottom:8px;display:grid}.selecto-selected-field{grid-template-columns:minmax(0,1fr) 34px 34px;align-items:center;gap:5px;display:grid}.selecto-selected-field>span{min-width:0;padding:4px 6px;display:grid}.selecto-selected-field strong,.selecto-selected-field small{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}.selecto-selected-field strong{font-size:.82rem}.selecto-selected-field small{color:#64748b;font-size:.7rem}.selecto-check-row{border-radius:6px;grid-template-columns:18px minmax(0,1fr);align-items:start;gap:8px;padding:8px;display:grid}.selecto-check-row span{gap:2px;min-width:0;display:grid}.selecto-check-row strong{text-overflow:ellipsis;white-space:nowrap;font-size:.88rem;font-weight:700;overflow:hidden}.selecto-check-row small{color:#64748b;text-overflow:ellipsis;white-space:nowrap;font-size:.75rem;overflow:hidden}.selecto-filter-row{grid-template-columns:repeat(2,minmax(0,1fr)) 34px;gap:6px;display:grid}.selecto-filter-group{gap:7px;padding:8px;display:grid}.selecto-filter-group--nested{background:#f8fbfa;border:1px solid #b7ded5;border-left:4px solid #0f766e;border-radius:6px;margin:0 4px}.selecto-filter-group__header{justify-content:space-between;align-items:center;gap:8px;display:flex}.selecto-query-library{gap:10px;padding:10px;display:grid}.selecto-query-library__segments{border:1px solid #e2e8f0;border-radius:6px;margin:0;padding:6px}.selecto-query-library__segments legend{color:#475569;padding:0 5px;font-size:.75rem;font-weight:700}.selecto-query-library__parameters{gap:8px;display:grid}.sr-only{clip:rect(0, 0, 0, 0);white-space:nowrap;border:0;width:1px;height:1px;margin:-1px;padding:0;position:absolute;overflow:hidden}.selecto-filter-row__field{grid-column:1}.selecto-filter-row__operator{grid-column:2}.selecto-filter-row__value,.selecto-filter-row__range,.selecto-filter-row__no-value{grid-column:1/3;min-width:0}.selecto-filter-row>.selecto-icon-button{grid-area:1/3/3}.selecto-filter-row__range{grid-template-columns:1fr 1fr;gap:4px;display:grid}.selecto-filter-row__no-value{color:#64748b;border:1px dashed #cbd5e1;border-radius:6px;place-items:center;min-height:36px;font-size:.78rem;display:grid}.selecto-inline-warning{color:#7c4a03;background:#fff8e7;border:1px solid #f0cf8e;border-radius:6px;padding:8px;font-size:.78rem}.selecto-aggregate-row{grid-template-columns:minmax(120px,1.2fr) 92px minmax(90px,.8fr) 34px;gap:6px;display:grid}.selecto-sort-row{grid-template-columns:minmax(0,1fr) 132px auto;gap:6px;display:grid}.selecto-sort-row__controls{gap:4px;display:flex}.selecto-aggregate-row select,.selecto-aggregate-row input,.selecto-sort-row select{color:#1f2937;background:var(--selecto-panel);border:1px solid #cbd5e1;border-radius:6px;min-width:0;min-height:36px;padding:0 10px}.selecto-artifact-links{background:var(--selecto-panel);border:1px solid #d7dce3;border-radius:8px;gap:6px;padding:12px;display:grid}.selecto-saved-queries{gap:.75rem;padding-top:4px;display:grid}.selecto-saved-query-heading{justify-content:space-between;align-items:baseline;gap:1rem;display:flex}.selecto-saved-queries h2{margin:0;font-size:.9rem}.selecto-saved-query-refresh,.selecto-saved-query-delete{color:var(--selecto-muted,#5b6472);cursor:pointer;font:inherit;background:0 0;border:0;padding:2px;text-decoration:underline}.selecto-saved-query-form{gap:8px;display:grid}.selecto-saved-query-form>p,.selecto-note{color:var(--selecto-muted,#5b6472);margin:0;font-size:.82rem}.selecto-saved-query-list{gap:6px;margin:0;padding:0;list-style:none;display:grid}.selecto-saved-query-list li{justify-content:space-between;align-items:center;gap:8px;display:flex}.selecto-saved-query-list li>div{gap:.35rem;display:flex}.selecto-saved-query-open{color:inherit;cursor:pointer;font:inherit;overflow-wrap:anywhere;text-align:left;background:0 0;border:0;flex:auto;min-width:0;padding:2px 0;text-decoration:underline}.selecto-button--danger{color:#a1261d}.selecto-artifact-links h2{margin:0 0 4px;font-size:.95rem}.selecto-artifact-links a{color:#0f766e;border-radius:5px;justify-content:space-between;align-items:center;gap:8px;padding:7px 8px;text-decoration:none;display:flex}.selecto-artifact-links a:hover{background:#eef7f4}.selecto-artifact-links svg{width:14px;height:14px}.selecto-empty{color:#64748b;text-align:center;padding:12px}.selecto-empty--large{place-items:center;min-height:280px;display:grid}.selecto-table-wrap{overflow:auto}.selecto-table{border-collapse:collapse;width:100%;font-size:.9rem}.selecto-table th,.selecto-table td{text-align:left;vertical-align:top;border-bottom:1px solid #e2e8f0;padding:10px 12px}.selecto-table th{color:#475569;text-transform:uppercase;background:#f8fafc;font-size:.78rem;position:sticky;top:0}.selecto-graph-options{padding:0}.selecto-debug{border-top:1px solid #e2e8f0;padding:10px 12px}.selecto-debug pre{color:#dbeafe;tab-size:2;white-space:pre;background:#111827;border-radius:6px;margin:8px 0 0;padding:10px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.78rem;line-height:1.55;overflow:auto}.selecto-sql-keyword{color:#8bd5ff;font-weight:750}.selecto-sql-identifier{color:#d7b8ff}.selecto-sql-string{color:#b9e4a7}.selecto-sql-number{color:#ffd28a}.selecto-sql-parameter{color:#ffadad;font-weight:700}.selecto-sql-comment{color:#72878b;font-style:italic}.selecto-pagination{background:var(--selecto-panel);border:1px solid #d7dce3;border-radius:8px;justify-content:space-between;align-items:center;gap:14px;margin-top:12px;padding:10px 12px;display:flex}.selecto-pagination__summary{gap:2px;font-size:.82rem;display:grid}.selecto-pagination__summary span{color:#64748b}.selecto-pagination__buttons{gap:7px;display:flex}@media (width<=840px){.selecto-explorer__topbar,.selecto-explorer__actions{flex-direction:column;align-items:stretch}.selecto-control{min-width:0}.selecto-export-options{align-self:stretch}.selecto-explorer__workspace{grid-template-columns:1fr}.selecto-explorer__workspace.is-builder-collapsed{grid-template-columns:58px minmax(0,1fr)}.selecto-explorer__sidebar{border-bottom:1px solid #d7dce3;border-right:0}.selecto-filter-row,.selecto-aggregate-row,.selecto-sort-row{grid-template-columns:1fr}.selecto-filter-group__header{flex-direction:column;align-items:stretch}.selecto-filter-row__range{grid-template-columns:1fr}.selecto-filter-row__field,.selecto-filter-row__operator,.selecto-filter-row__value,.selecto-filter-row__range,.selecto-filter-row__no-value,.selecto-filter-row>.selecto-icon-button{grid-area:auto}.selecto-pagination{flex-direction:column;align-items:stretch}.selecto-icon-button{width:100%}}:root,:host,.selecto-theme-scope{--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark;--selecto-ink:#f4f1e8;--selecto-muted:#9da7aa;--selecto-canvas:#101516;--selecto-panel:#172023;--selecto-panel-2:#1c282b;--selecto-border:#314044;--selecto-brand:#f2b84b;--selecto-on-brand:#1a1509;--selecto-accent-2:#55d6be;--selecto-danger:#ff8f7b;--selecto-control-bg:#0e1517;--selecto-subpanel:#101719;--selecto-chip-bg:#172124;--selecto-badge-bg:#263438;--selecto-item-bg:#142023;--selecto-control-button-bg:#223034;--selecto-control-hover-bg:#213034;--selecto-hint:#7f8c8f;--selecto-hover-border:#65777a;--selecto-table-line:#29363a;--selecto-table-fixed-bg:#11191b;--selecto-table-hover-bg:#1b272a;--selecto-nested-border:#344348;--selecto-success-border:#286c61;--selecto-danger-bg:#351d1b;--selecto-danger-border:#70443d;--selecto-debug-start:#10191b;--selecto-debug-end:#0c1214}:root{color:var(--selecto-ink);background:var(--selecto-canvas)}:root,.selecto-explorer,.selecto-theme-scope{--selecto-accent:var(--selecto-brand)}:root[data-selecto-color-scheme=light],.selecto-explorer[data-selecto-color-scheme=light],.selecto-theme-scope[data-selecto-color-scheme=light]{--lightningcss-light:initial;--lightningcss-dark: ;color-scheme:light;--selecto-ink:#1f2933;--selecto-muted:#5f6b73;--selecto-canvas:#f4f6f8;--selecto-panel:#fff;--selecto-panel-2:#f6f8f9;--selecto-border:#d5dce0;--selecto-accent-2:#0f766e;--selecto-danger:#b42318;--selecto-control-bg:#fff;--selecto-subpanel:#f8fafb;--selecto-chip-bg:#f0f3f5;--selecto-badge-bg:#e3e8eb;--selecto-item-bg:#fff;--selecto-control-button-bg:#edf1f3;--selecto-control-hover-bg:color-mix(in srgb, var(--selecto-brand) 7%, #fff);--selecto-hint:#66737b;--selecto-hover-border:#82919a;--selecto-table-line:#e0e5e8;--selecto-table-fixed-bg:#f1f4f6;--selecto-table-hover-bg:color-mix(in srgb, var(--selecto-brand) 6%, #fff);--selecto-nested-border:#d2d9dd;--selecto-success-border:#84c6a5;--selecto-danger-bg:#fdecec;--selecto-danger-border:#dca3a3;--selecto-debug-start:#fff;--selecto-debug-end:#f4f6f8}.selecto-explorer[data-selecto-color-scheme=light]{color:var(--selecto-ink)}body:has(.selecto-explorer[data-selecto-color-scheme=light]){--lightningcss-light:initial;--lightningcss-dark: ;color-scheme:light;background:#f4f6f8}body{background:var(--selecto-canvas)}.selecto-explorer{width:min(1500px,100% - 32px);color:var(--selecto-ink);background:radial-gradient(circle at 85% 0%, color-mix(in srgb, var(--selecto-brand) 20%, var(--selecto-canvas)) 0, transparent 34rem);margin:0 auto}.selecto-masthead{border-bottom:1px solid var(--selecto-border);justify-content:space-between;align-items:center;min-height:72px;display:flex}.selecto-brand{color:var(--selecto-accent);letter-spacing:.14em;font-weight:900}.selecto-product{color:var(--selecto-muted);margin-left:12px}.selecto-connection{border:1px solid var(--selecto-border);color:var(--selecto-muted);border-radius:999px;padding:6px 10px;font-size:.8rem}.selecto-connection--live{border-color:var(--selecto-success-border);color:var(--selecto-accent-2)}.selecto-explorer__topbar{background:0 0;border:0;align-items:end;padding:34px 0 26px}.selecto-explorer__identity h1{color:var(--selecto-ink);letter-spacing:-.055em;margin:4px 0 12px;font-size:clamp(2rem,4vw,4.2rem);line-height:.95}.selecto-explorer__identity p{max-width:720px;color:var(--selecto-muted)}.selecto-explorer__identity .selecto-eyebrow{color:var(--selecto-accent);letter-spacing:.14em;text-transform:uppercase;font-size:.72rem;font-weight:800}.selecto-contract-badge{border-color:var(--selecto-success-border);color:var(--selecto-accent-2);background:0 0}.selecto-contract-line code{color:var(--selecto-muted)}.selecto-explorer__workspace{--selecto-tray-bleed:max(16px, calc(50vw - 750px));--selecto-tray-width:clamp(540px, calc((min(100vw, 1532px) - 32px) * .46), 720px);grid-template-columns:calc(var(--selecto-tray-bleed) + var(--selecto-tray-width)) minmax(0, 1fr);gap:18px;width:100vw;min-height:540px;margin-left:calc(50% - 50vw);position:relative}.selecto-explorer__sidebar,.selecto-results,.selecto-pagination{border-color:var(--selecto-border);color:var(--selecto-ink);background:color-mix(in srgb, var(--selecto-panel) 94%, transparent)}.selecto-explorer__sidebar{padding:16px 16px 20px var(--selecto-tray-bleed,16px);border:1px solid var(--selecto-border);box-sizing:border-box;z-index:3;background:var(--selecto-panel);border-left:0;border-radius:0 14px 14px 0;gap:18px;width:100%;min-width:0;position:relative;overflow-x:clip;box-shadow:18px 0 36px #00000052}.selecto-explorer__main{z-index:1;padding:0 16px 48px 0;position:relative}.selecto-tabs{border:1px solid var(--selecto-border);background:var(--selecto-control-bg);border-radius:10px;padding:3px}.selecto-builder-tabs{border:1px solid var(--selecto-border);background:var(--selecto-control-bg);border-radius:10px;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;padding:3px;display:grid}.selecto-builder-tab{min-height:40px;color:var(--selecto-muted);cursor:pointer;background:0 0;border:0;border-radius:7px;justify-content:center;align-items:center;gap:7px;font-weight:800;display:flex}.selecto-builder-tab>span{min-width:22px;color:var(--selecto-ink);background:var(--selecto-badge-bg);text-align:center;border-radius:999px;padding:2px 6px;font-size:.68rem}.selecto-builder-tab--active{color:var(--selecto-on-brand);background:var(--selecto-brand)}.selecto-builder-tab--active>span{color:var(--selecto-brand);background:var(--selecto-on-brand)}.selecto-builder-panel{gap:18px;min-width:0;display:grid}.selecto-builder-panel[style*=\"display: none\"]{display:none!important}.selecto-builder-run{z-index:4;border-color:var(--selecto-border);background:color-mix(in srgb, var(--selecto-panel) 96%, transparent);position:sticky;bottom:0;box-shadow:0 -10px 24px #0a0f1080}.selecto-builder-run strong{color:var(--selecto-ink)}.selecto-builder-run small{color:var(--selecto-muted)}.selecto-builder-run .selecto-button{justify-content:center;min-width:132px}.selecto-tab,.selecto-button,.selecto-icon-button{border-color:var(--selecto-border);color:var(--selecto-ink);background:var(--selecto-panel-2)}.selecto-tab{background:0 0;border-color:#0000}.selecto-tab--active,.selecto-button--primary{border-color:var(--selecto-brand);color:var(--selecto-on-brand);background:var(--selecto-brand)}.selecto-icon-button:hover:not(:disabled),.selecto-button:not(.selecto-button--primary):hover{border-color:var(--selecto-accent);color:var(--selecto-accent)}.selecto-panel{color:var(--selecto-ink);background:0 0;border:0}.selecto-panel__header{border:0;padding:0 0 9px}.selecto-panel__header h2{color:var(--selecto-muted);letter-spacing:.08em;text-transform:uppercase;font-size:.8rem}.selecto-panel__header>span,.selecto-picker-heading span:last-child{min-width:22px;color:var(--selecto-ink);background:var(--selecto-badge-bg);text-align:center;border-radius:999px;padding:2px 6px}.selecto-rows-control>label{border:1px solid var(--selecto-border);color:var(--selecto-ink);background:var(--selecto-panel-2);border-radius:10px;grid-template-columns:minmax(0,1fr) 8rem;align-items:center;gap:12px;padding:12px;font-size:.8rem;font-weight:700;display:grid}.selecto-rows-control select{border:1px solid var(--selecto-border);min-height:36px;color:var(--selecto-ink);background:var(--selecto-control-bg);border-radius:8px;padding:0 9px}.selecto-rows-control p{color:var(--selecto-muted);margin-top:7px;font-size:.72rem}.selecto-list-picker{grid-template-columns:minmax(10rem,13rem) minmax(0,1fr);gap:9px;min-width:0;max-width:100%;display:grid}.selecto-picker-pane,.selecto-query-library,.selecto-filter-group--nested{border:1px solid var(--selecto-border);color:var(--selecto-ink);background:var(--selecto-subpanel)}.selecto-picker-pane{border-radius:10px;min-width:0;padding:8px}.selecto-picker-set-pane{background:var(--selecto-panel-2)}.selecto-picker-heading{color:var(--selecto-muted);letter-spacing:.11em;text-transform:uppercase;justify-content:space-between;align-items:center;margin-bottom:7px;font-size:.68rem;font-weight:800;display:flex}.selecto-picker-filter,.selecto-control select,.selecto-control input,.selecto-filter-row select,.selecto-filter-row input,.selecto-aggregate-row select,.selecto-aggregate-row input,.selecto-sort-row select,.selecto-compact-select{border-color:var(--selecto-border);color:var(--selecto-ink);background:var(--selecto-control-bg)}.selecto-picker-filter{border:1px solid var(--selecto-border);border-radius:8px;width:100%;min-height:34px;margin-bottom:7px;padding:7px 9px}.selecto-picker-list{gap:5px;min-height:180px;max-height:265px;display:grid;overflow-y:auto}.selecto-picker-choice,.selecto-picker-set-item{border:1px solid var(--selecto-border);min-width:0;color:var(--selecto-ink);background:var(--selecto-panel);border-radius:8px}.selecto-picker-choice{cursor:pointer;text-align:left;justify-content:space-between;align-items:center;gap:8px;padding:7px 8px;display:flex}.selecto-picker-choice>span{min-width:0;display:grid}.selecto-picker-choice:hover{border-color:var(--selecto-hover-border);background:var(--selecto-control-hover-bg)}.selecto-picker-choice svg{width:15px}.selecto-picker-set-item{background:var(--selecto-item-bg);flex-wrap:wrap;align-items:center;gap:7px;padding:7px;display:flex}.selecto-picker-grip{width:16px;color:var(--selecto-muted);flex:0 0 16px}.selecto-picker-set-label{flex:1;min-width:0;display:grid}.selecto-picker-choice strong,.selecto-picker-set-label strong{text-overflow:ellipsis;white-space:nowrap;font-size:.76rem;overflow:hidden}.selecto-picker-choice small,.selecto-picker-set-label small,.selecto-picker-empty,.selecto-help{color:var(--selecto-hint);font-size:.67rem}.selecto-picker-relationship{border:1px solid color-mix(in srgb, var(--selecto-accent-2) 45%, transparent);width:fit-content;color:var(--selecto-accent-2);letter-spacing:.025em;border-radius:999px;margin-top:4px;padding:2px 6px;font-size:.61rem;font-style:normal;font-weight:750}.selecto-picker-controls{gap:3px;display:flex}.selecto-picker-controls button{border:1px solid var(--selecto-border);width:26px;height:26px;color:var(--selecto-ink);background:var(--selecto-control-button-bg);cursor:pointer;border-radius:6px;place-items:center;display:grid}.selecto-picker-controls button:disabled{opacity:.25}.selecto-picker-controls svg{width:13px}.selecto-picker-hint{color:var(--selecto-hint);margin:-1px 0 7px;font-size:.67rem}.selecto-rollup-control{border:1px solid var(--selecto-border);color:var(--selecto-ink);background:var(--selecto-item-bg);cursor:pointer;border-radius:10px;align-items:flex-start;gap:10px;padding:10px 12px;display:flex}.selecto-rollup-control input{width:16px;height:16px;accent-color:var(--selecto-accent);margin-top:2px}.selecto-rollup-control span{gap:2px;display:grid}.selecto-rollup-control strong{font-size:.78rem}.selecto-row-click-control{border:1px solid var(--selecto-border,var(--selecto-nested-border));color:var(--selecto-ink,#eef6f7);background:var(--selecto-item-bg);border-radius:10px;grid-template-columns:minmax(0,1fr) minmax(220px,300px);align-items:end;gap:10px 16px;padding:12px;display:grid}.selecto-row-click-control h2,.selecto-row-detail-nested h3{margin:0;font-size:.82rem}.selecto-row-click-control p{color:var(--selecto-muted,var(--selecto-hint));margin:3px 0 0;font-size:.7rem}.selecto-row-click-control .selecto-control{min-width:0}.selecto-row-click-control__description{grid-column:1/-1}.selecto-table>tbody>tr.selecto-row-clickable{cursor:pointer}.selecto-table>tbody>tr.selecto-row-clickable:hover>td{background:var(--selecto-table-hover-bg)}.selecto-table>tbody>tr.selecto-row-clickable:focus{outline:none}.selecto-table>tbody>tr.selecto-row-clickable:focus>td{box-shadow:inset 0 2px 0 var(--selecto-accent-2,#55d6be), inset 0 -2px 0 var(--selecto-accent-2,#55d6be)}body.selecto-modal-open{overflow:hidden}.selecto-modal-backdrop{z-index:10000;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);background:#03080ac2;place-items:center;padding:24px;display:grid;position:fixed;inset:0}.selecto-row-modal{border:1px solid var(--selecto-border);width:min(920px,100vw - 48px);max-height:calc(100vh - 48px);color:var(--selecto-ink,#eef6f7);background:linear-gradient(150deg, var(--selecto-panel-2), var(--selecto-subpanel));border-radius:16px;grid-template-rows:auto auto minmax(0,1fr) auto;display:grid;overflow:hidden;box-shadow:0 28px 80px #00000085}.selecto-row-modal--sm{width:min(480px,100vw - 48px)}.selecto-row-modal--md{width:min(680px,100vw - 48px)}.selecto-row-modal--lg{width:min(920px,100vw - 48px)}.selecto-row-modal--xl{width:min(1180px,100vw - 48px)}.selecto-row-modal--third{width:min(33vw,100vw - 48px)}.selecto-row-modal--full{width:calc(100vw - 48px)}.selecto-row-modal--fullscreen{width:calc(100vw - 24px);max-height:calc(100vh - 24px)}.selecto-row-modal__header,.selecto-row-modal__navigation,.selecto-row-modal__footer,.selecto-iframe-toolbar{justify-content:space-between;align-items:center;gap:16px;display:flex}.selecto-row-modal__header{border-bottom:1px solid var(--selecto-nested-border);padding:18px 20px}.selecto-row-modal__header>div{min-width:0}.selecto-row-modal__header span{color:var(--selecto-accent,#f2b84b);letter-spacing:.1em;text-transform:uppercase;font-size:.67rem;font-weight:850}.selecto-row-modal__header h2{margin:4px 0 0;font-size:1.25rem}.selecto-row-modal__header p,.selecto-iframe-toolbar p{color:var(--selecto-muted,var(--selecto-hint));margin:4px 0 0;font-size:.76rem}.selecto-modal-close,.selecto-row-modal__navigation button{border:1px solid var(--selecto-border);color:var(--selecto-ink,#eef6f7);background:var(--selecto-panel-2);cursor:pointer;border-radius:8px;justify-content:center;align-items:center;gap:5px;display:inline-flex}.selecto-modal-close{flex:0 0 36px;width:36px;height:36px}.selecto-modal-close svg,.selecto-row-modal__navigation svg,.selecto-iframe-toolbar svg{width:15px;height:15px}.selecto-row-modal__navigation{border-bottom:1px solid var(--selecto-border);color:var(--selecto-muted,var(--selecto-hint));padding:10px 20px;font-size:.74rem}.selecto-row-modal__navigation button{min-height:32px;padding:0 10px}.selecto-row-modal__navigation button:disabled{opacity:.3;cursor:not-allowed}.selecto-row-modal__body{min-height:0;padding:18px 20px;overflow:auto}.selecto-row-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;display:grid}.selecto-row-detail-field{border:1px solid var(--selecto-border);background:var(--selecto-subpanel);border-radius:10px;min-width:0;padding:11px 12px}.selecto-row-detail-field dt{color:var(--selecto-muted,var(--selecto-hint));letter-spacing:.05em;text-transform:uppercase;font-size:.65rem;font-weight:800}.selecto-row-detail-field dd{overflow-wrap:anywhere;margin:5px 0 0;font-size:.86rem}.selecto-row-detail-nested{grid-column:1/-1;min-width:0;padding-top:8px}.selecto-row-detail-nested h3{color:var(--selecto-accent-2,#55d6be);margin-bottom:7px}.selecto-iframe-toolbar{margin-bottom:10px}.selecto-iframe-toolbar a{color:var(--selecto-accent-2,#55d6be);align-items:center;gap:5px;font-size:.76rem;font-weight:750;display:inline-flex}.selecto-row-modal__iframe{border:1px solid var(--selecto-nested-border);background:var(--selecto-panel);border-radius:10px;width:100%;height:min(70vh,760px)}.selecto-row-modal__footer{border-top:1px solid var(--selecto-nested-border);justify-content:flex-end;padding:12px 20px}.selecto-rollup-control small{color:var(--selecto-muted);font-size:.68rem}.selecto-selection-config{color:var(--selecto-muted);flex-basis:100%;margin-left:23px;font-size:.7rem}details.selecto-selection-config>summary{color:var(--selecto-accent-2);cursor:pointer;font-weight:700}.selecto-selection-config__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding-top:7px;display:grid}.selecto-selection-config label,label.selecto-selection-config{gap:4px;min-width:0;display:grid}.selecto-selection-config input,.selecto-selection-config select{box-sizing:border-box;border:1px solid var(--selecto-border);width:100%;min-width:0;max-width:100%;min-height:34px;color:var(--selecto-ink);background:var(--selecto-control-bg);border-radius:8px;padding:7px 9px}.selecto-selection-config__wide{grid-column:1/-1}.selecto-selection-config label.selecto-selection-config__checkbox{align-items:center;display:flex}.selecto-selection-config input[type=checkbox]{flex:0 0 16px;width:16px;min-height:16px;padding:0}.selecto-order-direction{grid-template-columns:1fr}.selecto-filter-picker .selecto-picker-list{max-height:360px}.selecto-filter-picker .selecto-picker-set-pane{align-content:start}.selecto-filter-picker .selecto-filter-group{min-height:180px}.selecto-filter-group__header{align-items:start}.selecto-filter-group__header .selecto-panel__header-actions{margin-left:auto}.selecto-filter-conjunction,.selecto-filter-group__title{gap:4px;min-width:min(100%,320px);display:grid}.selecto-filter-conjunction label{color:var(--selecto-muted);gap:5px;font-size:.72rem;font-weight:800;display:grid}.selecto-filter-conjunction small,.selecto-filter-group__title small{color:var(--selecto-muted);font-size:.68rem}.selecto-filter-group__title strong{font-size:.78rem}.selecto-filter-group__items{gap:12px;display:grid}.selecto-filter-card{border:1px solid var(--selecto-border);border-left:4px solid var(--selecto-accent-2);background:var(--selecto-subpanel);border-radius:10px;gap:11px;min-width:0;padding:11px;display:grid;box-shadow:0 5px 14px #0000002e}.selecto-filter-card__header{border-bottom:1px solid var(--selecto-border);justify-content:space-between;align-items:start;gap:10px;padding-bottom:8px;display:flex}.selecto-filter-card__header>span{min-width:0;display:grid}.selecto-filter-card__header strong{text-overflow:ellipsis;white-space:nowrap;font-size:.8rem;overflow:hidden}.selecto-filter-card__header small{color:var(--selecto-muted);text-overflow:ellipsis;white-space:nowrap;font-size:.66rem;overflow:hidden}.selecto-filter-card__controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;display:grid}.selecto-filter-card__controls>label,.selecto-filter-card__range label{min-width:0;color:var(--selecto-muted);gap:4px;font-size:.7rem;font-weight:700;display:grid}.selecto-filter-card__controls input:not([type=checkbox]),.selecto-filter-card__controls select{box-sizing:border-box;border:1px solid var(--selecto-border);width:100%;min-width:0;min-height:36px;color:var(--selecto-ink);background:var(--selecto-control-bg);border-radius:8px;padding:7px 9px}.selecto-filter-card__range{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;display:grid}.selecto-filter-card__no-value{border:1px dashed var(--selecto-border);min-height:36px;color:var(--selecto-muted);border-radius:8px;place-items:center;font-size:.72rem;display:grid}.selecto-filter-card__promotion{cursor:pointer;grid-column:1/-1;grid-template-columns:18px minmax(0,1fr);align-items:start;padding-top:2px;color:var(--selecto-accent-2)!important;gap:8px!important;display:grid!important}.selecto-filter-card__promotion input{width:15px;height:15px;accent-color:var(--selecto-accent-2);margin:2px 0 0}.selecto-filter-card__promotion>span{gap:2px;display:grid}.selecto-filter-card__promotion strong{font-size:.72rem}.selecto-filter-card__promotion small{color:var(--selecto-muted);font-size:.66rem;font-weight:500}.selecto-promoted-filters{border:1px solid var(--selecto-border);color:var(--selecto-ink);background:var(--selecto-panel);border-radius:14px;gap:12px;margin-bottom:12px;padding:15px 18px;display:grid}.selecto-promoted-filters__heading{justify-content:space-between;align-items:center;gap:12px;display:flex}.selecto-promoted-filters__heading>div{gap:2px;display:grid}.selecto-promoted-filters__heading small{color:var(--selecto-muted);letter-spacing:.12em;text-transform:uppercase;font-size:.65rem;font-weight:800}.selecto-promoted-filters__heading strong{font-size:.9rem}.selecto-promoted-filters__grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),280px));gap:10px;display:grid}.selecto-filter-card--promoted{box-shadow:none;border-left-width:1px;padding:10px}.selecto-filter-card--promoted .selecto-filter-card__controls,.selecto-filter-card--promoted .selecto-filter-card__range{grid-template-columns:1fr}.selecto-query-library{border-radius:10px}.selecto-query-library__segments,.selecto-filter-group--nested{border-color:var(--selecto-border)}.selecto-check-row:hover{background:var(--selecto-panel-2)}.selecto-results{border-radius:14px;min-height:540px}.selecto-query-loading{place-items:center;display:grid}.selecto-query-loading>div{color:var(--selecto-ink);text-align:center;justify-items:center;gap:10px;display:grid}.selecto-query-loading span{color:var(--selecto-muted);font-size:.82rem}.selecto-query-loading__spinner{width:38px;height:38px;color:var(--selecto-accent);animation:.8s linear infinite selecto-query-spin}@keyframes selecto-query-spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.selecto-query-loading__spinner{animation-duration:1.8s}.selecto-action-grouped-row{animation:none}}@keyframes selecto-action-row-settle{0%{opacity:.58;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}.selecto-results__header,.selecto-pagination{border-color:var(--selecto-border)}.selecto-results__header{padding:18px 20px}.selecto-results h2{color:var(--selecto-ink)}.selecto-results p,.selecto-results__header span,.selecto-empty,.selecto-pagination__summary span{color:var(--selecto-muted)}.selecto-table th,.selecto-table td{border-color:var(--selecto-table-line)}.selecto-table th{color:var(--selecto-muted);background:var(--selecto-table-fixed-bg)}.selecto-nested-result{border:1px solid var(--selecto-nested-border);background:var(--selecto-subpanel);border-radius:8px;min-width:300px;max-width:720px;overflow:auto}.selecto-nested-table{border-collapse:collapse;table-layout:fixed;width:100%;font-size:.78rem}.selecto-nested-table th,.selecto-nested-table td{border-right:1px solid var(--selecto-table-line);border-bottom:1px solid var(--selecto-table-line);white-space:nowrap;background:0 0;padding:6px 8px;position:static}.selecto-nested-table th{color:var(--selecto-muted);background:var(--selecto-chip-bg);font-size:.67rem}.selecto-table th.selecto-numeric,.selecto-table td.selecto-numeric,.selecto-nested-table th.selecto-numeric,.selecto-nested-table td.selecto-numeric{text-align:right;font-variant-numeric:lining-nums tabular-nums}.selecto-table td.selecto-numeric .selecto-drilldown-link{text-align:right;width:100%}.selecto-nested-table tr:last-child td{border-bottom:0}.selecto-nested-empty{color:var(--selecto-muted);padding:10px;font-size:.76rem;font-style:italic}.selecto-nested-result>.selecto-nested-empty{display:block}.selecto-table tbody tr:hover td{background:var(--selecto-table-hover-bg)}.selecto-table .selecto-rollup-row--subtotal td{border-top:1px solid var(--selecto-border);background:var(--selecto-panel-2);font-weight:650}.selecto-table .selecto-rollup-row--total td{border-top:2px solid var(--selecto-accent);background:color-mix(in srgb, var(--selecto-accent) 12%, var(--selecto-table-fixed-bg));font-weight:800}.selecto-drilldown-link{color:var(--selecto-accent-2);font:inherit;font-weight:inherit;cursor:pointer;text-align:left;background:0 0;border:0;padding:0}.selecto-drilldown-link:hover,.selecto-drilldown-link:focus-visible{text-decoration:underline}.selecto-table th:first-child,.selecto-table td:first-child{background:var(--selecto-table-fixed-bg);position:sticky;left:0}.selecto-nested-result .selecto-nested-table th:first-child,.selecto-nested-result .selecto-nested-table td:first-child{background:inherit;position:static}.selecto-nested-result{border-color:var(--selecto-nested-border);background:var(--selecto-subpanel)}.selecto-nested-table th,.selecto-nested-table td{border-color:var(--selecto-table-line)}.selecto-nested-table th{color:var(--selecto-muted);background:var(--selecto-chip-bg)}.selecto-nested-table tbody tr:hover td{background:var(--selecto-table-hover-bg)}.selecto-nested-empty{color:var(--selecto-muted)}.selecto-debug{border:1px solid var(--selecto-nested-border);background:linear-gradient(145deg, var(--selecto-debug-start), var(--selecto-debug-end));border-radius:12px;margin:6px 18px 18px;padding:0;overflow:hidden}.selecto-debug summary{color:var(--selecto-accent);letter-spacing:.08em;text-transform:uppercase;cursor:pointer;padding:13px 16px;font-size:.78rem;font-weight:800}.selecto-debug pre{max-width:100%;max-height:360px;color:var(--selecto-ink);background:var(--selecto-control-bg);border-radius:0;margin:0;padding:14px}.selecto-pagination{border-radius:14px;margin-top:12px}.selecto-alert{border-color:var(--selecto-danger-border);color:var(--selecto-danger);background:var(--selecto-danger-bg)}.selecto-private-mode{border:1px solid var(--selecto-success-border);color:var(--selecto-accent-2);border-radius:999px;padding:8px 12px}@media (width<=880px){.selecto-explorer__topbar{align-items:start}.selecto-explorer__workspace{grid-template-columns:1fr;width:100%;margin-left:0}.selecto-explorer__sidebar{border-left:1px solid var(--selecto-border);width:100%;box-shadow:none;border-radius:14px;padding-left:16px}.selecto-explorer__main{padding-right:0}}.selecto-object-link{color:var(--selecto-accent);text-underline-offset:.18em;text-decoration-thickness:1px}.selecto-vin-suffix{font-variant-numeric:tabular-nums;margin-left:.08em}@media (width<=620px){.selecto-row-click-control,.selecto-row-detail-grid{grid-template-columns:1fr}.selecto-modal-backdrop{padding:8px}.selecto-row-modal,.selecto-row-modal--third,.selecto-row-modal--full,.selecto-row-modal--fullscreen{width:calc(100vw - 16px);max-height:calc(100vh - 16px)}.selecto-row-modal__navigation{flex-wrap:wrap}.selecto-list-picker,.selecto-selection-config__grid{grid-template-columns:1fr}}.selecto-pagination.is-loading{background:color-mix(in srgb, var(--selecto-accent) 6%, var(--selecto-panel))}.selecto-pagination__summary .selecto-pagination__status{color:var(--selecto-accent);white-space:nowrap;font-size:.75rem;font-weight:800}.selecto-pagination__status:empty{display:none}.selecto-pagination button[aria-disabled=true]{cursor:progress}.selecto-pagination button.is-loading{border-color:var(--selecto-accent)}.selecto-pagination button.is-loading:before{border:2px solid color-mix(in srgb, var(--selecto-accent) 25%, var(--selecto-border));border-top-color:var(--selecto-accent);content:\"\";vertical-align:-1px;border-radius:50%;width:10px;height:10px;margin-right:6px;animation:.7s linear infinite selecto-page-spin;display:inline-block}@keyframes selecto-page-spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.selecto-pagination button.is-loading:before{animation:none}}.selecto-picker-list{grid-auto-rows:max-content;align-content:start}.selecto-picker-group{border:1px solid var(--selecto-border);border-radius:8px;min-width:0;overflow:hidden}.selecto-picker-group>summary{color:var(--selecto-ink);background:color-mix(in srgb, var(--selecto-panel-2) 80%, var(--selecto-border));cursor:pointer;align-items:center;gap:6px;padding:7px 8px;font-size:.74rem;font-weight:700;list-style:none;display:flex}.selecto-picker-group>summary::-webkit-details-marker{display:none}.selecto-picker-group>summary:before{content:\"▸\";transition:transform .12s;display:inline-block}.selecto-picker-group[open]>summary:before{transform:rotate(90deg)}.selecto-picker-group>summary small{color:var(--selecto-muted);margin-left:auto;font-size:.65rem}.selecto-picker-group>summary:focus-visible{outline:2px solid var(--selecto-accent-2);outline-offset:-2px}.selecto-picker-group-items{gap:5px;padding:5px;display:grid}.selecto-pick-tone-0{--selecto-pick-accent:#4c9acc}.selecto-pick-tone-1{--selecto-pick-accent:#d89149}.selecto-pick-tone-2{--selecto-pick-accent:#809c46}.selecto-pick-tone-3{--selecto-pick-accent:#a980c5}.selecto-pick-tone-4{--selecto-pick-accent:#d36d86}.selecto-pick-tone-5{--selecto-pick-accent:#47a99f}.selecto-pick-tone-6{--selecto-pick-accent:#c29042}.selecto-pick-tone-7{--selecto-pick-accent:#6990cb}.selecto-picker-choice.selecto-is-picked,.selecto-picker-set-item.selecto-is-picked,.selecto-filter-card.selecto-is-picked{background:color-mix(in srgb, var(--selecto-panel) 82%, var(--selecto-pick-accent));box-shadow:inset 3px 0 var(--selecto-pick-accent)}.selecto-picker-choice.selecto-is-picked:hover{background:color-mix(in srgb, var(--selecto-panel) 72%, var(--selecto-pick-accent))}.selecto-picker-set-item[draggable=true] .selecto-picker-grip{cursor:grab}.selecto-picker-set-item.is-dragging{border-color:var(--selecto-accent);opacity:.55}.selecto-picker-available-toggle,.selecto-picker-available-close{border:1px solid var(--selecto-border);color:var(--selecto-ink);background:var(--selecto-panel);cursor:pointer;letter-spacing:0;text-transform:none;border-radius:6px;padding:5px 8px;font-size:.68rem;font-weight:800;display:none}.selecto-picker-available-toggle:hover,.selecto-picker-available-close:hover{border-color:var(--selecto-accent)}.selecto-picker-available-toggle:focus-visible,.selecto-picker-available-close:focus-visible{outline:2px solid var(--selecto-accent-2);outline-offset:2px}@media (width<=620px){.selecto-list-picker{display:block}.selecto-list-picker>.selecto-picker-available-pane{display:none}.selecto-list-picker>.selecto-picker-set-pane .selecto-picker-set{min-height:0;max-height:none;overflow:visible}.selecto-picker-available-toggle,.selecto-picker-available-close{display:inline-flex}.selecto-list-picker.is-available-open>.selecto-picker-available-pane{z-index:60;box-sizing:border-box;height:100dvh;padding:max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));background:var(--selecto-panel);border:0;border-radius:0;flex-direction:column;margin:0;display:flex;position:fixed;inset:0;overflow:hidden}.selecto-list-picker.is-available-open>.selecto-picker-available-pane .selecto-picker-list{overscroll-behavior:contain;flex:1;min-height:0;max-height:none;overflow-y:auto}body:has(.selecto-picker-available-pane[role=dialog]){overflow:hidden}}.selecto-chart{gap:10px;padding:18px;display:grid;position:relative}.selecto-chart__canvas{position:relative}.selecto-chart__svg{width:100%;height:auto;display:block;overflow:visible}.selecto-chart-legend{color:var(--selecto-ink);flex-wrap:wrap;gap:6px 16px;margin:0;padding:0;font-size:.78rem;list-style:none;display:flex}.selecto-chart-legend li{align-items:center;gap:6px;display:inline-flex}.selecto-chart-legend__swatch{border-radius:3px;width:12px;height:12px}.selecto-chart-legend__swatch--dot{border-radius:999px;width:10px;height:10px}.selecto-chart-legend__swatch--ring{box-sizing:border-box;background:0 0;border:2.2px solid;border-radius:999px;width:11px;height:11px}.selecto-chart-axis text{fill:var(--selecto-muted);font-size:11px}.selecto-chart-axis--category text.is-drillable{cursor:pointer;-webkit-text-decoration:underline #0000;text-decoration:underline #0000}.selecto-chart-axis--category text.is-drillable:hover,.selecto-chart-axis--category text.is-drillable:focus-visible{fill:var(--selecto-accent);outline:none;text-decoration-color:currentColor}.selecto-chart-grid{stroke:var(--selecto-table-line);stroke-width:1px}.selecto-chart-baseline{stroke:var(--selecto-hover-border);stroke-width:1px}.selecto-chart-line{fill:none;stroke-width:2px;stroke-linecap:round;stroke-linejoin:round}.selecto-chart-area{opacity:.12}.selecto-chart-mark{stroke:var(--selecto-panel);stroke-width:2px;paint-order:stroke}.selecto-chart--bar .selecto-chart-mark,.selecto-chart--horizontal_bar .selecto-chart-mark,.selecto-chart--stacked_bar .selecto-chart-mark,.selecto-chart--dumbbell .selecto-chart-mark--start{stroke-width:0}.selecto-chart--dumbbell .selecto-chart-mark--end{fill:var(--selecto-panel);stroke-width:2.2px;paint-order:fill}.selecto-chart-mark.is-drillable{cursor:pointer}.selecto-chart-mark:hover,.selecto-chart-mark:focus-visible{filter:brightness(1.15);stroke:var(--selecto-ink);stroke-width:2px;outline:none}.selecto-chart-tooltip{z-index:3;border:1px solid var(--selecto-border);min-width:120px;max-width:260px;color:var(--selecto-ink);background:var(--selecto-panel-2);pointer-events:none;border-radius:8px;gap:2px;padding:7px 9px;font-size:.75rem;display:grid;position:absolute;transform:translate(-50%,calc(-100% - 10px));box-shadow:0 8px 20px #00000040}.selecto-chart-tooltip span{align-items:center;gap:6px;display:inline-flex}.selecto-chart-tooltip i{border-radius:2px;width:10px;height:10px}.selecto-chart-hint{color:var(--selecto-muted);margin:0;font-size:.72rem}.selecto-graph-table{margin:0 18px 18px}.selecto-picker-grip{cursor:grab;background:0 0;border:0;border-radius:4px;place-items:center;padding:2px;display:inline-grid}.selecto-picker-grip:focus-visible{outline:2px solid var(--selecto-accent-2);outline-offset:1px}.selecto-picker-grip svg{width:14px;height:14px}.selecto-selection-picker,.selecto-filter-picker{container-type:inline-size}@media (width>=621px){@container (width<=500px){.selecto-list-picker{min-height:350px;display:block;position:relative}.selecto-list-picker>.selecto-picker-set-pane{min-height:350px}.selecto-list-picker>.selecto-picker-available-pane{display:none}.selecto-list-picker.is-available-open>.selecto-picker-available-pane{z-index:2;flex-direction:column;display:flex;position:absolute;inset:0}.selecto-list-picker.is-available-open>.selecto-picker-available-pane .selecto-picker-list{flex:1;min-height:0;max-height:none}.selecto-picker-available-toggle,.selecto-picker-available-close{display:inline-flex}}}.selecto-chart-legend__item{color:inherit;cursor:pointer;font:inherit;background:0 0;border:0;border-radius:6px;align-items:center;gap:6px;padding:2px 6px;display:inline-flex}.selecto-chart-legend__item:hover{background:var(--selecto-control-hover-bg)}.selecto-chart-legend__item:focus-visible{outline:2px solid var(--selecto-accent-2);outline-offset:1px}.selecto-chart-legend__item.is-hidden{color:var(--selecto-muted);text-decoration:line-through}.selecto-chart-legend__item.is-hidden .selecto-chart-legend__swatch{opacity:.3}.selecto-chart-axis__title{font-weight:700}.selecto-series-color{gap:4px;font-size:.72rem;display:grid}.selecto-series-color input[type=color]{border:1px solid var(--selecto-border);background:0 0;width:44px;height:28px;padding:0}.selecto-grid-options{border:1px solid var(--selecto-border);border-radius:10px;gap:8px;margin:0;padding:10px 12px;display:grid}.selecto-grid-options legend{color:var(--selecto-muted);letter-spacing:.08em;text-transform:uppercase;padding:0 4px;font-size:.72rem;font-weight:800}.selecto-saved-query-folder{color:var(--selecto-muted);align-self:center;font-size:.7rem}.selecto-saved-query-scope{align-self:center;font-size:.82rem}.selecto-saved-query-list li.is-loaded{box-shadow:inset 3px 0 var(--selecto-accent)}.selecto-saved-query-confirm{align-items:center;gap:8px;font-size:.78rem;display:flex}.selecto-record-editor__form{gap:14px;display:grid}.selecto-record-editor__section h3,.selecto-record-editor__collection h3,.selecto-record-editor__actions h3{color:var(--selecto-muted);letter-spacing:.08em;text-transform:uppercase;margin:0 0 8px;font-size:.74rem;font-weight:800}.selecto-record-editor__fields{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;display:grid}.selecto-record-editor__field{gap:4px;font-size:.8rem;display:grid}.selecto-record-editor__field input:not([type=checkbox]),.selecto-record-editor__field select,.selecto-record-editor__field textarea{border:1px solid var(--selecto-border);min-height:34px;color:var(--selecto-ink);background:var(--selecto-control-bg);font:inherit;border-radius:8px;padding:6px 9px}.selecto-record-editor__field.is-readonly output{color:var(--selecto-muted)}.selecto-record-editor__help{color:var(--selecto-hint)}.selecto-record-editor__error{color:var(--selecto-danger);font-weight:700}.selecto-record-editor__result{border-radius:8px;flex-wrap:wrap;align-items:center;gap:10px;padding:8px 12px;display:flex}.selecto-record-editor__result.is-success{border:1px solid var(--selecto-success-border)}.selecto-record-editor__result.is-error{border:1px solid var(--selecto-danger-border);background:var(--selecto-danger-bg)}.selecto-record-editor__footer,.selecto-record-editor__actions>div,.selecto-row-modal__actions{flex-wrap:wrap;gap:8px;display:flex}.selecto-record-editor__footer{justify-content:flex-end}.selecto-row-modal__actions{padding:0 20px 10px}.selecto-record-editor__actions{border-top:1px solid var(--selecto-border);margin-top:16px;padding-top:12px}.selecto-row-retired td{opacity:.55}.selecto-row-retired-notice td,.selecto-row-retired td[colspan]{opacity:1}.selecto-row-retired-badge{border:1px solid var(--selecto-accent);color:var(--selecto-accent);border-radius:999px;margin-right:10px;padding:2px 8px;font-size:.72rem;font-weight:800;display:inline-block}.selecto-row-retired-identity{margin-right:10px;font-weight:700}.selecto-action-select-all{align-items:center;gap:6px;display:inline-flex}.selecto-action-lookup{gap:4px;display:grid;position:relative}.selecto-action-lookup__results{z-index:5;border:1px solid var(--selecto-border);background:var(--selecto-panel);border-radius:8px;max-height:220px;margin:0;padding:4px;list-style:none;position:absolute;top:38px;left:0;right:0;overflow-y:auto}.selecto-action-lookup__results li{cursor:pointer;border-radius:6px;padding:6px 8px;display:grid}.selecto-action-lookup__results li.is-active,.selecto-action-lookup__results li:hover{background:var(--selecto-control-hover-bg)}.selecto-action-lookup__results small,.selecto-action-lookup__hint{color:var(--selecto-hint);font-size:.7rem}.selecto-debug-stats{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:10px 0;display:grid}.selecto-debug-stat{border:1px solid var(--selecto-border);border-radius:8px;gap:2px;padding:8px;font-size:.72rem;display:grid}.selecto-debug-stat span{color:var(--selecto-muted)}.selecto-debug-params{gap:4px;margin:0;padding-left:0;font-size:.75rem;list-style:none;display:grid}.selecto-debug-params li{gap:8px;display:flex}.selecto-debug-params span,.selecto-debug-no-params{color:var(--selecto-muted)}.selecto-canned-page{width:min(1500px,100% - 32px);color:var(--selecto-ink);background:var(--selecto-canvas);margin:0 auto;padding-bottom:32px}.selecto-canned-header{border-bottom:1px solid var(--selecto-border);padding:28px 0 20px}.selecto-canned-header h1{margin:0;font-size:1.8rem}.selecto-canned-description{color:var(--selecto-muted);margin:6px 0 0}.selecto-canned-workspace{grid-template-columns:clamp(260px,29vw,360px) minmax(0,1fr);align-items:start;gap:20px;margin-top:20px;display:grid}.selecto-canned-controls{border:1px solid var(--selecto-border);background:var(--selecto-panel);border-radius:12px;padding:18px}.selecto-canned-form{gap:16px;display:grid}.selecto-canned-eyebrow{color:var(--selecto-accent);letter-spacing:.1em;text-transform:uppercase;margin:0;font-size:.7rem;font-weight:850}.selecto-canned-field{gap:6px;display:grid}.selecto-canned-field label,.selecto-canned-controls legend{color:var(--selecto-ink);font-size:.85rem;font-weight:700}.selecto-canned-controls fieldset{border:0;border-top:1px solid var(--selecto-border);margin:0;padding:14px 0 0}.selecto-canned-controls input[type=search],.selecto-canned-controls input[type=text],.selecto-canned-controls input[type=number],.selecto-canned-controls input[type=date],.selecto-canned-controls input[type=datetime-local],.selecto-canned-controls select{border:1px solid var(--selecto-border);width:100%;min-height:34px;color:var(--selecto-ink);background:var(--selecto-control-bg);font:inherit;box-sizing:border-box;border-radius:7px;padding:6px 9px}.selecto-canned-facet-search,.selecto-canned-range label{color:var(--selecto-muted);gap:4px;margin:8px 0;font-size:.8rem;display:grid}.selecto-canned-range{grid-template-columns:1fr 1fr;column-gap:10px;display:grid}.selecto-canned-range legend{grid-column:1/-1}.selecto-canned-option{color:var(--selecto-ink);cursor:pointer;align-items:center;gap:8px;margin:8px 0;font-size:.88rem;font-weight:500;display:flex}.selecto-canned-option input[type=checkbox]{width:16px;height:16px;accent-color:var(--selecto-accent)}.selecto-canned-option__count{color:var(--selecto-muted);font-variant-numeric:tabular-nums;margin-left:auto}.selecto-canned-option.is-empty .selecto-canned-option__label{color:var(--selecto-muted)}.selecto-canned-note{color:var(--selecto-hint);margin:6px 0 0;font-size:.8rem}.selecto-canned-note--error{color:var(--selecto-danger)}.selecto-canned-actions{flex-wrap:wrap;gap:8px;display:flex}.selecto-canned-results{border:1px solid var(--selecto-border);background:var(--selecto-panel);border-radius:12px;min-width:0;padding:18px}.selecto-canned-results__meta{flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 16px;display:flex}.selecto-canned-results__meta h2{margin:0;font-size:1.1rem}.selecto-canned-status{color:var(--selecto-muted);margin:0}.selecto-canned-status strong{color:var(--selecto-ink)}.selecto-canned-chip{border:1px solid var(--selecto-accent);background:var(--selecto-chip-bg);border-radius:999px;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 12px;margin-top:12px;padding:8px 12px;display:flex}.selecto-canned-chip__detail{color:var(--selecto-muted)}.selecto-canned-alert{border-color:var(--selecto-danger-border);color:var(--selecto-danger);background:var(--selecto-danger-bg);margin:12px 0 0}.selecto-canned-alert p,.selecto-canned-alert ul{margin:0}.selecto-canned-pagination{color:var(--selecto-muted);flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:12px 0;display:flex}.selecto-canned-pagination__buttons{flex-wrap:wrap;gap:6px;display:flex}.selecto-canned-pagination button[aria-current=page]{border-color:var(--selecto-brand);color:var(--selecto-on-brand);background:var(--selecto-brand)}.selecto-canned-table-wrap{transition:opacity .12s;overflow-x:auto}.selecto-canned-table-wrap.is-loading{opacity:.6}.selecto-canned-empty{color:var(--selecto-muted);margin:16px 0}.selecto-canned-nested{min-width:240px}.selecto-canned-drilldown{text-align:left}.selecto-canned-record-dialog{border:1px solid var(--selecto-border);width:min(660px,100vw - 24px);height:min(540px,100dvh - 24px);color:var(--selecto-ink);background:var(--selecto-panel);border-radius:14px;flex-direction:column;display:flex;overflow:hidden;box-shadow:0 24px 64px #0006}.selecto-canned-record-dialog__header{border-bottom:1px solid var(--selecto-border);justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;display:flex}.selecto-canned-record-dialog__header h2{margin:0;font-size:1.15rem}.selecto-canned-record-dialog__toolbar{padding:6px 16px;font-size:.82rem}.selecto-canned-record-dialog__toolbar a{color:var(--selecto-accent)}.selecto-canned-record-dialog__frame{background:var(--selecto-panel);border:0;flex:1;width:100%}@media (width<=850px){.selecto-canned-workspace{grid-template-columns:1fr}}.selecto-canned-focus-sentinel{clip:rect(0, 0, 0, 0);width:1px;height:1px;position:absolute;overflow:hidden}.selecto-dashboard{width:min(1500px,100% - 32px);color:var(--selecto-ink);background:var(--selecto-canvas);gap:16px;margin:0 auto;padding:20px 0 32px;display:grid}.selecto-dashboard-header h1{margin:2px 0 0;font-size:1.5rem}.selecto-dashboard-filters{border:1px solid var(--selecto-border);background:var(--selecto-panel);border-radius:14px;gap:12px;padding:15px 18px;display:grid}.selecto-dashboard-filters__heading{flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;display:flex}.selecto-dashboard-filters__heading small{color:var(--selecto-muted);letter-spacing:.12em;text-transform:uppercase;font-size:.65rem;font-weight:800}.selecto-dashboard-filters__heading h2{margin:0;font-size:.95rem}.selecto-dashboard-filters__actions{gap:8px;display:flex}.selecto-dashboard-filters__grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),280px));gap:10px;display:grid}.selecto-dashboard-filter{align-content:start;gap:6px;display:grid}.selecto-dashboard-filter__summary{flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px;margin:0;font-size:.8rem;display:flex}.selecto-dashboard-filter__value{color:var(--selecto-ink);background:var(--selecto-chip-bg);border-radius:999px;padding:2px 8px;font-weight:700}.selecto-dashboard-filter__summary small{color:var(--selecto-muted)}.selecto-dashboard-tiles{grid-template-columns:repeat(auto-fill, minmax(min(100%, var(--selecto-dashboard-tile-min,420px)), 1fr));gap:14px;display:grid}.selecto-dashboard-tile{border:1px solid var(--selecto-border);background:var(--selecto-panel);border-radius:14px;grid-template-rows:auto 1fr auto;gap:10px;min-width:0;padding:14px 16px;display:grid}.selecto-dashboard-tile__header h2{margin:0;font-size:1rem}.selecto-dashboard-tile__meta{color:var(--selecto-muted);flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px;font-size:.75rem;display:flex}.selecto-dashboard-badge{border:1px solid var(--selecto-accent);color:var(--selecto-accent);background:var(--selecto-badge-bg);border-radius:999px;padding:1px 8px;font-weight:700}.selecto-dashboard-badge__scope{font-weight:500}.selecto-dashboard-tile__body{align-content:start;gap:8px;min-width:0;display:grid}.selecto-dashboard-tile__status{color:var(--selecto-muted);font-variant-numeric:tabular-nums;margin:0;font-size:.8rem}.selecto-dashboard-tile__status:empty{display:none}.selecto-dashboard-tile__error ul{margin:0;padding-left:1.1rem}.selecto-dashboard-tile .selecto-results__header,.selecto-dashboard-tile .selecto-debug{display:none}.selecto-dashboard-tile .selecto-results{box-shadow:none;background:0 0;border:0;margin:0;padding:0}.selecto-dashboard-tile__footer{justify-content:flex-end;display:flex}.selecto-dashboard-tile__link{color:var(--selecto-accent);font-weight:700}.selecto-dashboard-tile__link:focus-visible{outline:2px solid var(--selecto-accent-2);outline-offset:2px}.selecto-explorer__sidebar,.selecto-builder-panel,.selecto-explorer__sidebar .selecto-panel,.selecto-explorer__sidebar .selecto-control{grid-template-columns:minmax(0,1fr)}.selecto-builder-panel>*,.selecto-explorer__sidebar .selecto-control{min-width:0}.selecto-explorer__sidebar :where(input,select,textarea){box-sizing:border-box;max-width:100%}.selecto-picker-choice small,.selecto-picker-set-label small{text-overflow:ellipsis;white-space:nowrap;display:block;overflow:hidden}.selecto-picker-choice>:first-child{flex:auto;min-width:0}.selecto-picker-choice>:not(:first-child),.selecto-picker-set-item>.selecto-picker-controls{flex:none}.selecto-filter-group,.selecto-filter-group__items{grid-template-columns:minmax(0,1fr);min-width:0}.selecto-filter-group__header{flex-wrap:wrap;min-width:0}.selecto-filter-conjunction,.selecto-filter-group__title{flex:14rem;min-width:0}.selecto-filter-conjunction .selecto-compact-select{width:100%;min-width:0}.selecto-grid-options{background:var(--selecto-subpanel)}.selecto-grid-options>label:not(.selecto-control){color:var(--selecto-ink);cursor:pointer;align-items:center;gap:8px;font-size:.78rem;font-weight:700;display:flex}.selecto-grid-options>label:not(.selecto-control) input{width:16px;height:16px;accent-color:var(--selecto-accent);margin:0}.selecto-picker-choice[aria-disabled=true]{cursor:not-allowed}.selecto-builder-content{display:contents}.selecto-builder-content[hidden],.selecto-builder-panel[hidden]{display:none!important}.selecto-root-mode,.selecto-root-workspace__actions,.selecto-root-run,.selecto-root-pagination,.selecto-root-node__actions{flex-wrap:wrap;align-items:center;gap:.65rem;margin-block:.8rem;display:flex}.selecto-root-workspace__body{grid-template-columns:minmax(19rem,30rem) minmax(0,1fr);gap:1.25rem;display:grid}.selecto-root-workspace fieldset{border:1px solid var(--selecto-border);border-radius:.6rem;margin-block:.8rem;padding:.75rem}.selecto-root-workspace__body main{min-width:0}.selecto-root-node .selecto-root-node{margin-inline-start:.75rem}.selecto-root-selection>label{margin-block:.3rem;display:block}.selecto-root-state textarea{resize:vertical;width:100%;min-height:12rem;color:var(--selecto-ink);background:var(--selecto-control-bg);border:1px solid var(--selecto-border);border-radius:.5rem;padding:.75rem;font-family:ui-monospace,monospace}@media (width<=900px){.selecto-root-workspace__body{grid-template-columns:minmax(0,1fr)}}"];
-function pk() {
+var xk = ["\n:host {\n  display: block;\n  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;\n  font-synthesis: none;\n  text-rendering: optimizeLegibility;\n}\n:host([hidden]) {\n  display: none;\n}\n.selecto-wc-root {\n  display: block;\n  min-width: 0;\n}\n", "[aria-label=Aggregate\\ grid] button[aria-pressed]{border:1px solid var(--selecto-line,#cbd5d8);min-width:2.5rem;min-height:2rem;color:inherit;cursor:pointer;background:0 0;border-radius:.35rem;padding:.35rem .6rem}[aria-label=Aggregate\\ grid] button[aria-pressed=true]{outline-offset:-2px;color:#174a2c;background:#eaf7ef;outline:2px solid #176b55;font-weight:700}[aria-label=Aggregate\\ grid] button:focus-visible{outline-offset:2px;outline:3px solid #2856a6}:root{color:#1f2937;font-synthesis:none;text-rendering:optimizelegibility;background:#f6f7f9;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif}.selecto-action-notice{color:#174a2c;background:#eaf7ef;border:1px solid #8bc7a2;border-radius:8px;margin:0 24px 16px;padding:12px 16px;font-weight:700}.selecto-bulk-action-bar{border:1px solid var(--selecto-line,#cbd5d8);background:var(--selecto-panel-2,#f7faf9);border-radius:10px;align-items:center;gap:10px;margin-bottom:12px;padding:12px 14px;display:flex}.selecto-bulk-action-bar>div{gap:2px;margin-right:auto;display:grid}.selecto-bulk-action-bar>div span{color:var(--selecto-muted,#5c6b6e);font-size:.78rem}.selecto-bulk-action-bar .selecto-button>span{font-variant-numeric:tabular-nums;background:#1420231a;border-radius:999px;place-items:center;min-width:1.5rem;min-height:1.5rem;display:inline-grid}.selecto-button--danger{color:#8f2222!important;background:#fff4f4!important;border-color:#b53d3d!important}.selecto-button--danger.selecto-button--primary{color:#fff!important;background:#a92f2f!important}.selecto-table th.selecto-action-column,.selecto-table td.selecto-action-column{text-align:center;white-space:nowrap;width:1%;min-width:94px}.selecto-action-marker-choices{align-items:center;gap:5px;display:inline-flex}.selecto-action-marker{border:2px solid var(--selecto-marker-color,currentColor);width:28px;height:28px;color:var(--selecto-marker-color,inherit);cursor:pointer;background:0 0;border-radius:999px;place-items:center;padding:0;font-size:.95rem;line-height:1;display:inline-grid}.selecto-action-marker--filled{background:var(--selecto-marker-color,currentColor);color:#07100b;box-shadow:inset 0 0 0 3px #fff}.selecto-action-grouped-row{animation:.18s ease-out selecto-action-row-settle}.selecto-action-target-missing{color:#8a9698}.selecto-action-dialog-backdrop{z-index:1300}.selecto-action-dialog{background:#fff;border:1px solid #aebabc;border-radius:14px;grid-template-rows:auto minmax(0,1fr) auto;width:min(780px,100vw - 36px);max-height:min(860px,100vh - 36px);display:grid;overflow:hidden;box-shadow:0 24px 70px #14202347}.selecto-action-dialog>header,.selecto-action-dialog>footer{border-bottom:1px solid #d9e0e1;align-items:center;gap:12px;padding:18px 20px;display:flex}.selecto-action-dialog>header>div{gap:4px;margin-right:auto;display:grid}.selecto-action-dialog>header h2,.selecto-action-dialog>header p{margin:0}.selecto-action-dialog>footer{background:#f5f8f7;border-top:1px solid #d9e0e1;border-bottom:0;justify-content:flex-end}.selecto-action-dialog__body{overscroll-behavior:contain;gap:16px;padding:20px;display:grid;overflow:auto}.selecto-action-confirmation,.selecto-action-fields,.selecto-action-preview{background:#fbfcfc;border:1px solid #d5ddde;border-radius:10px;gap:12px;padding:14px;display:grid}.selecto-action-confirmation>div:first-child,.selecto-action-group-card>header{align-items:center;gap:10px;display:flex}.selecto-action-confirmation h3,.selecto-action-fields h3,.selecto-action-preview p{margin:0}.selecto-action-confirmation>div:first-child>span,.selecto-action-group-card>header small{color:#5d6b6e;font-variant-numeric:tabular-nums;margin-left:auto}.selecto-action-groups{gap:12px;display:grid}.selecto-action-group-card{background:var(--selecto-panel);border:1px solid #d8dfe0;border-radius:8px;gap:12px;padding:12px;display:grid}.selecto-action-group-card>header{border-bottom:3px solid;padding-bottom:8px}.selecto-action-group-card ul,.selecto-action-selected-rows{gap:6px;margin:0;padding:0;list-style:none;display:grid}.selecto-action-group-card li,.selecto-action-selected-rows li{background:#f3f6f5;border-radius:6px;flex-wrap:wrap;gap:6px 12px;padding:8px 10px;display:flex}.selecto-action-group-card li span,.selecto-action-selected-rows li span{color:#526164}.selecto-action-fields{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}.selecto-action-fields h3{grid-column:1/-1}.selecto-action-field span{justify-content:space-between;gap:12px;display:flex}.selecto-action-field em{color:#8b3d24;text-transform:uppercase;font-size:.7rem;font-style:normal}.selecto-action-field textarea{resize:vertical;min-height:84px}@media (width<=700px){.selecto-bulk-action-bar{flex-direction:column;align-items:stretch}.selecto-action-dialog>footer{flex-direction:column-reverse;align-items:stretch}}body{min-width:320px;margin:0}button,input,select{font:inherit}.selecto-explorer{color:#1f2937;background:#f6f7f9;min-height:100vh}.selecto-explorer__topbar{background:var(--selecto-panel);border-bottom:1px solid #d7dce3;justify-content:space-between;align-items:center;gap:20px;padding:18px 22px;display:flex}.selecto-explorer__identity{align-items:center;gap:12px;min-width:0;display:flex}.selecto-explorer__identity h1,.selecto-results h2,.selecto-panel h2{letter-spacing:0;margin:0;line-height:1.2}.selecto-explorer__identity h1{font-size:1.15rem}.selecto-explorer__identity p,.selecto-results p{color:#64748b;margin:3px 0 0;font-size:.9rem}.selecto-contract-line{flex-wrap:wrap;align-items:center;gap:7px;margin-top:7px;display:flex}.selecto-contract-badge{color:#0f766e;background:#eef7f4;border:1px solid #b7ded5;border-radius:999px;align-items:center;gap:5px;padding:3px 8px;font-size:.72rem;font-weight:700;display:inline-flex}.selecto-contract-badge svg{width:13px;height:13px}.selecto-contract-line code{color:#64748b;font-size:.7rem}.selecto-explorer__icon{color:#0f766e;background:#eef7f4;border:1px solid #d7dce3;border-radius:8px;width:34px;height:34px;padding:7px}.selecto-explorer__actions{align-items:end;gap:12px;display:flex}.selecto-export-options{flex-wrap:wrap;align-self:end;align-items:center;gap:6px;display:flex}.selecto-export-options>span{color:#64748b;text-transform:uppercase;align-items:center;gap:5px;font-size:.72rem;font-weight:800;display:inline-flex}.selecto-export-options>span svg{width:14px;height:14px}.selecto-control{color:#475569;gap:5px;min-width:210px;font-size:.78rem;font-weight:700;display:grid}.selecto-control select,.selecto-control input,.selecto-filter-row select,.selecto-filter-row input,.selecto-compact-select{color:#1f2937;background:var(--selecto-panel);border:1px solid #cbd5e1;border-radius:6px;min-height:36px;padding:0 10px}.selecto-control--wide{min-width:0}.selecto-control small,.selecto-help{color:#64748b;margin:0;font-size:.75rem;font-weight:400}.selecto-private-mode{color:#7c2d12;align-items:center;gap:6px;font-size:.78rem;font-weight:700;display:inline-flex}.selecto-private-mode svg{width:15px;height:15px}.selecto-button,.selecto-icon-button,.selecto-tab{color:#334155;cursor:pointer;background:#fff;border:1px solid #cbd5e1;border-radius:6px;justify-content:center;align-items:center;gap:8px;min-height:36px;display:inline-flex}.selecto-button{padding:0 14px;font-weight:700}a.selecto-button{text-decoration:none}.selecto-button--small{min-height:32px;padding:0 9px;font-size:.75rem}.selecto-button svg,.selecto-icon-button svg,.selecto-tab svg{width:16px;height:16px}.selecto-button--primary{color:#fff;background:#0f766e;border-color:#0f766e}.selecto-button:disabled{cursor:not-allowed;opacity:.6}.selecto-icon-button{width:34px;padding:0}.selecto-canonical-notice{border:1px solid var(--selecto-border,#d8dee8);border-radius:6px;margin:12px 22px 0;padding:8px 12px;font-size:.875rem}.selecto-canonical-notice summary{cursor:pointer}.selecto-canonical-notice ul{margin:8px 0 0;padding-left:20px}.selecto-alert{color:#8a1f1f;background:#fff3f3;border:1px solid #f1b6b6;border-radius:6px;margin:16px 22px 0;padding:10px 12px}.selecto-explorer__workspace{grid-template-columns:minmax(280px,360px) minmax(0,1fr);min-height:calc(100vh - 72px);display:grid}.selecto-explorer__workspace.is-builder-collapsed{grid-template-columns:58px minmax(0,1fr)}.selecto-explorer__sidebar{background:#fbfcfd;border-right:1px solid #d7dce3;align-content:start;gap:14px;padding:16px;display:grid}.selecto-explorer__sidebar.is-builder-collapsed{width:58px;min-height:54px;box-shadow:none;padding:8px;overflow:hidden}.selecto-builder-tray-header{align-items:center;min-height:36px;display:flex}.selecto-builder-tray-header>span{color:var(--selecto-muted);letter-spacing:.08em;text-transform:uppercase;font-size:.72rem;font-weight:900}.selecto-builder-toggle{border:1px solid var(--selecto-border);width:36px;height:36px;color:var(--selecto-ink);background:var(--selecto-control-bg);cursor:pointer;border-radius:9px;flex:0 0 36px;place-items:center;margin-right:10px;display:grid}.selecto-builder-toggle:hover,.selecto-builder-toggle:focus-visible{border-color:var(--selecto-accent);color:var(--selecto-accent)}.selecto-builder-toggle svg{width:18px}.selecto-explorer__sidebar.is-builder-collapsed .selecto-builder-toggle{margin-right:0}.selecto-builder-run{background:var(--selecto-panel);border:1px solid #d7dce3;border-radius:10px;justify-content:space-between;align-items:center;gap:14px;padding:12px;display:flex}.selecto-builder-run>span{gap:2px;display:grid}.selecto-builder-run strong{font-size:.82rem}.selecto-builder-run small{color:#64748b;font-size:.7rem}.selecto-explorer__main{min-width:0;padding:16px}.selecto-tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;display:grid}.selecto-tab{white-space:nowrap;padding:0 10px}.selecto-tab--active{color:#0f766e;background:#eef7f4;border-color:#0f766e}.selecto-panel,.selecto-results{background:var(--selecto-panel);border:1px solid #d7dce3;border-radius:8px}.selecto-panel__header,.selecto-results__header{border-bottom:1px solid #e2e8f0;justify-content:space-between;align-items:center;gap:12px;padding:12px;display:flex}.selecto-panel h2,.selecto-results h2{font-size:.95rem}.selecto-panel__header span,.selecto-results__header span{color:#64748b;font-size:.8rem}.selecto-panel__header-actions{align-items:center;gap:8px;display:inline-flex}.selecto-field-list,.selecto-filter-list,.selecto-aggregate-list,.selecto-sort-list{gap:4px;max-height:320px;padding:8px;display:grid;overflow:auto}.selecto-field-picker__search{padding:8px 8px 0}.selecto-field-picker__search input{box-sizing:border-box;border:1px solid #cbd5e1;border-radius:6px;width:100%;min-height:36px;padding:0 10px}.selecto-selected-fields{border-bottom:1px solid #e2e8f0;gap:4px;margin:8px;padding-bottom:8px;display:grid}.selecto-selected-field{grid-template-columns:minmax(0,1fr) 34px 34px;align-items:center;gap:5px;display:grid}.selecto-selected-field>span{min-width:0;padding:4px 6px;display:grid}.selecto-selected-field strong,.selecto-selected-field small{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}.selecto-selected-field strong{font-size:.82rem}.selecto-selected-field small{color:#64748b;font-size:.7rem}.selecto-check-row{border-radius:6px;grid-template-columns:18px minmax(0,1fr);align-items:start;gap:8px;padding:8px;display:grid}.selecto-check-row span{gap:2px;min-width:0;display:grid}.selecto-check-row strong{text-overflow:ellipsis;white-space:nowrap;font-size:.88rem;font-weight:700;overflow:hidden}.selecto-check-row small{color:#64748b;text-overflow:ellipsis;white-space:nowrap;font-size:.75rem;overflow:hidden}.selecto-filter-row{grid-template-columns:repeat(2,minmax(0,1fr)) 34px;gap:6px;display:grid}.selecto-filter-group{gap:7px;padding:8px;display:grid}.selecto-filter-group--nested{background:#f8fbfa;border:1px solid #b7ded5;border-left:4px solid #0f766e;border-radius:6px;margin:0 4px}.selecto-filter-group__header{justify-content:space-between;align-items:center;gap:8px;display:flex}.selecto-query-library{gap:10px;padding:10px;display:grid}.selecto-query-library__segments{border:1px solid #e2e8f0;border-radius:6px;margin:0;padding:6px}.selecto-query-library__segments legend{color:#475569;padding:0 5px;font-size:.75rem;font-weight:700}.selecto-query-library__parameters{gap:8px;display:grid}.sr-only{clip:rect(0, 0, 0, 0);white-space:nowrap;border:0;width:1px;height:1px;margin:-1px;padding:0;position:absolute;overflow:hidden}.selecto-filter-row__field{grid-column:1}.selecto-filter-row__operator{grid-column:2}.selecto-filter-row__value,.selecto-filter-row__range,.selecto-filter-row__no-value{grid-column:1/3;min-width:0}.selecto-filter-row>.selecto-icon-button{grid-area:1/3/3}.selecto-filter-row__range{grid-template-columns:1fr 1fr;gap:4px;display:grid}.selecto-filter-row__no-value{color:#64748b;border:1px dashed #cbd5e1;border-radius:6px;place-items:center;min-height:36px;font-size:.78rem;display:grid}.selecto-inline-warning{color:#7c4a03;background:#fff8e7;border:1px solid #f0cf8e;border-radius:6px;padding:8px;font-size:.78rem}.selecto-aggregate-row{grid-template-columns:minmax(120px,1.2fr) 92px minmax(90px,.8fr) 34px;gap:6px;display:grid}.selecto-sort-row{grid-template-columns:minmax(0,1fr) 132px auto;gap:6px;display:grid}.selecto-sort-row__controls{gap:4px;display:flex}.selecto-aggregate-row select,.selecto-aggregate-row input,.selecto-sort-row select{color:#1f2937;background:var(--selecto-panel);border:1px solid #cbd5e1;border-radius:6px;min-width:0;min-height:36px;padding:0 10px}.selecto-artifact-links{background:var(--selecto-panel);border:1px solid #d7dce3;border-radius:8px;gap:6px;padding:12px;display:grid}.selecto-saved-queries{gap:.75rem;padding-top:4px;display:grid}.selecto-saved-query-heading{justify-content:space-between;align-items:baseline;gap:1rem;display:flex}.selecto-saved-queries h2{margin:0;font-size:.9rem}.selecto-saved-query-refresh,.selecto-saved-query-delete{color:var(--selecto-muted,#5b6472);cursor:pointer;font:inherit;background:0 0;border:0;padding:2px;text-decoration:underline}.selecto-saved-query-form{gap:8px;display:grid}.selecto-saved-query-form>p,.selecto-note{color:var(--selecto-muted,#5b6472);margin:0;font-size:.82rem}.selecto-saved-query-list{gap:6px;margin:0;padding:0;list-style:none;display:grid}.selecto-saved-query-list li{justify-content:space-between;align-items:center;gap:8px;display:flex}.selecto-saved-query-list li>div{gap:.35rem;display:flex}.selecto-saved-query-open{color:inherit;cursor:pointer;font:inherit;overflow-wrap:anywhere;text-align:left;background:0 0;border:0;flex:auto;min-width:0;padding:2px 0;text-decoration:underline}.selecto-button--danger{color:#a1261d}.selecto-artifact-links h2{margin:0 0 4px;font-size:.95rem}.selecto-artifact-links a{color:#0f766e;border-radius:5px;justify-content:space-between;align-items:center;gap:8px;padding:7px 8px;text-decoration:none;display:flex}.selecto-artifact-links a:hover{background:#eef7f4}.selecto-artifact-links svg{width:14px;height:14px}.selecto-empty{color:#64748b;text-align:center;padding:12px}.selecto-empty--large{place-items:center;min-height:280px;display:grid}.selecto-table-wrap{overflow:auto}.selecto-table{border-collapse:collapse;width:100%;font-size:.9rem}.selecto-table th,.selecto-table td{text-align:left;vertical-align:top;border-bottom:1px solid #e2e8f0;padding:10px 12px}.selecto-table th{color:#475569;text-transform:uppercase;background:#f8fafc;font-size:.78rem;position:sticky;top:0}.selecto-graph-options{padding:0}.selecto-debug{border-top:1px solid #e2e8f0;padding:10px 12px}.selecto-debug pre{color:#dbeafe;tab-size:2;white-space:pre;background:#111827;border-radius:6px;margin:8px 0 0;padding:10px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.78rem;line-height:1.55;overflow:auto}.selecto-sql-keyword{color:#8bd5ff;font-weight:750}.selecto-sql-identifier{color:#d7b8ff}.selecto-sql-string{color:#b9e4a7}.selecto-sql-number{color:#ffd28a}.selecto-sql-parameter{color:#ffadad;font-weight:700}.selecto-sql-comment{color:#72878b;font-style:italic}.selecto-pagination{background:var(--selecto-panel);border:1px solid #d7dce3;border-radius:8px;justify-content:space-between;align-items:center;gap:14px;margin-top:12px;padding:10px 12px;display:flex}.selecto-pagination__summary{gap:2px;font-size:.82rem;display:grid}.selecto-pagination__summary span{color:#64748b}.selecto-pagination__buttons{gap:7px;display:flex}@media (width<=840px){.selecto-explorer__topbar,.selecto-explorer__actions{flex-direction:column;align-items:stretch}.selecto-control{min-width:0}.selecto-export-options{align-self:stretch}.selecto-explorer__workspace{grid-template-columns:1fr}.selecto-explorer__workspace.is-builder-collapsed{grid-template-columns:58px minmax(0,1fr)}.selecto-explorer__sidebar{border-bottom:1px solid #d7dce3;border-right:0}.selecto-filter-row,.selecto-aggregate-row,.selecto-sort-row{grid-template-columns:1fr}.selecto-filter-group__header{flex-direction:column;align-items:stretch}.selecto-filter-row__range{grid-template-columns:1fr}.selecto-filter-row__field,.selecto-filter-row__operator,.selecto-filter-row__value,.selecto-filter-row__range,.selecto-filter-row__no-value,.selecto-filter-row>.selecto-icon-button{grid-area:auto}.selecto-pagination{flex-direction:column;align-items:stretch}.selecto-icon-button{width:100%}}:root,:host,.selecto-theme-scope{--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark;--selecto-ink:#f4f1e8;--selecto-muted:#9da7aa;--selecto-canvas:#101516;--selecto-panel:#172023;--selecto-panel-2:#1c282b;--selecto-border:#314044;--selecto-brand:#f2b84b;--selecto-on-brand:#1a1509;--selecto-accent-2:#55d6be;--selecto-danger:#ff8f7b;--selecto-control-bg:#0e1517;--selecto-subpanel:#101719;--selecto-chip-bg:#172124;--selecto-badge-bg:#263438;--selecto-item-bg:#142023;--selecto-control-button-bg:#223034;--selecto-control-hover-bg:#213034;--selecto-hint:#7f8c8f;--selecto-hover-border:#65777a;--selecto-table-line:#29363a;--selecto-table-fixed-bg:#11191b;--selecto-table-hover-bg:#1b272a;--selecto-nested-border:#344348;--selecto-success-border:#286c61;--selecto-danger-bg:#351d1b;--selecto-danger-border:#70443d;--selecto-debug-start:#10191b;--selecto-debug-end:#0c1214}:root{color:var(--selecto-ink);background:var(--selecto-canvas)}:root,.selecto-explorer,.selecto-theme-scope{--selecto-accent:var(--selecto-brand)}:root[data-selecto-color-scheme=light],.selecto-explorer[data-selecto-color-scheme=light],.selecto-theme-scope[data-selecto-color-scheme=light]{--lightningcss-light:initial;--lightningcss-dark: ;color-scheme:light;--selecto-ink:#1f2933;--selecto-muted:#5f6b73;--selecto-canvas:#f4f6f8;--selecto-panel:#fff;--selecto-panel-2:#f6f8f9;--selecto-border:#d5dce0;--selecto-accent-2:#0f766e;--selecto-danger:#b42318;--selecto-control-bg:#fff;--selecto-subpanel:#f8fafb;--selecto-chip-bg:#f0f3f5;--selecto-badge-bg:#e3e8eb;--selecto-item-bg:#fff;--selecto-control-button-bg:#edf1f3;--selecto-control-hover-bg:color-mix(in srgb, var(--selecto-brand) 7%, #fff);--selecto-hint:#66737b;--selecto-hover-border:#82919a;--selecto-table-line:#e0e5e8;--selecto-table-fixed-bg:#f1f4f6;--selecto-table-hover-bg:color-mix(in srgb, var(--selecto-brand) 6%, #fff);--selecto-nested-border:#d2d9dd;--selecto-success-border:#84c6a5;--selecto-danger-bg:#fdecec;--selecto-danger-border:#dca3a3;--selecto-debug-start:#fff;--selecto-debug-end:#f4f6f8}.selecto-explorer[data-selecto-color-scheme=light]{color:var(--selecto-ink)}body:has(.selecto-explorer[data-selecto-color-scheme=light]){--lightningcss-light:initial;--lightningcss-dark: ;color-scheme:light;background:#f4f6f8}body{background:var(--selecto-canvas)}.selecto-explorer{width:min(1500px,100% - 32px);color:var(--selecto-ink);background:radial-gradient(circle at 85% 0%, color-mix(in srgb, var(--selecto-brand) 20%, var(--selecto-canvas)) 0, transparent 34rem);margin:0 auto}.selecto-masthead{border-bottom:1px solid var(--selecto-border);justify-content:space-between;align-items:center;min-height:72px;display:flex}.selecto-brand{color:var(--selecto-accent);letter-spacing:.14em;font-weight:900}.selecto-product{color:var(--selecto-muted);margin-left:12px}.selecto-connection{border:1px solid var(--selecto-border);color:var(--selecto-muted);border-radius:999px;padding:6px 10px;font-size:.8rem}.selecto-connection--live{border-color:var(--selecto-success-border);color:var(--selecto-accent-2)}.selecto-explorer__topbar{background:0 0;border:0;align-items:end;padding:34px 0 26px}.selecto-explorer__identity h1{color:var(--selecto-ink);letter-spacing:-.055em;margin:4px 0 12px;font-size:clamp(2rem,4vw,4.2rem);line-height:.95}.selecto-explorer__identity p{max-width:720px;color:var(--selecto-muted)}.selecto-explorer__identity .selecto-eyebrow{color:var(--selecto-accent);letter-spacing:.14em;text-transform:uppercase;font-size:.72rem;font-weight:800}.selecto-contract-badge{border-color:var(--selecto-success-border);color:var(--selecto-accent-2);background:0 0}.selecto-contract-line code{color:var(--selecto-muted)}.selecto-explorer__workspace{--selecto-tray-bleed:max(16px, calc(50vw - 750px));--selecto-tray-width:clamp(540px, calc((min(100vw, 1532px) - 32px) * .46), 720px);grid-template-columns:calc(var(--selecto-tray-bleed) + var(--selecto-tray-width)) minmax(0, 1fr);gap:18px;width:100vw;min-height:540px;margin-left:calc(50% - 50vw);position:relative}.selecto-explorer__sidebar,.selecto-results,.selecto-pagination{border-color:var(--selecto-border);color:var(--selecto-ink);background:color-mix(in srgb, var(--selecto-panel) 94%, transparent)}.selecto-explorer__sidebar{padding:16px 16px 20px var(--selecto-tray-bleed,16px);border:1px solid var(--selecto-border);box-sizing:border-box;z-index:3;background:var(--selecto-panel);border-left:0;border-radius:0 14px 14px 0;gap:18px;width:100%;min-width:0;position:relative;overflow-x:clip;box-shadow:18px 0 36px #00000052}.selecto-explorer__main{z-index:1;padding:0 16px 48px 0;position:relative}.selecto-tabs{border:1px solid var(--selecto-border);background:var(--selecto-control-bg);border-radius:10px;padding:3px}.selecto-builder-tabs{border:1px solid var(--selecto-border);background:var(--selecto-control-bg);border-radius:10px;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;padding:3px;display:grid}.selecto-builder-tab{min-height:40px;color:var(--selecto-muted);cursor:pointer;background:0 0;border:0;border-radius:7px;justify-content:center;align-items:center;gap:7px;font-weight:800;display:flex}.selecto-builder-tab>span{min-width:22px;color:var(--selecto-ink);background:var(--selecto-badge-bg);text-align:center;border-radius:999px;padding:2px 6px;font-size:.68rem}.selecto-builder-tab--active{color:var(--selecto-on-brand);background:var(--selecto-brand)}.selecto-builder-tab--active>span{color:var(--selecto-brand);background:var(--selecto-on-brand)}.selecto-builder-panel{gap:18px;min-width:0;display:grid}.selecto-builder-panel[style*=\"display: none\"]{display:none!important}.selecto-builder-run{z-index:4;border-color:var(--selecto-border);background:color-mix(in srgb, var(--selecto-panel) 96%, transparent);position:sticky;bottom:0;box-shadow:0 -10px 24px #0a0f1080}.selecto-builder-run strong{color:var(--selecto-ink)}.selecto-builder-run small{color:var(--selecto-muted)}.selecto-builder-run .selecto-button{justify-content:center;min-width:132px}.selecto-tab,.selecto-button,.selecto-icon-button{border-color:var(--selecto-border);color:var(--selecto-ink);background:var(--selecto-panel-2)}.selecto-tab{background:0 0;border-color:#0000}.selecto-tab--active,.selecto-button--primary{border-color:var(--selecto-brand);color:var(--selecto-on-brand);background:var(--selecto-brand)}.selecto-icon-button:hover:not(:disabled),.selecto-button:not(.selecto-button--primary):hover{border-color:var(--selecto-accent);color:var(--selecto-accent)}.selecto-panel{color:var(--selecto-ink);background:0 0;border:0}.selecto-panel__header{border:0;padding:0 0 9px}.selecto-panel__header h2{color:var(--selecto-muted);letter-spacing:.08em;text-transform:uppercase;font-size:.8rem}.selecto-panel__header>span,.selecto-picker-heading span:last-child{min-width:22px;color:var(--selecto-ink);background:var(--selecto-badge-bg);text-align:center;border-radius:999px;padding:2px 6px}.selecto-rows-control>label{border:1px solid var(--selecto-border);color:var(--selecto-ink);background:var(--selecto-panel-2);border-radius:10px;grid-template-columns:minmax(0,1fr) 8rem;align-items:center;gap:12px;padding:12px;font-size:.8rem;font-weight:700;display:grid}.selecto-rows-control select{border:1px solid var(--selecto-border);min-height:36px;color:var(--selecto-ink);background:var(--selecto-control-bg);border-radius:8px;padding:0 9px}.selecto-rows-control p{color:var(--selecto-muted);margin-top:7px;font-size:.72rem}.selecto-list-picker{grid-template-columns:minmax(10rem,13rem) minmax(0,1fr);gap:9px;min-width:0;max-width:100%;display:grid}.selecto-picker-pane,.selecto-query-library,.selecto-filter-group--nested{border:1px solid var(--selecto-border);color:var(--selecto-ink);background:var(--selecto-subpanel)}.selecto-picker-pane{border-radius:10px;min-width:0;padding:8px}.selecto-picker-set-pane{background:var(--selecto-panel-2)}.selecto-picker-heading{color:var(--selecto-muted);letter-spacing:.11em;text-transform:uppercase;justify-content:space-between;align-items:center;margin-bottom:7px;font-size:.68rem;font-weight:800;display:flex}.selecto-picker-filter,.selecto-control select,.selecto-control input,.selecto-filter-row select,.selecto-filter-row input,.selecto-aggregate-row select,.selecto-aggregate-row input,.selecto-sort-row select,.selecto-compact-select{border-color:var(--selecto-border);color:var(--selecto-ink);background:var(--selecto-control-bg)}.selecto-picker-filter{border:1px solid var(--selecto-border);border-radius:8px;width:100%;min-height:34px;margin-bottom:7px;padding:7px 9px}.selecto-picker-list{gap:5px;min-height:180px;max-height:265px;display:grid;overflow-y:auto}.selecto-picker-choice,.selecto-picker-set-item{border:1px solid var(--selecto-border);min-width:0;color:var(--selecto-ink);background:var(--selecto-panel);border-radius:8px}.selecto-picker-choice{cursor:pointer;text-align:left;justify-content:space-between;align-items:center;gap:8px;padding:7px 8px;display:flex}.selecto-picker-choice>span{min-width:0;display:grid}.selecto-picker-choice:hover{border-color:var(--selecto-hover-border);background:var(--selecto-control-hover-bg)}.selecto-picker-choice svg{width:15px}.selecto-picker-set-item{background:var(--selecto-item-bg);flex-wrap:wrap;align-items:center;gap:7px;padding:7px;display:flex}.selecto-picker-grip{width:16px;color:var(--selecto-muted);flex:0 0 16px}.selecto-picker-set-label{flex:1;min-width:0;display:grid}.selecto-picker-choice strong,.selecto-picker-set-label strong{text-overflow:ellipsis;white-space:nowrap;font-size:.76rem;overflow:hidden}.selecto-picker-choice small,.selecto-picker-set-label small,.selecto-picker-empty,.selecto-help{color:var(--selecto-hint);font-size:.67rem}.selecto-picker-relationship{border:1px solid color-mix(in srgb, var(--selecto-accent-2) 45%, transparent);width:fit-content;color:var(--selecto-accent-2);letter-spacing:.025em;border-radius:999px;margin-top:4px;padding:2px 6px;font-size:.61rem;font-style:normal;font-weight:750}.selecto-picker-controls{gap:3px;display:flex}.selecto-picker-controls button{border:1px solid var(--selecto-border);width:26px;height:26px;color:var(--selecto-ink);background:var(--selecto-control-button-bg);cursor:pointer;border-radius:6px;place-items:center;display:grid}.selecto-picker-controls button:disabled{opacity:.25}.selecto-picker-controls svg{width:13px}.selecto-picker-hint{color:var(--selecto-hint);margin:-1px 0 7px;font-size:.67rem}.selecto-rollup-control{border:1px solid var(--selecto-border);color:var(--selecto-ink);background:var(--selecto-item-bg);cursor:pointer;border-radius:10px;align-items:flex-start;gap:10px;padding:10px 12px;display:flex}.selecto-rollup-control input{width:16px;height:16px;accent-color:var(--selecto-accent);margin-top:2px}.selecto-rollup-control span{gap:2px;display:grid}.selecto-rollup-control strong{font-size:.78rem}.selecto-row-click-control{border:1px solid var(--selecto-border,var(--selecto-nested-border));color:var(--selecto-ink,#eef6f7);background:var(--selecto-item-bg);border-radius:10px;grid-template-columns:minmax(0,1fr) minmax(220px,300px);align-items:end;gap:10px 16px;padding:12px;display:grid}.selecto-row-click-control h2,.selecto-row-detail-nested h3{margin:0;font-size:.82rem}.selecto-row-click-control p{color:var(--selecto-muted,var(--selecto-hint));margin:3px 0 0;font-size:.7rem}.selecto-row-click-control .selecto-control{min-width:0}.selecto-row-click-control__description{grid-column:1/-1}.selecto-table>tbody>tr.selecto-row-clickable{cursor:pointer}.selecto-table>tbody>tr.selecto-row-clickable:hover>td{background:var(--selecto-table-hover-bg)}.selecto-table>tbody>tr.selecto-row-clickable:focus{outline:none}.selecto-table>tbody>tr.selecto-row-clickable:focus>td{box-shadow:inset 0 2px 0 var(--selecto-accent-2,#55d6be), inset 0 -2px 0 var(--selecto-accent-2,#55d6be)}body.selecto-modal-open{overflow:hidden}.selecto-modal-backdrop{z-index:10000;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);background:#03080ac2;place-items:center;padding:24px;display:grid;position:fixed;inset:0}.selecto-row-modal{border:1px solid var(--selecto-border);width:min(920px,100vw - 48px);max-height:calc(100vh - 48px);color:var(--selecto-ink,#eef6f7);background:linear-gradient(150deg, var(--selecto-panel-2), var(--selecto-subpanel));border-radius:16px;grid-template-rows:auto auto minmax(0,1fr) auto;display:grid;overflow:hidden;box-shadow:0 28px 80px #00000085}.selecto-row-modal--sm{width:min(480px,100vw - 48px)}.selecto-row-modal--md{width:min(680px,100vw - 48px)}.selecto-row-modal--lg{width:min(920px,100vw - 48px)}.selecto-row-modal--xl{width:min(1180px,100vw - 48px)}.selecto-row-modal--third{width:min(33vw,100vw - 48px)}.selecto-row-modal--full{width:calc(100vw - 48px)}.selecto-row-modal--fullscreen{width:calc(100vw - 24px);max-height:calc(100vh - 24px)}.selecto-row-modal__header,.selecto-row-modal__navigation,.selecto-row-modal__footer,.selecto-iframe-toolbar{justify-content:space-between;align-items:center;gap:16px;display:flex}.selecto-row-modal__header{border-bottom:1px solid var(--selecto-nested-border);padding:18px 20px}.selecto-row-modal__header>div{min-width:0}.selecto-row-modal__header span{color:var(--selecto-accent,#f2b84b);letter-spacing:.1em;text-transform:uppercase;font-size:.67rem;font-weight:850}.selecto-row-modal__header h2{margin:4px 0 0;font-size:1.25rem}.selecto-row-modal__header p,.selecto-iframe-toolbar p{color:var(--selecto-muted,var(--selecto-hint));margin:4px 0 0;font-size:.76rem}.selecto-modal-close,.selecto-row-modal__navigation button{border:1px solid var(--selecto-border);color:var(--selecto-ink,#eef6f7);background:var(--selecto-panel-2);cursor:pointer;border-radius:8px;justify-content:center;align-items:center;gap:5px;display:inline-flex}.selecto-modal-close{flex:0 0 36px;width:36px;height:36px}.selecto-modal-close svg,.selecto-row-modal__navigation svg,.selecto-iframe-toolbar svg{width:15px;height:15px}.selecto-row-modal__navigation{border-bottom:1px solid var(--selecto-border);color:var(--selecto-muted,var(--selecto-hint));padding:10px 20px;font-size:.74rem}.selecto-row-modal__navigation button{min-height:32px;padding:0 10px}.selecto-row-modal__navigation button:disabled{opacity:.3;cursor:not-allowed}.selecto-row-modal__body{min-height:0;padding:18px 20px;overflow:auto}.selecto-row-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;display:grid}.selecto-row-detail-field{border:1px solid var(--selecto-border);background:var(--selecto-subpanel);border-radius:10px;min-width:0;padding:11px 12px}.selecto-row-detail-field dt{color:var(--selecto-muted,var(--selecto-hint));letter-spacing:.05em;text-transform:uppercase;font-size:.65rem;font-weight:800}.selecto-row-detail-field dd{overflow-wrap:anywhere;margin:5px 0 0;font-size:.86rem}.selecto-row-detail-nested{grid-column:1/-1;min-width:0;padding-top:8px}.selecto-row-detail-nested h3{color:var(--selecto-accent-2,#55d6be);margin-bottom:7px}.selecto-iframe-toolbar{margin-bottom:10px}.selecto-iframe-toolbar a{color:var(--selecto-accent-2,#55d6be);align-items:center;gap:5px;font-size:.76rem;font-weight:750;display:inline-flex}.selecto-row-modal__iframe{border:1px solid var(--selecto-nested-border);background:var(--selecto-panel);border-radius:10px;width:100%;height:min(70vh,760px)}.selecto-row-modal__footer{border-top:1px solid var(--selecto-nested-border);justify-content:flex-end;padding:12px 20px}.selecto-rollup-control small{color:var(--selecto-muted);font-size:.68rem}.selecto-selection-config{color:var(--selecto-muted);flex-basis:100%;margin-left:23px;font-size:.7rem}details.selecto-selection-config>summary{color:var(--selecto-accent-2);cursor:pointer;font-weight:700}.selecto-selection-config__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding-top:7px;display:grid}.selecto-selection-config label,label.selecto-selection-config{gap:4px;min-width:0;display:grid}.selecto-selection-config input,.selecto-selection-config select{box-sizing:border-box;border:1px solid var(--selecto-border);width:100%;min-width:0;max-width:100%;min-height:34px;color:var(--selecto-ink);background:var(--selecto-control-bg);border-radius:8px;padding:7px 9px}.selecto-selection-config__wide{grid-column:1/-1}.selecto-selection-config label.selecto-selection-config__checkbox{align-items:center;display:flex}.selecto-selection-config input[type=checkbox]{flex:0 0 16px;width:16px;min-height:16px;padding:0}.selecto-order-direction{grid-template-columns:1fr}.selecto-filter-picker .selecto-picker-list{max-height:360px}.selecto-filter-picker .selecto-picker-set-pane{align-content:start}.selecto-filter-picker .selecto-filter-group{min-height:180px}.selecto-filter-group__header{align-items:start}.selecto-filter-group__header .selecto-panel__header-actions{margin-left:auto}.selecto-filter-conjunction,.selecto-filter-group__title{gap:4px;min-width:min(100%,320px);display:grid}.selecto-filter-conjunction label{color:var(--selecto-muted);gap:5px;font-size:.72rem;font-weight:800;display:grid}.selecto-filter-conjunction small,.selecto-filter-group__title small{color:var(--selecto-muted);font-size:.68rem}.selecto-filter-group__title strong{font-size:.78rem}.selecto-filter-group__items{gap:12px;display:grid}.selecto-filter-card{border:1px solid var(--selecto-border);border-left:4px solid var(--selecto-accent-2);background:var(--selecto-subpanel);border-radius:10px;gap:11px;min-width:0;padding:11px;display:grid;box-shadow:0 5px 14px #0000002e}.selecto-filter-card__header{border-bottom:1px solid var(--selecto-border);justify-content:space-between;align-items:start;gap:10px;padding-bottom:8px;display:flex}.selecto-filter-card__header>span{min-width:0;display:grid}.selecto-filter-card__header strong{text-overflow:ellipsis;white-space:nowrap;font-size:.8rem;overflow:hidden}.selecto-filter-card__header small{color:var(--selecto-muted);text-overflow:ellipsis;white-space:nowrap;font-size:.66rem;overflow:hidden}.selecto-filter-card__controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;display:grid}.selecto-filter-card__controls>label,.selecto-filter-card__range label{min-width:0;color:var(--selecto-muted);gap:4px;font-size:.7rem;font-weight:700;display:grid}.selecto-filter-card__controls input:not([type=checkbox]),.selecto-filter-card__controls select{box-sizing:border-box;border:1px solid var(--selecto-border);width:100%;min-width:0;min-height:36px;color:var(--selecto-ink);background:var(--selecto-control-bg);border-radius:8px;padding:7px 9px}.selecto-filter-card__range{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;display:grid}.selecto-filter-card__no-value{border:1px dashed var(--selecto-border);min-height:36px;color:var(--selecto-muted);border-radius:8px;place-items:center;font-size:.72rem;display:grid}.selecto-filter-card__promotion{cursor:pointer;grid-column:1/-1;grid-template-columns:18px minmax(0,1fr);align-items:start;padding-top:2px;color:var(--selecto-accent-2)!important;gap:8px!important;display:grid!important}.selecto-filter-card__promotion input{width:15px;height:15px;accent-color:var(--selecto-accent-2);margin:2px 0 0}.selecto-filter-card__promotion>span{gap:2px;display:grid}.selecto-filter-card__promotion strong{font-size:.72rem}.selecto-filter-card__promotion small{color:var(--selecto-muted);font-size:.66rem;font-weight:500}.selecto-promoted-filters{border:1px solid var(--selecto-border);color:var(--selecto-ink);background:var(--selecto-panel);border-radius:14px;gap:12px;margin-bottom:12px;padding:15px 18px;display:grid}.selecto-promoted-filters__heading{justify-content:space-between;align-items:center;gap:12px;display:flex}.selecto-promoted-filters__heading>div{gap:2px;display:grid}.selecto-promoted-filters__heading small{color:var(--selecto-muted);letter-spacing:.12em;text-transform:uppercase;font-size:.65rem;font-weight:800}.selecto-promoted-filters__heading strong{font-size:.9rem}.selecto-promoted-filters__grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),280px));gap:10px;display:grid}.selecto-filter-card--promoted{box-shadow:none;border-left-width:1px;padding:10px}.selecto-filter-card--promoted .selecto-filter-card__controls,.selecto-filter-card--promoted .selecto-filter-card__range{grid-template-columns:1fr}.selecto-query-library{border-radius:10px}.selecto-query-library__segments,.selecto-filter-group--nested{border-color:var(--selecto-border)}.selecto-check-row:hover{background:var(--selecto-panel-2)}.selecto-results{border-radius:14px;min-height:540px}.selecto-query-loading{place-items:center;display:grid}.selecto-query-loading>div{color:var(--selecto-ink);text-align:center;justify-items:center;gap:10px;display:grid}.selecto-query-loading span{color:var(--selecto-muted);font-size:.82rem}.selecto-query-loading__spinner{width:38px;height:38px;color:var(--selecto-accent);animation:.8s linear infinite selecto-query-spin}@keyframes selecto-query-spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.selecto-query-loading__spinner{animation-duration:1.8s}.selecto-action-grouped-row{animation:none}}@keyframes selecto-action-row-settle{0%{opacity:.58;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}.selecto-results__header,.selecto-pagination{border-color:var(--selecto-border)}.selecto-results__header{padding:18px 20px}.selecto-results h2{color:var(--selecto-ink)}.selecto-results p,.selecto-results__header span,.selecto-empty,.selecto-pagination__summary span{color:var(--selecto-muted)}.selecto-table th,.selecto-table td{border-color:var(--selecto-table-line)}.selecto-table th{color:var(--selecto-muted);background:var(--selecto-table-fixed-bg)}.selecto-nested-result{border:1px solid var(--selecto-nested-border);background:var(--selecto-subpanel);border-radius:8px;min-width:300px;max-width:720px;overflow:auto}.selecto-nested-table{border-collapse:collapse;table-layout:fixed;width:100%;font-size:.78rem}.selecto-nested-table th,.selecto-nested-table td{border-right:1px solid var(--selecto-table-line);border-bottom:1px solid var(--selecto-table-line);white-space:nowrap;background:0 0;padding:6px 8px;position:static}.selecto-nested-table th{color:var(--selecto-muted);background:var(--selecto-chip-bg);font-size:.67rem}.selecto-table th.selecto-numeric,.selecto-table td.selecto-numeric,.selecto-nested-table th.selecto-numeric,.selecto-nested-table td.selecto-numeric{text-align:right;font-variant-numeric:lining-nums tabular-nums}.selecto-table td.selecto-numeric .selecto-drilldown-link{text-align:right;width:100%}.selecto-nested-table tr:last-child td{border-bottom:0}.selecto-nested-empty{color:var(--selecto-muted);padding:10px;font-size:.76rem;font-style:italic}.selecto-nested-result>.selecto-nested-empty{display:block}.selecto-table tbody tr:hover td{background:var(--selecto-table-hover-bg)}.selecto-table .selecto-rollup-row--subtotal td{border-top:1px solid var(--selecto-border);background:var(--selecto-panel-2);font-weight:650}.selecto-table .selecto-rollup-row--total td{border-top:2px solid var(--selecto-accent);background:color-mix(in srgb, var(--selecto-accent) 12%, var(--selecto-table-fixed-bg));font-weight:800}.selecto-drilldown-link{color:var(--selecto-accent-2);font:inherit;font-weight:inherit;cursor:pointer;text-align:left;background:0 0;border:0;padding:0}.selecto-drilldown-link:hover,.selecto-drilldown-link:focus-visible{text-decoration:underline}.selecto-table th:first-child,.selecto-table td:first-child{background:var(--selecto-table-fixed-bg);position:sticky;left:0}.selecto-nested-result .selecto-nested-table th:first-child,.selecto-nested-result .selecto-nested-table td:first-child{background:inherit;position:static}.selecto-nested-result{border-color:var(--selecto-nested-border);background:var(--selecto-subpanel)}.selecto-nested-table th,.selecto-nested-table td{border-color:var(--selecto-table-line)}.selecto-nested-table th{color:var(--selecto-muted);background:var(--selecto-chip-bg)}.selecto-nested-table tbody tr:hover td{background:var(--selecto-table-hover-bg)}.selecto-nested-empty{color:var(--selecto-muted)}.selecto-debug{border:1px solid var(--selecto-nested-border);background:linear-gradient(145deg, var(--selecto-debug-start), var(--selecto-debug-end));border-radius:12px;margin:6px 18px 18px;padding:0;overflow:hidden}.selecto-debug summary{color:var(--selecto-accent);letter-spacing:.08em;text-transform:uppercase;cursor:pointer;padding:13px 16px;font-size:.78rem;font-weight:800}.selecto-debug pre{max-width:100%;max-height:360px;color:var(--selecto-ink);background:var(--selecto-control-bg);border-radius:0;margin:0;padding:14px}.selecto-pagination{border-radius:14px;margin-top:12px}.selecto-alert{border-color:var(--selecto-danger-border);color:var(--selecto-danger);background:var(--selecto-danger-bg)}.selecto-private-mode{border:1px solid var(--selecto-success-border);color:var(--selecto-accent-2);border-radius:999px;padding:8px 12px}@media (width<=880px){.selecto-explorer__topbar{align-items:start}.selecto-explorer__workspace{grid-template-columns:1fr;width:100%;margin-left:0}.selecto-explorer__sidebar{border-left:1px solid var(--selecto-border);width:100%;box-shadow:none;border-radius:14px;padding-left:16px}.selecto-explorer__main{padding-right:0}}.selecto-object-link{color:var(--selecto-accent);text-underline-offset:.18em;text-decoration-thickness:1px}.selecto-vin-suffix{font-variant-numeric:tabular-nums;margin-left:.08em}@media (width<=620px){.selecto-row-click-control,.selecto-row-detail-grid{grid-template-columns:1fr}.selecto-modal-backdrop{padding:8px}.selecto-row-modal,.selecto-row-modal--third,.selecto-row-modal--full,.selecto-row-modal--fullscreen{width:calc(100vw - 16px);max-height:calc(100vh - 16px)}.selecto-row-modal__navigation{flex-wrap:wrap}.selecto-list-picker,.selecto-selection-config__grid{grid-template-columns:1fr}}.selecto-pagination.is-loading{background:color-mix(in srgb, var(--selecto-accent) 6%, var(--selecto-panel))}.selecto-pagination__summary .selecto-pagination__status{color:var(--selecto-accent);white-space:nowrap;font-size:.75rem;font-weight:800}.selecto-pagination__status:empty{display:none}.selecto-pagination button[aria-disabled=true]{cursor:progress}.selecto-pagination button.is-loading{border-color:var(--selecto-accent)}.selecto-pagination button.is-loading:before{border:2px solid color-mix(in srgb, var(--selecto-accent) 25%, var(--selecto-border));border-top-color:var(--selecto-accent);content:\"\";vertical-align:-1px;border-radius:50%;width:10px;height:10px;margin-right:6px;animation:.7s linear infinite selecto-page-spin;display:inline-block}@keyframes selecto-page-spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.selecto-pagination button.is-loading:before{animation:none}}.selecto-picker-list{grid-auto-rows:max-content;align-content:start}.selecto-picker-group{border:1px solid var(--selecto-border);border-radius:8px;min-width:0;overflow:hidden}.selecto-picker-group>summary{color:var(--selecto-ink);background:color-mix(in srgb, var(--selecto-panel-2) 80%, var(--selecto-border));cursor:pointer;align-items:center;gap:6px;padding:7px 8px;font-size:.74rem;font-weight:700;list-style:none;display:flex}.selecto-picker-group>summary::-webkit-details-marker{display:none}.selecto-picker-group>summary:before{content:\"▸\";transition:transform .12s;display:inline-block}.selecto-picker-group[open]>summary:before{transform:rotate(90deg)}.selecto-picker-group>summary small{color:var(--selecto-muted);margin-left:auto;font-size:.65rem}.selecto-picker-group>summary:focus-visible{outline:2px solid var(--selecto-accent-2);outline-offset:-2px}.selecto-picker-group-items{gap:5px;padding:5px;display:grid}.selecto-pick-tone-0{--selecto-pick-accent:#4c9acc}.selecto-pick-tone-1{--selecto-pick-accent:#d89149}.selecto-pick-tone-2{--selecto-pick-accent:#809c46}.selecto-pick-tone-3{--selecto-pick-accent:#a980c5}.selecto-pick-tone-4{--selecto-pick-accent:#d36d86}.selecto-pick-tone-5{--selecto-pick-accent:#47a99f}.selecto-pick-tone-6{--selecto-pick-accent:#c29042}.selecto-pick-tone-7{--selecto-pick-accent:#6990cb}.selecto-picker-choice.selecto-is-picked,.selecto-picker-set-item.selecto-is-picked,.selecto-filter-card.selecto-is-picked{background:color-mix(in srgb, var(--selecto-panel) 82%, var(--selecto-pick-accent));box-shadow:inset 3px 0 var(--selecto-pick-accent)}.selecto-picker-choice.selecto-is-picked:hover{background:color-mix(in srgb, var(--selecto-panel) 72%, var(--selecto-pick-accent))}.selecto-picker-set-item[draggable=true] .selecto-picker-grip{cursor:grab}.selecto-picker-set-item.is-dragging{border-color:var(--selecto-accent);opacity:.55}.selecto-picker-available-toggle,.selecto-picker-available-close{border:1px solid var(--selecto-border);color:var(--selecto-ink);background:var(--selecto-panel);cursor:pointer;letter-spacing:0;text-transform:none;border-radius:6px;padding:5px 8px;font-size:.68rem;font-weight:800;display:none}.selecto-picker-available-toggle:hover,.selecto-picker-available-close:hover{border-color:var(--selecto-accent)}.selecto-picker-available-toggle:focus-visible,.selecto-picker-available-close:focus-visible{outline:2px solid var(--selecto-accent-2);outline-offset:2px}@media (width<=620px){.selecto-list-picker{display:block}.selecto-list-picker>.selecto-picker-available-pane{display:none}.selecto-list-picker>.selecto-picker-set-pane .selecto-picker-set{min-height:0;max-height:none;overflow:visible}.selecto-picker-available-toggle,.selecto-picker-available-close{display:inline-flex}.selecto-list-picker.is-available-open>.selecto-picker-available-pane{z-index:60;box-sizing:border-box;height:100dvh;padding:max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));background:var(--selecto-panel);border:0;border-radius:0;flex-direction:column;margin:0;display:flex;position:fixed;inset:0;overflow:hidden}.selecto-list-picker.is-available-open>.selecto-picker-available-pane .selecto-picker-list{overscroll-behavior:contain;flex:1;min-height:0;max-height:none;overflow-y:auto}body:has(.selecto-picker-available-pane[role=dialog]){overflow:hidden}}.selecto-chart{gap:10px;padding:18px;display:grid;position:relative}.selecto-chart__canvas{position:relative}.selecto-chart__svg{width:100%;height:auto;display:block;overflow:visible}.selecto-chart-legend{color:var(--selecto-ink);flex-wrap:wrap;gap:6px 16px;margin:0;padding:0;font-size:.78rem;list-style:none;display:flex}.selecto-chart-legend li{align-items:center;gap:6px;display:inline-flex}.selecto-chart-legend__swatch{border-radius:3px;width:12px;height:12px}.selecto-chart-legend__swatch--dot{border-radius:999px;width:10px;height:10px}.selecto-chart-legend__swatch--ring{box-sizing:border-box;background:0 0;border:2.2px solid;border-radius:999px;width:11px;height:11px}.selecto-chart-axis text{fill:var(--selecto-muted);font-size:11px}.selecto-chart-axis--category text.is-drillable{cursor:pointer;-webkit-text-decoration:underline #0000;text-decoration:underline #0000}.selecto-chart-axis--category text.is-drillable:hover,.selecto-chart-axis--category text.is-drillable:focus-visible{fill:var(--selecto-accent);outline:none;text-decoration-color:currentColor}.selecto-chart-grid{stroke:var(--selecto-table-line);stroke-width:1px}.selecto-chart-baseline{stroke:var(--selecto-hover-border);stroke-width:1px}.selecto-chart-line{fill:none;stroke-width:2px;stroke-linecap:round;stroke-linejoin:round}.selecto-chart-area{opacity:.12}.selecto-chart-mark{stroke:var(--selecto-panel);stroke-width:2px;paint-order:stroke}.selecto-chart--bar .selecto-chart-mark,.selecto-chart--horizontal_bar .selecto-chart-mark,.selecto-chart--stacked_bar .selecto-chart-mark,.selecto-chart--dumbbell .selecto-chart-mark--start{stroke-width:0}.selecto-chart--dumbbell .selecto-chart-mark--end{fill:var(--selecto-panel);stroke-width:2.2px;paint-order:fill}.selecto-chart-mark.is-drillable{cursor:pointer}.selecto-chart-mark:hover,.selecto-chart-mark:focus-visible{filter:brightness(1.15);stroke:var(--selecto-ink);stroke-width:2px;outline:none}.selecto-chart-tooltip{z-index:3;border:1px solid var(--selecto-border);min-width:120px;max-width:260px;color:var(--selecto-ink);background:var(--selecto-panel-2);pointer-events:none;border-radius:8px;gap:2px;padding:7px 9px;font-size:.75rem;display:grid;position:absolute;transform:translate(-50%,calc(-100% - 10px));box-shadow:0 8px 20px #00000040}.selecto-chart-tooltip span{align-items:center;gap:6px;display:inline-flex}.selecto-chart-tooltip i{border-radius:2px;width:10px;height:10px}.selecto-chart-hint{color:var(--selecto-muted);margin:0;font-size:.72rem}.selecto-graph-table{margin:0 18px 18px}.selecto-picker-grip{cursor:grab;background:0 0;border:0;border-radius:4px;place-items:center;padding:2px;display:inline-grid}.selecto-picker-grip:focus-visible{outline:2px solid var(--selecto-accent-2);outline-offset:1px}.selecto-picker-grip svg{width:14px;height:14px}.selecto-selection-picker,.selecto-filter-picker{container-type:inline-size}@media (width>=621px){@container (width<=500px){.selecto-list-picker{min-height:350px;display:block;position:relative}.selecto-list-picker>.selecto-picker-set-pane{min-height:350px}.selecto-list-picker>.selecto-picker-available-pane{display:none}.selecto-list-picker.is-available-open>.selecto-picker-available-pane{z-index:2;flex-direction:column;display:flex;position:absolute;inset:0}.selecto-list-picker.is-available-open>.selecto-picker-available-pane .selecto-picker-list{flex:1;min-height:0;max-height:none}.selecto-picker-available-toggle,.selecto-picker-available-close{display:inline-flex}}}.selecto-chart-legend__item{color:inherit;cursor:pointer;font:inherit;background:0 0;border:0;border-radius:6px;align-items:center;gap:6px;padding:2px 6px;display:inline-flex}.selecto-chart-legend__item:hover{background:var(--selecto-control-hover-bg)}.selecto-chart-legend__item:focus-visible{outline:2px solid var(--selecto-accent-2);outline-offset:1px}.selecto-chart-legend__item.is-hidden{color:var(--selecto-muted);text-decoration:line-through}.selecto-chart-legend__item.is-hidden .selecto-chart-legend__swatch{opacity:.3}.selecto-chart-axis__title{font-weight:700}.selecto-series-color{gap:4px;font-size:.72rem;display:grid}.selecto-series-color input[type=color]{border:1px solid var(--selecto-border);background:0 0;width:44px;height:28px;padding:0}.selecto-grid-options{border:1px solid var(--selecto-border);border-radius:10px;gap:8px;margin:0;padding:10px 12px;display:grid}.selecto-grid-options legend{color:var(--selecto-muted);letter-spacing:.08em;text-transform:uppercase;padding:0 4px;font-size:.72rem;font-weight:800}.selecto-saved-query-folder{color:var(--selecto-muted);align-self:center;font-size:.7rem}.selecto-saved-query-scope{align-self:center;font-size:.82rem}.selecto-saved-query-list li.is-loaded{box-shadow:inset 3px 0 var(--selecto-accent)}.selecto-saved-query-confirm{align-items:center;gap:8px;font-size:.78rem;display:flex}.selecto-record-editor__form{gap:14px;display:grid}.selecto-record-editor__section h3,.selecto-record-editor__collection h3,.selecto-record-editor__actions h3{color:var(--selecto-muted);letter-spacing:.08em;text-transform:uppercase;margin:0 0 8px;font-size:.74rem;font-weight:800}.selecto-record-editor__fields{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;display:grid}.selecto-record-editor__field{gap:4px;font-size:.8rem;display:grid}.selecto-record-editor__field input:not([type=checkbox]),.selecto-record-editor__field select,.selecto-record-editor__field textarea{border:1px solid var(--selecto-border);min-height:34px;color:var(--selecto-ink);background:var(--selecto-control-bg);font:inherit;border-radius:8px;padding:6px 9px}.selecto-record-editor__field.is-readonly output{color:var(--selecto-muted)}.selecto-record-editor__help{color:var(--selecto-hint)}.selecto-record-editor__error{color:var(--selecto-danger);font-weight:700}.selecto-record-editor__result{border-radius:8px;flex-wrap:wrap;align-items:center;gap:10px;padding:8px 12px;display:flex}.selecto-record-editor__result.is-success{border:1px solid var(--selecto-success-border)}.selecto-record-editor__result.is-error{border:1px solid var(--selecto-danger-border);background:var(--selecto-danger-bg)}.selecto-record-editor__footer,.selecto-record-editor__actions>div,.selecto-row-modal__actions{flex-wrap:wrap;gap:8px;display:flex}.selecto-record-editor__footer{justify-content:flex-end}.selecto-row-modal__actions{padding:0 20px 10px}.selecto-record-editor__actions{border-top:1px solid var(--selecto-border);margin-top:16px;padding-top:12px}.selecto-row-retired td{opacity:.55}.selecto-row-retired-notice td,.selecto-row-retired td[colspan]{opacity:1}.selecto-row-retired-badge{border:1px solid var(--selecto-accent);color:var(--selecto-accent);border-radius:999px;margin-right:10px;padding:2px 8px;font-size:.72rem;font-weight:800;display:inline-block}.selecto-row-retired-identity{margin-right:10px;font-weight:700}.selecto-action-select-all{align-items:center;gap:6px;display:inline-flex}.selecto-action-lookup{gap:4px;display:grid;position:relative}.selecto-action-lookup__results{z-index:5;border:1px solid var(--selecto-border);background:var(--selecto-panel);border-radius:8px;max-height:220px;margin:0;padding:4px;list-style:none;position:absolute;top:38px;left:0;right:0;overflow-y:auto}.selecto-action-lookup__results li{cursor:pointer;border-radius:6px;padding:6px 8px;display:grid}.selecto-action-lookup__results li.is-active,.selecto-action-lookup__results li:hover{background:var(--selecto-control-hover-bg)}.selecto-action-lookup__results small,.selecto-action-lookup__hint{color:var(--selecto-hint);font-size:.7rem}.selecto-debug-stats{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:10px 0;display:grid}.selecto-debug-stat{border:1px solid var(--selecto-border);border-radius:8px;gap:2px;padding:8px;font-size:.72rem;display:grid}.selecto-debug-stat span{color:var(--selecto-muted)}.selecto-debug-params{gap:4px;margin:0;padding-left:0;font-size:.75rem;list-style:none;display:grid}.selecto-debug-params li{gap:8px;display:flex}.selecto-debug-params span,.selecto-debug-no-params{color:var(--selecto-muted)}.selecto-canned-page{width:min(1500px,100% - 32px);color:var(--selecto-ink);background:var(--selecto-canvas);margin:0 auto;padding-bottom:32px}.selecto-canned-header{border-bottom:1px solid var(--selecto-border);padding:28px 0 20px}.selecto-canned-header h1{margin:0;font-size:1.8rem}.selecto-canned-description{color:var(--selecto-muted);margin:6px 0 0}.selecto-canned-workspace{grid-template-columns:clamp(260px,29vw,360px) minmax(0,1fr);align-items:start;gap:20px;margin-top:20px;display:grid}.selecto-canned-controls{border:1px solid var(--selecto-border);background:var(--selecto-panel);border-radius:12px;padding:18px}.selecto-canned-form{gap:16px;display:grid}.selecto-canned-eyebrow{color:var(--selecto-accent);letter-spacing:.1em;text-transform:uppercase;margin:0;font-size:.7rem;font-weight:850}.selecto-canned-field{gap:6px;display:grid}.selecto-canned-field label,.selecto-canned-controls legend{color:var(--selecto-ink);font-size:.85rem;font-weight:700}.selecto-canned-controls fieldset{border:0;border-top:1px solid var(--selecto-border);margin:0;padding:14px 0 0}.selecto-canned-controls input[type=search],.selecto-canned-controls input[type=text],.selecto-canned-controls input[type=number],.selecto-canned-controls input[type=date],.selecto-canned-controls input[type=datetime-local],.selecto-canned-controls select{border:1px solid var(--selecto-border);width:100%;min-height:34px;color:var(--selecto-ink);background:var(--selecto-control-bg);font:inherit;box-sizing:border-box;border-radius:7px;padding:6px 9px}.selecto-canned-facet-search,.selecto-canned-range label{color:var(--selecto-muted);gap:4px;margin:8px 0;font-size:.8rem;display:grid}.selecto-canned-range{grid-template-columns:1fr 1fr;column-gap:10px;display:grid}.selecto-canned-range legend{grid-column:1/-1}.selecto-canned-option{color:var(--selecto-ink);cursor:pointer;align-items:center;gap:8px;margin:8px 0;font-size:.88rem;font-weight:500;display:flex}.selecto-canned-option input[type=checkbox]{width:16px;height:16px;accent-color:var(--selecto-accent)}.selecto-canned-option__count{color:var(--selecto-muted);font-variant-numeric:tabular-nums;margin-left:auto}.selecto-canned-option.is-empty .selecto-canned-option__label{color:var(--selecto-muted)}.selecto-canned-note{color:var(--selecto-hint);margin:6px 0 0;font-size:.8rem}.selecto-canned-note--error{color:var(--selecto-danger)}.selecto-canned-actions{flex-wrap:wrap;gap:8px;display:flex}.selecto-canned-results{border:1px solid var(--selecto-border);background:var(--selecto-panel);border-radius:12px;min-width:0;padding:18px}.selecto-canned-results__meta{flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 16px;display:flex}.selecto-canned-results__meta h2{margin:0;font-size:1.1rem}.selecto-canned-status{color:var(--selecto-muted);margin:0}.selecto-canned-status strong{color:var(--selecto-ink)}.selecto-canned-chip{border:1px solid var(--selecto-accent);background:var(--selecto-chip-bg);border-radius:999px;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 12px;margin-top:12px;padding:8px 12px;display:flex}.selecto-canned-chip__detail{color:var(--selecto-muted)}.selecto-canned-alert{border-color:var(--selecto-danger-border);color:var(--selecto-danger);background:var(--selecto-danger-bg);margin:12px 0 0}.selecto-canned-alert p,.selecto-canned-alert ul{margin:0}.selecto-canned-pagination{color:var(--selecto-muted);flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:12px 0;display:flex}.selecto-canned-pagination__buttons{flex-wrap:wrap;gap:6px;display:flex}.selecto-canned-pagination button[aria-current=page]{border-color:var(--selecto-brand);color:var(--selecto-on-brand);background:var(--selecto-brand)}.selecto-canned-table-wrap{transition:opacity .12s;overflow-x:auto}.selecto-canned-table-wrap.is-loading{opacity:.6}.selecto-canned-empty{color:var(--selecto-muted);margin:16px 0}.selecto-canned-nested{min-width:240px}.selecto-canned-drilldown{text-align:left}.selecto-canned-record-dialog{border:1px solid var(--selecto-border);width:min(660px,100vw - 24px);height:min(540px,100dvh - 24px);color:var(--selecto-ink);background:var(--selecto-panel);border-radius:14px;flex-direction:column;display:flex;overflow:hidden;box-shadow:0 24px 64px #0006}.selecto-canned-record-dialog__header{border-bottom:1px solid var(--selecto-border);justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;display:flex}.selecto-canned-record-dialog__header h2{margin:0;font-size:1.15rem}.selecto-canned-record-dialog__toolbar{padding:6px 16px;font-size:.82rem}.selecto-canned-record-dialog__toolbar a{color:var(--selecto-accent)}.selecto-canned-record-dialog__frame{background:var(--selecto-panel);border:0;flex:1;width:100%}@media (width<=850px){.selecto-canned-workspace{grid-template-columns:1fr}}.selecto-canned-focus-sentinel{clip:rect(0, 0, 0, 0);width:1px;height:1px;position:absolute;overflow:hidden}.selecto-dashboard{width:min(1500px,100% - 32px);color:var(--selecto-ink);background:var(--selecto-canvas);gap:16px;margin:0 auto;padding:20px 0 32px;display:grid}.selecto-dashboard-header h1{margin:2px 0 0;font-size:1.5rem}.selecto-dashboard-filters{border:1px solid var(--selecto-border);background:var(--selecto-panel);border-radius:14px;gap:12px;padding:15px 18px;display:grid}.selecto-dashboard-filters__heading{flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;display:flex}.selecto-dashboard-filters__heading small{color:var(--selecto-muted);letter-spacing:.12em;text-transform:uppercase;font-size:.65rem;font-weight:800}.selecto-dashboard-filters__heading h2{margin:0;font-size:.95rem}.selecto-dashboard-filters__actions{gap:8px;display:flex}.selecto-dashboard-filters__grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),280px));gap:10px;display:grid}.selecto-dashboard-filter{align-content:start;gap:6px;display:grid}.selecto-dashboard-filter__summary{flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px;margin:0;font-size:.8rem;display:flex}.selecto-dashboard-filter__value{color:var(--selecto-ink);background:var(--selecto-chip-bg);border-radius:999px;padding:2px 8px;font-weight:700}.selecto-dashboard-filter__summary small{color:var(--selecto-muted)}.selecto-dashboard-tiles{grid-template-columns:repeat(auto-fill, minmax(min(100%, var(--selecto-dashboard-tile-min,420px)), 1fr));gap:14px;display:grid}.selecto-dashboard-tile{border:1px solid var(--selecto-border);background:var(--selecto-panel);border-radius:14px;grid-template-rows:auto 1fr auto;gap:10px;min-width:0;padding:14px 16px;display:grid}.selecto-dashboard-tile__header h2{margin:0;font-size:1rem}.selecto-dashboard-tile__meta{color:var(--selecto-muted);flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px;font-size:.75rem;display:flex}.selecto-dashboard-badge{border:1px solid var(--selecto-accent);color:var(--selecto-accent);background:var(--selecto-badge-bg);border-radius:999px;padding:1px 8px;font-weight:700}.selecto-dashboard-badge__scope{font-weight:500}.selecto-dashboard-tile__body{align-content:start;gap:8px;min-width:0;display:grid}.selecto-dashboard-tile__status{color:var(--selecto-muted);font-variant-numeric:tabular-nums;margin:0;font-size:.8rem}.selecto-dashboard-tile__status:empty{display:none}.selecto-dashboard-tile__error ul{margin:0;padding-left:1.1rem}.selecto-dashboard-tile .selecto-results__header,.selecto-dashboard-tile .selecto-debug{display:none}.selecto-dashboard-tile .selecto-results{box-shadow:none;background:0 0;border:0;margin:0;padding:0}.selecto-dashboard-tile__footer{justify-content:flex-end;display:flex}.selecto-dashboard-tile__link{color:var(--selecto-accent);font-weight:700}.selecto-dashboard-tile__link:focus-visible{outline:2px solid var(--selecto-accent-2);outline-offset:2px}.selecto-explorer__sidebar,.selecto-builder-panel,.selecto-explorer__sidebar .selecto-panel,.selecto-explorer__sidebar .selecto-control{grid-template-columns:minmax(0,1fr)}.selecto-builder-panel>*,.selecto-explorer__sidebar .selecto-control{min-width:0}.selecto-explorer__sidebar :where(input,select,textarea){box-sizing:border-box;max-width:100%}.selecto-picker-choice small,.selecto-picker-set-label small{text-overflow:ellipsis;white-space:nowrap;display:block;overflow:hidden}.selecto-picker-choice>:first-child{flex:auto;min-width:0}.selecto-picker-choice>:not(:first-child),.selecto-picker-set-item>.selecto-picker-controls{flex:none}.selecto-filter-group,.selecto-filter-group__items{grid-template-columns:minmax(0,1fr);min-width:0}.selecto-filter-group__header{flex-wrap:wrap;min-width:0}.selecto-filter-conjunction,.selecto-filter-group__title{flex:14rem;min-width:0}.selecto-filter-conjunction .selecto-compact-select{width:100%;min-width:0}.selecto-grid-options{background:var(--selecto-subpanel)}.selecto-grid-options>label:not(.selecto-control){color:var(--selecto-ink);cursor:pointer;align-items:center;gap:8px;font-size:.78rem;font-weight:700;display:flex}.selecto-grid-options>label:not(.selecto-control) input{width:16px;height:16px;accent-color:var(--selecto-accent);margin:0}.selecto-picker-choice[aria-disabled=true]{cursor:not-allowed}.selecto-builder-content{display:contents}.selecto-builder-content[hidden],.selecto-builder-panel[hidden]{display:none!important}.selecto-root-mode,.selecto-root-workspace__actions,.selecto-root-run,.selecto-root-pagination,.selecto-root-node__actions{flex-wrap:wrap;align-items:center;gap:.65rem;margin-block:.8rem;display:flex}.selecto-root-workspace__body{grid-template-columns:minmax(19rem,30rem) minmax(0,1fr);gap:1.25rem;display:grid}.selecto-root-workspace fieldset{border:1px solid var(--selecto-border);border-radius:.6rem;margin-block:.8rem;padding:.75rem}.selecto-root-workspace__body main{min-width:0}.selecto-root-node .selecto-root-node{margin-inline-start:.75rem}.selecto-root-selection>label{margin-block:.3rem;display:block}.selecto-root-state textarea{resize:vertical;width:100%;min-height:12rem;color:var(--selecto-ink);background:var(--selecto-control-bg);border:1px solid var(--selecto-border);border-radius:.5rem;padding:.75rem;font-family:ui-monospace,monospace}@media (width<=900px){.selecto-root-workspace__body{grid-template-columns:minmax(0,1fr)}}"];
+function Sk() {
 	if (typeof document > "u") return {};
 	let e = document.querySelector("meta[name=\"csrf-token\"]")?.content;
 	return e ? { "X-CSRF-Token": e } : {};
 }
-function mk(e) {
+function Ck(e) {
 	if (e == null || e === "") return;
 	let t = typeof e == "number" ? e : Number(e);
 	return Number.isInteger(t) && t > 0 ? t : void 0;
 }
-function hk(e) {
+function wk(e) {
 	if (e == null || e === "") return;
 	if (Array.isArray(e)) return e.filter((e) => typeof e == "string" && e.length > 0);
 	let t = e.split(",").map((e) => e.trim()).filter(Boolean);
 	return t.length > 0 ? t : void 0;
 }
-function gk(e, t, n, r) {
+function Tk(e, t, n, r) {
 	let i;
 	if (typeof e == "string") {
 		let t = e.trim();
@@ -18971,19 +19120,19 @@ function gk(e, t, n, r) {
 		...r ? { onPrimary: r } : {}
 	}), i;
 }
-function _k(e, t, n) {
+function Ek(e, t, n) {
 	e && e.dispatchEvent(new CustomEvent(t, {
 		detail: n,
 		bubbles: !0,
 		composed: !0
 	}));
 }
-function vk(e, t) {
+function Dk(e, t) {
 	let n = Ro(), r = /* @__PURE__ */ I(e.adapter ?? null), i = /* @__PURE__ */ I(null), a = /* @__PURE__ */ I(!e.adapter), o = 0;
 	async function s() {
 		let s = ++o;
 		if (e.adapter) {
-			r.value = e.adapter, i.value = null, a.value = !1, _k(n, "selecto-ready", { mode: "adapter" });
+			r.value = e.adapter, i.value = null, a.value = !1, Ek(n, "selecto-ready", { mode: "adapter" });
 			return;
 		}
 		a.value = !0, i.value = null;
@@ -18998,22 +19147,23 @@ function vk(e, t) {
 			}, c = i.baseUrl || i.canonicalBaseUrl ? {
 				mode: "spa",
 				...i
-			} : await dk({ injected: i });
+			} : await bk({ injected: i });
 			if (s !== o) return;
 			if (!c.baseUrl && !c.canonicalBaseUrl) throw Error("Missing 'base-url' attribute or SELECTO_SPA_CONFIG.");
-			let l = () => typeof e.headers == "function" ? e.headers() : e.headers && typeof e.headers == "object" ? e.headers : pk(), u = await Xy({
+			let l = () => typeof e.headers == "function" ? e.headers() : e.headers && typeof e.headers == "object" ? e.headers : Sk(), u = await Xy({
 				...c,
 				baseUrl: c.baseUrl ?? c.canonicalBaseUrl,
 				headers: l,
 				supersede: t.supersede,
-				locale: e.locale || void 0
+				locale: e.locale || void 0,
+				...e.wsUrl ? { wsUrl: e.wsUrl } : {}
 			});
 			if (s !== o) return;
-			r.value = u, a.value = !1, _k(n, "selecto-ready", { baseUrl: c.baseUrl ?? c.canonicalBaseUrl });
+			r.value = u, a.value = !1, Ek(n, "selecto-ready", { baseUrl: c.baseUrl ?? c.canonicalBaseUrl });
 		} catch (e) {
 			if (s !== o) return;
 			let t = e instanceof Error ? e.message : String(e);
-			i.value = t, r.value = null, a.value = !1, _k(n, "selecto-error", {
+			i.value = t, r.value = null, a.value = !1, Ek(n, "selecto-error", {
 				message: t,
 				error: e
 			});
@@ -19027,7 +19177,8 @@ function vk(e, t) {
 		e.catalogPath,
 		e.credentials,
 		e.locale,
-		e.headers
+		e.headers,
+		e.wsUrl
 	], () => {
 		s();
 	}, { immediate: !0 }), {
@@ -19037,7 +19188,7 @@ function vk(e, t) {
 		connecting: a
 	};
 }
-var yk = {
+var Ok = {
 	adapter: {
 		type: Object,
 		default: void 0
@@ -19089,9 +19240,13 @@ var yk = {
 	headers: {
 		type: [Object, Function],
 		default: void 0
+	},
+	wsUrl: {
+		type: String,
+		default: void 0
 	}
 };
-function bk(e, t) {
+function kk(e, t) {
 	if (e != null && e !== "") {
 		if (typeof e == "string") try {
 			return JSON.parse(e);
@@ -19101,10 +19256,10 @@ function bk(e, t) {
 		return e;
 	}
 }
-var xk = /* @__PURE__ */ Fo({
-	styles: fk,
+var Ak = /* @__PURE__ */ Fo({
+	styles: xk,
 	props: {
-		...yk,
+		...Ok,
 		domain: {
 			type: String,
 			default: void 0
@@ -19137,7 +19292,7 @@ var xk = /* @__PURE__ */ Fo({
 	setup(e) {
 		let t = /* @__PURE__ */ I(null);
 		fc(q(() => t.value ?? "body"));
-		let { host: n, resolvedAdapter: r, connectionError: i, connecting: a } = vk(e, { supersede: "domain" }), o = q(() => gk(e.theme, e.primary, e.secondary, e.onPrimary)), s = q(() => mk(e.pageSize)), c = q(() => bk(e.initialState, "initial-state")), l = q(() => bk(e.headerLinks, "header-links"));
+		let { host: n, resolvedAdapter: r, connectionError: i, connecting: a } = Dk(e, { supersede: "domain" }), o = q(() => Tk(e.theme, e.primary, e.secondary, e.onPrimary)), s = q(() => Ck(e.pageSize)), c = q(() => kk(e.initialState, "initial-state")), l = q(() => kk(e.headerLinks, "header-links"));
 		return () => Wa("div", {
 			class: "selecto-wc-root",
 			part: "root"
@@ -19149,7 +19304,7 @@ var xk = /* @__PURE__ */ Fo({
 			}, `Selecto host unavailable: ${i.value}`) : a.value || !r.value ? Wa("p", {
 				class: "selecto-note",
 				role: "status"
-			}, "Connecting to Selecto…") : Wa(ck, {
+			}, "Connecting to Selecto…") : Wa(_k, {
 				adapter: r.value,
 				domainId: e.domain,
 				pageSize: s.value,
@@ -19160,7 +19315,7 @@ var xk = /* @__PURE__ */ Fo({
 				initialState: c.value,
 				headerLinks: l.value,
 				apiConsoleUrl: e.apiConsoleUrl,
-				onTitlechange: (e) => _k(n, "selecto-title-change", { title: e })
+				onTitlechange: (e) => Ek(n, "selecto-title-change", { title: e })
 			}),
 			Wa("slot"),
 			Wa("div", {
@@ -19169,10 +19324,10 @@ var xk = /* @__PURE__ */ Fo({
 			})
 		]);
 	}
-}), Sk = /* @__PURE__ */ Fo({
-	styles: fk,
+}), jk = /* @__PURE__ */ Fo({
+	styles: xk,
 	props: {
-		...yk,
+		...Ok,
 		domain: {
 			type: String,
 			default: ""
@@ -19197,7 +19352,7 @@ var xk = /* @__PURE__ */ Fo({
 	setup(e) {
 		let t = /* @__PURE__ */ I(null);
 		fc(q(() => t.value ?? "body"));
-		let { resolvedAdapter: n, connectionError: r, connecting: i } = vk(e, { supersede: !1 }), a = q(() => gk(e.theme, e.primary, e.secondary, e.onPrimary)), o = q(() => mk(e.rowLimit)), s = q(() => mk(e.graphLimit)), c = q(() => hk(e.savedViewIds));
+		let { resolvedAdapter: n, connectionError: r, connecting: i } = Dk(e, { supersede: !1 }), a = q(() => Tk(e.theme, e.primary, e.secondary, e.onPrimary)), o = q(() => Ck(e.rowLimit)), s = q(() => Ck(e.graphLimit)), c = q(() => wk(e.savedViewIds));
 		return () => Wa("div", {
 			class: "selecto-wc-root",
 			part: "root"
@@ -19229,10 +19384,10 @@ var xk = /* @__PURE__ */ Fo({
 			})
 		]);
 	}
-}), Ck = /* @__PURE__ */ Fo({
-	styles: fk,
+}), Mk = /* @__PURE__ */ Fo({
+	styles: xk,
 	props: {
-		...yk,
+		...Ok,
 		pageId: {
 			type: String,
 			default: ""
@@ -19241,7 +19396,7 @@ var xk = /* @__PURE__ */ Fo({
 	setup(e) {
 		let t = /* @__PURE__ */ I(null);
 		fc(q(() => t.value ?? "body"));
-		let { resolvedAdapter: n, connectionError: r, connecting: i } = vk(e, { supersede: "domain" }), a = q(() => gk(e.theme, e.primary, e.secondary, e.onPrimary));
+		let { resolvedAdapter: n, connectionError: r, connecting: i } = Dk(e, { supersede: "domain" }), a = q(() => Tk(e.theme, e.primary, e.secondary, e.onPrimary));
 		return () => Wa("div", {
 			class: "selecto-wc-root",
 			part: "root"
@@ -19270,29 +19425,29 @@ var xk = /* @__PURE__ */ Fo({
 		]);
 	}
 });
-function wk(e = {}) {
+function Nk(e = {}) {
 	if (typeof customElements > "u") return;
 	let t = e.prefix ?? "selecto", n = [
-		[`${t}-explorer`, xk],
-		[`${t}-dashboard`, Sk],
-		[`${t}-canned-page`, Ck]
+		[`${t}-explorer`, Ak],
+		[`${t}-dashboard`, jk],
+		[`${t}-canned-page`, Mk]
 	];
 	for (let [e, t] of n) customElements.get(e) || customElements.define(e, t);
 }
 //#endregion
 //#region src/elements-standalone.ts
-wk();
-var Tk = {
-	registerElements: wk,
+Nk();
+var Pk = {
+	registerElements: Nk,
 	registerCell: oh,
 	unregisterCell: sh,
 	registerFilter: ch,
 	unregisterFilter: lh,
 	clearRenderers: fh,
-	SelectoExplorerElement: xk,
-	SelectoDashboardElement: Sk,
-	SelectoCannedPageElement: Ck
+	SelectoExplorerElement: Ak,
+	SelectoDashboardElement: jk,
+	SelectoCannedPageElement: Mk
 };
-typeof window < "u" && (window.SelectoElements = Tk);
+typeof window < "u" && (window.SelectoElements = Pk);
 //#endregion
-export { Ck as SelectoCannedPageElement, Sk as SelectoDashboardElement, xk as SelectoExplorerElement, fh as clearSelectoCustomRenderers, Tk as default, oh as registerSelectoCellRenderer, wk as registerSelectoElements, ch as registerSelectoFilterRenderer, sh as unregisterSelectoCellRenderer, lh as unregisterSelectoFilterRenderer };
+export { Mk as SelectoCannedPageElement, jk as SelectoDashboardElement, Ak as SelectoExplorerElement, fh as clearSelectoCustomRenderers, Pk as default, oh as registerSelectoCellRenderer, Nk as registerSelectoElements, ch as registerSelectoFilterRenderer, sh as unregisterSelectoCellRenderer, lh as unregisterSelectoFilterRenderer };

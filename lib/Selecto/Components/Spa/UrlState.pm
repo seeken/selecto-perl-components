@@ -61,7 +61,7 @@ my %SPA_OP_TO_NATIVE = (
 );
 
 my %SUPPORTED_NATIVE_PARAMS = map { $_ => 1 } qw(
-    q view chart_type graph_show_table graph_series_group
+    q view chart_type graph_show_table graph_series_group graph_palette
     aggregate_grid aggregate_grid_colorize aggregate_grid_color_scale
     row_click_action
     field field_alias field_format
@@ -338,7 +338,8 @@ sub native_to_spa ($class, $config, $domain, $input, %options) {
     my $chart_type = _first($params, 'chart_type');
     my $series_grp = _first($params, 'graph_series_group');
     my $show_tbl   = _first($params, 'graph_show_table');
-    if (_nonempty($chart_type) || _nonempty($series_grp) || _nonempty($show_tbl)) {
+    my $gpalette   = _first($params, 'graph_palette');
+    if (_nonempty($chart_type) || _nonempty($series_grp) || _nonempty($show_tbl) || (_nonempty($gpalette) && $gpalette ne 'default')) {
         my %graph;
         if (_nonempty($chart_type)) {
             _refuse("Cannot translate chart_type '$chart_type' to SPA state.", { parameter => 'chart_type', value => $chart_type })
@@ -350,6 +351,11 @@ sub native_to_spa ($class, $config, $domain, $input, %options) {
         }
         if (_nonempty($show_tbl)) {
             $graph{showTable} = $show_tbl ? JSON::PP::true : JSON::PP::false;
+        }
+        if (_nonempty($gpalette) && $gpalette ne 'default') {
+            _refuse("Cannot translate graph_palette '$gpalette' to SPA state.", { parameter => 'graph_palette', value => $gpalette })
+                unless $gpalette =~ /\A[a-z][a-z0-9_-]{0,31}\z/;
+            $graph{palette} = $gpalette;
         }
         $state{graph} = \%graph;
     }
@@ -627,6 +633,7 @@ sub spa_to_native ($class, $config, $domain, $spa, %options) {
         }
         push @pairs, chart_type => $g->{chartType} if _nonempty($g->{chartType});
         push @pairs, graph_show_table => 1 if $g->{showTable};
+        push @pairs, graph_palette => $g->{palette} if _nonempty($g->{palette});
         if (_nonempty($g->{seriesGroup})) {
             push @pairs, graph_series_group => $to_selector->($g->{seriesGroup}, 'graph.seriesGroup');
         }

@@ -86,6 +86,22 @@ installs thin Mojolicious routes:
 - **Trusted `context`** must include `actor_id`, `tenant_id`, and any host
   engine-factory context. Never derive trusted actor or tenant from a JSON
   request body.
+- **`show_sql => sub ($c, $domain_id, $config)`** authorizes returning compiled
+  SQL, bound params, row counts, and timings in `response.debug` and advertising
+  the `debug_sql` capability on the descriptor. When omitted, `Config->show_sql`
+  or per-domain `show_sql_authorizer` applies.
+- **`websocket => 1`** registers a same-origin authenticated WebSocket endpoint
+  at `GET <base>/ws` (override origin policy with `origin_check => sub ($c)`),
+  advertises `live_updates` and `artifacts.websocket` on descriptors, and lets
+  the host broadcast invalidations via `$service->notify_invalidation($domain_id, %meta)`.
+  `<selecto-explorer>` auto-connects and refreshes active results when a
+  matching domain invalidation arrives.
+- **Native `Config` parity settings** automatically derived into the descriptor
+  and enforced by the wire host include `as_of_control` / `default_as_of` /
+  `default_timezone` (`asOf`), `graph_palettes` (`graphPalettes` +
+  `state.graph.palette`), `defer_count` (`defer_count` feature +
+  `POST <base>/query/count`), and `max_grid_cells` / `max_grid_columns` /
+  `max_grid_result_cells` (`gridLimits`, refusing overflows with `422 grid_limit_exceeded`).
 
 ### Native URLs, saved views, and link builders (including `selecto-perl-mcp`)
 
@@ -138,8 +154,9 @@ with `secret`. In multi-worker or multi-process deployments:
 
 Core descriptors advertise thirteen implemented increments; the bridge adds
 localization, pages and, when configured, saved-view v2, action presentation,
-lookups and editors. The complete example advertises all nineteen in reference
-order. Workflow routes without configured providers fail closed.
+lookups, editors, query options, deferred counts and live updates. The complete
+example advertises twenty in reference order. Workflow routes without configured
+providers fail closed.
 
 Routes: `GET /domains`, `GET /domains/:id`, `POST /query`,
 `POST /exports/:format`, `GET /saved-views/targets`, `GET /saved-views`,

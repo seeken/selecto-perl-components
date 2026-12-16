@@ -24,7 +24,7 @@ for my $backend ('sqlite', $ENV{SELECTO_SPA_TEST_PG} ? 'postgresql' : ()) {
         my $r = $call->('GET', '/domains');
         is $r->{status}, 200, 'descriptor';
         is $r->{json}[0]{recordEditors}[0]{submitLabel}, 'Save product', 'native editor submit label survives SPA publication';
-        is scalar(@{$r->{json}[0]{protocolFeatures}}), 19, 'all additive features configured';
+        is scalar(@{$r->{json}[0]{protocolFeatures}}), 20, 'all additive features configured';
         ok !grep({ $_->{id} =~ /secret|tenant/ } @{$r->{json}[0]{fields}}), 'private fields absent';
         $r = $call->('POST', '/query', $q);
         is $r->{status}, 200, 'query';

@@ -22,6 +22,7 @@ use Selecto::Components::Spa::Pages ();
 use Selecto::Components::Spa::ReceiptStore ();
 use Selecto::Components::Spa::UrlState ();
 use Selecto::Components::Util qw(html_escape);
+use Selecto::Components::WebSocketPolicy ();
 use Selecto::CoDomain ();
 use Selecto::Expression ();
 use Mojo::URL ();
@@ -39,6 +40,8 @@ sub secret ($self, @value) {
 }
 has pages => sub { [] };
 has 'receipt_store';
+has 'show_sql_authorizer';
+has max_ws_clients => 500;
 has secret_source => 'configured';
 has require_persistent_secret => 0;
 sub token_max_age ($self, @value) {
@@ -109,7 +112,50 @@ sub features ($self, $entry) {
     push @features, qw(action_presentation action_lookups) if keys %{$config->action_handlers};
     push @features, 'record_editor' if keys %{$entry->{domain}->editors // {}};
     push @features, 'query_options' if @{$config->query_options // []};
+    push @features, 'defer_count' if $config->defer_count;
+    push @features, 'live_updates' if $self->{_ws_path};
     return \@features;
+}
+
+sub show_sql_allowed ($self, $spa, $entry, $context) {
+    my $config = $entry->{spec}{config};
+    my $controller = _controller($context);
+    my $domain_id = $entry->{descriptor}{id} // $entry->{id};
+    if (ref($context) eq 'HASH' && ref($context->{_spa_show_sql}) eq 'CODE') {
+        return $context->{_spa_show_sql}->($controller, $domain_id, $config) ? 1 : 0;
+    }
+    if (ref($entry->{spec}{show_sql_authorizer}) eq 'CODE') {
+        return $entry->{spec}{show_sql_authorizer}->($controller, $domain_id, $config) ? 1 : 0;
+    }
+    if (ref($self->show_sql_authorizer) eq 'CODE') {
+        return $self->show_sql_authorizer->($controller, $domain_id, $config) ? 1 : 0;
+    }
+    return 1 if blessed($config) && $config->can('show_sql') && $config->show_sql;
+    return $entry->{spec}{show_sql} ? 1 : 0;
+}
+
+sub notify_invalidation ($self, $domain_id, %meta) {
+    my $clients = $self->{ws_clients} or return 0;
+    my $payload = $JSON->encode({
+        type     => 'invalidate',
+        domainId => $domain_id,
+        (keys %meta ? (%meta) : ()),
+    });
+    my $sent = 0;
+    for my $id (keys %$clients) {
+        my $client = $clients->{$id};
+        next if defined($client->{domain_id}) && defined($domain_id) && $client->{domain_id} ne $domain_id;
+        if (!defined($client->{domain_id}) && defined($domain_id) && ref($client->{authorize}) eq 'CODE') {
+            next unless eval { $client->{authorize}->($client->{controller}, $domain_id, 'read') };
+        }
+        my $ok = eval { $client->{controller}->send($payload); 1 };
+        if ($ok) {
+            ++$sent;
+        } else {
+            delete $clients->{$id};
+        }
+    }
+    return $sent;
 }
 
 sub resolve_domain ($self, $spa, $entry, $context) {
@@ -331,7 +377,17 @@ sub descriptor ($self, @args) {
             delete $d->{exportFormats};
         }
     }
+    if ($self->show_sql_allowed($spa, $entry, $context)) {
+        $caps{debug_sql} = 1;
+    } else {
+        delete $caps{debug_sql};
+    }
     $d->{capabilities} = [sort keys %caps];
+    if ($self->{_ws_path}) {
+        $d->{artifacts}{websocket} = $self->{_ws_path};
+        push @{$d->{protocolFeatures}}, 'live_updates'
+            unless grep { $_ eq 'live_updates' } @{$d->{protocolFeatures} // []};
+    }
     if ($caps{export} && !$d->{exportFormats}) {
         $d->{exportFormats} = [qw(csv tsv json), eval { require Excel::Writer::XLSX; 1 } ? 'xlsx' : ()];
     }
@@ -735,6 +791,9 @@ sub mount ($self, $app, $spa, %options) {
     my $authorize = $options{authorize};
     die "SPA mount authorize must be a coderef\n"
         if defined($authorize) && ref($authorize) ne 'CODE';
+    my $show_sql = $options{show_sql};
+    die "SPA mount show_sql must be a coderef\n"
+        if defined($show_sql) && ref($show_sql) ne 'CODE';
     my $csrf = $options{csrf};
     die "SPA mount csrf must be 'mojolicious'\n"
         if defined($csrf) && (ref($csrf) || $csrf ne 'mojolicious');
@@ -750,6 +809,36 @@ sub mount ($self, $app, $spa, %options) {
         $allowed{$origin} = 1;
     }
     my $base = $spa->base_path;
+    if ($options{websocket}) {
+        my $origin_check = $options{origin_check} // \&Selecto::Components::WebSocketPolicy::same_origin;
+        die "SPA mount origin_check must be a coderef\n" unless ref($origin_check) eq 'CODE';
+        $self->{_ws_path} = "$base/ws";
+        $self->{ws_clients} //= {};
+        $app->routes->websocket("$base/ws")->to(cb => sub ($c) {
+            return $c->render(status => 403, text => 'Origin is not permitted.')
+                unless $origin_check->($c);
+            my $trusted = eval { $context->($c) };
+            return $c->render(status => 403, text => 'Unauthorized.')
+                unless ref($trusted) eq 'HASH';
+            my $domain_id = $c->param('domain');
+            $domain_id = undef if defined($domain_id) && $domain_id eq '';
+            if (defined($domain_id) && $authorize && !$authorize->($c, $domain_id, 'read')) {
+                return $c->render(status => 403, text => 'Forbidden.');
+            }
+            if (keys(%{$self->{ws_clients}}) >= $self->max_ws_clients) {
+                return $c->render(status => 503, text => 'WebSocket capacity reached.');
+            }
+            $c->inactivity_timeout($options{websocket_inactivity_timeout} // 3600);
+            my $id = "$c";
+            $self->{ws_clients}{$id} = {
+                controller => $c,
+                domain_id  => $domain_id,
+                context    => $trusted,
+                authorize  => $authorize,
+            };
+            $c->on(finish => sub { delete $self->{ws_clients}{$id} });
+        });
+    }
     my $route = $app->routes->any("$base/*spa_path")->to(cb => sub ($c) {
         $c->res->headers->cache_control('private, no-store');
         my $origin = $c->req->headers->origin;
@@ -796,6 +885,7 @@ sub mount ($self, $app, $spa, %options) {
                     %$trusted,
                     controller => $c,
                     ($authorize ? (_spa_authorize => $authorize) : ()),
+                    ($show_sql  ? (_spa_show_sql  => $show_sql)  : ()),
                 }});
             1;
         };
@@ -804,6 +894,7 @@ sub mount ($self, $app, $spa, %options) {
         return exists($response->{body}) ? $c->render(status => $response->{status}, data => $response->{body})
             : $c->render(status => $response->{status}, json => $response->{json});
     });
+
     return $route;
 }
 

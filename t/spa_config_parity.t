@@ -886,4 +886,202 @@ subtest '9: Config-driven elements_page (theme, shell, links, native URL) and pr
     is $init->{filters}{items}[0]{field}, 'source.status_code', 'native URL filter translated into initial-state';
 };
 
+# ---------------------------------------------------------------------------
+# Subtest 10: show_sql, as_of controls, graph_palettes, defer_count,
+#             aggregate grid limits, and WebSocket live invalidations
+# ---------------------------------------------------------------------------
+subtest '10: show_sql, as_of, graph_palettes, defer_count, grid limits, and websocket' => sub {
+    my $rich_config = Selecto::Components::Config->new(
+        id                     => 'orders',
+        title                  => 'Orders',
+        path                   => '/explore/orders',
+        default_fields         => [qw(id status_code total_cents)],
+        defer_count            => 1,
+        as_of_control          => 1,
+        default_as_of          => '2026-06-15',
+        default_timezone       => 'America/Denver',
+        graph_palettes         => {
+            brand    => ['#112233', '#445566'],
+            contrast => ['#FF0000', '#0000FF'],
+        },
+        max_grid_columns       => 2,
+        max_grid_result_cells  => 100,
+        max_grid_cells         => 25,
+        engine_factory         => sub ($c) {
+            Selecto::Engine->new(domain => $admin_domain, adapter => $adapter, scope => { tenant => 7 });
+        },
+    );
+
+    my $service = Selecto::Components::Spa->new(secret => $secret);
+    my $spa = $service->api(domains => [
+        { config => $rich_config },
+        { config => $customers_config },
+    ]);
+
+    my $app = Mojolicious->new;
+    $service->mount($app, $spa,
+        websocket => 1,
+        show_sql  => sub ($c, $domain_id, $cfg) {
+            return ($c->req->headers->header('X-Debug-Sql') // '') eq '1';
+        },
+        authorize => sub ($c, $domain_id, $op) {
+            return ($c->req->headers->header('X-Deny') // '') ne "$domain_id:$op";
+        },
+        context => sub ($c) { +{ actor_id => 'alice', tenant_id => 7 } },
+    );
+    my $t = Test::Mojo->new($app);
+
+    # 10a. Descriptor advertises asOf, graphPalettes, gridLimits, defer_count, live_updates, websocket, and gated debug_sql
+    $t->get_ok('/api/selecto/domains/orders')->status_is(200);
+    my $unauth_desc = $t->tx->res->json;
+    ok !(grep { $_ eq 'debug_sql' } @{$unauth_desc->{capabilities}}), 'unauthorized user does not get debug_sql capability';
+    ok +(grep { $_ eq 'defer_count' } @{$unauth_desc->{protocolFeatures}}), 'defer_count feature advertised';
+    ok +(grep { $_ eq 'live_updates' } @{$unauth_desc->{protocolFeatures}}), 'live_updates feature advertised';
+    is $unauth_desc->{artifacts}{websocket}, '/api/selecto/ws', 'websocket artifact path published';
+    is_deeply $unauth_desc->{asOf}, {
+        enabled         => JSON::PP::true,
+        defaultAsOf     => '2026-06-15',
+        defaultTimezone => 'America/Denver',
+    }, 'asOf descriptor section published';
+    is_deeply $unauth_desc->{graphPalettes}{brand}, ['#112233', '#445566'], 'graphPalettes published';
+    is_deeply $unauth_desc->{gridLimits}, {
+        maxCells       => 25,
+        maxColumns     => 2,
+        maxResultCells => 100,
+    }, 'gridLimits published';
+
+    $t->get_ok('/api/selecto/domains/orders' => { 'X-Debug-Sql' => '1' })->status_is(200);
+    my $auth_desc = $t->tx->res->json;
+    ok +(grep { $_ eq 'debug_sql' } @{$auth_desc->{capabilities}}), 'authorized user gets debug_sql capability';
+
+    # 10b. show_sql debug payload gated by authorization
+    $t->post_ok('/api/selecto/query' => json => {
+        schema => 'selecto.spa.query-request/v1', domainId => 'orders', view => 'detail',
+        state  => { selected => [qw(source.id source.status_code)] },
+        page   => { number => 1, size => 10 },
+    })->status_is(200);
+    ok !exists($t->tx->res->json->{debug}), 'unauthorized query omits debug SQL';
+
+    $t->post_ok('/api/selecto/query' => { 'X-Debug-Sql' => '1' } => json => {
+        schema => 'selecto.spa.query-request/v1', domainId => 'orders', view => 'detail',
+        state  => { selected => [qw(source.id source.status_code)] },
+        page   => { number => 1, size => 10 },
+    })->status_is(200);
+    my $dbg = $t->tx->res->json->{debug};
+    like $dbg->{sql} // '', qr/SELECT/i, 'authorized query includes compiled SQL';
+    like $dbg->{countSql} // '', qr/COUNT/i, 'authorized non-deferred query includes countSql';
+    is ref($dbg->{params}), 'ARRAY', 'authorized query includes params array';
+    is $dbg->{rowCount}, 4, 'authorized query includes rowCount';
+    ok defined($dbg->{timings}{totalMs}), 'authorized query includes totalMs timing';
+
+    # 10c. defer_count + POST /api/selecto/query/count
+    # Multi-page Detail query (4 orders, page size 2) defers COUNT(*) when deferCount => true
+    $t->post_ok('/api/selecto/query' => { 'X-Debug-Sql' => '1' } => json => {
+        schema     => 'selecto.spa.query-request/v1', domainId => 'orders', view => 'detail',
+        deferCount => JSON::PP::true,
+        state      => { selected => [qw(source.id source.total_cents)], orderBy => [{ field => 'source.id', direction => 'asc' }] },
+        page       => { number => 1, size => 2 },
+    })->status_is(200);
+    my $deferred = $t->tx->res->json;
+    is scalar(@{$deferred->{rows}}), 2, 'deferred page 1 returns 2 rows';
+    ok $deferred->{page}{hasMore}, 'deferred page 1 reports hasMore=true';
+    ok $deferred->{page}{countDeferred}, 'deferred page 1 reports countDeferred=true';
+    ok !exists($deferred->{page}{totalRows}), 'deferred page 1 omits totalRows';
+    ok !exists($deferred->{debug}{countSql}), 'deferred page 1 skipped COUNT(*) SQL';
+
+    # Short page (page size 10 > 4 rows) computes exact totalRows in 1 query without COUNT(*)
+    $t->post_ok('/api/selecto/query' => { 'X-Debug-Sql' => '1' } => json => {
+        schema     => 'selecto.spa.query-request/v1', domainId => 'orders', view => 'detail',
+        deferCount => JSON::PP::true,
+        state      => { selected => [qw(source.id)], orderBy => [{ field => 'source.id', direction => 'asc' }] },
+        page       => { number => 1, size => 10 },
+    })->status_is(200);
+    my $short = $t->tx->res->json;
+    is $short->{page}{totalRows}, 4, 'short deferred page computes exact totalRows';
+    ok !$short->{page}{hasMore}, 'short deferred page reports hasMore=false';
+    ok !$short->{page}{countDeferred}, 'short deferred page reports countDeferred=false';
+    ok !exists($short->{debug}{countSql}), 'short deferred page needed no COUNT(*) SQL';
+
+    # Separate /query/count endpoint resolves totalRows + countSql when authorized
+    $t->post_ok('/api/selecto/query/count' => { 'X-Debug-Sql' => '1' } => json => {
+        schema => 'selecto.spa.query-request/v1', domainId => 'orders', view => 'detail',
+        state  => { selected => [qw(source.id)] },
+        page   => { number => 1, size => 2 },
+    })->status_is(200)
+      ->json_is('/schema' => 'selecto.spa.query-count/v1')
+      ->json_is('/totalRows' => 4);
+    like $t->tx->res->json->{debug}{countSql} // '', qr/COUNT/i, '/query/count returns countSql when authorized';
+
+    # 10d. graph_palettes applied, validated, and translated in UrlState
+    $t->post_ok('/api/selecto/query' => json => {
+        schema => 'selecto.spa.query-request/v1', domainId => 'orders', view => 'graph',
+        state  => {
+            groupBy    => ['source.status_code'],
+            aggregates => [
+                { field => 'source.total_cents', function => 'sum', alias => 'Revenue' },
+                { field => 'source.id', function => 'count', alias => 'Orders' },
+            ],
+            graph => { chartType => 'bar', palette => 'contrast' },
+        },
+        page => { number => 1, size => 10 },
+    })->status_is(200);
+    my $g = $t->tx->res->json->{graph};
+    is $g->{palette}, 'contrast', 'graph response echoes selected palette';
+    is lc($g->{series}[0]{color}), '#ff0000', 'first series receives first palette color';
+    is lc($g->{series}[1]{color}), '#0000ff', 'second series receives second palette color';
+
+    $t->post_ok('/api/selecto/query' => json => {
+        schema => 'selecto.spa.query-request/v1', domainId => 'orders', view => 'graph',
+        state  => {
+            groupBy    => ['source.status_code'],
+            aggregates => [{ field => 'source.total_cents', function => 'sum' }],
+            graph      => { chartType => 'bar', palette => 'nonexistent' },
+        },
+        page => { number => 1, size => 10 },
+    })->status_is(422)->json_is('/error/code' => 'invalid_query');
+
+    my $pal_spa = Selecto::Components::Spa::UrlState->native_to_spa(
+        $rich_config, $admin_domain,
+        '/explore/orders?q=1&view=graph&group=status_code&measure=total_cents&measure_function=sum&graph_palette=brand'
+    );
+    is $pal_spa->{state}{graph}{palette}, 'brand', 'UrlState translates graph_palette -> state.graph.palette';
+    my $pal_url = Selecto::Components::Spa->native_url($rich_config, $admin_domain, $pal_spa);
+    is $pal_url->query->param('graph_palette'), 'brand', 'UrlState round-trips state.graph.palette -> graph_palette';
+
+    # 10e. Aggregate grid limits enforced (max_grid_columns => 2, max_grid_result_cells => 3)
+    # 3 distinct status_codes (O, S, C) as column axis exceeds max_grid_columns=2
+    $t->post_ok('/api/selecto/query' => json => {
+        schema => 'selecto.spa.query-request/v1', domainId => 'orders', view => 'aggregate',
+        state  => {
+            groupBy       => ['customer.tier', 'source.status_code'],
+            aggregates    => [{ field => 'source.total_cents', function => 'sum' }],
+            rollup        => JSON::PP::false,
+            aggregateGrid => JSON::PP::true,
+        },
+        page => { number => 1, size => 20 },
+    })->status_is(422)->json_is('/error/code' => 'grid_limit_exceeded');
+
+    # 10f. Live updates over WebSocket with same-origin check, auth, and domain filtering
+    # Cross-origin upgrade refused with 403
+    my $bad_origin_tx = $t->ua->start($t->ua->build_websocket_tx('/api/selecto/ws?domain=orders' => {
+        Origin => 'https://evil.example',
+    }));
+    is $bad_origin_tx->res->code, 403, 'cross-origin WebSocket upgrade refused with 403';
+
+    # Unauthorized domain refused with 403
+    my $denied_tx = $t->ua->start($t->ua->build_websocket_tx('/api/selecto/ws?domain=orders' => {
+        'X-Deny' => 'orders:read',
+    }));
+    is $denied_tx->res->code, 403, 'unauthorized domain WebSocket upgrade refused with 403';
+
+    # Same-origin authorized WebSocket receives matching domain invalidations only
+    $t->websocket_ok('/api/selecto/ws?domain=orders');
+    is $service->notify_invalidation('customers', reason => 'other'), 0, 'unrelated domain invalidation not delivered to orders subscriber';
+    is $service->notify_invalidation('orders', reason => 'order_updated'), 1, 'orders invalidation delivered to subscriber';
+    $t->message_ok->json_message_is('/type' => 'invalidate')
+      ->json_message_is('/domainId' => 'orders')
+      ->json_message_is('/reason' => 'order_updated')
+      ->finish_ok;
+};
+
 done_testing;
