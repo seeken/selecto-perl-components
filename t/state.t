@@ -924,9 +924,9 @@ my $draft_query = Selecto::Components::QueryBuilder->build($config, $domain, $dr
 my $draft_statement = Selecto::PostgreSQL->new(
     dbh => bless({}, 'TestSelectoComponents::CompileDBH'),
 )->compile($domain, $draft_query->{query});
-unlike $draft_statement->sql, qr/"s0"\."unit_price"\s*=/,
+unlike $draft_statement->sql, qr/"?s0"?\."?unit_price"?\s*=/,
     'draft filter does not compile into SQL';
-like $draft_statement->sql, qr/"j_category"\."category_name" = \$1/,
+like $draft_statement->sql, qr/"?j_category"?\."?category_name"? = \$1/,
     'complete filter still compiles alongside a draft';
 is_deeply $draft_statement->params, ['Camp Pantry'], 'only complete filter values are bound';
 

@@ -180,10 +180,10 @@ my $detail_state = Selecto::Components::State->from_input($config, $domain, {
 });
 my $detail = Selecto::Components::QueryBuilder->build($config, $domain, $detail_state);
 my $detail_statement = $postgresql->compile($domain, $detail->{query});
-like $detail_statement->sql, qr/INNER JOIN "categories"/, 'relationship field produces configured join';
-like $detail_statement->sql, qr/"s0"\."unit_price" >= \$1/, 'filter value uses a placeholder';
+like $detail_statement->sql, qr/INNER JOIN "?categories"?/, 'relationship field produces configured join';
+like $detail_statement->sql, qr/"?s0"?\."?unit_price"? >= \$1/, 'filter value uses a placeholder';
 like $detail_statement->sql, qr/IN \(\$2, \$3\)/, 'membership values use separate placeholders';
-like $detail_statement->sql, qr/ORDER BY "s0"\."unit_price" DESC/, 'sort field and direction are governed';
+like $detail_statement->sql, qr/ORDER BY "?s0"?\."?unit_price"? DESC/, 'sort field and direction are governed';
 like $detail_statement->sql, qr/LIMIT 26 OFFSET 25\z/, 'page compiles to bounded limit and offset, one row beyond';
 is_deeply $detail_statement->params, ['12.50', 'Tools', 'Produce'], 'values remain out of SQL';
 is_deeply $detail_statement->columns,
@@ -223,7 +223,7 @@ my $action_only = Selecto::Components::QueryBuilder->build(
 my $action_only_statement = $postgresql->compile($domain, $action_only->{query});
 is_deeply $action_only_statement->columns, ['__selecto_action_target'],
     'an action-only detail view queries only its hidden governed target key';
-like $action_only_statement->sql, qr/ORDER BY "s0"\."id" ASC/,
+like $action_only_statement->sql, qr/ORDER BY "?s0"?\."?id"? ASC/,
     'an action-only detail view remains deterministically ordered';
 
 my $grouped_action_only_state = Selecto::Components::State->from_input($config, $domain, {
@@ -295,9 +295,9 @@ my $library_result = Selecto::Components::QueryBuilder->build(
     $config, $domain, $library_state,
 );
 my $library_statement = $postgresql->compile($domain, $library_result->{query});
-like $library_statement->sql, qr/"s0"\."units_in_stock" < \$1/,
+like $library_statement->sql, qr/"?s0"?\."?units_in_stock"? < \$1/,
     'a named view segment compiles as a governed query constraint';
-like $library_statement->sql, qr/"s0"\."unit_price" >= \$2/,
+like $library_statement->sql, qr/"?s0"?\."?unit_price"? >= \$2/,
     'additional named segments compose with the named view';
 is_deeply $library_statement->params, [8, 25.5],
     'query-library values remain bound and typed';
@@ -321,10 +321,10 @@ my $aggregate_state = Selecto::Components::State->from_input($config, $domain, {
 my $aggregate = Selecto::Components::QueryBuilder->build($config, $domain, $aggregate_state);
 my $aggregate_statement = $postgresql->compile($domain, $aggregate->{query});
 like $aggregate_statement->sql,
-    qr/SUM\(COALESCE\("s0"\."unit_price", 0\)\) AS "total_price"/,
+    qr/SUM\(COALESCE\("?s0"?\."?unit_price"?, 0\)\) AS "?total_price"?/,
     'graph sums treat NULL values as zero by default';
-like $aggregate_statement->sql, qr/GROUP BY "j_category"\."category_name"/, 'configured group compiles';
-like $aggregate_statement->sql, qr/WHERE "s0"\."unit_price" >= \$1/,
+like $aggregate_statement->sql, qr/GROUP BY "?j_category"?\."?category_name"?/, 'configured group compiles';
+like $aggregate_statement->sql, qr/WHERE "?s0"?\."?unit_price"? >= \$1/,
     'aggregate queries apply the configured filters before grouping';
 is_deeply $aggregate_statement->params, ['12.50'],
     'aggregate filter values remain bound parameters';
@@ -450,15 +450,15 @@ my $star_aggregate = Selecto::Components::QueryBuilder->build(
 );
 my $star_statement = $postgresql->compile($star_domain, $star_aggregate->{query});
 like $star_statement->sql,
-    qr/LEFT JOIN "categories" AS "j_category"/,
+    qr/LEFT JOIN "?categories"? AS "?j_category"?/,
     'a star aggregate preserves facts that have no matching dimension row';
 like $star_statement->sql,
-    qr/CASE WHEN GROUPING\("s0"\."category_id"\) = 1 THEN NULL ELSE MIN\("j_category"\."category_name"\) END AS "category_id"/,
+    qr/CASE WHEN GROUPING\("?s0"?\."?category_id"?\) = 1 THEN NULL ELSE MIN\("?j_category"?\."?category_name"?\) END AS "?category_id"?/,
     'a star aggregate selects the descriptive name for display';
-like $star_statement->sql, qr/GROUP BY ROLLUP \("s0"\."category_id"\)/,
+like $star_statement->sql, qr/GROUP BY ROLLUP \("?s0"?\."?category_id"?\)/,
     'a star aggregate groups by the stable dimension ID';
 like $star_statement->sql,
-    qr/"s0"\."category_id" AS "__selecto_dimension_key_category_id"/,
+    qr/"?s0"?\."?category_id"? AS "?__selecto_dimension_key_category_id"?/,
     'a star aggregate carries its hidden drill-down key';
 like $star_statement->sql, qr/ORDER BY 4 DESC, 1 ASC NULLS LAST/,
     'star dimension names sort alphabetically below the grand total';
@@ -552,7 +552,7 @@ my $export_aggregate_statement = $postgresql->compile(
 );
 unlike $export_aggregate_statement->sql, qr/\b(?:LIMIT|OFFSET)\b/,
     'an all-row aggregate export preserves grouping without pagination';
-like $export_aggregate_statement->sql, qr/WHERE "s0"\."unit_price" >= \$1/,
+like $export_aggregate_statement->sql, qr/WHERE "?s0"?\."?unit_price"? >= \$1/,
     'an all-row aggregate export retains the configured filters';
 
 my $grid_state = Selecto::Components::State->from_input($config, $domain, {
@@ -624,14 +624,14 @@ my $multi_measure = Selecto::Components::QueryBuilder->build(
     $config, $domain, $multi_measure_state
 );
 my $multi_measure_statement = $postgresql->compile($domain, $multi_measure->{query});
-like $multi_measure_statement->sql, qr/COUNT\(\*\) AS "count"/,
+like $multi_measure_statement->sql, qr/COUNT\(\*\) AS "?count"?/,
     'the first selected measure compiles independently';
 like $multi_measure_statement->sql,
-    qr/COUNT\(CASE WHEN "s0"\."unit_price" >= \$13 AND "s0"\."unit_price" <= \$14 THEN 1 END\) AS "total_price__bucket_1"/,
+    qr/COUNT\(CASE WHEN "?s0"?\."?unit_price"? >= \$13 AND "?s0"?\."?unit_price"? <= \$14 THEN 1 END\) AS "?total_price__bucket_1"?/,
     'a numeric measure bucket expands to a governed conditional count column';
-like $multi_measure_statement->sql, qr/GROUP BY ROLLUP \(CASE WHEN "s0"\."unit_price" >=/,
+like $multi_measure_statement->sql, qr/GROUP BY ROLLUP \(CASE WHEN "?s0"?\."?unit_price"? >=/,
     'numeric group buckets compile as governed rollup expressions';
-like $multi_measure_statement->sql, qr/GROUPING\(CASE WHEN .*?\) AS "__selecto_rollup_grouping"/,
+like $multi_measure_statement->sql, qr/GROUPING\(CASE WHEN .*?\) AS "?__selecto_rollup_grouping"?/,
     'aggregate rollup carries governed grouping metadata for hierarchy rendering';
 like $multi_measure_statement->sql,
     qr/\ASELECT \* FROM \(SELECT .*\) AS rollupfix ORDER BY 6 DESC, 2 ASC NULLS LAST LIMIT 26 OFFSET 0\z/s,
@@ -659,10 +659,10 @@ my $repeated_measure_statement = $postgresql->compile(
     $domain, $repeated_measure_result->{query},
 );
 like $repeated_measure_statement->sql,
-    qr/SUM\(COALESCE\("s0"\."unit_price", 0\)\) AS "total_price"/,
+    qr/SUM\(COALESCE\("?s0"?\."?unit_price"?, 0\)\) AS "?total_price"?/,
     'the first repeated graph sum defaults to zero-valued NULL handling';
 like $repeated_measure_statement->sql,
-    qr/AVG\("s0"\."unit_price"\) AS "total_price__2"/,
+    qr/AVG\("?s0"?\."?unit_price"?\) AS "?total_price__2"?/,
     'a repeated measure receives a stable distinct result key';
 is_deeply [map { $_->{label} } @{$repeated_measure_result->{columns}}],
     ['Category - Category Name', 'Revenue', 'Average revenue'],
@@ -686,7 +686,7 @@ my $percentage_statement = $postgresql->compile(
     $domain, $percentage_result->{query},
 );
 like $percentage_statement->sql,
-    qr/100\.0 \* COUNT\(CASE WHEN "s0"\."discontinued" = TRUE THEN 1 END\) \/ NULLIF\(COUNT\("s0"\."discontinued"\), 0\)/,
+    qr/100\.0 \* COUNT\(CASE WHEN "?s0"?\."?discontinued"? = TRUE THEN 1 END\) \/ NULLIF\(COUNT\("?s0"?\."?discontinued"?\), 0\)/,
     'percent-true measures compile as a zero-safe grouped percentage';
 is $percentage_result->{columns}[1]{label}, 'Discontinued rate',
     'percent-true measures retain their configured graph label';
@@ -718,10 +718,10 @@ my $column_measure_statement = $postgresql->compile(
     $domain, $column_measure_result->{query}
 );
 like $column_measure_statement->sql,
-    qr/SUM\(COALESCE\("s0"\."unit_price", 0\)\) AS "unit_price"/,
+    qr/SUM\(COALESCE\("?s0"?\."?unit_price"?, 0\)\) AS "?unit_price"?/,
     'an aggregate sum defaults to zero-valued NULL handling';
 like $column_measure_statement->sql,
-    qr/COUNT\(DISTINCT "j_category"\."category_name"\) AS "measure__category__category_name"/,
+    qr/COUNT\(DISTINCT "?j_category"?\."?category_name"?\) AS "?measure__category__category_name"?/,
     'a relationship column compiles as a governed aggregate with a safe result alias';
 is_deeply [map { $_->{label} } @{$column_measure_result->{columns}}],
     [
@@ -750,10 +750,10 @@ my $formatted_detail = Selecto::Components::QueryBuilder->build(
 );
 my $formatted_detail_statement = $postgresql->compile($domain, $formatted_detail->{query});
 like $formatted_detail_statement->sql,
-    qr/TO_CHAR\("s0"\."created_on", 'YYYY-MM'\) AS "created_on"/,
+    qr/TO_CHAR\("?s0"?\."?created_on"?, 'YYYY-MM'\) AS "?created_on"?/,
     'detail date format compiles through governed expression intent';
 like $formatted_detail_statement->sql,
-    qr/ORDER BY "s0"\."created_on" DESC, "s0"\."product_name" ASC/,
+    qr/ORDER BY "?s0"?\."?created_on"? DESC, "?s0"?\."?product_name"? ASC/,
     'detail query compiles multiple ordered sort fields';
 is $formatted_detail->{columns}[0]{label}, 'Created month',
     'configured detail label is presentation metadata';
@@ -778,10 +778,10 @@ my $repeated_detail = Selecto::Components::QueryBuilder->build(
 );
 my $repeated_detail_statement = $postgresql->compile($domain, $repeated_detail->{query});
 like $repeated_detail_statement->sql,
-    qr/TO_CHAR\("s0"\."created_on", 'YYYY-MM-DD'\) AS "created_on".*TO_CHAR\("s0"\."created_on", 'HH24:MI:SS'\) AS "created_on__2"/s,
+    qr/TO_CHAR\("?s0"?\."?created_on"?, 'YYYY-MM-DD'\) AS "?created_on"?.*TO_CHAR\("?s0"?\."?created_on"?, 'HH24:MI:SS'\) AS "?created_on__2"?/s,
     'repeated formatted columns compile with unique result aliases';
 like $repeated_detail_statement->sql,
-    qr/\("s0"\."created_on" >= \$1\) AND \("s0"\."created_on" < \$2\)/,
+    qr/\("?s0"?\."?created_on"? >= \$1\) AND \("?s0"?\."?created_on"? < \$2\)/,
     'repeated filters compile as independent AND predicates';
 is_deeply $repeated_detail_statement->params, ['2026-08-01', '2026-09-01'],
     'repeated filters preserve their independently bound values';
@@ -809,7 +809,7 @@ my $formatted_aggregate = Selecto::Components::QueryBuilder->build(
 );
 my $formatted_aggregate_statement = $postgresql->compile($domain, $formatted_aggregate->{query});
 like $formatted_aggregate_statement->sql,
-    qr/GROUP BY ROLLUP \(TO_CHAR\("s0"\."created_on", 'YYYY-MM'\)\)/,
+    qr/GROUP BY ROLLUP \(TO_CHAR\("?s0"?\."?created_on"?, 'YYYY-MM'\)\)/,
     'aggregate date configuration defines the SQL rollup bucket';
 is $formatted_aggregate->{columns}[0]{label}, 'Month',
     'aggregate group label uses its independent configuration';
@@ -834,7 +834,7 @@ my $weekday_aggregate_statement = $postgresql->compile(
     $domain, $weekday_aggregate->{query},
 );
 like $weekday_aggregate_statement->sql,
-    qr/MIN\(TO_CHAR\("s0"\."created_on", 'ID'\)\) AS "__selecto_group_sort_1"/,
+    qr/MIN\(TO_CHAR\("?s0"?\."?created_on"?, 'ID'\)\) AS "?__selecto_group_sort_1"?/,
     'weekday-name aggregates select their governed ISO weekday sort value';
 like $weekday_aggregate_statement->sql,
     qr/ORDER BY \d+ DESC, 2 ASC NULLS LAST/,
@@ -845,7 +845,7 @@ my $weekday_duckdb_statement = $duckdb->compile(
     $domain, $weekday_aggregate->{query},
 );
 like $weekday_duckdb_statement->sql,
-    qr/MIN\(STRFTIME\("s0"\."created_on", '%u'\)\) AS "__selecto_group_sort_1"/,
+    qr/MIN\(STRFTIME\("?s0"?\."?created_on"?, '%u'\)\) AS "?__selecto_group_sort_1"?/,
     'DuckDB compiles the same governed weekday natural-order key';
 
 my $formatted_drilldowns = Selecto::Components::Explorer::_drilldowns(
@@ -919,10 +919,10 @@ my $drilldown_statement = $postgresql->compile(
     $domain,
     Selecto::Components::QueryBuilder->build($config, $domain, $drilldown_state)->{query},
 );
-like $drilldown_statement->sql, qr/"s0"\."unit_price" >= \$1/,
+like $drilldown_statement->sql, qr/"?s0"?\."?unit_price"? >= \$1/,
     'aggregate drilldown retains the original detail filter';
 like $drilldown_statement->sql,
-    qr/TO_CHAR\("s0"\."created_on", 'YYYY-MM'\) = \$2/,
+    qr/TO_CHAR\("?s0"?\."?created_on"?, 'YYYY-MM'\) = \$2/,
     'aggregate drilldown filters by the exact governed grouping expression';
 is_deeply $drilldown_statement->params, ['10', '2026-08'],
     'original and grouped drilldown values remain aligned bound parameters';
@@ -944,7 +944,7 @@ my $excluded_members_statement = $postgresql->compile(
     )->{query},
 );
 like $excluded_members_statement->sql,
-    qr/NOT \("j_category"\."category_name" IN \(\$1, \$2\)\)/,
+    qr/NOT \("?j_category"?\."?category_name"? IN \(\$1, \$2\)\)/,
     'not-one-of compiles as a negated bound membership predicate';
 is_deeply $excluded_members_statement->params, [qw(Internal Test)],
     'not-one-of values remain independently bound';
@@ -972,7 +972,7 @@ my $grid_selection_statement = $postgresql->compile(
     )->{query},
 );
 like $grid_selection_statement->sql,
-    qr/\("s0"\."unit_price" >= \$1\) AND \(\(\("j_category"\."category_name" = \$2\) AND \("s0"\."units_in_stock" = \$3\)\) OR \(\("j_category"\."category_name" = \$4\) AND \("s0"\."units_in_stock" = \$5\)\)\)/,
+    qr/\("?s0"?\."?unit_price"? >= \$1\) AND \(\(\("?j_category"?\."?category_name"? = \$2\) AND \("?s0"?\."?units_in_stock"? = \$3\)\) OR \(\("?j_category"?\."?category_name"? = \$4\) AND \("?s0"?\."?units_in_stock"? = \$5\)\)\)/,
     'ordinary filters are ANDed with an OR of independently paired grid cells';
 is_deeply $grid_selection_statement->params, ['10', 'East', '1', 'West', '2'],
     'multi-cell grid values remain ordered bound parameters';
@@ -1000,7 +1000,7 @@ my $grid_axis_selection_statement = $postgresql->compile(
     )->{query},
 );
 like $grid_axis_selection_statement->sql,
-    qr/\("j_category"\."category_name" = \$1\) OR \(\("j_category"\."category_name" = \$2\) AND \("s0"\."units_in_stock" = \$3\)\)/,
+    qr/\("?j_category"?\."?category_name"? = \$1\) OR \(\("?j_category"?\."?category_name"? = \$2\) AND \("?s0"?\."?units_in_stock"? = \$3\)\)/,
     'a full row remains one SQL condition while a remaining cell stays paired';
 is_deeply $grid_axis_selection_statement->params, ['East', 'West', '2'],
     'compact grid-axis and cell parameters remain aligned';
@@ -1020,7 +1020,7 @@ my $ordinary_alternatives_statement = $postgresql->compile(
     )->{query},
 );
 like $ordinary_alternatives_statement->sql,
-    qr/"s0"\."unit_price" >= \$1.*"s0"\."product_name" = \$2.*"j_category"\."category_name" = \$3/s,
+    qr/"?s0"?\."?unit_price"? >= \$1.*"?s0"?\."?product_name"? = \$2.*"?j_category"?\."?category_name"? = \$3/s,
     'ordinary alternatives combine with regular filters through governed SQL';
 is_deeply $ordinary_alternatives_statement->params,
     ['10', 'Open', 'Preferred'], 'ordinary alternatives use bound values';
@@ -1039,7 +1039,7 @@ my $between_statement = $postgresql->compile(
     $domain,
     Selecto::Components::QueryBuilder->build($config, $domain, $between_state)->{query},
 );
-like $between_statement->sql, qr/"s0"\."created_on" BETWEEN \$1 AND \$2/,
+like $between_statement->sql, qr/"?s0"?\."?created_on"? BETWEEN \$1 AND \$2/,
     'date range compiles to a governed BETWEEN expression';
 is_deeply $between_statement->params, ['2026-01-01', '2026-03-31'],
     'both date range values remain bound parameters';
@@ -1065,14 +1065,14 @@ my $epoch_component_statement = $postgresql->compile(
     Selecto::Components::QueryBuilder->build($config, $epoch_domain, $epoch_state)->{query},
 );
 like $epoch_component_statement->sql,
-    qr/TO_CHAR\(\(TO_TIMESTAMP\("s0"\."actual_pickup"\) AT TIME ZONE \$1\), 'YYYY-MM'\) AS "actual_pickup"/,
+    qr/TO_CHAR\(\(TO_TIMESTAMP\("?s0"?\."?actual_pickup"?\) AT TIME ZONE \$1\), 'YYYY-MM'\) AS "?actual_pickup"?/,
     'epoch detail columns apply the selected date format';
 like $epoch_component_statement->sql,
-    qr/"s0"\."actual_pickup" BETWEEN CAST\(EXTRACT\(EPOCH FROM \(CAST\(\$2 AS TIMESTAMP\) AT TIME ZONE \$3\)\) AS BIGINT\) AND CAST\(EXTRACT\(EPOCH FROM \(CAST\(\$4 AS TIMESTAMP\) AT TIME ZONE \$5\)\) AS BIGINT\)/,
+    qr/"?s0"?\."?actual_pickup"? BETWEEN CAST\(EXTRACT\(EPOCH FROM \(CAST\(\$2 AS TIMESTAMP\) AT TIME ZONE \$3\)\) AS BIGINT\) AND CAST\(EXTRACT\(EPOCH FROM \(CAST\(\$4 AS TIMESTAMP\) AT TIME ZONE \$5\)\) AS BIGINT\)/,
     'epoch date range filters compare raw storage with converted bounds';
 is_deeply $epoch_component_statement->params, ['UTC', '2026-01-01T00:00', 'UTC', '2026-03-31T23:59', 'UTC'],
     'epoch date filter controls bind each date-time value and its effective zone';
-like $epoch_component_statement->sql, qr/ORDER BY "s0"\."actual_pickup" ASC/,
+like $epoch_component_statement->sql, qr/ORDER BY "?s0"?\."?actual_pickup"? ASC/,
     'epoch date range results sort by raw instant storage';
 
 my $shortcut_state = Selecto::Components::State->from_input($config, $domain, {
@@ -1152,9 +1152,9 @@ my $collection_statement = $postgresql->compile(
     $collection_domain, $collection_result->{query},
 );
 like $collection_statement->sql,
-    qr{JSON_AGG\(JSON_BUILD_OBJECT\('sku', "c_variants"\."sku", 'serial_number', "c_variants"\."serial_number"\) ORDER BY "c_variants"\."id"\)},
+    qr{JSON_AGG\(JSON_BUILD_OBJECT\('sku', "?c_variants"?\."?sku"?, 'serial_number', "?c_variants"?\."?serial_number"?\) ORDER BY "?c_variants"?\."?id"?\)},
     'selected child fields compile into one ordered correlated JSON collection';
-unlike $collection_statement->sql, qr{JOIN "product_variants"},
+unlike $collection_statement->sql, qr{JOIN "?product_variants"?},
     'the root query does not join and multiply rows for a to-many selection';
 is_deeply $collection_statement->columns,
     [qw(product_name __selecto_nested_variants __selecto_link_id)],

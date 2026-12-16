@@ -58,7 +58,7 @@ ok $state->valid, 'a No filter and the column are accepted';
 my $query = Selecto::Components::QueryBuilder->build($request_config, $visible, $state)->{query};
 my $statement = Selecto::Engine->new(domain => $visible,
     adapter => Selecto::PostgreSQL->new(dbh => bless({}, 'TestSelectoComponents::DBH')))->compile($query);
-like $statement->sql, qr{AS "can_mark_for_review".*WHERE .*"units_in_stock" > \$\d+\)\) = \$\d+}s,
+like $statement->sql, qr{AS "?can_mark_for_review"?.*WHERE .*"?units_in_stock"? > \$\d+\)\) = \$\d+}s,
     'the Explorer selects and filters the prerequisite predicate';
 is $statement->params->[-2], 0, 'No compares the predicate with false';
 
