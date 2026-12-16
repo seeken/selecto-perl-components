@@ -1,0 +1,11 @@
+{
+   "assets": {
+      "selecto-elements.js": {
+         "bytes": 743456,
+         "sha256": "c0c2bc0567cfa922df236cc3ae15fc41a4a156e2df1bcfd7a8dd5839f07a2ba2"
+      }
+   },
+   "format": "selecto.elements.assets.v1",
+   "package": "@selecto/spa-vue",
+   "version": "0.1.0"
+}

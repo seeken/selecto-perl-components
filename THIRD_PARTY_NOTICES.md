@@ -1,5 +1,12 @@
 # Third-party notices
 
+## @selecto/spa-vue (Selecto Web Components) 0.1.0
+
+The files beneath `public/selecto-elements/` are generated Web Components
+distribution artifacts from the sibling `selecto_spa_vue` repository by the
+same copyright holder, bundling Vue 3 and Lucide icons. They are licensed under
+the MIT License; see `public/selecto-elements/LICENSE`.
+
 ## @selecto/api-console 0.5.0
 
 The files beneath `public/selecto-api-console/` are generated distribution

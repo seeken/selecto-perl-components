@@ -4,14 +4,17 @@ use 5.034;
 use Mojo::Base -base, -signatures;
 use JSON::PP ();
 use Digest::SHA qw(hmac_sha256_hex sha256_hex);
+use Mojo::File qw(path);
 use Mojo::Util qw(b64_encode b64_decode secure_compare);
 use Storable qw(dclone);
 use Scalar::Util qw(blessed);
 use Selecto::API::Spa ();
 use Selecto::API::Spa::Wire ();
 use Selecto::Components::Actions ();
+use Selecto::Components::AssetManifest qw(elements_revision);
 use Selecto::Components::RecordEditor ();
 use Selecto::Components::Spa::Pages ();
+use Selecto::Components::Util qw(html_escape);
 use Selecto::CoDomain ();
 use Selecto::Expression ();
 use Mojo::URL ();
@@ -517,6 +520,261 @@ sub mount ($self, $app, $spa, %options) {
     });
     return $route;
 }
+
+sub install_assets ($class_or_self, $app) {
+    die "install_assets requires a Mojolicious application\n"
+        unless $app && $app->can('static');
+    my $module_lib = path(__FILE__)->to_abs->dirname->dirname->dirname;
+    my @candidates = (
+        $module_lib->dirname->child('public'),
+        $module_lib->child('auto', 'share', 'dist', 'Selecto-Components', 'public'),
+    );
+    my ($public_path) = grep { -f $_->child('selecto-elements', 'selecto-elements.js') } @candidates;
+    die "Selecto Elements packaged browser assets were not found\n" unless $public_path;
+    my $resolved = $public_path->to_string;
+    unshift @{$app->static->paths}, $resolved
+        unless grep { $_ eq $resolved } @{$app->static->paths};
+    return $resolved;
+}
+
+sub elements_script_url ($class_or_self, %options) {
+    my $prefix = defined($options{prefix}) && "$options{prefix}" ne ''
+        ? _asset_prefix($options{prefix})
+        : '';
+    return "$prefix/selecto-elements/selecto-elements.js?v=" . elements_revision();
+}
+
+sub elements_script_tag ($class_or_self, %options) {
+    my $url = $class_or_self->elements_script_url(%options);
+    my $nonce = defined($options{nonce}) && "$options{nonce}" ne ''
+        ? ' nonce="' . html_escape(_scalar_option($options{nonce}, 'nonce')) . '"'
+        : '';
+    return '<script type="module" src="' . html_escape($url) . '"' . $nonce . '></script>';
+}
+
+sub explorer_tag ($class_or_self, %options) {
+    my @attrs = _common_element_attrs(\%options);
+    push @attrs, [domain => _scalar_option($options{domain}, 'domain')]
+        if defined $options{domain} && "$options{domain}" ne '';
+    push @attrs, ['page-size' => _positive_int($options{page_size}, 'page_size')]
+        if defined $options{page_size};
+    if (defined $options{url_state}) {
+        my $state = _scalar_option($options{url_state}, 'url_state');
+        die "url_state must be shareable, private, or disabled\n"
+            unless $state =~ /\A(?:shareable|private|disabled)\z/;
+        push @attrs, ['url-state' => $state];
+    }
+    return _render_element('selecto-explorer', \@attrs);
+}
+
+sub dashboard_tag ($class_or_self, %options) {
+    my $domain = _scalar_option($options{domain}, 'domain');
+    die "domain is required for dashboard_tag\n" unless length $domain;
+    my @attrs = (_common_element_attrs(\%options), [domain => $domain]);
+    if (defined $options{saved_view_ids}) {
+        my $ids = ref($options{saved_view_ids}) eq 'ARRAY'
+            ? join(',', map { _scalar_option($_, 'saved_view_ids') } @{$options{saved_view_ids}})
+            : _scalar_option($options{saved_view_ids}, 'saved_view_ids');
+        push @attrs, ['saved-view-ids' => $ids] if length $ids;
+    }
+    push @attrs, ['row-limit' => _positive_int($options{row_limit}, 'row_limit')]
+        if defined $options{row_limit};
+    push @attrs, ['graph-limit' => _positive_int($options{graph_limit}, 'graph_limit')]
+        if defined $options{graph_limit};
+    return _render_element('selecto-dashboard', \@attrs);
+}
+
+sub canned_page_tag ($class_or_self, %options) {
+    my $page_id = _scalar_option($options{page_id}, 'page_id');
+    die "page_id is required for canned_page_tag\n" unless length $page_id;
+    my @attrs = (_common_element_attrs(\%options), ['page-id' => $page_id]);
+    return _render_element('selecto-canned-page', \@attrs);
+}
+
+sub elements_page ($class_or_self, %options) {
+    my $element = defined $options{element}
+        ? _scalar_option($options{element}, 'element')
+        : 'explorer';
+    my %tag_methods = (
+        explorer      => 'explorer_tag',
+        dashboard     => 'dashboard_tag',
+        'canned-page' => 'canned_page_tag',
+        canned_page   => 'canned_page_tag',
+    );
+    my $method = $tag_methods{$element}
+        or die "element must be explorer, dashboard, or canned-page\n";
+    my $title = defined $options{title}
+        ? _scalar_option($options{title}, 'title')
+        : ($options{heading} // 'Selecto');
+    my $shell = _elements_page_shell($options{page_shell});
+    my $csrf_meta = defined($options{csrf_token}) && "$options{csrf_token}" ne ''
+        ? '<meta name="csrf-token" content="' . html_escape(_scalar_option($options{csrf_token}, 'csrf_token')) . '">'
+        : '';
+    my $script = $class_or_self->elements_script_tag(
+        (defined $options{prefix} ? (prefix => $options{prefix}) : ()),
+        (defined $options{nonce}  ? (nonce  => $options{nonce})  : ()),
+    );
+    my %element_opts = %options;
+    delete @element_opts{qw(element title csrf_token page_shell prefix nonce)};
+    my $tag = $class_or_self->$method(%element_opts);
+    my $body_attr = defined($shell->{body_class}) && length($shell->{body_class})
+        ? ' class="' . html_escape($shell->{body_class}) . '"'
+        : '';
+    my $main_open = defined($shell->{content_class}) && length($shell->{content_class})
+        ? '<main class="' . html_escape($shell->{content_class}) . '">'
+        : '<main>';
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8">' .
+        '<meta name="viewport" content="width=device-width,initial-scale=1">' .
+        '<title>' . html_escape($title) . '</title>' .
+        $csrf_meta .
+        ($shell->{head_start_html} // '') .
+        $script .
+        ($shell->{head_html} // '') .
+        '</head><body' . $body_attr . '>' .
+        ($shell->{body_start_html} // '') .
+        $main_open . $tag .
+        '<noscript><p>Selecto requires JavaScript.</p></noscript>' .
+        '</main></body></html>';
+}
+
+sub _render_element ($tag, $attrs) {
+    my $rendered = join '', map {
+        ' ' . $_->[0] . '="' . html_escape($_->[1]) . '"'
+    } @$attrs;
+    return "<$tag$rendered></$tag>";
+}
+
+sub _common_element_attrs ($options) {
+    my @attrs;
+    my $base_url = defined($options->{base_url}) ? $options->{base_url} : $options->{base_path};
+    push @attrs, ['base-url' => _element_url($base_url, 'base_url')] if defined $base_url;
+    if (defined $options->{mode}) {
+        my $mode = _scalar_option($options->{mode}, 'mode');
+        die "mode must be spa, canonical, or auto\n" unless $mode =~ /\A(?:spa|canonical|auto)\z/;
+        push @attrs, [mode => $mode];
+    }
+    push @attrs, ['canonical-base-url' => _element_url($options->{canonical_base_url}, 'canonical_base_url')]
+        if defined $options->{canonical_base_url};
+    push @attrs, ['catalog-path' => _element_url($options->{catalog_path}, 'catalog_path')]
+        if defined $options->{catalog_path};
+    if (defined $options->{credentials}) {
+        my $cred = _scalar_option($options->{credentials}, 'credentials');
+        die "credentials must be same-origin, include, or omit\n"
+            unless $cred =~ /\A(?:same-origin|include|omit)\z/;
+        push @attrs, [credentials => $cred];
+    }
+    if (defined $options->{theme}) {
+        if (ref($options->{theme}) eq 'HASH') {
+            push @attrs, [theme => _encode_theme_json($options->{theme})];
+        } else {
+            my $scheme = _scalar_option($options->{theme}, 'theme');
+            die "theme must be light, dark, or a hashref\n" unless $scheme =~ /\A(?:light|dark)\z/;
+            push @attrs, [theme => $scheme];
+        }
+    }
+    for my $pair ([primary => 'primary'], [secondary => 'secondary'], [on_primary => 'on-primary']) {
+        next unless defined $options->{$pair->[0]};
+        push @attrs, [$pair->[1] => _hex_color($options->{$pair->[0]}, $pair->[0])];
+    }
+    push @attrs, [heading => _scalar_option($options->{heading}, 'heading')]
+        if defined $options->{heading} && "$options->{heading}" ne '';
+    push @attrs, [locale => _scalar_option($options->{locale}, 'locale')]
+        if defined $options->{locale} && "$options->{locale}" ne '';
+    if (defined $options->{id} && "$options->{id}" ne '') {
+        my $id = _scalar_option($options->{id}, 'id');
+        die "id must be a valid HTML id\n" unless $id =~ /\A[A-Za-z0-9_:-]+\z/;
+        push @attrs, [id => $id];
+    }
+    if (defined $options->{class} && "$options->{class}" ne '') {
+        my $cls = _scalar_option($options->{class}, 'class');
+        die "class must contain CSS class names\n"
+            unless $cls =~ /\A[A-Za-z0-9_-]+(?:\s+[A-Za-z0-9_-]+)*\z/;
+        push @attrs, [class => $cls];
+    }
+    return @attrs;
+}
+
+sub _encode_theme_json ($theme) {
+    my %out;
+    if (defined $theme->{scheme}) {
+        my $scheme = _scalar_option($theme->{scheme}, 'theme scheme');
+        die "theme scheme must be light or dark\n" unless $scheme =~ /\A(?:light|dark)\z/;
+        $out{scheme} = $scheme;
+    }
+    for my $pair ([primary => 'primary'], [secondary => 'secondary'], [on_primary => 'onPrimary'], [onPrimary => 'onPrimary']) {
+        next unless defined $theme->{$pair->[0]};
+        $out{$pair->[1]} = _hex_color($theme->{$pair->[0]}, "theme $pair->[0]");
+    }
+    return JSON::PP->new->canonical->encode(\%out);
+}
+
+sub _hex_color ($value, $label) {
+    my $color = _scalar_option($value, $label);
+    die "$label must be a hexadecimal color\n" unless $color =~ /\A#[0-9A-Fa-f]{6}\z/;
+    return uc $color;
+}
+
+sub _positive_int ($value, $label) {
+    my $v = _scalar_option($value, $label);
+    die "$label must be a positive integer\n" unless $v =~ /\A[1-9][0-9]{0,7}\z/;
+    return $v;
+}
+
+sub _scalar_option ($value, $label) {
+    die "$label must be a scalar string\n"
+        if !defined($value) || ref($value) || "$value" =~ /[\x00-\x1f]/;
+    return "$value";
+}
+
+sub _asset_prefix ($value) {
+    my $path = _scalar_option($value, 'prefix');
+    $path =~ s{/+\z}{};
+    return '' if $path eq '';
+    die "prefix must be an absolute URL path\n"
+        unless $path =~ m{\A/[A-Za-z0-9._~!\$&'()*+,;=:@%/-]+\z}
+            && index($path, '//') < 0
+            && !grep { $_ eq '.' || $_ eq '..' } split m{/}, $path;
+    return $path;
+}
+
+sub _element_url ($value, $label) {
+    my $url = _scalar_option($value, $label);
+    $url =~ s{/+\z}{} unless $url eq '/';
+    if ($url =~ m{\Ahttps?://}) {
+        my $parsed = Mojo::URL->new($url);
+        die "$label must be a valid HTTP(S) URL or absolute path\n"
+            unless $parsed->host && !$parsed->userinfo;
+        return $url;
+    }
+    die "$label must be a valid HTTP(S) URL or absolute path\n"
+        unless $url =~ m{\A/[A-Za-z0-9._~!\$&'()*+,;=:@%/-]*\z}
+            && index($url, '//') < 0
+            && !grep { $_ eq '.' || $_ eq '..' } split m{/}, $url;
+    return $url;
+}
+
+sub _elements_page_shell ($value) {
+    return {} unless defined $value;
+    die "page_shell must be an object\n" unless ref($value) eq 'HASH';
+    my %known = map { $_ => 1 } qw(
+        head_start_html head_html body_start_html body_class content_class
+    );
+    die "unknown page_shell setting\n" if grep { !$known{$_} } keys %$value;
+    my %shell;
+    for my $key (qw(head_start_html head_html body_start_html)) {
+        next unless defined $value->{$key};
+        die "page_shell $key must be a scalar\n" if ref($value->{$key});
+        $shell{$key} = "$value->{$key}";
+    }
+    for my $key (qw(body_class content_class)) {
+        next unless defined $value->{$key};
+        die "page_shell $key must contain CSS class names\n"
+            if ref($value->{$key})
+                || "$value->{$key}" !~ /\A[A-Za-z0-9_-]+(?:\s+[A-Za-z0-9_-]+)*\z/;
+        $shell{$key} = "$value->{$key}";
+    }
+    return \%shell;
+}
 1;
 
 =head1 NAME
@@ -529,17 +787,66 @@ Selecto::Components::Spa - Mojolicious bridge for the Selecto SPA protocol
     my $spa = $service->api(domains => \@domains);
     $service->mount($app, $spa, context => sub { $trusted_context });
 
+    # Serve the packaged Web Components bundle (/selecto-elements/selecto-elements.js)
+    Selecto::Components::Spa->install_assets($app);
+
+    # In a Mojolicious template or route:
+    my $script = Selecto::Components::Spa->elements_script_tag;
+    my $widget = Selecto::Components::Spa->explorer_tag(
+        base_url => '/api/selecto',
+        domain   => 'orders',
+        heading  => 'Orders Explorer',
+    );
+
 =head1 DESCRIPTION
 
-Provides native saved views, actions, lookups, canned pages and record editors.
-Hosts own authentication, trusted actor and tenant context, and write grants.
-The record editor honors the Config record_editor_handler contract, including
-its default_save callback and close_dialog response.
+Provides native saved views, actions, lookups, canned pages and record editors,
+plus the packaged Selecto Web Components bundle (C<< <selecto-explorer> >>,
+C<< <selecto-dashboard> >>, and C<< <selecto-canned-page> >>) served from
+C</selecto-elements/selecto-elements.js>. Hosts own authentication, trusted
+actor and tenant context, and write grants. The record editor honors the Config
+record_editor_handler contract, including its default_save callback and
+close_dialog response.
 
 C<secret> is a byte string of at least 32 bytes. C<token_max_age> is 60 through
 86400 seconds. C<max_receipts> is a positive bounded integer. Constructors and
 setters validate these settings. C<cors_origins> contains exact HTTP(S) origins,
 without paths, userinfo or wildcard values; POST bodies must be JSON objects.
+
+=head1 PACKAGED WEB COMPONENTS
+
+This distribution ships the self-contained C<selecto-elements.js> ES module
+bundle under C<public/selecto-elements/> so Mojolicious hosts can embed the
+Vue-powered Explorer, Dashboard, and Canned Page Web Components with zero
+Node.js or bundler tooling.
+
+=over 4
+
+=item C<< install_assets($app) >>
+
+Adds the packaged C<public/> directory to C<< $app->static->paths >>
+idempotently so C</selecto-elements/selecto-elements.js> is served directly by
+Mojolicious.
+
+=item C<< elements_script_url(%options) >> / C<< elements_script_tag(%options) >>
+
+Returns the cache-busted script URL (C</selecto-elements/selecto-elements.js?v=...>)
+or C<< <script type="module" ...></script> >> tag. Supports optional C<prefix>
+and CSP C<nonce>.
+
+=item C<< explorer_tag(%options) >> / C<< dashboard_tag(%options) >> / C<< canned_page_tag(%options) >>
+
+Returns safely HTML-escaped C<< <selecto-explorer> >>, C<< <selecto-dashboard> >>,
+or C<< <selecto-canned-page> >> markup. The browser bundle automatically reads
+C<< <meta name="csrf-token" content="..."> >> and forwards it as
+C<X-CSRF-Token>.
+
+=item C<< elements_page(%options) >>
+
+Returns a complete standalone HTML5 document hosting one of the custom elements
+with optional C<csrf_token>, C<title>, C<page_shell>, C<prefix>, and C<nonce>.
+
+=back
 
 =head1 DEPLOYMENT
 

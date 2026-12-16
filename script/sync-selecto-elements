@@ -1,0 +1,98 @@
+#!/usr/bin/env perl
+
+use 5.034;
+use strict;
+use warnings;
+
+use Digest::SHA qw(sha256_hex);
+use File::Compare qw(compare);
+use File::Copy qw(copy);
+use File::Path qw(make_path);
+use File::Spec;
+use FindBin qw($Bin);
+use JSON::PP ();
+
+my $check = @ARGV == 1 && $ARGV[0] eq '--check';
+die "Usage: script/sync-selecto-elements [--check]\n" if @ARGV && !$check;
+
+my $repo = File::Spec->rel2abs(File::Spec->catdir($Bin, '..'));
+my $sibling = $ENV{SELECTO_SPA_VUE_DIR}
+    // File::Spec->catdir($repo, '..', 'selecto_spa_vue');
+my $installed = File::Spec->catdir(
+    $repo, 'node_modules', '@selecto', 'spa-vue', 'dist'
+);
+my $dist = $ENV{SELECTO_ELEMENTS_DIST};
+if (!defined $dist) {
+    $dist = -f File::Spec->catfile($sibling, 'dist', 'selecto-elements.js')
+        ? File::Spec->catdir($sibling, 'dist')
+        : $installed;
+}
+
+my $bundle_src = File::Spec->catfile($dist, 'selecto-elements.js');
+die "Selecto Elements bundle not found at $bundle_src\n" unless -f $bundle_src;
+
+my $pkg_root = File::Spec->rel2abs(File::Spec->catdir($dist, '..'));
+my $pkg_json_path = File::Spec->catfile($pkg_root, 'package.json');
+my $version = '0.1.0';
+my $pkg_name = '@selecto/spa-vue';
+if (-f $pkg_json_path) {
+    open my $fh, '<:raw', $pkg_json_path or die "Cannot read $pkg_json_path: $!\n";
+    my $pkg = JSON::PP::decode_json(do { local $/; <$fh> });
+    close $fh or die "Cannot close $pkg_json_path: $!\n";
+    $version = $pkg->{version} if defined $pkg->{version} && length $pkg->{version};
+    $pkg_name = $pkg->{name} if defined $pkg->{name} && length $pkg->{name};
+}
+
+open my $bundle_fh, '<:raw', $bundle_src or die "Cannot read $bundle_src: $!\n";
+my $bundle_bytes = do { local $/; <$bundle_fh> };
+close $bundle_fh or die "Cannot close $bundle_src: $!\n";
+
+my $json = JSON::PP->new->utf8->canonical->pretty->space_before(0);
+my $manifest_content = $json->encode({
+    format  => 'selecto.elements.assets.v1',
+    package => $pkg_name,
+    version => $version,
+    assets  => {
+        'selecto-elements.js' => {
+            bytes  => length($bundle_bytes),
+            sha256 => sha256_hex($bundle_bytes),
+        },
+    },
+});
+
+my $target = File::Spec->catdir($repo, 'public', 'selecto-elements');
+make_path($target) unless $check;
+
+_sync_or_check_file($bundle_src, File::Spec->catfile($target, 'selecto-elements.js'), $check);
+_sync_or_check_bytes($manifest_content, File::Spec->catfile($target, 'manifest.json'), $check);
+
+my $license_src = File::Spec->catfile($pkg_root, 'LICENSE');
+die "Selecto Elements LICENSE not found at $license_src\n" unless -f $license_src;
+_sync_or_check_file($license_src, File::Spec->catfile($target, 'LICENSE'), $check);
+
+say(($check ? 'Verified' : 'Synced') . " Selecto Elements $version from $dist");
+
+sub _sync_or_check_file {
+    my ($source, $destination, $is_check) = @_;
+    if ($is_check) {
+        die "Stale Selecto Elements asset: $destination\n"
+            unless -f $destination && compare($source, $destination) == 0;
+        return;
+    }
+    copy($source, $destination) or die "Cannot copy $source to $destination: $!\n";
+}
+
+sub _sync_or_check_bytes {
+    my ($content, $destination, $is_check) = @_;
+    if ($is_check) {
+        open my $fh, '<:raw', $destination
+            or die "Missing Selecto Elements asset: $destination\n";
+        my $existing = do { local $/; <$fh> };
+        close $fh or die "Cannot close $destination: $!\n";
+        die "Stale Selecto Elements asset: $destination\n" unless $existing eq $content;
+        return;
+    }
+    open my $fh, '>:raw', $destination or die "Cannot write $destination: $!\n";
+    print {$fh} $content or die "Cannot write $destination: $!\n";
+    close $fh or die "Cannot close $destination: $!\n";
+}

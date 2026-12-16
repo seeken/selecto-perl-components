@@ -2,8 +2,12 @@
 
 `Selecto::Components::Spa` mounts the `selecto.spa.*/v1` JSON boundary over
 `Selecto::API::Spa`. It reuses native Components actions, governed saved-query
-stores, record editors and native `Selecto::CannedPage` plans. Vue remains a
-separate consumer; this package does not bundle it.
+stores, record editors and native `Selecto::CannedPage` plans. The distribution
+also ships the self-contained Selecto Web Components bundle at
+`public/selecto-elements/selecto-elements.js` (`<selecto-explorer>`,
+`<selecto-dashboard>`, `<selecto-canned-page>`), served via
+`Selecto::Components::Spa->install_assets($app)` with no Node.js runtime or
+build step required in host apps.
 
 ## Synthetic loopback example
 

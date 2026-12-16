@@ -66,6 +66,9 @@ public/selecto-api-console/selecto-api-console.css
 public/selecto-api-console/selecto-api-console.js
 public/selecto-api-console/selecto-importer.css
 public/selecto-api-console/selecto-importer.js
+public/selecto-elements/LICENSE
+public/selecto-elements/manifest.json
+public/selecto-elements/selecto-elements.js
 public/selecto-components/canned-page.css
 public/selecto-components/canned-page.js
 public/selecto-components/chart.umd.min.js
@@ -193,6 +196,8 @@ lib/Selecto/Components/Spa.pm
 lib/Selecto/Components/Spa/Pages.pm
 t/spa_wire.t
 t/spa_graph_extensions.t
+t/spa_elements.t
+script/sync-selecto-elements
 integration/spa/evidence/central-result.json
 integration/spa/evidence/query-differential.json
 t/navigation_urls.t

@@ -10,12 +10,16 @@ description = "Run the Selecto Components Perl test suite"
 run = 'script/with-local-sibling "$(mise which perl)" "$(dirname "$(mise which perl)")/prove" --exec "$(mise which perl)" -lr t'
 
 [tasks.assets]
-description = "Build and sync shared web assets and the API Console from local siblings or npm"
-run = "node script/selecto-web-assets.mjs sync --profile perl-components --target public/selecto-components && script/sync-api-console && npm run build"
+description = "Build and sync shared web assets, API Console, and Selecto Elements from local siblings or npm"
+run = "node script/selecto-web-assets.mjs sync --profile perl-components --target public/selecto-components && script/sync-api-console && script/sync-selecto-elements && npm run build"
+
+[tasks."assets:elements"]
+description = "Sync the packaged Selecto Web Components bundle and update AssetManifest.pm"
+run = "script/sync-selecto-elements && npm run build"
 
 [tasks."assets:check"]
 description = "Verify committed generated browser assets match their shared sources"
-run = "node script/selecto-web-assets.mjs sync --profile perl-components --target public/selecto-components --check && script/sync-api-console --check && npm run build:check"
+run = "node script/selecto-web-assets.mjs sync --profile perl-components --target public/selecto-components --check && script/sync-api-console --check && script/sync-selecto-elements --check && npm run build:check"
 
 [tasks."test:browser"]
 description = "Run browser interaction tests for the Components asset"

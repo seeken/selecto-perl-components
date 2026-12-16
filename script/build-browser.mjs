@@ -74,11 +74,15 @@ async function assetManifest(bundle) {
   const consoleManifest = await readFile(path.join(root, "public/selecto-api-console/manifest.json"));
   const consoleVersion = JSON.parse(consoleManifest).version;
   const consoleDigest = createHash("sha256").update(consoleManifest).digest("hex").slice(0, 12);
+  const elementsManifest = await readFile(path.join(root, "public/selecto-elements/manifest.json"));
+  const elementsVersion = JSON.parse(elementsManifest).version;
+  const elementsDigest = createHash("sha256").update(elementsManifest).digest("hex").slice(0, 12);
   return {
     package: packageMetadata.name,
     version: packageMetadata.version,
     revision: `${packageMetadata.version}-${digest}`,
     api_console_revision: `${consoleVersion}-${consoleDigest}`,
+    elements_revision: `${elementsVersion}-${elementsDigest}`,
     assets,
   };
 }
@@ -86,10 +90,11 @@ async function assetManifest(bundle) {
 function perlManifest(manifest) {
   return `package Selecto::Components::AssetManifest;\n\n` +
     `use strict;\nuse warnings;\nuse Exporter qw(import);\n\n` +
-    `our @EXPORT_OK = qw(asset_revision api_console_revision);\n` +
+    `our @EXPORT_OK = qw(asset_revision api_console_revision elements_revision);\n` +
     `my $ASSET_REVISION = '${manifest.revision}';\n\n` +
     `sub asset_revision { return $ASSET_REVISION; }\n` +
-    `sub api_console_revision { return '${manifest.api_console_revision}'; }\n\n1;\n` +
+    `sub api_console_revision { return '${manifest.api_console_revision}'; }\n` +
+    `sub elements_revision { return '${manifest.elements_revision}'; }\n\n1;\n` +
     perlManifestPod;
 }
 
