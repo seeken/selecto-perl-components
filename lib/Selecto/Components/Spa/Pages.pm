@@ -34,16 +34,24 @@ sub request ($class, $service, $spa, $request, $id, $query_suffix) {
     my $method = $request->{method};
     my $context = $request->{context};
     if (!defined($id) && $method eq 'GET') {
+        my @visible = grep {
+            !(ref($context) eq 'HASH' && ref($context->{_spa_authorize}) eq 'CODE')
+                || $context->{_spa_authorize}->($context->{controller}, $_->{domain_id}, 'page')
+        } @{$service->pages};
         return {status => 200, json => {schema => 'selecto.spa.page-list/v1', pages => [map {
             my $spec = $_;
-            my $entry = $WIRE->entry($spa, $spec->{domain_id});
+            my $entry = $WIRE->entry($spa, $spec->{domain_id}, $context);
             my $d = $class->descriptor($entry, $spec);
             +{map { $_ => $d->{$_} } qw(id domainId title)}
-        } @{$service->pages}]}};
+        } @visible]}};
     }
     my ($spec) = grep { ($_->{id} // $_->{page}->id) eq ($id // '') } @{$service->pages};
-    $WIRE->refuse(404, 'page_not_found', 'Page not found.') unless $spec;
-    my $entry = $WIRE->entry($spa, $spec->{domain_id});
+    if (!$spec) {
+        $WIRE->authorize($spa, $context, $id, 'page');
+        $WIRE->refuse(404, 'page_not_found', 'Page not found.');
+    }
+    $WIRE->authorize($spa, $context, $spec->{domain_id}, 'page');
+    my $entry = $WIRE->entry($spa, $spec->{domain_id}, $context);
     my $descriptor = $class->descriptor($entry, $spec);
     return {status => 200, json => $descriptor} if $method eq 'GET' && !$query_suffix;
     return undef unless $method eq 'POST' && $query_suffix;

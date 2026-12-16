@@ -128,7 +128,9 @@ unless (caller) {
     $app->log->level('warn');
     $app->max_request_size(1_048_576);
     my @origins = grep { length } split /,/, $ENV{SELECTO_SPA_CORS_ORIGINS} // '';
-    $fixture->{service}->mount($app, $fixture->{spa}, context => sub { +{actor_id => 'example', tenant_id => 7} },
+    $fixture->{service}->mount($app, $fixture->{spa},
+        ($ENV{SELECTO_SPA_CSRF} ? (csrf => 'mojolicious') : ()),
+        context => sub { +{actor_id => 'example', tenant_id => 7} },
         cors_origins => \@origins, credentials => $ENV{SELECTO_SPA_CREDENTIALS} // 0);
     $app->start;
 }

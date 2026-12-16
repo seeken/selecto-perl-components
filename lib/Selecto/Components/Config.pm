@@ -457,7 +457,7 @@ sub export_allowed ($self, $controller = undef) {
         if $request_copy && exists $self->{_export_allowed};
     $controller //= $self->{_localization_controller};
     Selecto::Components::QueryOptions->context($self, $controller)
-        unless $controller->stash('selecto_components_query_options');
+        unless !$controller || ($controller->can('stash') && $controller->stash('selecto_components_query_options'));
     my $allowed = $authorizer->($controller, $self) ? 1 : 0;
     $self->{_export_allowed} = $allowed if $request_copy;
     return $allowed;

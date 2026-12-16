@@ -4,6 +4,9 @@ use 5.034;
 use Mojo::Base -base, -signatures;
 use JSON::PP ();
 use Digest::SHA qw(hmac_sha256_hex sha256_hex);
+use Fcntl qw(O_CREAT O_RDWR O_NOFOLLOW LOCK_EX LOCK_NB);
+use File::Path qw(make_path);
+use File::Spec ();
 use Mojo::File qw(path);
 use Mojo::Util qw(b64_encode b64_decode secure_compare);
 use Storable qw(dclone);
@@ -12,8 +15,12 @@ use Selecto::API::Spa ();
 use Selecto::API::Spa::Wire ();
 use Selecto::Components::Actions ();
 use Selecto::Components::AssetManifest qw(elements_revision);
+use Selecto::Components::QueryOptions ();
 use Selecto::Components::RecordEditor ();
+use Selecto::Components::Spa::Descriptor ();
 use Selecto::Components::Spa::Pages ();
+use Selecto::Components::Spa::ReceiptStore ();
+use Selecto::Components::Spa::UrlState ();
 use Selecto::Components::Util qw(html_escape);
 use Selecto::CoDomain ();
 use Selecto::Expression ();
@@ -31,6 +38,9 @@ sub secret ($self, @value) {
     return $self->{secret};
 }
 has pages => sub { [] };
+has 'receipt_store';
+has secret_source => 'configured';
+has require_persistent_secret => 0;
 sub token_max_age ($self, @value) {
     if (@value) {
         my $v = $value[0];
@@ -64,11 +74,33 @@ sub new ($class, @args) {
     $self->secret($self->secret);
     $self->token_max_age($self->token_max_age);
     $self->max_receipts($self->max_receipts);
-    $self->{receipts} = {};
+    die "SPA require_persistent_secret refuses a random secret\n"
+        if $self->require_persistent_secret && ($self->secret_source // '') eq 'random';
+    if (defined(my $store = $self->receipt_store)) {
+        die "SPA receipt_store must be an object with reserve, complete, release and lookup\n"
+            unless blessed($store) && !grep { !$store->can($_) } qw(reserve complete release lookup);
+    } else {
+        $self->receipt_store(Selecto::Components::Spa::ReceiptStore::Memory->new(max_receipts => $self->max_receipts));
+    }
+    $self->{receipts} = $self->receipt_store->isa('Selecto::Components::Spa::ReceiptStore::Memory')
+        ? $self->receipt_store->{receipts} : {};
     return $self;
 }
 
-sub api ($self, %args) { return Selecto::API::Spa->new(%args, services => $self) }
+sub api ($self, %args) {
+    my $domains = $args{domains};
+    if (ref($domains) eq 'ARRAY') {
+        my @configs = grep { blessed($_) && $_->isa('Selecto::Components::Config') }
+            map { ref($_) eq 'HASH' ? $_->{config} : () } @$domains;
+        if (@configs) {
+            my $derived = Selecto::Components::Spa::Descriptor->limits_for_configs(\@configs);
+            my $explicit = ref($args{limits}) eq 'HASH' ? $args{limits} : {};
+            $args{limits} = { %$derived, %$explicit };
+        }
+    }
+    return Selecto::API::Spa->new(%args, services => $self);
+}
+
 sub features ($self, $entry) {
     my @features = qw(localization canned_pages);
     my $config = $entry->{spec}{config};
@@ -76,7 +108,164 @@ sub features ($self, $entry) {
     push @features, 'saved_views_v2' if $config->saved_query_store;
     push @features, qw(action_presentation action_lookups) if keys %{$config->action_handlers};
     push @features, 'record_editor' if keys %{$entry->{domain}->editors // {}};
+    push @features, 'query_options' if @{$config->query_options // []};
     return \@features;
+}
+
+sub resolve_domain ($self, $spa, $entry, $context) {
+    my $config = $entry->{spec}{config};
+    die "Dynamic domain $entry->{id} needs resolve, engine, or config\n"
+        unless blessed($config) && $config->isa('Selecto::Components::Config');
+    my $controller = _controller($context);
+    my $req = $config->for_request($controller);
+    my $raw_opts = ref($context) eq 'HASH' && ref($context->{_query_options_input}) eq 'HASH'
+        ? $context->{_query_options_input} : {};
+    my $engine = $req->engine($controller, $raw_opts);
+    return { domain => $engine->domain, engine => $engine };
+}
+
+sub build_descriptor ($self, $spa, $entry, $domain, $context) {
+    my $config = $entry->{spec}{config};
+    die "Cannot generate descriptor without a Selecto::Components::Config\n"
+        unless blessed($config) && $config->isa('Selecto::Components::Config');
+    return Selecto::Components::Spa::Descriptor->build(
+        $config, $domain, _controller($context), id => $entry->{id},
+    );
+}
+
+sub prepare_query_context ($self, $spa, $raw_entry, $body, $context) {
+    return $context unless ref($raw_entry) eq 'HASH';
+    my $config = $raw_entry->{spec}{config};
+    return $context unless blessed($config) && $config->isa('Selecto::Components::Config');
+    my $declared = $config->query_options // [];
+    my $raw_opts = ref($body) eq 'HASH' && ref($body->{state}) eq 'HASH' && exists($body->{state}{queryOptions})
+        ? $body->{state}{queryOptions} : undef;
+    if (defined $raw_opts) {
+        $WIRE->refuse(422, 'invalid_query', 'Query options must be an object.') unless ref($raw_opts) eq 'HASH';
+        my %known = map { $_->{name} => 1 } @$declared;
+        my @unknown = sort grep { !$known{$_} } keys %$raw_opts;
+        $WIRE->refuse(422, 'invalid_query', "Unknown query option: $unknown[0].") if @unknown;
+    }
+    return $context unless @$declared;
+    return $self->_apply_query_options($config, $raw_opts // {}, $context);
+}
+
+sub prepare_descriptor_context ($self, $spa, $raw_entry, $params, $context) {
+    return $context unless ref($raw_entry) eq 'HASH';
+    my $config = $raw_entry->{spec}{config};
+    return $context unless blessed($config) && $config->isa('Selecto::Components::Config');
+    my $declared = $config->query_options // [];
+    return $context unless @$declared;
+    my %raw;
+    for my $opt (@$declared) {
+        my $name = $opt->{name};
+        $raw{$name} = $params->{$name} if ref($params) eq 'HASH' && exists($params->{$name});
+    }
+    return $self->_apply_query_options($config, \%raw, $context);
+}
+
+sub _apply_query_options ($self, $config, $raw, $context) {
+    my $controller = _controller($context);
+    my $parsed = Selecto::Components::QueryOptions->parse($config, $raw, $controller);
+    $WIRE->refuse(422, 'invalid_query', join(' ', @{$parsed->{errors}}))
+        if @{$parsed->{errors}};
+    if ($controller && $controller->can('stash')) {
+        $controller->stash(
+            selecto_components_query_options => {%{$parsed->{values}}},
+            selecto_components_query_input   => {%$raw},
+        );
+    }
+    my %ctx = ref($context) eq 'HASH' ? %$context : ();
+    $ctx{query_options}        = {%{$parsed->{values}}};
+    $ctx{_query_options_input} = {%$raw};
+    return \%ctx;
+}
+
+sub results_note ($self, $spa, $entry, $body, $result, $context) {
+    my $config = $entry->{spec}{config};
+    return undef unless blessed($config) && $config->isa('Selecto::Components::Config');
+    my $resolver = $config->results_note_resolver or return undef;
+    my $controller = _controller($context);
+    my $req = $config->for_request($controller);
+    my $model = {
+        config        => $req,
+        domain        => $entry->{domain},
+        query_options => ref($context) eq 'HASH' ? ($context->{query_options} // {}) : {},
+        state         => $body->{state},
+        result        => $result,
+    };
+    return $resolver->($controller, $req, $model);
+}
+
+sub export_policy ($self, $spa, $entry, $context) {
+    my $config = $entry->{spec}{config};
+    return {} unless blessed($config) && $config->isa('Selecto::Components::Config');
+    my $controller = _controller($context);
+    my $req = $config->for_request($controller);
+    my $allowed = $req->export_allowed($controller);
+    my $rows = $entry->{spec}{max_export_rows} // $req->export_row_limit($controller);
+    my $bytes = $entry->{spec}{max_export_bytes} // $req->max_export_bytes;
+    my $seconds = $entry->{spec}{max_export_seconds} // $req->max_export_seconds;
+    return {
+        allowed            => $allowed ? 1 : 0,
+        max_export_rows    => $rows,
+        max_export_bytes   => $bytes,
+        max_export_seconds => $seconds,
+    };
+}
+
+sub acquire_export_lease ($self, $spa, $entry, $context) {
+    my $spec = $entry->{spec} // {};
+    my $config = $spec->{config};
+    my $max_global = $spec->{max_concurrent_exports}
+        // (blessed($config) && $config->can('max_concurrent_exports') ? $config->max_concurrent_exports : undef);
+    my $max_actor = $spec->{max_actor_exports}
+        // (blessed($config) && $config->can('max_actor_exports') ? $config->max_actor_exports : undef);
+    return undef unless defined($max_global) || defined($max_actor);
+    $max_global //= 4;
+    $max_actor  //= 2;
+    my $dir = $spec->{export_lock_dir}
+        // (blessed($config) && $config->can('export_lock_dir') ? $config->export_lock_dir
+            : File::Spec->catdir(File::Spec->tmpdir, 'selecto-export-' . $<));
+    make_path($dir, { mode => 0700 }) unless -e $dir;
+    $WIRE->refuse(500, 'export_lock_error', 'Export lock directory is invalid.')
+        if -l $dir || !-d $dir || (stat($dir))[4] != $< || ((stat($dir))[2] & 0077);
+    my $controller = _controller($context);
+    my $actor_cb = $spec->{export_actor}
+        // (blessed($config) && $config->can('export_actor') ? $config->export_actor : undef);
+    my $actor = $actor_cb ? $actor_cb->($controller, $config)
+        : (ref($context) eq 'HASH' && defined($context->{actor_id}) ? "$context->{actor_id}" : 'shared');
+    $actor = 'shared' if !defined($actor) || ref($actor) || length($actor) > 512;
+    my $bucket = hex(substr(sha256_hex($actor), 0, 2));
+    my @locks;
+    for my $pool (['global', $max_global], ["actor-$bucket", $max_actor]) {
+        my $locked;
+        for my $index (1 .. $pool->[1]) {
+            my $file = File::Spec->catfile($dir, "$pool->[0]-$index.lock");
+            sysopen(my $fh, $file, O_CREAT | O_RDWR | O_NOFOLLOW, 0600)
+                or do { close $_ for @locks; $WIRE->refuse(500, 'export_lock_error', 'Cannot open export lease.') };
+            if (flock($fh, LOCK_EX | LOCK_NB)) {
+                push @locks, $fh;
+                $locked = 1;
+                last;
+            }
+            close $fh;
+        }
+        unless ($locked) {
+            close $_ for @locks;
+            $WIRE->refuse(429, 'export_concurrency_exceeded', 'Too many exports are running. Retry shortly.');
+        }
+    }
+    return bless { locks => \@locks }, 'Selecto::Components::Spa::ExportLease';
+}
+
+{
+    package Selecto::Components::Spa::ExportLease;
+    sub release ($self) {
+        close $_ for @{$self->{locks} // []};
+        $self->{locks} = [];
+    }
+    sub DESTROY ($self) { local $@; eval { $self->release } }
 }
 sub _controller ($context) { return ref($context) eq 'HASH' ? $context->{controller} : undef }
 sub _config ($self, $entry, $context) {
@@ -102,15 +291,28 @@ sub _verify ($self, $token, $purpose, $context) {
     return $decoded->{data};
 }
 
-sub descriptors ($self, $spa, $context) {
-    return [map { $self->descriptor($spa, $spa->{by_id}{$_->{descriptor}{id}}, $context) } @{$spa->domains}];
+sub descriptors ($self, $spa, $context, $domain_ids = undef) {
+    my $ids = $domain_ids // $spa->domain_ids;
+    return [map {
+        my $entry = $spa->resolve_entry($_, $context);
+        $self->descriptor($spa, $entry, $context);
+    } @$ids];
 }
-sub descriptor ($self, $spa, $entry, $context) {
-    my $d = $spa->descriptor($entry->{descriptor}{id});
+
+sub descriptor ($self, @args) {
+    if (blessed($args[0]) && $args[0]->isa('Selecto::Components::Config')) {
+        my ($config, $domain, $controller, %opts) = @args;
+        return Selecto::Components::Spa::Descriptor->build($config, $domain, $controller, %opts);
+    }
+    my ($spa, $entry, $context) = @args;
+    my $d = dclone($entry->{descriptor});
     my $config = $entry->{spec}{config};
     return $d unless $config;
     $config = $self->_config($entry, $context);
     my $controller = _controller($context);
+    if ($controller && $controller->can('stash') && ref($context) eq 'HASH' && ref($context->{query_options}) eq 'HASH') {
+        $controller->stash(selecto_components_query_options => {%{$context->{query_options}}});
+    }
     my $actions = Selecto::Components::Actions->available($config, $entry->{domain}, $controller);
     $d->{actions} = [map { $self->_action_wire($entry, $_) } @$actions];
     $d->{bulkActions} = [grep { $_->{selection}{presentation} eq 'toolbar' && !grep { $_->{type} eq 'lookup' } @{$_->{inputs}} } @{$d->{actions}}];
@@ -121,10 +323,38 @@ sub descriptor ($self, $spa, $entry, $context) {
     $caps{saved_views} = 1 if $config->saved_query_store;
     $caps{bulk_actions} = 1 if @$actions;
     $caps{record_editor} = 1 if @{$d->{recordEditors}};
+    if ($config->export_authorizer) {
+        if ($config->export_allowed($controller)) {
+            $caps{export} = 1;
+        } else {
+            delete $caps{export};
+            delete $d->{exportFormats};
+        }
+    }
     $d->{capabilities} = [sort keys %caps];
+    if ($caps{export} && !$d->{exportFormats}) {
+        $d->{exportFormats} = [qw(csv tsv json), eval { require Excel::Writer::XLSX; 1 } ? 'xlsx' : ()];
+    }
+    if (@{$config->query_options // []}) {
+        my $offered = Selecto::Components::Spa::Descriptor::_build_query_options($config, $controller);
+        if (@$offered) {
+            $d->{queryOptions} = $offered;
+        } else {
+            delete $d->{queryOptions};
+        }
+    }
     if ($config->localizer) {
-        $d->{name} = $config->localize($entry->{domain}, 'name', $d->{name});
-        $_->{label} = $config->localize($entry->{domain}, "fields.$_->{id}.label", $_->{label}) for @{$d->{fields}};
+        $d->{name} = $config->localize($entry->{domain}, 'domain.title', $d->{name});
+        for my $f (@{$d->{fields} // []}) {
+            my $sel = ($entry->{fields}{$f->{id}} // {})->{selector} // ($f->{id} =~ s/\Asource\.//r);
+            $f->{label} = $config->localize($entry->{domain}, "fields.$sel.label", $f->{label});
+        }
+    }
+    if ($controller) {
+        my $api_console = eval { $config->api_console_url } // '';
+        $d->{artifacts}{apiConsole} = $api_console if length $api_console;
+        my $links = eval { $config->header_links } // [];
+        $d->{metadata}{headerLinks} = $links if @$links;
     }
     return $d;
 }
@@ -194,7 +424,8 @@ sub request ($self, $spa, $request) {
     my $domain_id = ref($body) eq 'HASH' ? $body->{domainId} : $params->{domain} // $params->{domainId};
     if ($path =~ m{\A\Q$base\E/saved-views(?:/([^/]+))?\z}) {
         my $id = $1;
-        my $entry = $WIRE->entry($spa, $domain_id);
+        $WIRE->authorize($spa, $context, $domain_id, $method eq 'GET' ? 'read' : 'saved_view_write');
+        my $entry = $WIRE->entry($spa, $domain_id, $context);
         my $config = $self->_config($entry, $context);
         my $store = $config->saved_query_store;
         $WIRE->refuse(501, 'saved_view_provider_missing', 'Saved-query persistence is not configured.') unless $store;
@@ -210,32 +441,66 @@ sub request ($self, $spa, $request) {
     }
     if ($path =~ m{\A\Q$base\E/actions/([^/]+)/(preview|apply|lookups/([^/]+))\z}) {
         my ($id, $phase, $input) = ($1, $2, $3);
-        my $entry = $WIRE->entry($spa, $domain_id);
+        $WIRE->authorize($spa, $context, $domain_id, 'action');
+        my $raw_entry = $spa->{by_id}{$domain_id // ''};
+        if ($raw_entry && ref($body) eq 'HASH' && exists($body->{queryOptions})) {
+            $context = $self->prepare_query_context($spa, $raw_entry, { state => { queryOptions => $body->{queryOptions} } }, $context);
+        } elsif ($raw_entry && $method eq 'GET') {
+            $context = $self->prepare_descriptor_context($spa, $raw_entry, $params, $context);
+        }
+        my $entry = $WIRE->entry($spa, $domain_id, $context);
         return {status => 200, json => defined($input)
             ? $self->_lookup($spa, $entry, $id, $input, $params, $context)
             : $self->_action($spa, $entry, $id, $phase, $body, $context)} if ($method eq 'GET' && defined($input)) || ($method eq 'POST' && !defined($input));
     }
     if ($path =~ m{\A\Q$base\E/records/([^/]+)/editor\z} && ($method eq 'GET' || $method eq 'POST')) {
         my $record = $1;
-        my $entry = $WIRE->entry($spa, $domain_id);
+        $WIRE->authorize($spa, $context, $domain_id, 'record_edit');
+        my $entry = $WIRE->entry($spa, $domain_id, $context);
         return {status => 200, json => $self->_record($spa, $entry, $record, $method, $body // {}, $params, $context)};
     }
     return undef;
 }
 sub _saved_revision ($row) { return sha256_hex($JSON->encode([$row->{id}, $row->{revision}])) }
-sub _saved_wire ($row, $domain) {
+sub _saved_wire ($row, $domain, $config = undef, $domain_obj = undef, $controller = undef) {
     my $state = $row->{state};
+    my $readonly = $row->{readonly} ? 1 : 0;
+    if (ref($state) ne 'HASH' && defined($row->{url}) && !ref($row->{url}) && length($row->{url})
+        && $config && $domain_obj) {
+        $state = eval {
+            Selecto::Components::Spa::UrlState->native_to_spa(
+                $config, $domain_obj, $row->{url},
+                domain_id  => $domain,
+                controller => $controller,
+            );
+        };
+        return undef unless ref($state) eq 'HASH';
+        # Native URL sources are presented read-only to the SPA component;
+        # writes remain in each source's own format.
+        $readonly = 1;
+    }
     return undef unless ref($state) eq 'HASH' && ($state->{domainId} // '') eq $domain;
     return {%$state, id => $row->{id}, name => $row->{name}, revision => _saved_revision($row),
-        readonly => $row->{readonly} ? JSON::PP::true : JSON::PP::false,
+        readonly => $readonly ? JSON::PP::true : JSON::PP::false,
         scope => $row->{scope}, (defined($row->{updatedAt} // $row->{updated_at}) ? (updatedAt => $row->{updatedAt} // $row->{updated_at}) : ()), (defined($row->{folder}) ? (folder => $row->{folder}) : ())};
 }
 sub _saved ($self, $spa, $entry, $config, $store, $method, $id, $body, $params, $context) {
     my $domain = $entry->{descriptor}{id};
-    return {schema => 'selecto.spa.saved-view-targets/v1', domainId => $domain, targets => $store->targets($context, $config)}
-        if $method eq 'GET' && ($id // '') eq 'targets';
+    my $controller = _controller($context);
+    if ($method eq 'GET' && ($id // '') eq 'targets') {
+        my $targets = $store->targets($context, $config);
+        if ($store->isa('Selecto::Components::SavedQueryStore::Domains')) {
+            my %spa_sources = map { $_->{name} => 1 }
+                grep { ($_->{format} // '') eq 'spa' } @{$store->sources};
+            $targets = [grep {
+                my ($src) = split /\./, $_->{id}, 2;
+                $spa_sources{$src};
+            } @$targets];
+        }
+        return {schema => 'selecto.spa.saved-view-targets/v1', domainId => $domain, targets => $targets};
+    }
     my $rows = $store->list($context, $config);
-    return [grep { defined } map { _saved_wire($_, $domain) } @$rows] if $method eq 'GET' && !defined($id);
+    return [grep { defined } map { _saved_wire($_, $domain, $config, $entry->{domain}, $controller) } @$rows] if $method eq 'GET' && !defined($id);
     my $payload;
     if ($method eq 'POST' && !defined($id)) {
         $WIRE->refuse(422, 'invalid_saved_view', 'Saved query is invalid.')
@@ -329,17 +594,17 @@ sub _action ($self, $spa, $entry, $id, $phase, $body, $context) {
     my $key = $body->{idempotencyKey};
     $WIRE->refuse(422, 'invalid_action_request', 'An idempotency key is required.') unless defined($key) && !ref($key) && length($key) >= 1 && length($key) <= 200;
     my $receipt_key = sha256_hex($JSON->encode([$self->_subject($context), $entry->{descriptor}{id}, $id, $key]));
-    my $receipts = $self->{receipts};
-    delete $receipts->{$_} for grep { time - $receipts->{$_}{at} > $self->token_max_age } keys %$receipts;
-    if (my $receipt = $receipts->{$receipt_key}) {
-        $WIRE->refuse(409, 'action_idempotency_conflict', 'This action request conflicts with an earlier request.') unless $receipt->{digest} eq $digest;
+    my $store = $self->receipt_store;
+    my $reservation = $store->reserve($receipt_key, $digest, $self->token_max_age);
+    if ($reservation->{status} eq 'exists') {
+        my $receipt = $reservation->{receipt};
+        $WIRE->refuse(409, 'action_idempotency_conflict', 'This action request conflicts with an earlier request.') unless ($receipt->{digest} // '') eq $digest;
         $WIRE->refuse(409, 'action_in_progress', 'This action has already been accepted. Reload before retrying.') unless $receipt->{result};
         return dclone($receipt->{result});
     }
-    $WIRE->refuse(503, 'action_capacity', 'Action capacity reached. Retry later.') if keys(%$receipts) >= $self->max_receipts;
+    $WIRE->refuse(503, 'action_capacity', 'Action capacity reached. Retry later.') if $reservation->{status} eq 'capacity';
     # Existing Components handlers retain their host authorization and native
     # governed write path. The bridge never manufactures a write grant.
-    $receipts->{$receipt_key} = {at => time, digest => $digest};
     my $result = eval { $engine->transaction(sub {
         my $done = $config->action_handler($id)->($controller, $req);
         $WIRE->refuse(422, 'action_error', 'The action was not completed.')
@@ -347,13 +612,13 @@ sub _action ($self, $spa, $entry, $id, $phase, $body, $context) {
         return $done;
     }) };
     if (my $error = $@) {
-        delete $receipts->{$receipt_key};
+        eval { $store->release($receipt_key) };
         die $error;
     }
     my $response = {schema => 'selecto.spa.action-result/v1', actionId => $id, status => 'applied',
         receipt => {idempotencyKey => $key, appliedAt => strftime('%Y-%m-%dT%H:%M:%SZ', gmtime)},
         appliedCount => $result->{affected_rows} // scalar(@{$req->{selected_ids}}), message => $result->{message} // 'The action was completed.'};
-    $receipts->{$receipt_key} = {at => time, digest => $digest, result => dclone($response)};
+    $store->complete($receipt_key, $digest, dclone($response), $self->token_max_age);
     return $response;
 }
 
@@ -467,6 +732,12 @@ sub _record_payload ($self, $entry, $editor, $definition, $record, $binding, $co
 # in `context`; the library never derives authority from a request body.
 sub mount ($self, $app, $spa, %options) {
     my $context = $options{context} or die 'SPA mount requires a trusted context callback';
+    my $authorize = $options{authorize};
+    die "SPA mount authorize must be a coderef\n"
+        if defined($authorize) && ref($authorize) ne 'CODE';
+    my $csrf = $options{csrf};
+    die "SPA mount csrf must be 'mojolicious'\n"
+        if defined($csrf) && (ref($csrf) || $csrf ne 'mojolicious');
     my $origins = $options{cors_origins} // [];
     die "SPA CORS origins must be an array\n" unless ref($origins) eq 'ARRAY';
     my %allowed;
@@ -497,6 +768,17 @@ sub mount ($self, $app, $spa, %options) {
             $c->res->headers->header('Access-Control-Allow-Headers' => 'Content-Type, Authorization, X-CSRF-Token, X-Selecto-Locale');
             return $c->render(status => 204, text => '');
         }
+        if ($csrf && $c->req->method ne 'GET' && $c->req->method ne 'HEAD') {
+            my $token = $c->req->headers->header('X-CSRF-Token') // '';
+            my $validation = $c->validation;
+            $validation->input({ csrf_token => $token });
+            if ($validation->csrf_protect->has_error('csrf_token')) {
+                return $c->render(status => 403, json => {
+                    schema => 'selecto.spa.error/v1',
+                    error  => { code => 'csrf_invalid', message => 'Invalid CSRF token.', issues => [] },
+                });
+            }
+        }
         my %params = map { my $name = $_; my $values = $c->every_param($name); ($name => @$values > 1 || $name =~ /\[\]\z/ ? $values : $values->[0]) } @{$c->req->params->names};
         my $response;
         my $ok = eval {
@@ -510,7 +792,11 @@ sub mount ($self, $app, $spa, %options) {
             my $trusted = $context->($c);
             die 'SPA context must be an object' unless ref($trusted) eq 'HASH';
             $response = $spa->request({method => $c->req->method, path => $c->req->url->path->to_string,
-                body => $c->req->json, params => \%params, context => {%$trusted, controller => $c}});
+                body => $c->req->json, params => \%params, context => {
+                    %$trusted,
+                    controller => $c,
+                    ($authorize ? (_spa_authorize => $authorize) : ()),
+                }});
             1;
         };
         $response = $WIRE->failure($spa, $@) unless $ok;
@@ -521,7 +807,7 @@ sub mount ($self, $app, $spa, %options) {
     return $route;
 }
 
-sub install_assets ($class_or_self, $app) {
+sub install_assets ($class_or_self, $app, %options) {
     die "install_assets requires a Mojolicious application\n"
         unless $app && $app->can('static');
     my $module_lib = path(__FILE__)->to_abs->dirname->dirname->dirname;
@@ -531,10 +817,38 @@ sub install_assets ($class_or_self, $app) {
     );
     my ($public_path) = grep { -f $_->child('selecto-elements', 'selecto-elements.js') } @candidates;
     die "Selecto Elements packaged browser assets were not found\n" unless $public_path;
+
+    if (defined($options{prefix}) && "$options{prefix}" ne '') {
+        my $prefix = _asset_prefix($options{prefix});
+        my $bundle_file   = $public_path->child('selecto-elements', 'selecto-elements.js');
+        my $manifest_file = $public_path->child('selecto-elements', 'manifest.json');
+        my $rev = elements_revision();
+        my $bundle_path   = "$prefix/selecto-elements/selecto-elements.js";
+        my $manifest_path = "$prefix/selecto-elements/manifest.json";
+        unless ($app->routes->lookup("selecto_elements_bundle_$prefix")) {
+            $app->routes->get($bundle_path => sub ($c) {
+                $c->res->headers->content_type('application/javascript; charset=utf-8');
+                if (($c->param('v') // '') eq $rev) {
+                    $c->res->headers->cache_control('public, max-age=31536000, immutable');
+                }
+                return $c->reply->file($bundle_file->to_string);
+            })->name("selecto_elements_bundle_$prefix");
+            $app->routes->get($manifest_path => sub ($c) {
+                $c->res->headers->content_type('application/json; charset=utf-8');
+                return $c->reply->file($manifest_file->to_string);
+            })->name("selecto_elements_manifest_$prefix");
+        }
+        return "$prefix/selecto-elements";
+    }
+
     my $resolved = $public_path->to_string;
     unshift @{$app->static->paths}, $resolved
         unless grep { $_ eq $resolved } @{$app->static->paths};
     return $resolved;
+}
+
+sub native_url ($class_or_self, $config, $domain, $spa_state, %options) {
+    return Selecto::Components::Spa::UrlState->spa_to_native($config, $domain, $spa_state, %options);
 }
 
 sub elements_script_url ($class_or_self, %options) {
@@ -564,6 +878,20 @@ sub explorer_tag ($class_or_self, %options) {
             unless $state =~ /\A(?:shareable|private|disabled)\z/;
         push @attrs, ['url-state' => $state];
     }
+    if (defined $options{initial_state}) {
+        my $json = ref($options{initial_state})
+            ? JSON::PP->new->canonical->encode($options{initial_state})
+            : _scalar_option($options{initial_state}, 'initial_state');
+        push @attrs, ['initial-state' => $json];
+    }
+    if (ref($options{header_links}) eq 'ARRAY' && @{$options{header_links}}) {
+        my $links = Selecto::Components::Config::header_link_list($options{header_links}, 'header_links');
+        push @attrs, ['header-links' => JSON::PP->new->canonical->encode($links)] if @$links;
+    }
+    if (defined($options{api_console_url}) && "$options{api_console_url}" ne '') {
+        my $url = _element_url($options{api_console_url}, 'api_console_url');
+        push @attrs, ['api-console-url' => $url];
+    }
     return _render_element('selecto-explorer', \@attrs);
 }
 
@@ -592,6 +920,58 @@ sub canned_page_tag ($class_or_self, %options) {
 }
 
 sub elements_page ($class_or_self, %options) {
+    my $config     = delete $options{config};
+    my $controller = delete $options{controller};
+    my $domain_obj = delete $options{domain_object};
+    my $native_url = delete $options{native_url};
+
+    if (defined $config) {
+        die "config must be a Selecto::Components::Config\n"
+            unless blessed($config) && $config->isa('Selecto::Components::Config');
+        my $req = $config->{_request_config} ? $config : $config->for_request($controller);
+        $options{domain}  //= $req->id;
+        $options{heading} //= $req->title;
+        $options{title}   //= $req->title;
+        $options{page_size} //= $req->default_limit;
+        if (!defined($options{csrf_token}) && $controller && blessed($controller) && $controller->can('helpers')) {
+            my $tok = eval { $controller->csrf_token };
+            $options{csrf_token} = $tok if defined($tok) && !ref($tok) && length($tok);
+        }
+        if (!defined($options{theme})) {
+            my $resolved_theme = $req->_resolved_theme;
+            $options{theme} = $resolved_theme if ref($resolved_theme) eq 'HASH' && keys %$resolved_theme;
+        }
+        if (!defined($options{page_shell})) {
+            my $resolved_shell = $req->page_shell;
+            $options{page_shell} = $resolved_shell if ref($resolved_shell) eq 'HASH' && keys %$resolved_shell;
+        }
+        if (!defined($options{header_links})) {
+            my $links = $req->header_links;
+            $options{header_links} = $links if ref($links) eq 'ARRAY' && @$links;
+        }
+        if (!defined($options{api_console_url})) {
+            my $console = $req->api_console_url;
+            $options{api_console_url} = $console if defined($console) && length($console);
+        }
+        if (!defined($native_url) && $controller && $controller->can('req')
+            && Selecto::Components::Spa::UrlState->has_native_params($controller->req->url->query)) {
+            $native_url = $controller->req->url->query;
+        }
+        if (defined($native_url) && !defined($options{initial_state})) {
+            my $dom = $domain_obj;
+            if (!$dom && $controller) {
+                $dom = $req->engine($controller)->domain;
+            }
+            if ($dom) {
+                $options{initial_state} = Selecto::Components::Spa::UrlState->native_to_spa(
+                    $req, $dom, $native_url,
+                    domain_id  => $options{domain},
+                    controller => $controller,
+                );
+            }
+        }
+    }
+
     my $element = defined $options{element}
         ? _scalar_option($options{element}, 'element')
         : 'explorer';

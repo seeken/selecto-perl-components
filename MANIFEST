@@ -193,10 +193,14 @@ integration/spa/compare.py
 integration/spa/perl-workflows.spec.ts
 integration/spa/reference.exs
 lib/Selecto/Components/Spa.pm
+lib/Selecto/Components/Spa/Descriptor.pm
 lib/Selecto/Components/Spa/Pages.pm
+lib/Selecto/Components/Spa/ReceiptStore.pm
+lib/Selecto/Components/Spa/UrlState.pm
 t/spa_wire.t
 t/spa_graph_extensions.t
 t/spa_elements.t
+t/spa_config_parity.t
 script/sync-selecto-elements
 integration/spa/evidence/central-result.json
 integration/spa/evidence/query-differential.json

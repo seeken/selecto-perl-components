@@ -4881,9 +4881,9 @@ function Wl(e) {
 	return t ? Hl(t) : null;
 }
 function Gl(e) {
-	let t = cu(e, "snapshot");
-	if (t.version !== void 0 && t.version !== 2) throw mu("snapshot.version", "unsupported state version");
-	let n = cu(t.state, "snapshot.state");
+	let t = lu(e, "snapshot");
+	if (t.version !== void 0 && t.version !== 2) throw hu("snapshot.version", "unsupported state version");
+	let n = lu(t.state, "snapshot.state");
 	t.version === 2 && (Kl(t, [
 		"version",
 		"domainId",
@@ -4908,44 +4908,46 @@ function Gl(e) {
 		"columns",
 		"aggregates",
 		"graph",
-		"queryLibrary"
+		"queryLibrary",
+		"queryOptions"
 	], "snapshot.state"), ql(t, n));
-	let r = Zl(n.fieldConfigs, "snapshot.state.fieldConfigs"), i = Zl(n.groupConfigs, "snapshot.state.groupConfigs"), a = ou(n.graph, "snapshot.state.graph"), o = Xl(n.queryLibrary, "snapshot.state.queryLibrary");
+	let r = Ql(n.fieldConfigs, "snapshot.state.fieldConfigs"), i = Ql(n.groupConfigs, "snapshot.state.groupConfigs"), a = su(n.graph, "snapshot.state.graph"), o = Zl(n.queryLibrary, "snapshot.state.queryLibrary"), s = Xl(n.queryOptions, "snapshot.state.queryOptions");
 	return {
 		...t.version === 2 ? { version: 2 } : {},
 		...t.publication === void 0 ? {} : { publication: Jl(t.publication) },
 		...t.presentation === void 0 ? {} : { presentation: Yl(t.presentation) },
-		domainId: uu(t.domainId, "snapshot.domainId"),
-		view: uu(t.view, "snapshot.view"),
+		domainId: du(t.domainId, "snapshot.domainId"),
+		view: du(t.view, "snapshot.view"),
 		state: {
-			selected: du(n.selected ?? [], "snapshot.state.selected"),
-			preventDenormalization: n.preventDenormalization === void 0 || pu(n.preventDenormalization, "snapshot.state.preventDenormalization"),
-			...n.rowClickAction === void 0 ? {} : { rowClickAction: uu(n.rowClickAction, "snapshot.state.rowClickAction") },
+			selected: fu(n.selected ?? [], "snapshot.state.selected"),
+			preventDenormalization: n.preventDenormalization === void 0 || mu(n.preventDenormalization, "snapshot.state.preventDenormalization"),
+			...n.rowClickAction === void 0 ? {} : { rowClickAction: du(n.rowClickAction, "snapshot.state.rowClickAction") },
 			...r === void 0 ? {} : { fieldConfigs: r },
-			orderBy: $l(n.orderBy ?? [], "snapshot.state.orderBy"),
-			groupBy: du(n.groupBy ?? [], "snapshot.state.groupBy"),
+			orderBy: eu(n.orderBy ?? [], "snapshot.state.orderBy"),
+			groupBy: fu(n.groupBy ?? [], "snapshot.state.groupBy"),
 			...i === void 0 ? {} : { groupConfigs: i },
-			rollup: n.rollup === void 0 || pu(n.rollup, "snapshot.state.rollup"),
-			...n.aggregateGrid === void 0 ? {} : { aggregateGrid: pu(n.aggregateGrid, "snapshot.state.aggregateGrid") },
-			...n.aggregateGridColorize === void 0 ? {} : { aggregateGridColorize: pu(n.aggregateGridColorize, "snapshot.state.aggregateGridColorize") },
-			...n.aggregateGridColorScale === void 0 ? {} : { aggregateGridColorScale: bu(n.aggregateGridColorScale, "snapshot.state.aggregateGridColorScale") },
-			...n.columns === void 0 ? {} : { columns: xu(n.columns, "snapshot.state.columns") },
-			aggregates: eu(n.aggregates ?? [], "snapshot.state.aggregates"),
+			rollup: n.rollup === void 0 || mu(n.rollup, "snapshot.state.rollup"),
+			...n.aggregateGrid === void 0 ? {} : { aggregateGrid: mu(n.aggregateGrid, "snapshot.state.aggregateGrid") },
+			...n.aggregateGridColorize === void 0 ? {} : { aggregateGridColorize: mu(n.aggregateGridColorize, "snapshot.state.aggregateGridColorize") },
+			...n.aggregateGridColorScale === void 0 ? {} : { aggregateGridColorScale: xu(n.aggregateGridColorScale, "snapshot.state.aggregateGridColorScale") },
+			...n.columns === void 0 ? {} : { columns: Su(n.columns, "snapshot.state.columns") },
+			aggregates: tu(n.aggregates ?? [], "snapshot.state.aggregates"),
 			...a === void 0 ? {} : { graph: a },
-			...o === void 0 ? {} : { queryLibrary: o }
+			...o === void 0 ? {} : { queryLibrary: o },
+			...s === void 0 ? {} : { queryOptions: s }
 		},
-		filters: iu(t.filters ?? kl(), "snapshot.filters"),
-		page: su(t.page, "snapshot.page")
+		filters: au(t.filters ?? kl(), "snapshot.filters"),
+		page: cu(t.page, "snapshot.page")
 	};
 }
 function Kl(e, t, n) {
-	for (let r of Object.keys(e)) if (!t.includes(r)) throw mu(`${n}.${r}`, "unsupported state member");
+	for (let r of Object.keys(e)) if (!t.includes(r)) throw hu(`${n}.${r}`, "unsupported state member");
 }
 function ql(e, t) {
 	let n = (e, t, n) => {
-		e !== void 0 && Kl(cu(e, n), t, n);
+		e !== void 0 && Kl(lu(e, n), t, n);
 	}, r = (e, t, n) => {
-		e !== void 0 && lu(e, t).forEach((e, r) => n(e, `${t}.${r}`));
+		e !== void 0 && uu(e, t).forEach((e, r) => n(e, `${t}.${r}`));
 	}, i = [
 		"alias",
 		"format",
@@ -4962,9 +4964,9 @@ function ql(e, t) {
 		"bucketRanges"
 	], t), s = (e, t) => {
 		if (e === void 0) return;
-		let i = cu(e, t);
+		let i = lu(e, t);
 		n(i, ["conjunction", "items"], t), r(i.items, `${t}.items`, (e, t) => {
-			let r = cu(e, t);
+			let r = lu(e, t);
 			"items" in r ? s(r, t) : (n(r, [
 				"id",
 				"field",
@@ -4976,18 +4978,22 @@ function ql(e, t) {
 			], t), a(r.groupConfig, `${t}.groupConfig`));
 		});
 	};
-	n(e.publication, ["fingerprint", "publication"], "snapshot.publication"), n(e.presentation, ["timezone", "locale"], "snapshot.presentation"), n(e.page, ["number", "size"], "snapshot.page"), s(e.filters, "snapshot.filters"), r(t.orderBy, "snapshot.state.orderBy", (e, t) => n(e, ["field", "direction"], t)), r(t.columns, "snapshot.state.columns", (e, t) => n(e, [
+	n(e.publication, ["fingerprint", "publication"], "snapshot.publication"), n(e.presentation, [
+		"timezone",
+		"locale",
+		"asOf"
+	], "snapshot.presentation"), n(e.page, ["number", "size"], "snapshot.page"), s(e.filters, "snapshot.filters"), r(t.orderBy, "snapshot.state.orderBy", (e, t) => n(e, ["field", "direction"], t)), r(t.columns, "snapshot.state.columns", (e, t) => n(e, [
 		"field",
 		"alias",
 		"format"
 	], t)), r(t.aggregates, "snapshot.state.aggregates", o);
-	for (let e of ["fieldConfigs", "groupConfigs"]) t[e] !== void 0 && Object.entries(cu(t[e], `snapshot.state.${e}`)).forEach(([t, n]) => a(n, `snapshot.state.${e}.${t}`));
+	for (let e of ["fieldConfigs", "groupConfigs"]) t[e] !== void 0 && Object.entries(lu(t[e], `snapshot.state.${e}`)).forEach(([t, n]) => a(n, `snapshot.state.${e}.${t}`));
 	if (n(t.queryLibrary, [
 		"view",
 		"segments",
 		"parameters"
 	], "snapshot.state.queryLibrary"), t.graph !== void 0) {
-		let e = cu(t.graph, "snapshot.state.graph");
+		let e = lu(t.graph, "snapshot.state.graph");
 		n(e, [
 			"xAxis",
 			"yAxis",
@@ -5013,7 +5019,7 @@ function ql(e, t) {
 				"color",
 				"transform"
 			], t);
-			let r = cu(e, t);
+			let r = lu(e, t);
 			n(r.transform, [
 				"type",
 				"window",
@@ -5023,171 +5029,181 @@ function ql(e, t) {
 	}
 }
 function Jl(e) {
-	let t = cu(e, "snapshot.publication");
+	let t = lu(e, "snapshot.publication");
 	return {
-		fingerprint: uu(t.fingerprint, "snapshot.publication.fingerprint"),
-		...t.publication === void 0 ? {} : { publication: uu(t.publication, "snapshot.publication.publication") }
+		fingerprint: du(t.fingerprint, "snapshot.publication.fingerprint"),
+		...t.publication === void 0 ? {} : { publication: du(t.publication, "snapshot.publication.publication") }
 	};
 }
 function Yl(e) {
-	let t = cu(e, "snapshot.presentation"), n = t.timezone === void 0 ? void 0 : uu(t.timezone, "snapshot.presentation.timezone");
+	let t = lu(e, "snapshot.presentation"), n = t.timezone === void 0 ? void 0 : du(t.timezone, "snapshot.presentation.timezone");
 	if (n !== void 0) try {
 		new Intl.DateTimeFormat("en", { timeZone: n });
 	} catch {
-		throw mu("snapshot.presentation.timezone", "unknown execution timezone");
+		throw hu("snapshot.presentation.timezone", "unknown execution timezone");
 	}
 	return {
 		...n === void 0 ? {} : { timezone: n },
-		...t.locale === void 0 ? {} : { locale: uu(t.locale, "snapshot.presentation.locale") }
+		...t.locale === void 0 ? {} : { locale: du(t.locale, "snapshot.presentation.locale") },
+		...t.asOf === void 0 ? {} : { asOf: du(t.asOf, "snapshot.presentation.asOf") }
 	};
 }
 function Xl(e, t) {
 	if (e === void 0) return;
-	let n = cu(e, t), r = cu(n.parameters ?? {}, `${t}.parameters`);
+	let n = lu(e, t), r = {};
+	for (let [e, i] of Object.entries(n)) {
+		if (e.length === 0) throw hu(t, "expected non-empty query option names");
+		r[e] = du(i, `${t}.${e}`);
+	}
+	return Object.keys(r).length > 0 ? r : void 0;
+}
+function Zl(e, t) {
+	if (e === void 0) return;
+	let n = lu(e, t), r = lu(n.parameters ?? {}, `${t}.parameters`);
 	return {
-		...n.view === void 0 ? {} : { view: uu(n.view, `${t}.view`) },
-		segments: du(n.segments ?? [], `${t}.segments`),
+		...n.view === void 0 ? {} : { view: du(n.view, `${t}.view`) },
+		segments: fu(n.segments ?? [], `${t}.segments`),
 		parameters: r
 	};
 }
-function Zl(e, t) {
-	if (e !== void 0) return Object.fromEntries(Object.entries(cu(e, t)).map(([e, n]) => {
-		if (e.length === 0) throw mu(t, "expected non-empty field IDs");
-		return [e, Ql(n, `${t}.${e}`)];
+function Ql(e, t) {
+	if (e !== void 0) return Object.fromEntries(Object.entries(lu(e, t)).map(([e, n]) => {
+		if (e.length === 0) throw hu(t, "expected non-empty field IDs");
+		return [e, $l(n, `${t}.${e}`)];
 	}));
 }
-function Ql(e, t) {
-	let n = cu(e, t), r = n.format === void 0 ? void 0 : nu(n.format, `${t}.format`), i = n.groupFormat === void 0 ? void 0 : ru(n.groupFormat, `${t}.groupFormat`), a = n.prefixLength === void 0 ? void 0 : fu(n.prefixLength, `${t}.prefixLength`);
-	if (a !== void 0 && (a < 1 || a > 10)) throw mu(`${t}.prefixLength`, "expected an integer from 1 to 10");
+function $l(e, t) {
+	let n = lu(e, t), r = n.format === void 0 ? void 0 : ru(n.format, `${t}.format`), i = n.groupFormat === void 0 ? void 0 : iu(n.groupFormat, `${t}.groupFormat`), a = n.prefixLength === void 0 ? void 0 : pu(n.prefixLength, `${t}.prefixLength`);
+	if (a !== void 0 && (a < 1 || a > 10)) throw hu(`${t}.prefixLength`, "expected an integer from 1 to 10");
 	return {
-		...n.alias === void 0 ? {} : { alias: uu(n.alias, `${t}.alias`) },
+		...n.alias === void 0 ? {} : { alias: du(n.alias, `${t}.alias`) },
 		...r === void 0 ? {} : { format: r },
 		...i === void 0 ? {} : { groupFormat: i },
-		...n.bucketRanges === void 0 ? {} : { bucketRanges: uu(n.bucketRanges, `${t}.bucketRanges`) },
+		...n.bucketRanges === void 0 ? {} : { bucketRanges: du(n.bucketRanges, `${t}.bucketRanges`) },
 		...a === void 0 ? {} : { prefixLength: a },
-		...n.excludeArticles === void 0 ? {} : { excludeArticles: pu(n.excludeArticles, `${t}.excludeArticles`) }
+		...n.excludeArticles === void 0 ? {} : { excludeArticles: mu(n.excludeArticles, `${t}.excludeArticles`) }
 	};
 }
-function $l(e, t) {
-	return lu(e, t).map((e, n) => {
-		let r = cu(e, `${t}.${n}`), i = uu(r.direction, `${t}.${n}.direction`);
-		if (i !== "asc" && i !== "desc") throw mu(`${t}.${n}.direction`, "expected 'asc' or 'desc'");
+function eu(e, t) {
+	return uu(e, t).map((e, n) => {
+		let r = lu(e, `${t}.${n}`), i = du(r.direction, `${t}.${n}.direction`);
+		if (i !== "asc" && i !== "desc") throw hu(`${t}.${n}.direction`, "expected 'asc' or 'desc'");
 		return {
-			field: uu(r.field, `${t}.${n}.field`),
+			field: du(r.field, `${t}.${n}.field`),
 			direction: i
 		};
 	});
 }
-function eu(e, t) {
-	return lu(e, t).map((e, n) => tu(e, `${t}.${n}`));
-}
 function tu(e, t) {
-	let n = cu(e, t), r = uu(n.function, `${t}.function`);
-	if (!hu.includes(r)) throw mu(`${t}.function`, "expected a supported aggregate function");
-	return {
-		field: uu(n.field, `${t}.field`),
-		function: r,
-		...n.alias === void 0 ? {} : { alias: uu(n.alias, `${t}.alias`) },
-		...n.format === void 0 ? {} : { format: nu(n.format, `${t}.format`) },
-		...n.ignoreNulls === void 0 ? {} : { ignoreNulls: n.ignoreNulls === "auto" ? "auto" : pu(n.ignoreNulls, `${t}.ignoreNulls`) },
-		...n.bucketRanges === void 0 ? {} : { bucketRanges: uu(n.bucketRanges, `${t}.bucketRanges`) }
-	};
+	return uu(e, t).map((e, n) => nu(e, `${t}.${n}`));
 }
 function nu(e, t) {
-	let n = uu(e, t);
-	if (!vu.includes(n)) throw mu(t, "expected a supported display format");
-	return n;
+	let n = lu(e, t), r = du(n.function, `${t}.function`);
+	if (!gu.includes(r)) throw hu(`${t}.function`, "expected a supported aggregate function");
+	return {
+		field: du(n.field, `${t}.field`),
+		function: r,
+		...n.alias === void 0 ? {} : { alias: du(n.alias, `${t}.alias`) },
+		...n.format === void 0 ? {} : { format: ru(n.format, `${t}.format`) },
+		...n.ignoreNulls === void 0 ? {} : { ignoreNulls: n.ignoreNulls === "auto" ? "auto" : mu(n.ignoreNulls, `${t}.ignoreNulls`) },
+		...n.bucketRanges === void 0 ? {} : { bucketRanges: du(n.bucketRanges, `${t}.bucketRanges`) }
+	};
 }
 function ru(e, t) {
-	let n = uu(e, t);
-	if (!yu.includes(n)) throw mu(t, "expected a supported group format");
+	let n = du(e, t);
+	if (!yu.includes(n)) throw hu(t, "expected a supported display format");
 	return n;
 }
 function iu(e, t) {
-	let n = cu(e, t), r = uu(n.conjunction, `${t}.conjunction`);
-	if (r !== "and" && r !== "or") throw mu(`${t}.conjunction`, "expected 'and' or 'or'");
+	let n = du(e, t);
+	if (!bu.includes(n)) throw hu(t, "expected a supported group format");
+	return n;
+}
+function au(e, t) {
+	let n = lu(e, t), r = du(n.conjunction, `${t}.conjunction`);
+	if (r !== "and" && r !== "or") throw hu(`${t}.conjunction`, "expected 'and' or 'or'");
 	return {
 		conjunction: r,
-		items: lu(n.items, `${t}.items`).map((e, n) => {
-			let r = `${t}.items.${n}`, i = cu(e, r);
-			return "items" in i ? iu(i, r) : au(i, r);
+		items: uu(n.items, `${t}.items`).map((e, n) => {
+			let r = `${t}.items.${n}`, i = lu(e, r);
+			return "items" in i ? au(i, r) : ou(i, r);
 		})
 	};
 }
-function au(e, t) {
-	let n = uu(e.operator, `${t}.operator`);
-	if (!gu.includes(n)) throw mu(`${t}.operator`, "expected a supported filter operator");
+function ou(e, t) {
+	let n = du(e.operator, `${t}.operator`);
+	if (!_u.includes(n)) throw hu(`${t}.operator`, "expected a supported filter operator");
 	return {
-		id: e.id === void 0 ? t : uu(e.id, `${t}.id`),
-		field: uu(e.field, `${t}.field`),
+		id: e.id === void 0 ? t : du(e.id, `${t}.id`),
+		field: du(e.field, `${t}.field`),
 		operator: n,
 		...e.value === void 0 ? {} : { value: e.value },
 		...e.valueTo === void 0 ? {} : { valueTo: e.valueTo },
-		...e.promoted === void 0 ? {} : { promoted: pu(e.promoted, `${t}.promoted`) },
-		...e.groupConfig === void 0 ? {} : { groupConfig: Ql(e.groupConfig, `${t}.groupConfig`) }
-	};
-}
-function ou(e, t) {
-	if (e === void 0) return;
-	let n = cu(e, t), r = n.chartType === void 0 ? void 0 : uu(n.chartType, `${t}.chartType`);
-	if (r !== void 0 && !_u.includes(r)) throw mu(`${t}.chartType`, "expected a supported chart type");
-	let i = n.seriesGroup ?? n.series, a = n.valueScale === void 0 ? void 0 : bu(n.valueScale, `${t}.valueScale`), o = n.xScale === void 0 ? void 0 : bu(n.xScale, `${t}.xScale`), s = n.relativeMultiplier === void 0 || n.relativeMultiplier === null ? void 0 : n.relativeMultiplier === "min" || n.relativeMultiplier === "max" ? n.relativeMultiplier : (() => {
-		throw mu(`${t}.relativeMultiplier`, "expected 'min' or 'max'");
-	})();
-	return {
-		...n.xAxis === void 0 ? {} : { xAxis: uu(n.xAxis, `${t}.xAxis`) },
-		...n.yAxis === void 0 ? {} : { yAxis: tu(n.yAxis, `${t}.yAxis`) },
-		...i === void 0 ? {} : { seriesGroup: uu(i, `${t}.seriesGroup`) },
-		...n.showTable === void 0 ? {} : { showTable: pu(n.showTable, `${t}.showTable`) },
-		...n.measures === void 0 ? {} : { measures: Su(n.measures, `${t}.measures`) },
-		...r === void 0 ? {} : { chartType: r },
-		...a === void 0 ? {} : { valueScale: a },
-		...o === void 0 ? {} : { xScale: o },
-		...n.showValues === void 0 ? {} : { showValues: pu(n.showValues, `${t}.showValues`) },
-		...s === void 0 ? {} : { relativeMultiplier: s },
-		...n.colorBy === void 0 ? {} : { colorBy: uu(n.colorBy, `${t}.colorBy`) },
-		...n.patternBy === void 0 ? {} : { patternBy: uu(n.patternBy, `${t}.patternBy`) },
-		...n.colorPalette && typeof n.colorPalette == "object" && !Array.isArray(n.colorPalette) ? { colorPalette: n.colorPalette } : {},
-		...Array.isArray(n.referenceLines) ? { referenceLines: n.referenceLines } : {}
+		...e.promoted === void 0 ? {} : { promoted: mu(e.promoted, `${t}.promoted`) },
+		...e.groupConfig === void 0 ? {} : { groupConfig: $l(e.groupConfig, `${t}.groupConfig`) }
 	};
 }
 function su(e, t) {
 	if (e === void 0) return;
-	let n = cu(e, t), r = fu(n.number, `${t}.number`), i = fu(n.size, `${t}.size`);
-	if (r < 1) throw mu(`${t}.number`, "expected a positive integer");
-	if (i < 1 || i > 500) throw mu(`${t}.size`, "expected an integer from 1 through 500");
+	let n = lu(e, t), r = n.chartType === void 0 ? void 0 : du(n.chartType, `${t}.chartType`);
+	if (r !== void 0 && !vu.includes(r)) throw hu(`${t}.chartType`, "expected a supported chart type");
+	let i = n.seriesGroup ?? n.series, a = n.valueScale === void 0 ? void 0 : xu(n.valueScale, `${t}.valueScale`), o = n.xScale === void 0 ? void 0 : xu(n.xScale, `${t}.xScale`), s = n.relativeMultiplier === void 0 || n.relativeMultiplier === null ? void 0 : n.relativeMultiplier === "min" || n.relativeMultiplier === "max" ? n.relativeMultiplier : (() => {
+		throw hu(`${t}.relativeMultiplier`, "expected 'min' or 'max'");
+	})();
+	return {
+		...n.xAxis === void 0 ? {} : { xAxis: du(n.xAxis, `${t}.xAxis`) },
+		...n.yAxis === void 0 ? {} : { yAxis: nu(n.yAxis, `${t}.yAxis`) },
+		...i === void 0 ? {} : { seriesGroup: du(i, `${t}.seriesGroup`) },
+		...n.showTable === void 0 ? {} : { showTable: mu(n.showTable, `${t}.showTable`) },
+		...n.measures === void 0 ? {} : { measures: Cu(n.measures, `${t}.measures`) },
+		...r === void 0 ? {} : { chartType: r },
+		...a === void 0 ? {} : { valueScale: a },
+		...o === void 0 ? {} : { xScale: o },
+		...n.showValues === void 0 ? {} : { showValues: mu(n.showValues, `${t}.showValues`) },
+		...s === void 0 ? {} : { relativeMultiplier: s },
+		...n.colorBy === void 0 ? {} : { colorBy: du(n.colorBy, `${t}.colorBy`) },
+		...n.patternBy === void 0 ? {} : { patternBy: du(n.patternBy, `${t}.patternBy`) },
+		...n.colorPalette && typeof n.colorPalette == "object" && !Array.isArray(n.colorPalette) ? { colorPalette: n.colorPalette } : {},
+		...Array.isArray(n.referenceLines) ? { referenceLines: n.referenceLines } : {}
+	};
+}
+function cu(e, t) {
+	if (e === void 0) return;
+	let n = lu(e, t), r = pu(n.number, `${t}.number`), i = pu(n.size, `${t}.size`);
+	if (r < 1) throw hu(`${t}.number`, "expected a positive integer");
+	if (i < 1 || i > 500) throw hu(`${t}.size`, "expected an integer from 1 through 500");
 	return {
 		number: r,
 		size: i
 	};
 }
-function cu(e, t) {
-	if (typeof e != "object" || !e || Array.isArray(e)) throw mu(t, "expected an object");
-	return e;
-}
 function lu(e, t) {
-	if (!Array.isArray(e)) throw mu(t, "expected an array");
+	if (typeof e != "object" || !e || Array.isArray(e)) throw hu(t, "expected an object");
 	return e;
 }
 function uu(e, t) {
-	if (typeof e != "string" || e.length === 0) throw mu(t, "expected a non-empty string");
+	if (!Array.isArray(e)) throw hu(t, "expected an array");
 	return e;
 }
 function du(e, t) {
-	return lu(e, t).map((e, n) => uu(e, `${t}.${n}`));
-}
-function fu(e, t) {
-	if (!Number.isInteger(e)) throw mu(t, "expected an integer");
+	if (typeof e != "string" || e.length === 0) throw hu(t, "expected a non-empty string");
 	return e;
 }
+function fu(e, t) {
+	return uu(e, t).map((e, n) => du(e, `${t}.${n}`));
+}
 function pu(e, t) {
-	if (typeof e != "boolean") throw mu(t, "expected a boolean");
+	if (!Number.isInteger(e)) throw hu(t, "expected an integer");
 	return e;
 }
 function mu(e, t) {
+	if (typeof e != "boolean") throw hu(t, "expected a boolean");
+	return e;
+}
+function hu(e, t) {
 	return /* @__PURE__ */ Error(`Invalid Selecto explorer snapshot at ${e}: ${t}.`);
 }
-var hu = [
+var gu = [
 	"count",
 	"count_distinct",
 	"sum",
@@ -5199,7 +5215,7 @@ var hu = [
 	"true_percentage",
 	"buckets",
 	"age_buckets"
-], gu = [
+], _u = [
 	"equals",
 	"not_equals",
 	"contains",
@@ -5219,7 +5235,7 @@ var hu = [
 	"date_shortcut",
 	"is_null",
 	"is_not_null"
-], _u = [
+], vu = [
 	"bar",
 	"horizontal_bar",
 	"stacked_bar",
@@ -5229,7 +5245,7 @@ var hu = [
 	"doughnut",
 	"scatter",
 	"dumbbell"
-], vu = [
+], yu = [
 	...xl.map((e) => e.value),
 	"number",
 	"plain",
@@ -5242,7 +5258,7 @@ var hu = [
 	"time_short",
 	"time_medium",
 	"yes_no"
-], yu = [
+], bu = [
 	"day",
 	"day_hour",
 	"week",
@@ -5259,28 +5275,28 @@ var hu = [
 	"year_buckets",
 	"text_prefix"
 ];
-function bu(e, t) {
-	if (e !== "linear" && e !== "log") throw mu(t, "expected 'linear' or 'log'");
+function xu(e, t) {
+	if (e !== "linear" && e !== "log") throw hu(t, "expected 'linear' or 'log'");
 	return e;
 }
-function xu(e, t) {
-	return lu(e, t).map((e, n) => {
-		let r = cu(e, `${t}.${n}`);
+function Su(e, t) {
+	return uu(e, t).map((e, n) => {
+		let r = lu(e, `${t}.${n}`);
 		return {
-			field: uu(r.field, `${t}.${n}.field`),
-			...r.alias === void 0 ? {} : { alias: uu(r.alias, `${t}.${n}.alias`) },
-			...r.format === void 0 ? {} : { format: nu(r.format, `${t}.${n}.format`) }
+			field: du(r.field, `${t}.${n}.field`),
+			...r.alias === void 0 ? {} : { alias: du(r.alias, `${t}.${n}.alias`) },
+			...r.format === void 0 ? {} : { format: ru(r.format, `${t}.${n}.format`) }
 		};
 	});
 }
-function Su(e, t) {
-	return lu(e, t).map((e, n) => {
-		let r = cu(e, `${t}.${n}`), i = `${t}.${n}`, a = (e) => r[e] === void 0 ? {} : { [e]: typeof r[e] == "string" ? r[e] : uu(r[e], `${i}.${e}`) }, o;
+function Cu(e, t) {
+	return uu(e, t).map((e, n) => {
+		let r = lu(e, `${t}.${n}`), i = `${t}.${n}`, a = (e) => r[e] === void 0 ? {} : { [e]: typeof r[e] == "string" ? r[e] : du(r[e], `${i}.${e}`) }, o;
 		if (r.transform !== void 0) {
-			let e = cu(r.transform, `${i}.transform`);
+			let e = lu(r.transform, `${i}.transform`);
 			o = {
-				type: uu(e.type, `${i}.transform.type`),
-				...e.window === void 0 ? {} : { window: fu(e.window, `${i}.transform.window`) },
+				type: du(e.type, `${i}.transform.type`),
+				...e.window === void 0 ? {} : { window: pu(e.window, `${i}.transform.window`) },
 				...typeof e.alpha == "number" ? { alpha: e.alpha } : {}
 			};
 		}
@@ -5294,7 +5310,7 @@ function Su(e, t) {
 		};
 	});
 }
-function Cu(e) {
+function wu(e) {
 	let t = e.graph;
 	if (!t || t.series === void 0) return e;
 	let { series: n, ...r } = t;
@@ -5306,11 +5322,11 @@ function Cu(e) {
 		}
 	};
 }
-function wu(e) {
+function Tu(e) {
 	try {
 		let t = Gl({
 			...e,
-			state: Cu(e.state)
+			state: wu(e.state)
 		});
 		return {
 			...e,
@@ -5323,64 +5339,64 @@ function wu(e) {
 }
 //#endregion
 //#region node_modules/@selecto/canonical-client/dist/index.js
-var Tu = /* @__PURE__ */ t({
-	CanonicalHttpError: () => Eu,
+var Eu = /* @__PURE__ */ t({
+	CanonicalHttpError: () => Du,
 	CanonicalWireError: () => J,
-	EXPLORER_PROFILE: () => zd,
-	assertAsOf: () => Xu,
-	assertCatalog: () => Ru,
-	assertColumn: () => Gu,
-	assertDomain: () => Vu,
-	assertError: () => Hu,
-	assertExactResultNumbers: () => nd,
-	assertExplorerFeatures: () => Yd,
-	assertExplorerResult: () => $d,
-	assertManifest: () => zu,
-	assertNestedDetailFeatures: () => Td,
-	assertNestedDetailQuery: () => Md,
-	assertNestedDetailResult: () => Rd,
-	assertNestedDetailScalar: () => jd,
-	assertPeriodOn: () => Ju,
-	assertQueryResult: () => $u,
-	assertRootPredicateFeatures: () => pd,
-	assertRootPredicateQuery: () => hd,
-	assertRootPredicateResult: () => bd,
-	assertRootScalar: () => md,
-	assertScalar: () => Qu,
-	assertTimezone: () => gd,
-	assertUnicode: () => ad,
-	buildExplorerRequest: () => Xd,
-	buildNestedDetailRequest: () => Pd,
-	buildRemoteRequest: () => rd,
-	buildRootPredicateRequest: () => vd,
-	canonicalRootFields: () => fd,
-	createCanonicalClient: () => id,
-	encodeNestedDetailContext: () => kd,
-	explorerAggregates: () => Ud,
-	explorerExportMediaTypes: () => Bd,
-	explorerFieldTypes: () => Vd,
-	explorerGroupFormats: () => Hd,
-	integer: () => Mu,
-	keys: () => Fu,
-	markNestedDetailRefusal: () => ku,
-	nestedDetailContext: () => Dd,
-	nestedDetailRefusal: () => Ou,
-	nonEmptyString: () => ju,
-	parseCanonicalRequestText: () => yd,
-	parseNestedDetailRequestText: () => Fd,
-	parseStrictJSON: () => od,
+	EXPLORER_PROFILE: () => Bd,
+	assertAsOf: () => Zu,
+	assertCatalog: () => zu,
+	assertColumn: () => Ku,
+	assertDomain: () => Hu,
+	assertError: () => Uu,
+	assertExactResultNumbers: () => rd,
+	assertExplorerFeatures: () => Xd,
+	assertExplorerResult: () => ef,
+	assertManifest: () => Bu,
+	assertNestedDetailFeatures: () => Ed,
+	assertNestedDetailQuery: () => Nd,
+	assertNestedDetailResult: () => zd,
+	assertNestedDetailScalar: () => Md,
+	assertPeriodOn: () => Yu,
+	assertQueryResult: () => ed,
+	assertRootPredicateFeatures: () => md,
+	assertRootPredicateQuery: () => gd,
+	assertRootPredicateResult: () => xd,
+	assertRootScalar: () => hd,
+	assertScalar: () => $u,
+	assertTimezone: () => _d,
+	assertUnicode: () => od,
+	buildExplorerRequest: () => Zd,
+	buildNestedDetailRequest: () => Fd,
+	buildRemoteRequest: () => id,
+	buildRootPredicateRequest: () => yd,
+	canonicalRootFields: () => pd,
+	createCanonicalClient: () => ad,
+	encodeNestedDetailContext: () => Ad,
+	explorerAggregates: () => Wd,
+	explorerExportMediaTypes: () => Vd,
+	explorerFieldTypes: () => Hd,
+	explorerGroupFormats: () => Ud,
+	integer: () => Nu,
+	keys: () => Iu,
+	markNestedDetailRefusal: () => Au,
+	nestedDetailContext: () => Od,
+	nestedDetailRefusal: () => ku,
+	nonEmptyString: () => Mu,
+	parseCanonicalRequestText: () => bd,
+	parseNestedDetailRequestText: () => Id,
+	parseStrictJSON: () => sd,
 	record: () => Y,
-	routePath: () => Bu,
-	safePath: () => Au
+	routePath: () => Vu,
+	safePath: () => ju
 }), J = class extends Error {
 	constructor(e, t, n) {
 		super(`${e}: ${t}`), this.name = "CanonicalWireError", this.code = "invalid_response", this.path = e, n !== void 0 && (this.validationReason = n);
 	}
-}, Eu = class extends Error {
+}, Du = class extends Error {
 	constructor(e, t) {
 		super(t.error.message), this.name = "CanonicalHttpError", this.status = e, this.code = t.error.code, this.details = t.error.details, this.requestId = t.meta?.request_id, this.envelope = t;
 	}
-}, Du = Object.freeze(Object.assign(Object.create(null), {
+}, Ou = Object.freeze(Object.assign(Object.create(null), {
 	"nested-unavailable": "nested-unavailable",
 	"authentication-required": "authentication-required",
 	"stale-nested-context": "stale-nested-context",
@@ -5392,10 +5408,10 @@ var Tu = /* @__PURE__ */ t({
 	"state-limit": "state-limit",
 	"invalid-selected-raw": "invalid-selected-raw"
 }));
-function Ou(e) {
+function ku(e) {
 	try {
 		let t = e?.nestedDetailRefusalReason, n = e?.nestedDetailRefusalFamily;
-		return typeof t == "string" && Object.hasOwn(Du, t) && n === Du[t] ? {
+		return typeof t == "string" && Object.hasOwn(Ou, t) && n === Ou[t] ? {
 			reason: t,
 			family: n
 		} : null;
@@ -5403,14 +5419,14 @@ function Ou(e) {
 		return null;
 	}
 }
-function ku(e, t) {
-	if (!Object.hasOwn(Du, t)) throw TypeError("Unknown nested refusal reason");
-	return !(e instanceof Error) || Ou(e) || !Object.isExtensible(e) || Object.hasOwn(e, "nestedDetailRefusalReason") || Object.hasOwn(e, "nestedDetailRefusalFamily") || Object.defineProperties(e, {
+function Au(e, t) {
+	if (!Object.hasOwn(Ou, t)) throw TypeError("Unknown nested refusal reason");
+	return !(e instanceof Error) || ku(e) || !Object.isExtensible(e) || Object.hasOwn(e, "nestedDetailRefusalReason") || Object.hasOwn(e, "nestedDetailRefusalFamily") || Object.defineProperties(e, {
 		nestedDetailRefusalReason: { value: t },
-		nestedDetailRefusalFamily: { value: Du[t] }
+		nestedDetailRefusalFamily: { value: Ou[t] }
 	}), e;
 }
-function Au(e) {
+function ju(e) {
 	if (typeof e != "string" || !/^\/(?!\/)[A-Za-z0-9._~!$&'()*+,;=:@%/-]+$/.test(e) || e.includes("//")) throw new J("path", "expected an absolute same-origin path");
 	for (let t of e.split("/")) {
 		let e;
@@ -5432,45 +5448,45 @@ function Y(e, t) {
 	if (!e || typeof e != "object" || Array.isArray(e)) throw new J(t, "expected an object");
 	return e;
 }
-function ju(e, t) {
+function Mu(e, t) {
 	if (typeof e != "string" || !e.length) throw new J(t, "expected a non-empty string");
 	return e;
 }
-function Mu(e, t, n = 0) {
+function Nu(e, t, n = 0) {
 	if (!Number.isSafeInteger(e) || e < n) throw new J(t, `expected an integer >= ${n}`);
 	return e;
 }
-function Nu(e, t) {
+function Pu(e, t) {
 	if (typeof e != "boolean") throw new J(t, "expected a boolean");
 }
-function Pu(e, t, n) {
+function Fu(e, t, n) {
 	if (!t.includes(e)) throw new J(n, `expected one of ${t.join(", ")}`);
 }
-function Fu(e, t, n) {
+function Iu(e, t, n) {
 	Y(e, n);
 	let r = Object.keys(e).filter((e) => !t.includes(e));
 	if (r.length) throw new J(n, `unsupported members: ${r.join(", ")}`);
 }
-function Iu(e, t) {
+function Lu(e, t) {
 	if (!Array.isArray(e)) throw new J(t, "expected an array");
 	return e;
 }
-function Lu(e, t, n) {
+function Ru(e, t, n) {
 	if (Y(e, n), e.format !== t || e.format_version !== 1) throw new J(n, `expected ${t} version 1`);
 }
-function Ru(e) {
-	Lu(e, "selecto.domain-catalog", "catalog");
+function zu(e) {
+	Ru(e, "selecto.domain-catalog", "catalog");
 	let t = /* @__PURE__ */ new Set();
-	return Iu(e.domains, "catalog.domains").forEach((e, n) => {
-		if (Y(e, `catalog.domains.${n}`), ju(e.id, "catalog.domain.id"), ju(e.label, "catalog.domain.label"), ju(e.publication, "catalog.domain.publication"), Au(e.manifest), Au(e.explorer_metadata), t.has(e.id)) throw new J("catalog.domains", "duplicate domain id");
+	return Lu(e.domains, "catalog.domains").forEach((e, n) => {
+		if (Y(e, `catalog.domains.${n}`), Mu(e.id, "catalog.domain.id"), Mu(e.label, "catalog.domain.label"), Mu(e.publication, "catalog.domain.publication"), ju(e.manifest), ju(e.explorer_metadata), t.has(e.id)) throw new J("catalog.domains", "duplicate domain id");
 		t.add(e.id);
 	}), e;
 }
-function zu(e) {
-	Lu(e, "selecto.canonical-domain-api", "manifest"), Y(e.domain, "manifest.domain"), ju(e.domain.fingerprint, "manifest.domain.fingerprint");
+function Bu(e) {
+	Ru(e, "selecto.canonical-domain-api", "manifest"), Y(e.domain, "manifest.domain"), Mu(e.domain.fingerprint, "manifest.domain.fingerprint");
 	let t = /* @__PURE__ */ new Set();
-	if (Iu(e.routes, "manifest.routes").forEach((e) => {
-		if (Y(e, "manifest.route"), ju(e.operation_id, "manifest.route.operation_id"), ju(e.method, "manifest.route.method"), [
+	if (Lu(e.routes, "manifest.routes").forEach((e) => {
+		if (Y(e, "manifest.route"), Mu(e.operation_id, "manifest.route.operation_id"), Mu(e.method, "manifest.route.method"), [
 			"queryDomain",
 			"getDomain",
 			"getOpenApi",
@@ -5480,25 +5496,25 @@ function zu(e) {
 			"getNestedDetailFeatures",
 			"getExplorerFeatures",
 			"queryExplorer"
-		].includes(e.operation_id) && Au(e.path), t.has(e.operation_id)) throw new J("manifest.routes", "duplicate operation id");
+		].includes(e.operation_id) && ju(e.path), t.has(e.operation_id)) throw new J("manifest.routes", "duplicate operation id");
 		t.add(e.operation_id);
-	}), Iu(e.profiles, "manifest.profiles").forEach((e) => ju(e, "manifest.profile")), !e.profiles.includes("remote_query.v1")) throw new J("manifest.profiles", "remote_query.v1 is required");
-	return Bu(e, "queryDomain", "POST"), e;
+	}), Lu(e.profiles, "manifest.profiles").forEach((e) => Mu(e, "manifest.profile")), !e.profiles.includes("remote_query.v1")) throw new J("manifest.profiles", "remote_query.v1 is required");
+	return Vu(e, "queryDomain", "POST"), e;
 }
-function Bu(e, t, n) {
+function Vu(e, t, n) {
 	let r = e.routes.find((e) => e.operation_id === t && e.method.toUpperCase() === n);
 	if (!r) throw new J("manifest.routes", `missing ${n} ${t}`);
-	return Au(r.path);
+	return ju(r.path);
 }
-function Vu(e, t) {
+function Hu(e, t) {
 	if (Y(e, "domain"), e.domain_fingerprint !== t) throw new J("domain.domain_fingerprint", "differs from manifest fingerprint");
-	return Y(e.source, "domain.source"), Y(e.source.columns, "domain.source.columns"), Iu(e.source.fields, "domain.source.fields").forEach((e) => ju(e, "domain.source.field")), e;
+	return Y(e.source, "domain.source"), Y(e.source.columns, "domain.source.columns"), Lu(e.source.fields, "domain.source.fields").forEach((e) => Mu(e, "domain.source.field")), e;
 }
-function Hu(e) {
+function Uu(e) {
 	if (Y(e, "error response"), e.ok !== !1) throw new J("error response.ok", "expected false");
-	return Y(e.error, "error response.error"), ju(e.error.code, "error.code"), ju(e.error.message, "error.message"), Y(e.error.details, "error.details"), e.meta !== void 0 && (Y(e.meta, "error.meta"), e.meta.request_id !== void 0 && ju(e.meta.request_id, "error.meta.request_id")), e;
+	return Y(e.error, "error response.error"), Mu(e.error.code, "error.code"), Mu(e.error.message, "error.message"), Y(e.error.details, "error.details"), e.meta !== void 0 && (Y(e.meta, "error.meta"), e.meta.request_id !== void 0 && Mu(e.meta.request_id, "error.meta.request_id")), e;
 }
-var Uu = [
+var Wu = [
 	"integer",
 	"decimal",
 	"string",
@@ -5510,96 +5526,96 @@ var Uu = [
 	"binary",
 	"json",
 	"unknown"
-], Wu = [
+], Gu = [
 	"json",
 	"string",
 	"decimal-string",
 	"rfc3339",
 	"base64"
 ];
-function Gu(e, t = "column") {
-	return Y(e, t), ju(e.id, `${t}.id`), ju(e.label, `${t}.label`), Pu(e.type, Uu, `${t}.type`), Pu(e.encoding, Wu, `${t}.encoding`), Nu(e.nullable, `${t}.nullable`), e;
+function Ku(e, t = "column") {
+	return Y(e, t), Mu(e.id, `${t}.id`), Mu(e.label, `${t}.label`), Fu(e.type, Wu, `${t}.type`), Fu(e.encoding, Gu, `${t}.encoding`), Pu(e.nullable, `${t}.nullable`), e;
 }
-function Ku(e) {
+function qu(e) {
 	if (!/^\d{4}-\d{2}-\d{2}$/.test(e)) return !1;
 	let t = /* @__PURE__ */ new Date(`${e}T00:00:00Z`);
 	return Number.isFinite(t.getTime()) && t.toISOString().slice(0, 10) === e;
 }
-var qu = /* @__PURE__ */ new Set([
+var Ju = /* @__PURE__ */ new Set([
 	"date",
 	"datetime",
 	"naive_datetime",
 	"utc_datetime",
 	"epoch_datetime"
 ]);
-function Ju(e, t, n = "on.value") {
+function Yu(e, t, n = "on.value") {
 	let r = typeof e == "string" && /^(\d{4})(?:-(\d{2})(?:-(\d{2})(?:[T ](\d{2})(?::(\d{2}))?)?)?)?$/.exec(e), i = r && `${r[1]}-${r[2] || "01"}-${r[3] || "01"}`;
-	if (!qu.has(t) || !r || r[1] === "0000" || !Ku(i) || r[4] !== void 0 && (t === "date" || +r[4] > 23) || r[5] !== void 0 && +r[5] > 59) throw new J(n, "on requires a valid calendar period (year, month, day, hour or minute; date fields allow year/month/day only)");
+	if (!Ju.has(t) || !r || r[1] === "0000" || !qu(i) || r[4] !== void 0 && (t === "date" || +r[4] > 23) || r[5] !== void 0 && +r[5] > 59) throw new J(n, "on requires a valid calendar period (year, month, day, hour or minute; date fields allow year/month/day only)");
 	return e.replace(" ", "T");
 }
-function Yu(e, t) {
+function Xu(e, t) {
 	if (Array.isArray(e)) for (let n of e) {
-		if (!n || typeof n != "object" || (Yu(n.all, t), Yu(n.any, t), n.not && Yu([n.not], t), n.op !== "on")) continue;
+		if (!n || typeof n != "object" || (Xu(n.all, t), Xu(n.any, t), n.not && Xu([n.not], t), n.op !== "on")) continue;
 		let e = t?.find((e) => e.path === n.field);
 		if (t && (!e || !e.operators?.includes("on"))) throw new J("filters", "on is not published for this field");
-		Ju(n.value, e?.type || "datetime");
+		Yu(n.value, e?.type || "datetime");
 	}
 }
-function Xu(e) {
+function Zu(e) {
 	let t = typeof e == "string" && e.length <= 45 && /^([0-9]{4}-[0-9]{2}-[0-9]{2})(?:T([0-9]{2}):([0-9]{2}):([0-9]{2})(\.[0-9]{1,9})?(Z|[+-][0-9]{2}:[0-9]{2})?)?$/.exec(e), n = t && t[6];
-	if (!t || e.startsWith("0000-") || !Ku(t[1]) || t[2] !== void 0 && (+t[2] > 23 || +t[3] > 59 || +t[4] > 59) || n && n !== "Z" && (+n.slice(1, 3) > 23 || +n.slice(4) > 59)) throw new J("as_of", "must be a valid ISO date or timestamp");
+	if (!t || e.startsWith("0000-") || !qu(t[1]) || t[2] !== void 0 && (+t[2] > 23 || +t[3] > 59 || +t[4] > 59) || n && n !== "Z" && (+n.slice(1, 3) > 23 || +n.slice(4) > 59)) throw new J("as_of", "must be a valid ISO date or timestamp");
 	return e;
 }
-function Zu(e) {
-	return typeof e == "number" ? Number.isFinite(e) && (!Number.isInteger(e) || Number.isSafeInteger(e)) : e === null || ["string", "boolean"].includes(typeof e) ? !0 : Array.isArray(e) ? e.every(Zu) : e && typeof e == "object" && Object.values(e).every(Zu);
+function Qu(e) {
+	return typeof e == "number" ? Number.isFinite(e) && (!Number.isInteger(e) || Number.isSafeInteger(e)) : e === null || ["string", "boolean"].includes(typeof e) ? !0 : Array.isArray(e) ? e.every(Qu) : e && typeof e == "object" && Object.values(e).every(Qu);
 }
-function Qu(e, t, n) {
+function $u(e, t, n) {
 	if (e === null) {
 		if (!t.nullable) throw new J(n, "null in non-nullable column");
 		return;
 	}
 	let r = !1;
-	if (r = t.encoding === "decimal-string" ? typeof e == "string" && (t.type === "integer" ? /^-?(0|[1-9]\d*)$/ : /^-?(0|[1-9]\d*)(\.\d+)?$/).test(e) : t.type === "integer" ? Number.isSafeInteger(e) : t.type === "decimal" ? typeof e == "number" && Number.isFinite(e) : t.type === "boolean" ? typeof e == "boolean" : t.type === "date" ? typeof e == "string" && Ku(e) : t.type === "time" ? typeof e == "string" && /^(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?$/.test(e) : t.type === "datetime" ? typeof e == "string" && /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/.test(e) && Ku(e.slice(0, 10)) : t.type === "uuid" ? typeof e == "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(e) : t.type === "binary" ? typeof e == "string" && t.encoding === "base64" && /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(e) : ["json", "unknown"].includes(t.type) ? Zu(e) : typeof e == "string", !r) throw new J(n, `invalid ${t.type}/${t.encoding} value`);
+	if (r = t.encoding === "decimal-string" ? typeof e == "string" && (t.type === "integer" ? /^-?(0|[1-9]\d*)$/ : /^-?(0|[1-9]\d*)(\.\d+)?$/).test(e) : t.type === "integer" ? Number.isSafeInteger(e) : t.type === "decimal" ? typeof e == "number" && Number.isFinite(e) : t.type === "boolean" ? typeof e == "boolean" : t.type === "date" ? typeof e == "string" && qu(e) : t.type === "time" ? typeof e == "string" && /^(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?$/.test(e) : t.type === "datetime" ? typeof e == "string" && /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/.test(e) && qu(e.slice(0, 10)) : t.type === "uuid" ? typeof e == "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(e) : t.type === "binary" ? typeof e == "string" && t.encoding === "base64" && /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(e) : ["json", "unknown"].includes(t.type) ? Qu(e) : typeof e == "string", !r) throw new J(n, `invalid ${t.type}/${t.encoding} value`);
 }
-function $u(e, t, n = {}) {
+function ed(e, t, n = {}) {
 	if (Y(e, "response"), e.ok !== !0) throw new J("response.ok", "expected true");
 	let r = Y(e.data, "response.data");
-	if (Lu(r, "selecto.remote-query-result", "response.data"), ju(Y(r.domain, "response.data.domain").fingerprint, "response.data.domain.fingerprint"), t !== void 0 && r.domain.fingerprint !== t) throw new J("response.data.domain", "Domain fingerprint drift");
-	let i = Iu(r.columns, "response.data.columns"), a = /* @__PURE__ */ new Set();
+	if (Ru(r, "selecto.remote-query-result", "response.data"), Mu(Y(r.domain, "response.data.domain").fingerprint, "response.data.domain.fingerprint"), t !== void 0 && r.domain.fingerprint !== t) throw new J("response.data.domain", "Domain fingerprint drift");
+	let i = Lu(r.columns, "response.data.columns"), a = /* @__PURE__ */ new Set();
 	i.forEach((e, t) => {
-		if (Gu(e, `columns.${t}`), a.has(e.id)) throw new J("columns", "duplicate column id");
+		if (Ku(e, `columns.${t}`), a.has(e.id)) throw new J("columns", "duplicate column id");
 		a.add(e.id);
 	});
 	let o = r.row_format ?? "arrays";
-	if (Pu(o, ["arrays", "objects"], "response.data.row_format"), o !== (n.row_format ?? "arrays")) throw new J("response.data.row_format", "does not match request");
-	let s = Iu(r.rows, "response.data.rows");
+	if (Fu(o, ["arrays", "objects"], "response.data.row_format"), o !== (n.row_format ?? "arrays")) throw new J("response.data.row_format", "does not match request");
+	let s = Lu(r.rows, "response.data.rows");
 	if (s.forEach((e, t) => {
 		if (o === "arrays") {
 			if (!Array.isArray(e) || e.length !== i.length) throw new J(`rows.${t}`, "row width differs from columns");
 		} else if (Y(e, `rows.${t}`), Object.keys(e).length !== a.size || Object.keys(e).some((e) => !a.has(e))) throw new J(`rows.${t}`, "row keys differ from columns");
-		i.forEach((n, r) => Qu(o === "arrays" ? e[r] : e[n.id], n, `rows.${t}.${n.id}`));
-	}), Mu(r.row_count, "response.data.row_count") !== s.length) throw new J("row_count", "differs from returned rows");
-	if (Y(r.page, "response.data.page"), Mu(r.page.limit, "page.limit", 1), Mu(r.page.offset, "page.offset"), Nu(r.page.has_more, "page.has_more"), s.length > r.page.limit || n.limit !== void 0 && n.limit !== r.page.limit || n.offset !== void 0 && n.offset !== r.page.offset) throw new J("page", "does not match requested page");
+		i.forEach((n, r) => $u(o === "arrays" ? e[r] : e[n.id], n, `rows.${t}.${n.id}`));
+	}), Nu(r.row_count, "response.data.row_count") !== s.length) throw new J("row_count", "differs from returned rows");
+	if (Y(r.page, "response.data.page"), Nu(r.page.limit, "page.limit", 1), Nu(r.page.offset, "page.offset"), Pu(r.page.has_more, "page.has_more"), s.length > r.page.limit || n.limit !== void 0 && n.limit !== r.page.limit || n.offset !== void 0 && n.offset !== r.page.offset) throw new J("page", "does not match requested page");
 	return e;
 }
-function ed(e) {
+function td(e) {
 	return String(e).replace(/~/g, "~0").replace(/\//g, "~1");
 }
-function td(e) {
+function nd(e) {
 	let t = e.startsWith("-") ? e.slice(1) : e, n = e.startsWith("-");
 	return t.includes(".") && (t = t.replace(/0+$/, "").replace(/\.$/, "")), t === "0" ? "0" : `${n ? "-" : ""}${t}`;
 }
-function nd(e, t) {
+function rd(e, t) {
 	if (!t) return e;
 	let n = e.data;
 	return n.rows.forEach((e, r) => n.columns.forEach((n, i) => {
 		if (!["integer", "decimal"].includes(n.type) || n.encoding !== "json") return;
-		let a = t.get(`/data/rows/${r}/${Array.isArray(e) ? i : ed(n.id)}`);
-		if (a !== void 0 && !(n.type === "integer" ? /^-?(?:0|[1-9]\d*)$/.test(a) && Number.isSafeInteger(Number(a)) : /^-?(?:0|[1-9]\d*)(?:\.\d+)?$/.test(a) && !/e/i.test(String(Number(a))) && td(a) === td(String(Number(a))))) throw new J(`rows.${r}.${n.id}`, "inexact numeric lexeme; exact values require decimal-string");
+		let a = t.get(`/data/rows/${r}/${Array.isArray(e) ? i : td(n.id)}`);
+		if (a !== void 0 && !(n.type === "integer" ? /^-?(?:0|[1-9]\d*)$/.test(a) && Number.isSafeInteger(Number(a)) : /^-?(?:0|[1-9]\d*)(?:\.\d+)?$/.test(a) && !/e/i.test(String(Number(a))) && nd(a) === nd(String(Number(a))))) throw new J(`rows.${r}.${n.id}`, "inexact numeric lexeme; exact values require decimal-string");
 	})), e;
 }
-function rd(e, t, n) {
-	if (e !== void 0 && ju(e, "domain.fingerprint"), Fu(t, [
+function id(e, t, n) {
+	if (e !== void 0 && Mu(e, "domain.fingerprint"), Iu(t, [
 		"select",
 		"projection",
 		"view",
@@ -5624,9 +5640,9 @@ function rd(e, t, n) {
 		"projection",
 		"view"
 	].filter((e) => Object.hasOwn(t, e)).length !== 1) throw new J("query", "exactly one authoring mode is required");
-	if (t.select !== void 0 && !Iu(t.select, "query.select").length) throw new J("query.select", "selection cannot be empty");
-	if (t.limit !== void 0 && (Mu(t.limit, "query.limit", 1), t.limit > 1e4)) throw new J("query.limit", "exceeds protocol maximum");
-	if (t.offset !== void 0 && Mu(t.offset, "query.offset"), t.row_format !== void 0 && Pu(t.row_format, ["arrays", "objects"], "query.row_format"), t.timezone !== void 0 && ju(t.timezone, "query.timezone"), t.as_of !== void 0 && Xu(t.as_of), Yu(t.filters), !Zu(t)) throw new J("query", "must contain finite JSON values");
+	if (t.select !== void 0 && !Lu(t.select, "query.select").length) throw new J("query.select", "selection cannot be empty");
+	if (t.limit !== void 0 && (Nu(t.limit, "query.limit", 1), t.limit > 1e4)) throw new J("query.limit", "exceeds protocol maximum");
+	if (t.offset !== void 0 && Nu(t.offset, "query.offset"), t.row_format !== void 0 && Fu(t.row_format, ["arrays", "objects"], "query.row_format"), t.timezone !== void 0 && Mu(t.timezone, "query.timezone"), t.as_of !== void 0 && Zu(t.as_of), Xu(t.filters), !Qu(t)) throw new J("query", "must contain finite JSON values");
 	let r = {
 		format: "selecto.remote-query",
 		format_version: 1,
@@ -5634,22 +5650,22 @@ function rd(e, t, n) {
 		query: t
 	};
 	if (n !== void 0) {
-		if (ju(n, "request_id"), n.length > 128) throw new J("request_id", "too long");
+		if (Mu(n, "request_id"), n.length > 128) throw new J("request_id", "too long");
 		r.request_id = n;
 	}
 	return r;
 }
-function id(e = {}) {
-	let t = Au((e.baseUrl ?? "/api/v1/selecto").replace(/\/+$/, "")), n = e.fetch ?? globalThis.fetch;
+function ad(e = {}) {
+	let t = ju((e.baseUrl ?? "/api/v1/selecto").replace(/\/+$/, "")), n = e.fetch ?? globalThis.fetch;
 	async function r(t, r = {}, i = void 0) {
 		let a = new Headers(typeof e.headers == "function" ? e.headers() : e.headers);
 		a.set("accept", "application/json"), r.body !== void 0 && a.set("content-type", "application/json"), new Headers(r.headers).forEach((e, t) => a.set(t, e));
-		let o = await n(Au(t), {
+		let o = await n(ju(t), {
 			...r,
 			headers: a,
 			credentials: "same-origin",
 			redirect: "error"
-		}), s = i?.exact ? Infinity : i ? o.ok ? 262144 : 8192 : Infinity, c = await o.arrayBuffer().then((e) => od(new TextDecoder("utf-8", {
+		}), s = i?.exact ? Infinity : i ? o.ok ? 262144 : 8192 : Infinity, c = await o.arrayBuffer().then((e) => sd(new TextDecoder("utf-8", {
 			fatal: !0,
 			ignoreBOM: !!i
 		}).decode(e), {
@@ -5658,7 +5674,7 @@ function id(e = {}) {
 		})).catch((e) => {
 			throw e?.name === "AbortError" ? e : new J("response", "server did not return JSON");
 		}), l = i ? c.value : c;
-		if (!o.ok) throw i?.context && Ld(l, i.context, o.status), new Eu(o.status, Hu(l));
+		if (!o.ok) throw i?.context && Rd(l, i.context, o.status), new Du(o.status, Uu(l));
 		return {
 			payload: l,
 			...i ? { numberTokens: c.numberTokens } : {},
@@ -5670,50 +5686,50 @@ function id(e = {}) {
 	return {
 		baseUrl: t,
 		async catalog(n) {
-			return Ru((await r(e.catalogPath ?? `${t}/catalog`, { signal: n })).payload);
+			return zu((await r(e.catalogPath ?? `${t}/catalog`, { signal: n })).payload);
 		},
 		async manifest(e = `${t}/`, n) {
-			return zu((await r(e, { signal: n })).payload);
+			return Bu((await r(e, { signal: n })).payload);
 		},
 		async domain(e, t) {
-			return Vu((await r(Bu(e, "getDomain", "GET"), { signal: t })).payload, e.domain.fingerprint);
+			return Hu((await r(Vu(e, "getDomain", "GET"), { signal: t })).payload, e.domain.fingerprint);
 		},
 		async metadata(e, t) {
 			return (await r(e, { signal: t })).payload;
 		},
 		async query(e, t, n = {}) {
-			zu(e);
-			let i = rd(n.pinDomain === !1 && e.query_capabilities?.optional_domain_pin === !0 ? void 0 : n.fingerprint ?? e.domain.fingerprint, t, n.requestId), a = await r(Bu(e, "queryDomain", "POST"), {
+			Bu(e);
+			let i = id(n.pinDomain === !1 && e.query_capabilities?.optional_domain_pin === !0 ? void 0 : n.fingerprint ?? e.domain.fingerprint, t, n.requestId), a = await r(Vu(e, "queryDomain", "POST"), {
 				method: "POST",
 				body: JSON.stringify(i),
 				signal: n.signal
 			}, { exact: !0 });
-			return $u(a.payload, i.domain?.fingerprint, t), nd(a.payload, a.numberTokens), a.payload;
+			return ed(a.payload, i.domain?.fingerprint, t), rd(a.payload, a.numberTokens), a.payload;
 		},
 		async nestedDetailFeatures(e, t) {
-			if (zu(e), !e.profiles.includes("remote_query.v1")) throw new J("manifest.profiles", "nested detail unavailable");
-			let n = await r(Bu(e, "getNestedDetailFeatures", "GET"), { signal: t }, { featuresOnly: !0 });
+			if (Bu(e), !e.profiles.includes("remote_query.v1")) throw new J("manifest.profiles", "nested detail unavailable");
+			let n = await r(Vu(e, "getNestedDetailFeatures", "GET"), { signal: t }, { featuresOnly: !0 });
 			for (let e of [
 				"/format_version",
 				"/request_format_version",
 				"/result/format_version"
 			]) if (n.numberTokens.get(e) !== "1") throw new J("nested.features", "lexical version1 required");
-			return Td(n.payload);
+			return Ed(n.payload);
 		},
 		async queryNestedDetail(e, t, n = {}) {
-			let r = Pd(n.context?.fingerprint, t, n);
+			let r = Fd(n.context?.fingerprint, t, n);
 			return this.queryNestedDetailText(e, JSON.stringify(r), n);
 		},
 		async queryNestedDetailText(e, t, n = {}) {
-			if (zu(e), !e.profiles.includes("remote_query.v1") || e.domain.fingerprint !== n.context?.fingerprint) throw new J("manifest", "nested profile/binding unavailable");
-			Bu(e, "getNestedDetailFeatures", "GET");
-			let i = Fd(t, n), a = Dd(n.features), o = await r(Bu(e, "queryDomain", "POST"), {
+			if (Bu(e), !e.profiles.includes("remote_query.v1") || e.domain.fingerprint !== n.context?.fingerprint) throw new J("manifest", "nested profile/binding unavailable");
+			Vu(e, "getNestedDetailFeatures", "GET");
+			let i = Id(t, n), a = Od(n.features), o = await r(Vu(e, "queryDomain", "POST"), {
 				method: "POST",
 				body: i.raw,
 				signal: n.signal,
-				headers: { "Selecto-Nested-Detail-Context": kd(a) }
+				headers: { "Selecto-Nested-Detail-Context": Ad(a) }
 			}, { context: a });
-			if (Rd(o.payload, {
+			if (zd(o.payload, {
 				features: n.features,
 				context: a,
 				query: i.request.query,
@@ -5724,55 +5740,55 @@ function id(e = {}) {
 		},
 		async rootPredicateFeatures(e, t) {
 			if (!e.profiles.includes("remote_query.v2")) throw new J("manifest.profiles", "remote_query.v2 unavailable");
-			return pd((await r(Bu(e, "getRootPredicateFeatures", "GET"), { signal: t })).payload);
+			return md((await r(Vu(e, "getRootPredicateFeatures", "GET"), { signal: t })).payload);
 		},
 		async queryRootPredicate(e, t, n = {}) {
-			let r = vd(n.fingerprint ?? e.domain.fingerprint, t, n);
+			let r = yd(n.fingerprint ?? e.domain.fingerprint, t, n);
 			return this.queryText(e, JSON.stringify(r), n);
 		},
 		async queryText(e, t, n = {}) {
-			let i = yd(t, {
+			let i = bd(t, {
 				manifest: e,
 				features: n.features
-			}), a = await r(Bu(e, "queryDomain", "POST"), {
+			}), a = await r(Vu(e, "queryDomain", "POST"), {
 				method: "POST",
 				body: i.raw,
 				signal: n.signal
 			});
-			return i.request.format_version === 2 ? bd(a.payload, {
+			return i.request.format_version === 2 ? xd(a.payload, {
 				fingerprint: i.request.domain.fingerprint,
 				query: i.request.query,
 				features: n.features
-			}) : $u(a.payload, i.request.domain?.fingerprint, i.request.query), a.payload;
+			}) : ed(a.payload, i.request.domain?.fingerprint, i.request.query), a.payload;
 		},
 		async explorerFeatures(e, t, n) {
-			if (zu(e), !e.profiles.includes("remote_query.explorer.v1")) throw new J("manifest.profiles", `${zd} unavailable`);
-			return Bu(e, "queryExplorer", "POST"), Yd((await r(Bu(e, "getExplorerFeatures", "GET"), { signal: t })).payload, {
+			if (Bu(e), !e.profiles.includes("remote_query.explorer.v1")) throw new J("manifest.profiles", `${Bd} unavailable`);
+			return Vu(e, "queryExplorer", "POST"), Xd((await r(Vu(e, "getExplorerFeatures", "GET"), { signal: t })).payload, {
 				manifest: e,
 				entry: n
 			});
 		},
 		async queryExplorer(e, t, n, i = {}) {
-			let a = Xd(t, n, i.requestId);
+			let a = Zd(t, n, i.requestId);
 			if (e.domain.fingerprint !== t.domain.fingerprint) throw new J("features.domain.fingerprint", "differs from manifest fingerprint");
-			let o = await r(Bu(e, "queryExplorer", "POST"), {
+			let o = await r(Vu(e, "queryExplorer", "POST"), {
 				method: "POST",
 				body: JSON.stringify(a),
 				signal: i.signal
 			}, { exact: !0 });
-			return $d(o.payload, {
+			return ef(o.payload, {
 				features: t,
 				query: n,
 				requestId: a.request_id
-			}), nd(o.payload, o.numberTokens), o.payload;
+			}), rd(o.payload, o.numberTokens), o.payload;
 		},
 		async exportExplorer(t, r, i, a, o = {}) {
-			if (!Object.hasOwn(Bd, a)) throw new J("export.format", "unknown export format");
+			if (!Object.hasOwn(Vd, a)) throw new J("export.format", "unknown export format");
 			if (!r.supports.export.includes(a)) throw new J("export.format", "export format not advertised");
 			if (!i.export) throw new J("query.export", "export member required");
-			let s = Xd(r, i, o.requestId), c = new Headers(typeof e.headers == "function" ? e.headers() : e.headers);
-			c.set("accept", Bd[a]), c.set("content-type", "application/json");
-			let l = await n(Au(Bu(t, "queryExplorer", "POST")), {
+			let s = Zd(r, i, o.requestId), c = new Headers(typeof e.headers == "function" ? e.headers() : e.headers);
+			c.set("accept", Vd[a]), c.set("content-type", "application/json");
+			let l = await n(ju(Vu(t, "queryExplorer", "POST")), {
 				method: "POST",
 				body: JSON.stringify(s),
 				headers: c,
@@ -5783,14 +5799,14 @@ function id(e = {}) {
 			if (!l.ok) {
 				let e;
 				try {
-					e = od(new TextDecoder("utf-8", { fatal: !0 }).decode(u), { maxBytes: 8192 });
+					e = sd(new TextDecoder("utf-8", { fatal: !0 }).decode(u), { maxBytes: 8192 });
 				} catch {
 					throw new J("response", "server did not return JSON");
 				}
-				throw new Eu(l.status, Hu(e));
+				throw new Du(l.status, Uu(e));
 			}
 			let d = (l.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
-			if (d !== Bd[a]) throw new J("export.content-type", "differs from the requested media type");
+			if (d !== Vd[a]) throw new J("export.content-type", "differs from the requested media type");
 			let f = l.headers.get("content-disposition") ?? "", p = /filename="([^"\\/]{1,200})"/.exec(f);
 			return {
 				bytes: u,
@@ -5801,7 +5817,7 @@ function id(e = {}) {
 		request: r
 	};
 }
-function ad(e, t = "string", n = Infinity, r = !1) {
+function od(e, t = "string", n = Infinity, r = !1) {
 	if (typeof e != "string") throw new J(t, "expected a string");
 	for (let n = 0; n < e.length; n++) {
 		let r = e.charCodeAt(n);
@@ -5814,8 +5830,8 @@ function ad(e, t = "string", n = Infinity, r = !1) {
 	if (new TextEncoder().encode(e).length > n) throw new J(t, "UTF-8 byte limit exceeded", "utf8-byte-limit");
 	return e;
 }
-function od(e, t = {}) {
-	ad(e, "JSON", t.maxBytes ?? 1048576, !0);
+function sd(e, t = {}) {
+	od(e, "JSON", t.maxBytes ?? 1048576, !0);
 	let n = 0, r = /* @__PURE__ */ new Map(), i = (e) => {
 		throw new J("JSON", `${e} at character ${n}`);
 	}, a = () => {
@@ -5832,7 +5848,7 @@ function od(e, t = {}) {
 				} catch {
 					i("invalid string");
 				}
-				return ad(r, "JSON string", Infinity, !0), r;
+				return od(r, "JSON string", Infinity, !0), r;
 			}
 			r === "\\" && n++;
 		}
@@ -5887,7 +5903,7 @@ function od(e, t = {}) {
 		numberTokens: r
 	} : c;
 }
-var sd = [
+var cd = [
 	"eq",
 	"ne",
 	"gt",
@@ -5896,7 +5912,7 @@ var sd = [
 	"lte",
 	"is_null",
 	"is_not_null"
-], cd = {
+], ld = {
 	max_limit: 100,
 	default_limit: 100,
 	max_offset: 1e5,
@@ -5908,7 +5924,7 @@ var sd = [
 	max_orders: 10,
 	max_string_utf8_bytes: 16384,
 	max_raw_request_bytes: 1048576
-}, ld = {
+}, ud = {
 	where: !0,
 	and: !0,
 	or: !0,
@@ -5919,10 +5935,10 @@ var sd = [
 	named_definitions: !1,
 	analytics: !1
 };
-function ud(e, t, n) {
-	if (Fu(e, t, n), t.some((t) => !Object.hasOwn(e, t))) throw new J(n, "missing required member");
+function dd(e, t, n) {
+	if (Iu(e, t, n), t.some((t) => !Object.hasOwn(e, t))) throw new J(n, "missing required member");
 }
-function dd(e, t) {
+function fd(e, t) {
 	if (!{
 		integer: ["json", "decimal-string"],
 		decimal: ["decimal-string"],
@@ -5932,8 +5948,8 @@ function dd(e, t) {
 	}[e.type]?.includes(e.encoding)) throw new J(t, "unsupported type/encoding pair");
 	if (typeof e.nullable != "boolean") throw new J(t, "nullable must be boolean");
 }
-function fd(e) {
-	return Y(e?.source?.columns, "domain.source.columns"), Iu(e.source.fields, "domain.source.fields").map((t) => {
+function pd(e) {
+	return Y(e?.source?.columns, "domain.source.columns"), Lu(e.source.fields, "domain.source.fields").map((t) => {
 		let n = Y(e.source.columns[t], `domain.source.columns.${t}`), r = {
 			int: "integer",
 			bigint: "integer",
@@ -5956,8 +5972,8 @@ function fd(e) {
 		};
 	});
 }
-function pd(e, t) {
-	if (ud(e, [
+function md(e, t) {
+	if (dd(e, [
 		"format",
 		"format_version",
 		"domain",
@@ -5970,21 +5986,21 @@ function pd(e, t) {
 		"default_select",
 		"limits",
 		"supports"
-	], "features"), Lu(e, "selecto.root-predicate-features", "features"), e.profile !== "canonical_root_predicates.v1" || e.wire_profile !== "remote_query.v2" || e.request_format_version !== 2) throw new J("features.profile", "unsupported root predicate profile");
-	ad(ju(e.revision, "features.revision"), "features.revision"), ud(e.domain, [
+	], "features"), Ru(e, "selecto.root-predicate-features", "features"), e.profile !== "canonical_root_predicates.v1" || e.wire_profile !== "remote_query.v2" || e.request_format_version !== 2) throw new J("features.profile", "unsupported root predicate profile");
+	od(Mu(e.revision, "features.revision"), "features.revision"), dd(e.domain, [
 		"id",
 		"fingerprint",
 		"publication"
-	], "features.domain"), Object.values(e.domain).forEach((e) => ad(ju(e, "features.domain"), "features.domain")), ud(e.result, ["format", "format_version"], "features.result"), Lu(e.result, "selecto.remote-query-result", "features.result");
-	for (let [t, n] of [["limits", cd], ["supports", ld]]) {
-		ud(e[t], Object.keys(n), `features.${t}`);
+	], "features.domain"), Object.values(e.domain).forEach((e) => od(Mu(e, "features.domain"), "features.domain")), dd(e.result, ["format", "format_version"], "features.result"), Ru(e.result, "selecto.remote-query-result", "features.result");
+	for (let [t, n] of [["limits", ld], ["supports", ud]]) {
+		dd(e[t], Object.keys(n), `features.${t}`);
 		for (let [r, i] of Object.entries(n)) if (e[t][r] !== i) throw new J(`features.${t}.${r}`, "unsupported capability or bound");
 	}
-	let n = /* @__PURE__ */ new Set(), r = /* @__PURE__ */ new Set(), i = Iu(e.fields, "features.fields");
+	let n = /* @__PURE__ */ new Set(), r = /* @__PURE__ */ new Set(), i = Lu(e.fields, "features.fields");
 	if (!i.length) throw new J("features.fields", "empty fields");
 	i.forEach((e, t) => {
 		let i = `features.fields.${t}`;
-		if (ud(e, [
+		if (dd(e, [
 			"id",
 			"path",
 			"label",
@@ -5992,19 +6008,19 @@ function pd(e, t) {
 			"encoding",
 			"nullable",
 			"operators"
-		], i), ad(ju(e.id, `${i}.id`), `${i}.id`, 16384), ad(ju(e.label, `${i}.label`), `${i}.label`, 16384), typeof e.path != "string" || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(e.path)) throw new J(`${i}.path`, "expected public root path");
-		dd(e, i);
-		let a = Iu(e.operators, `${i}.operators`), o = e.type === "boolean" ? [
+		], i), od(Mu(e.id, `${i}.id`), `${i}.id`, 16384), od(Mu(e.label, `${i}.label`), `${i}.label`, 16384), typeof e.path != "string" || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(e.path)) throw new J(`${i}.path`, "expected public root path");
+		fd(e, i);
+		let a = Lu(e.operators, `${i}.operators`), o = e.type === "boolean" ? [
 			"eq",
 			"ne",
 			"is_null",
 			"is_not_null"
-		] : sd;
+		] : cd;
 		if (!a.length || new Set(a).size !== a.length || a.some((e) => !o.includes(e))) throw new J(`${i}.operators`, "unsupported operators");
 		if (n.has(e.id) || r.has(e.path)) throw new J(i, "duplicate field ID or path");
 		n.add(e.id), r.add(e.path);
 	});
-	let a = Iu(e.default_select, "features.default_select");
+	let a = Lu(e.default_select, "features.default_select");
 	if (!a.length || a.length > 100 || new Set(a).size !== a.length || a.some((e) => !n.has(e))) throw new J("features.default_select", "unresolved or duplicate default selection");
 	if (t) {
 		let n = t.domain ?? t.metadata?.domain;
@@ -6015,7 +6031,7 @@ function pd(e, t) {
 		].some((t) => n[t] !== e.domain[t])) throw new J("features.domain", "publication binding mismatch");
 		if (t.profile !== void 0 && t.profile !== e.profile || t.revision !== void 0 && t.revision !== e.revision) throw new J("features.revision", "active feature binding mismatch");
 		if (t.manifest && (!t.manifest.profiles.includes("remote_query.v2") || t.manifest.domain.fingerprint !== e.domain.fingerprint)) throw new J("features.domain", "manifest binding mismatch");
-		let r = t.canonical_fields ?? (t.canonicalDomain ? fd(t.canonicalDomain) : void 0);
+		let r = t.canonical_fields ?? (t.canonicalDomain ? pd(t.canonicalDomain) : void 0);
 		if (!r) throw new J("features.fields", "canonical field context required");
 		let a = new Map(r.map((e) => [e.path, e]));
 		i.forEach((e) => {
@@ -6029,8 +6045,8 @@ function pd(e, t) {
 	}
 	return e;
 }
-function md(e, t, n = "value", r = !1) {
-	if (dd(t, n), typeof e == "string" && ad(e, n, 16384), r && typeof e != "string" && typeof e != "boolean") throw new J(n, "author scalar must be typed text or boolean");
+function hd(e, t, n = "value", r = !1) {
+	if (fd(t, n), typeof e == "string" && od(e, n, 16384), r && typeof e != "string" && typeof e != "boolean") throw new J(n, "author scalar must be typed text or boolean");
 	let i = !1;
 	if (t.type === "integer") {
 		if (typeof e == "number") i = Number.isSafeInteger(e);
@@ -6038,12 +6054,12 @@ function md(e, t, n = "value", r = !1) {
 			let t = BigInt(e);
 			i = t >= -9223372036854775808n && t <= 9223372036854775807n;
 		}
-	} else t.type === "decimal" ? i = typeof e == "number" ? Number.isSafeInteger(e) : typeof e == "string" && /^-?(?:0|[1-9]\d*)(?:\.\d+)?$/.test(e) : t.type === "boolean" ? i = typeof e == "boolean" : t.type === "string" ? i = typeof e == "string" : t.type === "date" && (i = typeof e == "string" && !e.startsWith("0000-") && Ku(e));
+	} else t.type === "decimal" ? i = typeof e == "number" ? Number.isSafeInteger(e) : typeof e == "string" && /^-?(?:0|[1-9]\d*)(?:\.\d+)?$/.test(e) : t.type === "boolean" ? i = typeof e == "boolean" : t.type === "string" ? i = typeof e == "string" : t.type === "date" && (i = typeof e == "string" && !e.startsWith("0000-") && qu(e));
 	if (!i) throw new J(n, `invalid exact ${t.type} scalar`);
 	return e;
 }
-function hd(e, t, n = {}) {
-	pd(t), Fu(e, [
+function gd(e, t, n = {}) {
+	md(t), Iu(e, [
 		"select",
 		"where",
 		"order_by",
@@ -6052,21 +6068,21 @@ function hd(e, t, n = {}) {
 		"timezone",
 		"row_format"
 	], "query");
-	let r = new Map(t.fields.map((e) => [e.path, e])), i = Iu(e.select, "query.select");
+	let r = new Map(t.fields.map((e) => [e.path, e])), i = Lu(e.select, "query.select");
 	if (!i.length || i.length > 100 || new Set(i).size !== i.length || i.some((e) => !r.has(e))) throw new J("query.select", "unresolved, duplicate or excessive root selection");
 	let a = 0;
 	function o(e, t, i) {
 		if (Y(e, i), ++a > 20 || t > 4) throw new J(i, "predicate node/depth bound exceeded");
 		let s = ["and", "or"].filter((t) => Object.hasOwn(e, t));
 		if (s.length) {
-			ud(e, s.length === 1 ? s : [], i);
-			let n = Iu(e[s[0]], i);
+			dd(e, s.length === 1 ? s : [], i);
+			let n = Lu(e[s[0]], i);
 			if (!n.length) throw new J(i, "empty executable group");
 			n.forEach((e, n) => o(e, t + 1, `${i}/${s[0]}/${n}`));
 			return;
 		}
 		let c = ["is_null", "is_not_null"].includes(e.op);
-		ud(e, c ? ["field", "op"] : [
+		dd(e, c ? ["field", "op"] : [
 			"field",
 			"op",
 			"value"
@@ -6075,17 +6091,17 @@ function hd(e, t, n = {}) {
 		if (!l) throw new J(i, "unresolved root field");
 		if (!l.operators.includes(e.op)) throw new J(i, "operator unavailable for field");
 		if (!c) {
-			md(e.value, l, `${i}/value`);
+			hd(e.value, l, `${i}/value`);
 			let t = n.numberTokens?.get(`${i}/value`);
 			if (t && !/^-?(?:0|[1-9]\d*)$/.test(t)) throw new J(i, "fraction/exponent numeric token unavailable");
 		}
 	}
 	if (Object.hasOwn(e, "where") && o(e.where, 1, "/query/where"), Object.hasOwn(e, "order_by")) {
-		let t = Iu(e.order_by, "query.order_by");
+		let t = Lu(e.order_by, "query.order_by");
 		if (t.length > 10) throw new J("query.order_by", "order bound exceeded");
 		let n = /* @__PURE__ */ new Set();
 		t.forEach((e) => {
-			if (ud(e, ["field", "direction"], "order"), !r.has(e.field) || n.has(e.field) || !["asc", "desc"].includes(e.direction)) throw new J("order", "invalid or duplicate root order");
+			if (dd(e, ["field", "direction"], "order"), !r.has(e.field) || n.has(e.field) || !["asc", "desc"].includes(e.direction)) throw new J("order", "invalid or duplicate root order");
 			n.add(e.field);
 		});
 	}
@@ -6098,14 +6114,14 @@ function hd(e, t, n = {}) {
 		1e5,
 		0
 	]]) if (Object.hasOwn(e, t)) {
-		if (Mu(e[t], `query.${t}`, i), e[t] > r) throw new J(`query.${t}`, "paging bound exceeded");
+		if (Nu(e[t], `query.${t}`, i), e[t] > r) throw new J(`query.${t}`, "paging bound exceeded");
 		let a = n.numberTokens?.get(`/query/${t}`);
 		if (a && !/^(?:0|[1-9]\d*)$/.test(a)) throw new J(`query.${t}`, "integer token required");
 	}
-	return Object.hasOwn(e, "row_format") && Pu(e.row_format, ["arrays", "objects"], "query.row_format"), Object.hasOwn(e, "timezone") && gd(e.timezone), e;
+	return Object.hasOwn(e, "row_format") && Fu(e.row_format, ["arrays", "objects"], "query.row_format"), Object.hasOwn(e, "timezone") && _d(e.timezone), e;
 }
-function gd(e) {
-	ad(ju(e, "timezone"), "timezone", 16384);
+function _d(e) {
+	od(Mu(e, "timezone"), "timezone", 16384);
 	try {
 		new Intl.DateTimeFormat("en-US", { timeZone: e });
 	} catch {
@@ -6113,43 +6129,43 @@ function gd(e) {
 	}
 	return e;
 }
-function _d(e) {
-	if (ad(ju(e, "request_id"), "request_id", 128), /[\r\n]/.test(e)) throw new J("request_id", "line breaks unavailable");
+function vd(e) {
+	if (od(Mu(e, "request_id"), "request_id", 128), /[\r\n]/.test(e)) throw new J("request_id", "line breaks unavailable");
 }
-function vd(e, t, n = {}) {
-	if (ad(ju(e, "domain.fingerprint"), "domain.fingerprint"), !n.features) throw new J("features", "root feature context required");
-	hd(t, n.features);
+function yd(e, t, n = {}) {
+	if (od(Mu(e, "domain.fingerprint"), "domain.fingerprint"), !n.features) throw new J("features", "root feature context required");
+	gd(t, n.features);
 	let r = {
 		format: "selecto.remote-query",
 		format_version: 2,
 		domain: { fingerprint: e },
 		query: t
 	};
-	return n.requestId !== void 0 && (_d(n.requestId), r.request_id = n.requestId), od(JSON.stringify(r)), r;
+	return n.requestId !== void 0 && (vd(n.requestId), r.request_id = n.requestId), sd(JSON.stringify(r)), r;
 }
-function yd(e, t) {
-	let { value: n, numberTokens: r } = od(e, { tokens: !0 }), i = [
+function bd(e, t) {
+	let { value: n, numberTokens: r } = sd(e, { tokens: !0 }), i = [
 		"format",
 		"format_version",
 		"query"
 	];
-	if (Object.hasOwn(n, "domain") && i.push("domain"), Object.hasOwn(n, "request_id") && i.push("request_id"), ud(n, i, "request"), n.format !== "selecto.remote-query") throw new J("request.format", "remote envelope required");
-	if (Object.hasOwn(n, "domain")) ud(n.domain, ["fingerprint"], "request.domain"), ad(ju(n.domain.fingerprint, "request.domain.fingerprint"), "request.domain.fingerprint");
+	if (Object.hasOwn(n, "domain") && i.push("domain"), Object.hasOwn(n, "request_id") && i.push("request_id"), dd(n, i, "request"), n.format !== "selecto.remote-query") throw new J("request.format", "remote envelope required");
+	if (Object.hasOwn(n, "domain")) dd(n.domain, ["fingerprint"], "request.domain"), od(Mu(n.domain.fingerprint, "request.domain.fingerprint"), "request.domain.fingerprint");
 	else if (n.format_version !== 1 || t.manifest?.query_capabilities?.optional_domain_pin !== !0) throw new J("request.domain", "domain pin required by this profile");
-	if (n.request_id !== void 0 && _d(n.request_id), n.format_version === 2) {
+	if (n.request_id !== void 0 && vd(n.request_id), n.format_version === 2) {
 		if (r.get("/format_version") !== "2" || !t.manifest?.profiles.includes("remote_query.v2")) throw new J("request.format_version", "root v2 unavailable or noninteger token");
 		if (!t.features) throw new J("features", "root features unavailable");
-		hd(n.query, t.features, { numberTokens: r });
-	} else if (n.format_version === 1) rd(n.domain?.fingerprint, n.query, n.request_id);
+		gd(n.query, t.features, { numberTokens: r });
+	} else if (n.format_version === 1) id(n.domain?.fingerprint, n.query, n.request_id);
 	else throw new J("request.format_version", "unsupported protocol version");
 	return {
 		request: n,
 		raw: e
 	};
 }
-function bd(e, t) {
+function xd(e, t) {
 	let { fingerprint: n, query: r, features: i } = t;
-	$u(e, n, r);
+	ed(e, n, r);
 	let a = new Map(i.fields.map((e) => [e.path, e]));
 	if (e.data.columns.length !== r.select.length) throw new J("response.columns", "selection width mismatch");
 	if (e.data.columns.forEach((e, t) => {
@@ -6158,7 +6174,7 @@ function bd(e, t) {
 	}), e.data.page.limit !== (r.limit ?? 100) || e.data.page.offset !== (r.offset ?? 0)) throw new J("response.page", "effective page mismatch");
 	return e;
 }
-var xd = {
+var Sd = {
 	max_request_bytes: 1048576,
 	max_header_ascii_bytes: 8192,
 	max_context_token_utf8_bytes: 1024,
@@ -6178,7 +6194,7 @@ var xd = {
 	max_scalar_utf8_bytes: 16384,
 	max_preaggregate_projected_json_bytes: 1048576,
 	max_response_entity_bytes: 262144
-}, Sd = {
+}, Cd = {
 	row_formats: ["arrays", "objects"],
 	complete_children: !0,
 	root_filters: "flat-and",
@@ -6188,12 +6204,12 @@ var xd = {
 	root_boolean: !1,
 	partial_children: !1
 };
-function Cd(e, t, n = 1024) {
-	if (ad(ju(e, t), t, n), /[\r\n]/.test(e)) throw new J(t, "line breaks unavailable");
+function wd(e, t, n = 1024) {
+	if (od(Mu(e, t), t, n), /[\r\n]/.test(e)) throw new J(t, "line breaks unavailable");
 	return e;
 }
-function wd(e, t, n = !1) {
-	ud(e, n ? [
+function Td(e, t, n = !1) {
+	dd(e, n ? [
 		"id",
 		"path",
 		"label",
@@ -6213,20 +6229,20 @@ function wd(e, t, n = !1) {
 		"id",
 		"path",
 		"label"
-	]) Cd(e[n], `${t}.${n}`, 256);
+	]) wd(e[n], `${t}.${n}`, 256);
 	if (!(n ? /^[A-Za-z_][A-Za-z0-9_]*\.[A-Za-z_][A-Za-z0-9_]*$/ : /^[A-Za-z_][A-Za-z0-9_]*$/).test(e.path)) throw new J(t, "invalid public path");
-	if (dd(e, t), !n) {
+	if (fd(e, t), !n) {
 		let n = e.type === "boolean" ? [
 			"eq",
 			"ne",
 			"is_null",
 			"is_not_null"
-		] : sd;
+		] : cd;
 		if (!Array.isArray(e.operators) || e.operators.includes("on") && e.type !== "date" || new Set(e.operators).size !== e.operators.length || JSON.stringify(e.operators.filter((e) => e !== "on")) !== JSON.stringify(n)) throw new J(t, "unsupported operator inventory");
 	}
 }
-function Td(e, t) {
-	if (ud(e, [
+function Ed(e, t) {
+	if (dd(e, [
 		"format",
 		"format_version",
 		"profile",
@@ -6241,30 +6257,30 @@ function Td(e, t) {
 		"defaults",
 		"limits",
 		"supports"
-	], "nested.features"), Lu(e, "selecto.nested-detail-features", "nested.features"), e.profile !== "canonical_nested_detail.v1" || e.wire_profile !== "remote_query.v1" || e.request_format_version !== 1) throw new J("nested.features", "unsupported selected profile");
-	Cd(e.revision, "nested.features.revision"), ud(e.domain, [
+	], "nested.features"), Ru(e, "selecto.nested-detail-features", "nested.features"), e.profile !== "canonical_nested_detail.v1" || e.wire_profile !== "remote_query.v1" || e.request_format_version !== 1) throw new J("nested.features", "unsupported selected profile");
+	wd(e.revision, "nested.features.revision"), dd(e.domain, [
 		"id",
 		"fingerprint",
 		"publication"
 	], "nested.features.domain");
-	for (let t of Object.keys(e.domain)) Cd(e.domain[t], `nested.features.domain.${t}`);
-	ud(e.result, ["format", "format_version"], "nested.features.result"), Lu(e.result, "selecto.remote-query-result", "nested.features.result");
-	for (let [t, n] of [["limits", xd], ["supports", Sd]]) {
+	for (let t of Object.keys(e.domain)) wd(e.domain[t], `nested.features.domain.${t}`);
+	dd(e.result, ["format", "format_version"], "nested.features.result"), Ru(e.result, "selecto.remote-query-result", "nested.features.result");
+	for (let [t, n] of [["limits", Sd], ["supports", Cd]]) {
 		let r = t === "supports" && Object.hasOwn(e.supports, "optional_domain_pin") ? ["optional_domain_pin"] : [];
-		ud(e[t], [...Object.keys(n), ...r], `nested.features.${t}`), r.length && Nu(e.supports.optional_domain_pin, "nested.features.supports.optional_domain_pin");
+		dd(e[t], [...Object.keys(n), ...r], `nested.features.${t}`), r.length && Pu(e.supports.optional_domain_pin, "nested.features.supports.optional_domain_pin");
 		for (let [r, i] of Object.entries(n)) if (Array.isArray(i) ? JSON.stringify(e[t][r]) !== JSON.stringify(i) : e[t][r] !== i) throw new J(`nested.features.${t}.${r}`, "unsupported bound/capability");
 	}
-	let n = Iu(e.root_fields, "nested.root_fields"), r = Iu(e.collections, "nested.collections");
+	let n = Lu(e.root_fields, "nested.root_fields"), r = Lu(e.collections, "nested.collections");
 	if (!n.length || n.length > 20 || r.length !== 1) throw new J("nested.features", "root/collection bounds");
 	let i = /* @__PURE__ */ new Set(), a = /* @__PURE__ */ new Set(), o = (e, t, n = !1) => {
-		if (wd(e, t, n), i.has(e.id) || a.has(e.path)) throw new J(t, "duplicate ID/path");
+		if (Td(e, t, n), i.has(e.id) || a.has(e.path)) throw new J(t, "duplicate ID/path");
 		i.add(e.id), a.add(e.path);
 	};
 	n.forEach((e, t) => o(e, `nested.root_fields.${t}`));
 	let s = n.find((t) => t.path === e.root_primary_key);
 	if (!s || s.type !== "integer" || s.nullable) throw new J("nested.root_primary_key", "published nonnull integer PK required");
 	let c = r[0];
-	ud(c, [
+	dd(c, [
 		"id",
 		"path",
 		"result_id",
@@ -6282,26 +6298,26 @@ function Td(e, t) {
 		"result_id",
 		"label",
 		"primary_key"
-	]) Cd(c[e], `nested.collection.${e}`, 256);
+	]) wd(c[e], `nested.collection.${e}`, 256);
 	if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(c.path) || c.result_id !== c.path || a.has(c.path) || i.has(c.id) || c.limit !== 20 || c.complete !== !0) throw new J("nested.collection", "invalid complete collection");
 	i.add(c.id), a.add(c.path);
-	let l = Iu(c.fields, "nested.collection.fields");
+	let l = Lu(c.fields, "nested.collection.fields");
 	if (!l.length || l.length > 20) throw new J("nested.collection.fields", "child field bound");
 	l.forEach((e, t) => {
 		if (o(e, `nested.collection.fields.${t}`, !0), e.path.split(".")[0] !== c.path) throw new J("nested.collection.fields", "foreign child scope");
 	});
-	let u = l.find((e) => e.path === c.primary_key), d = Iu(c.order_by, "nested.collection.order_by");
+	let u = l.find((e) => e.path === c.primary_key), d = Lu(c.order_by, "nested.collection.order_by");
 	if (d.length !== 1) throw new J("nested.collection.order_by", "one fixed child order required");
-	if (ud(d[0], ["field", "direction"], "nested.collection.order_by.0"), !u || u.type !== "integer" || u.nullable || d[0].field !== c.primary_key || d[0].direction !== "asc") throw new J("nested.collection.primary_key", "published nonnull integer PK/fixed order required");
-	let f = new Set(l.map((e) => e.path)), p = Iu(c.default_select, "nested.collection.default_select");
+	if (dd(d[0], ["field", "direction"], "nested.collection.order_by.0"), !u || u.type !== "integer" || u.nullable || d[0].field !== c.primary_key || d[0].direction !== "asc") throw new J("nested.collection.primary_key", "published nonnull integer PK/fixed order required");
+	let f = new Set(l.map((e) => e.path)), p = Lu(c.default_select, "nested.collection.default_select");
 	if (!p.length || p.length > 20 || new Set(p).size !== p.length || p.some((e) => !f.has(e))) throw new J("nested.collection.default_select", "unpublished/duplicate default");
-	if (ud(e.defaults, [
+	if (dd(e.defaults, [
 		"select",
 		"limit",
 		"offset",
 		"row_format"
 	], "nested.defaults"), e.defaults.limit !== 25 || e.defaults.offset !== 0 || e.defaults.row_format !== "arrays") throw new J("nested.defaults", "unsupported default page/format");
-	if (Ed(e.defaults.select, e), kd({
+	if (Dd(e.defaults.select, e), Ad({
 		profile: e.profile,
 		fingerprint: e.domain.fingerprint,
 		publication: e.domain.publication,
@@ -6319,10 +6335,10 @@ function Td(e, t) {
 		].some((t) => r[t] !== e.domain[t])) throw new J("nested.features.domain", "current publication mismatch");
 		let i = t.manifest;
 		if (!i || !i.profiles.includes("remote_query.v1") || i.domain.fingerprint !== e.domain.fingerprint) throw new J("nested.features", "manifest binding required");
-		zu(i), Bu(i, "getNestedDetailFeatures", "GET");
+		Bu(i), Vu(i, "getNestedDetailFeatures", "GET");
 		let a = t.canonicalDomain;
-		Vu(a, e.domain.fingerprint);
-		let o = fd(a), s = new Map(o.map((e) => [e.path, e]));
+		Hu(a, e.domain.fingerprint);
+		let o = pd(a), s = new Map(o.map((e) => [e.path, e]));
 		for (let e of n) {
 			let t = s.get(e.path);
 			if (!t || [
@@ -6334,8 +6350,8 @@ function Td(e, t) {
 	}
 	return e;
 }
-function Ed(e, t) {
-	Iu(e, "nested.select");
+function Dd(e, t) {
+	Lu(e, "nested.select");
 	let n = new Set(t.root_fields.map((e) => e.path)), r = new Set(t.collections[0].fields.map((e) => e.path)), i = /* @__PURE__ */ new Set(), a = null;
 	for (let t of e) if (Array.isArray(t)) {
 		if (a !== null || !t.length || t.length > 20 || new Set(t).size !== t.length || t.some((e) => !r.has(e))) throw new J("nested.select", "invalid child selection");
@@ -6347,59 +6363,59 @@ function Ed(e, t) {
 	if (!i.size || i.size > 20 || a === null) throw new J("nested.select", "root and exactly one collection required");
 	return a;
 }
-function Dd(e) {
-	return Td(e), {
+function Od(e) {
+	return Ed(e), {
 		profile: e.profile,
 		fingerprint: e.domain.fingerprint,
 		publication: e.domain.publication,
 		revision: e.revision
 	};
 }
-function Od(e, t) {
-	ud(e, [
+function kd(e, t) {
+	dd(e, [
 		"profile",
 		"fingerprint",
 		"publication",
 		"revision"
 	], "nested.context");
-	for (let t of Object.keys(e)) Cd(e[t], `nested.context.${t}`);
-	let n = Dd(t);
+	for (let t of Object.keys(e)) wd(e[t], `nested.context.${t}`);
+	let n = Od(t);
 	if (Object.keys(n).some((t) => e[t] !== n[t])) throw new J("nested.context", "stale nested detail context");
 }
-function kd(e) {
-	if (ud(e, [
+function Ad(e) {
+	if (dd(e, [
 		"profile",
 		"fingerprint",
 		"publication",
 		"revision"
 	], "nested.context"), e.profile !== "canonical_nested_detail.v1") throw new J("nested.context", "unknown profile");
-	for (let t of Object.keys(e)) Cd(e[t], `nested.context.${t}`);
+	for (let t of Object.keys(e)) wd(e[t], `nested.context.${t}`);
 	let t = new TextEncoder().encode(JSON.stringify(e)), n = "";
 	for (let e of t) n += String.fromCharCode(e);
 	let r = btoa(n).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 	if (r.length > 8192) throw new J("nested.context", "header limit");
 	return r;
 }
-function Ad(e) {
+function jd(e) {
 	return typeof e == "string" && /^(?:0|[1-9]\d*|-[1-9]\d*)$/.test(e) && e.length <= 20 && BigInt(e) >= -9223372036854775808n && BigInt(e) <= 9223372036854775807n;
 }
-function jd(e, t, n = "nested.scalar", r = {}) {
-	if (dd(t, n), e === null) {
+function Md(e, t, n = "nested.scalar", r = {}) {
+	if (fd(t, n), e === null) {
 		if (r.author || !t.nullable) throw new J(n, "unexpected null");
 		return e;
 	}
-	typeof e == "string" && ad(e, n, 16384);
+	typeof e == "string" && od(e, n, 16384);
 	let i = !1;
-	if (t.type === "integer") i = r.author ? Ad(e) : t.encoding === "json" ? Number.isSafeInteger(e) : Ad(e), typeof e == "number" && r.numberToken !== void 0 && !/^-?(?:0|[1-9]\d*)$/.test(r.numberToken) && (i = !1);
+	if (t.type === "integer") i = r.author ? jd(e) : t.encoding === "json" ? Number.isSafeInteger(e) : jd(e), typeof e == "number" && r.numberToken !== void 0 && !/^-?(?:0|[1-9]\d*)$/.test(r.numberToken) && (i = !1);
 	else if (t.type === "decimal") {
 		let t = r.author ? /^-?(?:0|[1-9]\d{0,31})(?:\.\d{1,6})?$/ : /^-?(?:0|[1-9]\d{0,31})\.\d{6}$/;
 		i = typeof e == "string" && t.test(e);
-	} else t.type === "boolean" ? i = typeof e == "boolean" : t.type === "date" ? i = typeof e == "string" && !e.startsWith("0000-") && Ku(e) : t.type === "string" && (i = typeof e == "string");
+	} else t.type === "boolean" ? i = typeof e == "boolean" : t.type === "date" ? i = typeof e == "string" && !e.startsWith("0000-") && qu(e) : t.type === "string" && (i = typeof e == "string");
 	if (!i) throw new J(n, `invalid nested ${t.type}/${t.encoding}`);
 	return e;
 }
-function Md(e, t, n = {}) {
-	Td(t), Fu(e, [
+function Nd(e, t, n = {}) {
+	Ed(t), Iu(e, [
 		"select",
 		"filters",
 		"order_by",
@@ -6408,35 +6424,35 @@ function Md(e, t, n = {}) {
 		"row_format",
 		"timezone",
 		"as_of"
-	], "nested.query"), e.as_of !== void 0 && Xu(e.as_of), Ed(e.select, t);
+	], "nested.query"), e.as_of !== void 0 && Zu(e.as_of), Dd(e.select, t);
 	let r = new Map(t.root_fields.map((e) => [e.path, e]));
 	if (Object.hasOwn(e, "filters")) {
-		let t = Iu(e.filters, "nested.filters");
+		let t = Lu(e.filters, "nested.filters");
 		if (t.length > 20) throw new J("nested.filters", "filter bound");
 		t.forEach((e, t) => {
 			let i = ["is_null", "is_not_null"].includes(e?.op);
-			ud(e, i ? ["field", "op"] : [
+			dd(e, i ? ["field", "op"] : [
 				"field",
 				"op",
 				"value"
 			], `nested.filters.${t}`);
 			let a = r.get(e.field);
 			if (!a || !a.operators.includes(e.op)) throw new J("nested.filters", "unpublished field/operator");
-			if (e.op === "on") Ju(e.value, a.type, `nested.filters.${t}.value`);
+			if (e.op === "on") Yu(e.value, a.type, `nested.filters.${t}.value`);
 			else if (!i) {
 				if (typeof e.value == "number") {
 					if (!["integer", "decimal"].includes(a.type) || !Number.isSafeInteger(e.value)) throw new J("nested.filters", "unsafe/nonnumeric integer");
 					let r = n.numberTokens?.get(`/query/filters/${t}/value`);
 					if (r !== void 0 && !/^-?(?:0|[1-9]\d*)$/.test(r)) throw new J("nested.filters", "noninteger numeric token");
-				} else jd(e.value, a, `nested.filters.${t}.value`, { author: !0 });
+				} else Md(e.value, a, `nested.filters.${t}.value`, { author: !0 });
 			}
 		});
 	}
 	if (Object.hasOwn(e, "order_by")) {
-		let t = Iu(e.order_by, "nested.order_by"), n = /* @__PURE__ */ new Set();
+		let t = Lu(e.order_by, "nested.order_by"), n = /* @__PURE__ */ new Set();
 		if (t.length > 10) throw new J("nested.order_by", "order bound");
 		t.forEach((e) => {
-			if (ud(e, ["field", "direction"], "nested.order"), !r.has(e.field) || n.has(e.field) || !["asc", "desc"].includes(e.direction)) throw new J("nested.order", "invalid/duplicate root order");
+			if (dd(e, ["field", "direction"], "nested.order"), !r.has(e.field) || n.has(e.field) || !["asc", "desc"].includes(e.direction)) throw new J("nested.order", "invalid/duplicate root order");
 			n.add(e.field);
 		});
 	}
@@ -6449,28 +6465,28 @@ function Md(e, t, n = {}) {
 		0,
 		1e5
 	]]) if (Object.hasOwn(e, t)) {
-		if (Mu(e[t], `nested.query.${t}`, r), e[t] > i) throw new J(t, "page bound");
+		if (Nu(e[t], `nested.query.${t}`, r), e[t] > i) throw new J(t, "page bound");
 		let a = n.numberTokens?.get(`/query/${t}`);
 		if (a !== void 0 && !/^(?:0|[1-9]\d*)$/.test(a)) throw new J(t, "noninteger page token");
 	}
-	return Object.hasOwn(e, "row_format") && Pu(e.row_format, ["arrays", "objects"], "nested.row_format"), Object.hasOwn(e, "timezone") && gd(e.timezone), e;
+	return Object.hasOwn(e, "row_format") && Fu(e.row_format, ["arrays", "objects"], "nested.row_format"), Object.hasOwn(e, "timezone") && _d(e.timezone), e;
 }
-function Nd(e) {
-	if (Cd(e, "nested.request_id", 128), /[\u0000-\u001f\u007f]/.test(e)) throw new J("nested.request_id", "control unavailable");
+function Pd(e) {
+	if (wd(e, "nested.request_id", 128), /[\u0000-\u001f\u007f]/.test(e)) throw new J("nested.request_id", "control unavailable");
 }
-function Pd(e, t, n = {}) {
-	if (Od(n.context, n.features), e !== n.context.fingerprint) throw new J("nested.fingerprint", "context/body mismatch");
-	Md(t, n.features);
+function Fd(e, t, n = {}) {
+	if (kd(n.context, n.features), e !== n.context.fingerprint) throw new J("nested.fingerprint", "context/body mismatch");
+	Nd(t, n.features);
 	let r = {
 		format: "selecto.remote-query",
 		format_version: 1,
 		...n.pinDomain === !1 && n.features.supports.optional_domain_pin === !0 ? {} : { domain: { fingerprint: e } },
 		query: t
 	};
-	return n.requestId !== void 0 && (Nd(n.requestId), r.request_id = n.requestId), od(JSON.stringify(r)), r;
+	return n.requestId !== void 0 && (Pd(n.requestId), r.request_id = n.requestId), sd(JSON.stringify(r)), r;
 }
-function Fd(e, t) {
-	let { value: n, numberTokens: r } = od(e, {
+function Id(e, t) {
+	let { value: n, numberTokens: r } = sd(e, {
 		tokens: !0,
 		maxBytes: 1048576
 	}), i = [
@@ -6478,27 +6494,27 @@ function Fd(e, t) {
 		"format_version",
 		"query"
 	];
-	if (Object.hasOwn(n, "domain") && i.push("domain"), Object.hasOwn(n, "request_id") && i.push("request_id"), ud(n, i, "nested.request"), n.format !== "selecto.remote-query" || n.format_version !== 1 || r.get("/format_version") !== "1") throw new J("nested.request", "lexical version1 required");
-	if (Od(t.context, t.features), Object.hasOwn(n, "domain")) {
-		if (ud(n.domain, ["fingerprint"], "nested.request.domain"), ju(n.domain.fingerprint, "nested.request.domain.fingerprint"), n.domain.fingerprint !== t.context.fingerprint) throw new J("nested.request.domain", "stale context/body binding");
+	if (Object.hasOwn(n, "domain") && i.push("domain"), Object.hasOwn(n, "request_id") && i.push("request_id"), dd(n, i, "nested.request"), n.format !== "selecto.remote-query" || n.format_version !== 1 || r.get("/format_version") !== "1") throw new J("nested.request", "lexical version1 required");
+	if (kd(t.context, t.features), Object.hasOwn(n, "domain")) {
+		if (dd(n.domain, ["fingerprint"], "nested.request.domain"), Mu(n.domain.fingerprint, "nested.request.domain.fingerprint"), n.domain.fingerprint !== t.context.fingerprint) throw new J("nested.request.domain", "stale context/body binding");
 	} else if (t.features.supports.optional_domain_pin !== !0) throw new J("nested.request.domain", "domain pin required by this profile");
-	return Object.hasOwn(n, "request_id") && Nd(n.request_id), Md(n.query, t.features, { numberTokens: r }), {
+	return Object.hasOwn(n, "request_id") && Pd(n.request_id), Nd(n.query, t.features, { numberTokens: r }), {
 		request: n,
 		raw: e,
 		numberTokens: r
 	};
 }
-function Id(e, t, n) {
+function Ld(e, t, n) {
 	if (e === void 0) {
 		if (n) throw new J("nested.meta", "context required");
 		return;
 	}
-	if (Fu(e, [
+	if (Iu(e, [
 		"selecto_nested_detail",
 		"request_id",
 		"as_of"
-	], "nested.meta"), Object.hasOwn(e, "as_of") && Xu(e.as_of), Object.hasOwn(e, "request_id") && Nd(e.request_id), Object.hasOwn(e, "selecto_nested_detail")) {
-		if (ud(e.selecto_nested_detail, [
+	], "nested.meta"), Object.hasOwn(e, "as_of") && Zu(e.as_of), Object.hasOwn(e, "request_id") && Pd(e.request_id), Object.hasOwn(e, "selecto_nested_detail")) {
+		if (dd(e.selecto_nested_detail, [
 			"profile",
 			"fingerprint",
 			"publication",
@@ -6506,16 +6522,16 @@ function Id(e, t, n) {
 		], "nested.meta.context"), Object.keys(t).some((n) => e.selecto_nested_detail[n] !== t[n])) throw new J("nested.meta.context", "context drift");
 	} else if (n) throw new J("nested.meta.context", "missing admitted context");
 }
-function Ld(e, t, n) {
-	if (ud(e, Object.hasOwn(e, "meta") ? [
+function Rd(e, t, n) {
+	if (dd(e, Object.hasOwn(e, "meta") ? [
 		"ok",
 		"error",
 		"meta"
-	] : ["ok", "error"], "nested.error"), Hu(e), ud(e.error, [
+	] : ["ok", "error"], "nested.error"), Uu(e), dd(e.error, [
 		"code",
 		"message",
 		"details"
-	], "nested.error.error"), ud(e.error.details, [], "nested.error.details"), Pu(e.error.code, [
+	], "nested.error.error"), dd(e.error.details, [], "nested.error.details"), Fu(e.error.code, [
 		"malformed_request",
 		"operation_unsupported",
 		"stale_domain_fingerprint",
@@ -6528,7 +6544,7 @@ function Ld(e, t, n) {
 		"unsupported_protocol_version",
 		"missing_tenant_scope",
 		"operation_forbidden"
-	], "nested.error.code"), ad(e.error.message, "nested.error.message", 512), n !== {
+	], "nested.error.code"), od(e.error.message, "nested.error.message", 512), n !== {
 		malformed_request: 400,
 		operation_unsupported: 501,
 		stale_domain_fingerprint: 409,
@@ -6542,17 +6558,17 @@ function Ld(e, t, n) {
 		missing_tenant_scope: 403,
 		operation_forbidden: 403
 	}[e.error.code]) throw new J("nested.error.status", "code/status mismatch");
-	Id(e.meta, t, !1);
+	Ld(e.meta, t, !1);
 }
-function Rd(e, { query: t, features: n, context: r, numberTokens: i, pinDomain: a = !0 } = {}) {
-	if (Md(t, n), Od(r, n), ud(e, [
+function zd(e, { query: t, features: n, context: r, numberTokens: i, pinDomain: a = !0 } = {}) {
+	if (Nd(t, n), kd(r, n), dd(e, [
 		"ok",
 		"data",
 		"meta"
 	], "nested.response"), e.ok !== !0) throw new J("nested.response", "success required");
-	Id(e.meta, r, !0);
+	Ld(e.meta, r, !0);
 	let o = e.data;
-	if (ud(o, [
+	if (dd(o, [
 		"format",
 		"format_version",
 		"domain",
@@ -6562,7 +6578,7 @@ function Rd(e, { query: t, features: n, context: r, numberTokens: i, pinDomain: 
 		"page",
 		"row_format",
 		"subtables"
-	], "nested.data"), Lu(o, "selecto.remote-query-result", "nested.data"), ud(o.domain, ["fingerprint"], "nested.data.domain"), ju(o.domain.fingerprint, "nested.data.domain.fingerprint"), a && o.domain.fingerprint !== r.fingerprint) throw new J("nested.data.domain", "fingerprint drift");
+	], "nested.data"), Ru(o, "selecto.remote-query-result", "nested.data"), dd(o.domain, ["fingerprint"], "nested.data.domain"), Mu(o.domain.fingerprint, "nested.data.domain.fingerprint"), a && o.domain.fingerprint !== r.fingerprint) throw new J("nested.data.domain", "fingerprint drift");
 	let s = (e) => {
 		let t = i?.get(e);
 		if (t !== void 0 && !/^(?:0|[1-9]\d*)$/.test(t)) throw new J(e, "lexical integer required");
@@ -6574,11 +6590,11 @@ function Rd(e, { query: t, features: n, context: r, numberTokens: i, pinDomain: 
 		"/data/page/offset",
 		"/data/subtables/" + n.collections[0].result_id + "/limit"
 	]) s(e);
-	let c = n.collections[0], l = Ed(t.select, n), u = new Map(n.root_fields.map((e) => [e.path, e])), d = Iu(o.columns, "nested.columns");
+	let c = n.collections[0], l = Dd(t.select, n), u = new Map(n.root_fields.map((e) => [e.path, e])), d = Lu(o.columns, "nested.columns");
 	if (d.length !== t.select.length) throw new J("nested.columns", "selection width");
 	let f = l.map((e) => c.fields.find((t) => t.path === e));
 	d.forEach((e, n) => {
-		ud(e, [
+		dd(e, [
 			"id",
 			"field",
 			"label",
@@ -6599,45 +6615,45 @@ function Rd(e, { query: t, features: n, context: r, numberTokens: i, pinDomain: 
 			"encoding",
 			"nullable"
 		].some((t) => e[t] !== r[t])) throw new J("nested.columns", "descriptor binding drift");
-	}), ud(o.subtables, [c.result_id], "nested.subtables");
+	}), dd(o.subtables, [c.result_id], "nested.subtables");
 	let p = o.subtables[c.result_id];
-	if (ud(p, [
+	if (dd(p, [
 		"columns",
 		"limit",
 		"complete"
 	], "nested.subtable"), JSON.stringify(p.columns) !== JSON.stringify(l) || p.limit !== 20 || p.complete !== !0) throw new J("nested.subtable", "selection/completeness drift");
 	if (o.row_format !== (t.row_format ?? "arrays")) throw new J("nested.row_format", "request mismatch");
-	let m = Iu(o.rows, "nested.rows");
-	if (Mu(o.row_count, "nested.row_count"), o.row_count !== m.length) throw new J("nested.row_count", "row count mismatch");
-	if (ud(o.page, [
+	let m = Lu(o.rows, "nested.rows");
+	if (Nu(o.row_count, "nested.row_count"), o.row_count !== m.length) throw new J("nested.row_count", "row count mismatch");
+	if (dd(o.page, [
 		"limit",
 		"offset",
 		"has_more"
-	], "nested.page"), Mu(o.page.limit, "nested.page.limit", 1), Mu(o.page.offset, "nested.page.offset"), Nu(o.page.has_more, "nested.page.has_more"), o.page.limit !== (t.limit ?? 25) || o.page.offset !== (t.offset ?? 0) || m.length > o.page.limit || m.length > 25) throw new J("nested.page", "request/page mismatch");
+	], "nested.page"), Nu(o.page.limit, "nested.page.limit", 1), Nu(o.page.offset, "nested.page.offset"), Pu(o.page.has_more, "nested.page.has_more"), o.page.limit !== (t.limit ?? 25) || o.page.offset !== (t.offset ?? 0) || m.length > o.page.limit || m.length > 25) throw new J("nested.page", "request/page mismatch");
 	let h = (e, t, n) => {
 		if (o.row_format === "arrays") {
 			if (!Array.isArray(e) || e.length !== t.length) throw new J(n, "row width");
-		} else ud(e, t.map((e) => e.path), n);
+		} else dd(e, t.map((e) => e.path), n);
 	}, g = 0;
 	return m.forEach((e, n) => {
 		h(e, d.map((e) => ({ path: e.id })), `nested.rows.${n}`), d.forEach((r, a) => {
 			let s = o.row_format === "arrays" ? e[a] : e[r.id], c = `/data/rows/${n}/${o.row_format === "arrays" ? a : r.id}`;
 			if (Array.isArray(t.select[a])) {
-				let e = Iu(s, "nested.children");
+				let e = Lu(s, "nested.children");
 				if (e.length > 20 || (g += e.length) > 500) throw new J("nested.children", "complete child bound");
 				e.forEach((e, t) => {
-					h(e, f, `nested.children.${t}`), f.forEach((n, r) => jd(o.row_format === "arrays" ? e[r] : e[n.path], n, `nested.children.${t}.${n.path}`, { numberToken: i?.get(`${c}/${t}/${o.row_format === "arrays" ? r : n.path}`) }));
+					h(e, f, `nested.children.${t}`), f.forEach((n, r) => Md(o.row_format === "arrays" ? e[r] : e[n.path], n, `nested.children.${t}.${n.path}`, { numberToken: i?.get(`${c}/${t}/${o.row_format === "arrays" ? r : n.path}`) }));
 				});
-			} else jd(s, u.get(r.field), `nested.rows.${n}.${r.id}`, { numberToken: i?.get(c) });
+			} else Md(s, u.get(r.field), `nested.rows.${n}.${r.id}`, { numberToken: i?.get(c) });
 		});
 	}), e;
 }
-var zd = "remote_query.explorer.v1", Bd = Object.freeze({
+var Bd = "remote_query.explorer.v1", Vd = Object.freeze({
 	csv: "text/csv",
 	tsv: "text/tab-separated-values",
 	json: "application/json",
 	xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-}), Vd = Object.freeze([
+}), Hd = Object.freeze([
 	"integer",
 	"decimal",
 	"string",
@@ -6645,7 +6661,7 @@ var zd = "remote_query.explorer.v1", Bd = Object.freeze({
 	"date",
 	"naive_datetime",
 	"utc_datetime"
-]), Hd = Object.freeze([
+]), Ud = Object.freeze([
 	"day",
 	"day_hour",
 	"week",
@@ -6656,7 +6672,7 @@ var zd = "remote_query.explorer.v1", Bd = Object.freeze({
 	"day_of_month",
 	"day_of_week",
 	"hour"
-]), Ud = Object.freeze([
+]), Wd = Object.freeze([
 	"count",
 	"count_distinct",
 	"sum",
@@ -6667,7 +6683,7 @@ var zd = "remote_query.explorer.v1", Bd = Object.freeze({
 	"false_count",
 	"true_percentage",
 	"bucket_count"
-]), Wd = [
+]), Gd = [
 	"eq",
 	"ne",
 	"gt",
@@ -6687,12 +6703,12 @@ var zd = "remote_query.explorer.v1", Bd = Object.freeze({
 	"ends_with_ci",
 	"date_shortcut",
 	"on"
-], Gd = [
+], Kd = [
 	"numeric",
 	"year",
 	"elapsed_days",
 	"relative_days"
-], Kd = [
+], qd = [
 	"detail",
 	"aggregate",
 	"graph",
@@ -6706,7 +6722,7 @@ var zd = "remote_query.explorer.v1", Bd = Object.freeze({
 	"count_exact",
 	"text_ops",
 	"date_shortcuts"
-], qd = [
+], Jd = [
 	"max_limit",
 	"max_offset",
 	"max_select",
@@ -6721,29 +6737,29 @@ var zd = "remote_query.explorer.v1", Bd = Object.freeze({
 	"max_buckets",
 	"max_export_rows"
 ];
-function Jd(e, t, n) {
-	if (Iu(e, t).forEach((e, r) => {
-		if (ju(e, `${t}.${r}`), n && !n.includes(e)) throw new J(`${t}.${r}`, `unknown value ${JSON.stringify(e)}`);
+function Yd(e, t, n) {
+	if (Lu(e, t).forEach((e, r) => {
+		if (Mu(e, `${t}.${r}`), n && !n.includes(e)) throw new J(`${t}.${r}`, `unknown value ${JSON.stringify(e)}`);
 	}), new Set(e).size !== e.length) throw new J(t, "duplicate entries");
 	return e;
 }
-function Yd(e, t = {}) {
-	if (Lu(e, "selecto.explorer-features", "features"), e.profile !== "remote_query.explorer.v1") throw new J("features.profile", `expected ${zd}`);
-	ad(ju(e.revision, "features.revision"), "features.revision", 128), Y(e.domain, "features.domain");
+function Xd(e, t = {}) {
+	if (Ru(e, "selecto.explorer-features", "features"), e.profile !== "remote_query.explorer.v1") throw new J("features.profile", `expected ${Bd}`);
+	od(Mu(e.revision, "features.revision"), "features.revision", 128), Y(e.domain, "features.domain");
 	for (let t of [
 		"id",
 		"fingerprint",
 		"publication"
-	]) ju(e.domain[t], `features.domain.${t}`);
+	]) Mu(e.domain[t], `features.domain.${t}`);
 	if (t.manifest && t.manifest.domain.fingerprint !== e.domain.fingerprint) throw new J("features.domain.fingerprint", "differs from manifest fingerprint");
 	if (t.entry && (t.entry.id !== e.domain.id || t.entry.publication !== e.domain.publication)) throw new J("features.domain", "differs from catalog publication");
 	let n = Y(e.supports, "features.supports");
-	for (let e of Kd) Nu(n[e], `features.supports.${e}`);
-	Pu(n.timezones, ["utc", "iana"], "features.supports.timezones"), Jd(n.export, "features.supports.export", Object.keys(Bd));
+	for (let e of qd) Pu(n[e], `features.supports.${e}`);
+	Fu(n.timezones, ["utc", "iana"], "features.supports.timezones"), Yd(n.export, "features.supports.export", Object.keys(Vd));
 	let r = Y(e.limits, "features.limits");
-	for (let e of qd) Mu(r[e], `features.limits.${e}`);
-	n.count_exact && Mu(r.max_count_rows, "features.limits.max_count_rows");
-	let i = Iu(e.collections, "features.collections"), a = /* @__PURE__ */ new Set();
+	for (let e of Jd) Nu(r[e], `features.limits.${e}`);
+	n.count_exact && Nu(r.max_count_rows, "features.limits.max_count_rows");
+	let i = Lu(e.collections, "features.collections"), a = /* @__PURE__ */ new Set();
 	i.forEach((e, t) => {
 		let n = `features.collections.${t}`;
 		Y(e, n);
@@ -6751,11 +6767,11 @@ function Yd(e, t = {}) {
 			"id",
 			"path",
 			"label"
-		]) ju(e[t], `${n}.${t}`);
-		if (Mu(e.limit, `${n}.limit`), a.has(e.id)) throw new J(n, "duplicate collection id");
+		]) Mu(e[t], `${n}.${t}`);
+		if (Nu(e.limit, `${n}.limit`), a.has(e.id)) throw new J(n, "duplicate collection id");
 		a.add(e.id);
 	});
-	let o = Iu(e.fields, "features.fields");
+	let o = Lu(e.fields, "features.fields");
 	if (!o.length) throw new J("features.fields", "expected published fields");
 	let s = /* @__PURE__ */ new Set(), c = /* @__PURE__ */ new Set();
 	o.forEach((e, t) => {
@@ -6765,8 +6781,8 @@ function Yd(e, t = {}) {
 			"id",
 			"path",
 			"label"
-		]) ju(e[t], `${n}.${t}`);
-		Pu(e.type, Vd, `${n}.type`), Pu(e.encoding, [
+		]) Mu(e[t], `${n}.${t}`);
+		Fu(e.type, Hd, `${n}.type`), Fu(e.encoding, [
 			"json",
 			"string",
 			"decimal-string"
@@ -6777,22 +6793,22 @@ function Yd(e, t = {}) {
 			"sortable",
 			"filterable",
 			"groupable"
-		]) Nu(e[t], `${n}.${t}`);
-		if (Jd(e.operators, `${n}.operators`, Wd), e.operators.includes("on") && !qu.has(e.type)) throw new J(n, "on requires a temporal field");
-		if (Jd(e.aggregates, `${n}.aggregates`, Ud), Jd(e.group_formats, `${n}.group_formats`, Hd), Jd(e.buckets, `${n}.buckets`, Gd), Jd(e.date_shortcuts, `${n}.date_shortcuts`), e.collection !== null && !a.has(e.collection)) throw new J(`${n}.collection`, "unknown collection");
+		]) Pu(e[t], `${n}.${t}`);
+		if (Yd(e.operators, `${n}.operators`, Gd), e.operators.includes("on") && !Ju.has(e.type)) throw new J(n, "on requires a temporal field");
+		if (Yd(e.aggregates, `${n}.aggregates`, Wd), Yd(e.group_formats, `${n}.group_formats`, Ud), Yd(e.buckets, `${n}.buckets`, Kd), Yd(e.date_shortcuts, `${n}.date_shortcuts`), e.collection !== null && !a.has(e.collection)) throw new J(`${n}.collection`, "unknown collection");
 		if (e.collection !== null && (e.operators.length || e.sortable || e.groupable || e.aggregates.length)) throw new J(n, "to-many fields are selectable only inside a collection");
 		if (s.has(e.id) || c.has(e.path)) throw new J(n, "duplicate field id or path");
 		s.add(e.id), c.add(e.path);
-	}), Y(e.query_library, "features.query_library"), e.query_library.segments !== void 0 && Iu(e.query_library.segments, "features.query_library.segments").forEach((e, t) => {
-		Y(e, `features.query_library.segments.${t}`), ju(e.name, `features.query_library.segments.${t}.name`), Iu(e.parameters ?? [], `features.query_library.segments.${t}.parameters`).forEach((e, n) => {
-			Y(e, `features.query_library.segments.${t}.parameters.${n}`), ju(e.name, `features.query_library.segments.${t}.parameters.${n}.name`);
+	}), Y(e.query_library, "features.query_library"), e.query_library.segments !== void 0 && Lu(e.query_library.segments, "features.query_library.segments").forEach((e, t) => {
+		Y(e, `features.query_library.segments.${t}`), Mu(e.name, `features.query_library.segments.${t}.name`), Lu(e.parameters ?? [], `features.query_library.segments.${t}.parameters`).forEach((e, n) => {
+			Y(e, `features.query_library.segments.${t}.parameters.${n}`), Mu(e.name, `features.query_library.segments.${t}.parameters.${n}.name`);
 		});
 	}), Y(e.services, "features.services");
-	for (let [t, n] of Object.entries(e.services)) Y(n, `features.services.${t}`), Au(n.path);
+	for (let [t, n] of Object.entries(e.services)) Y(n, `features.services.${t}`), ju(n.path);
 	return e.default !== void 0 && Y(e.default, "features.default"), e.links !== void 0 && Y(e.links, "features.links"), e;
 }
-function Xd(e, t, n) {
-	if (Y(e, "features"), Y(e.domain, "features.domain"), ju(e.domain.fingerprint, "domain.fingerprint"), Fu(t, [
+function Zd(e, t, n) {
+	if (Y(e, "features"), Y(e.domain, "features.domain"), Mu(e.domain.fingerprint, "domain.fingerprint"), Iu(t, [
 		"select",
 		"filters",
 		"group_by",
@@ -6808,10 +6824,10 @@ function Xd(e, t, n) {
 		"count",
 		"export",
 		"as_of"
-	], "query"), !Iu(t.select, "query.select").length) throw new J("query.select", "selection cannot be empty");
-	t.limit !== void 0 && Mu(t.limit, "query.limit"), t.offset !== void 0 && Mu(t.offset, "query.offset"), t.row_format !== void 0 && Pu(t.row_format, ["arrays", "objects"], "query.row_format"), t.as_of !== void 0 && Xu(t.as_of), t.count !== void 0 && Pu(t.count, ["none", "exact"], "query.count");
-	for (let e of ["rollup", "complete"]) t[e] !== void 0 && Nu(t[e], `query.${e}`);
-	if (t.timezone !== void 0 && gd(t.timezone), Yu(t.filters, e.fields), !Zu(t)) throw new J("query", "must contain finite JSON values");
+	], "query"), !Lu(t.select, "query.select").length) throw new J("query.select", "selection cannot be empty");
+	t.limit !== void 0 && Nu(t.limit, "query.limit"), t.offset !== void 0 && Nu(t.offset, "query.offset"), t.row_format !== void 0 && Fu(t.row_format, ["arrays", "objects"], "query.row_format"), t.as_of !== void 0 && Zu(t.as_of), t.count !== void 0 && Fu(t.count, ["none", "exact"], "query.count");
+	for (let e of ["rollup", "complete"]) t[e] !== void 0 && Pu(t[e], `query.${e}`);
+	if (t.timezone !== void 0 && _d(t.timezone), Xu(t.filters, e.fields), !Qu(t)) throw new J("query", "must contain finite JSON values");
 	let r = {
 		format: "selecto.explorer-query",
 		format_version: 1,
@@ -6820,47 +6836,47 @@ function Xd(e, t, n) {
 		query: t
 	};
 	if (n !== void 0) {
-		if (ad(ju(n, "request_id"), "request_id", 128), n.length > 128) throw new J("request_id", "too long");
+		if (od(Mu(n, "request_id"), "request_id", 128), n.length > 128) throw new J("request_id", "too long");
 		r.request_id = n;
 	}
 	return r;
 }
-var Zd = [...Vd, "collection"];
-function Qd(e, t, n) {
+var Qd = [...Hd, "collection"];
+function $d(e, t, n) {
 	if (e === null) {
 		if (!t.nullable) throw new J(n, "null in non-nullable column");
 		return;
 	}
 	let r;
-	if (r = t.encoding === "decimal-string" ? typeof e == "string" && (t.type === "integer" ? /^-?(0|[1-9]\d*)$/ : /^-?(0|[1-9]\d*)(\.\d+)?$/).test(e) : t.type === "integer" ? Number.isSafeInteger(e) : t.type === "decimal" ? typeof e == "number" && Number.isFinite(e) : t.type === "boolean" ? typeof e == "boolean" : t.type === "date" ? typeof e == "string" && Ku(e) : t.type === "naive_datetime" ? typeof e == "string" && /^\d{4}-\d{2}-\d{2}[T ](?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?$/.test(e) && Ku(e.slice(0, 10)) : t.type === "utc_datetime" ? typeof e == "string" && /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/.test(e) && Ku(e.slice(0, 10)) : typeof e == "string", !r) throw new J(n, `invalid ${t.type}/${t.encoding} value`);
+	if (r = t.encoding === "decimal-string" ? typeof e == "string" && (t.type === "integer" ? /^-?(0|[1-9]\d*)$/ : /^-?(0|[1-9]\d*)(\.\d+)?$/).test(e) : t.type === "integer" ? Number.isSafeInteger(e) : t.type === "decimal" ? typeof e == "number" && Number.isFinite(e) : t.type === "boolean" ? typeof e == "boolean" : t.type === "date" ? typeof e == "string" && qu(e) : t.type === "naive_datetime" ? typeof e == "string" && /^\d{4}-\d{2}-\d{2}[T ](?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?$/.test(e) && qu(e.slice(0, 10)) : t.type === "utc_datetime" ? typeof e == "string" && /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/.test(e) && qu(e.slice(0, 10)) : typeof e == "string", !r) throw new J(n, `invalid ${t.type}/${t.encoding} value`);
 }
-function $d(e, { features: t, query: n = {}, requestId: r } = {}) {
+function ef(e, { features: t, query: n = {}, requestId: r } = {}) {
 	if (Y(e, "response"), e.ok !== !0) throw new J("response.ok", "expected true");
 	let i = Y(e.data, "response.data");
-	if (Lu(i, "selecto.explorer-query-result", "response.data"), Y(i.domain, "response.data.domain").fingerprint !== t.domain.fingerprint) throw new J("response.data.domain", "Domain fingerprint drift");
+	if (Ru(i, "selecto.explorer-query-result", "response.data"), Y(i.domain, "response.data.domain").fingerprint !== t.domain.fingerprint) throw new J("response.data.domain", "Domain fingerprint drift");
 	if (Y(i.features, "response.data.features").revision !== t.revision) throw new J("response.data.features", "explorer features revision drift");
-	let a = Iu(i.columns, "response.data.columns"), o = /* @__PURE__ */ new Set();
+	let a = Lu(i.columns, "response.data.columns"), o = /* @__PURE__ */ new Set();
 	a.forEach((e, t) => {
 		let n = `columns.${t}`;
-		if (Y(e, n), ju(e.id, `${n}.id`), ju(e.label, `${n}.label`), Pu(e.type, Zd, `${n}.type`), Pu(e.encoding, [
+		if (Y(e, n), Mu(e.id, `${n}.id`), Mu(e.label, `${n}.label`), Fu(e.type, Qd, `${n}.type`), Fu(e.encoding, [
 			"json",
 			"string",
 			"decimal-string"
-		], `${n}.encoding`), Nu(e.nullable, `${n}.nullable`), Pu(e.role, [
+		], `${n}.encoding`), Pu(e.nullable, `${n}.nullable`), Fu(e.role, [
 			"field",
 			"group",
 			"aggregate"
-		], `${n}.role`), e.role === "aggregate" && Pu(e.aggregate, Ud, `${n}.aggregate`), o.has(e.id)) throw new J("columns", "duplicate column id");
+		], `${n}.role`), e.role === "aggregate" && Fu(e.aggregate, Wd, `${n}.aggregate`), o.has(e.id)) throw new J("columns", "duplicate column id");
 		o.add(e.id);
 	});
 	let s = i.subtables === void 0 ? {} : Y(i.subtables, "response.data.subtables");
 	for (let e of a) if (e.type === "collection") {
 		let t = Y(s[e.id], `subtables.${e.id}`);
-		if (Jd(t.columns, `subtables.${e.id}.columns`), Mu(t.limit, `subtables.${e.id}.limit`), t.complete !== !0) throw new J(`subtables.${e.id}.complete`, "collections are complete");
+		if (Yd(t.columns, `subtables.${e.id}.columns`), Nu(t.limit, `subtables.${e.id}.limit`), t.complete !== !0) throw new J(`subtables.${e.id}.complete`, "collections are complete");
 	}
 	let c = i.row_format ?? "arrays";
-	if (Pu(c, ["arrays", "objects"], "response.data.row_format"), c !== (n.row_format ?? "arrays")) throw new J("response.data.row_format", "does not match request");
-	let l = Iu(i.rows, "response.data.rows"), u = (e, t, n) => c === "arrays" ? e[n] : e[t.id];
+	if (Fu(c, ["arrays", "objects"], "response.data.row_format"), c !== (n.row_format ?? "arrays")) throw new J("response.data.row_format", "does not match request");
+	let l = Lu(i.rows, "response.data.rows"), u = (e, t, n) => c === "arrays" ? e[n] : e[t.id];
 	if (l.forEach((e, t) => {
 		if (c === "arrays") {
 			if (!Array.isArray(e) || e.length !== a.length) throw new J(`rows.${t}`, "row width differs from columns");
@@ -6868,38 +6884,38 @@ function $d(e, { features: t, query: n = {}, requestId: r } = {}) {
 		a.forEach((n, r) => {
 			let i = u(e, n, r);
 			if (n.type !== "collection") {
-				Qd(i, n, `rows.${t}.${n.id}`);
+				$d(i, n, `rows.${t}.${n.id}`);
 				return;
 			}
-			Iu(i, `rows.${t}.${n.id}`).forEach((e, r) => {
+			Lu(i, `rows.${t}.${n.id}`).forEach((e, r) => {
 				let i = s[n.id].columns.length;
 				if (Array.isArray(e) ? e.length !== i : Object.keys(Y(e, `rows.${t}.${n.id}.${r}`)).length !== i) throw new J(`rows.${t}.${n.id}.${r}`, "child width differs from subtable columns");
 			});
 		});
-	}), Mu(i.row_count, "response.data.row_count") !== l.length) throw new J("row_count", "differs from returned rows");
-	if (Y(i.page, "response.data.page"), Mu(i.page.limit, "page.limit"), Mu(i.page.offset, "page.offset"), Nu(i.page.has_more, "page.has_more"), !n.export && (l.length > i.page.limit || n.limit !== void 0 && n.limit !== i.page.limit || (n.offset ?? 0) !== i.page.offset)) throw new J("page", "does not match requested page");
+	}), Nu(i.row_count, "response.data.row_count") !== l.length) throw new J("row_count", "differs from returned rows");
+	if (Y(i.page, "response.data.page"), Nu(i.page.limit, "page.limit"), Nu(i.page.offset, "page.offset"), Pu(i.page.has_more, "page.has_more"), !n.export && (l.length > i.page.limit || n.limit !== void 0 && n.limit !== i.page.limit || (n.offset ?? 0) !== i.page.offset)) throw new J("page", "does not match requested page");
 	if (n.complete === !0 && (i.complete !== !0 || i.page.has_more)) throw new J("response.data.complete", "a complete result never has more rows");
-	if (i.total_count !== void 0 && Mu(i.total_count, "response.data.total_count"), n.count === "exact" && i.total_count === void 0) throw new J("response.data.total_count", "exact count requested");
+	if (i.total_count !== void 0 && Nu(i.total_count, "response.data.total_count"), n.count === "exact" && i.total_count === void 0) throw new J("response.data.total_count", "exact count requested");
 	if (Array.isArray(n.group_by) && n.group_by.length > 0) {
-		let e = Iu(i.row_meta, "response.data.row_meta");
+		let e = Lu(i.row_meta, "response.data.row_meta");
 		if (e.length !== l.length) throw new J("row_meta", "one entry per row required");
 		e.forEach((e, t) => {
-			if (Y(e, `row_meta.${t}`), Mu(e.level, `row_meta.${t}.level`), Pu(e.kind, [
+			if (Y(e, `row_meta.${t}`), Nu(e.level, `row_meta.${t}.level`), Fu(e.kind, [
 				"detail",
 				"subtotal",
 				"total"
 			], `row_meta.${t}.kind`), e.drilldown === null) return;
 			if (Y(e.drilldown, `row_meta.${t}.drilldown`), !o.has(e.drilldown.column)) throw new J(`row_meta.${t}.drilldown.column`, "unknown column");
-			let n = Iu(e.drilldown.filters, `row_meta.${t}.drilldown.filters`);
+			let n = Lu(e.drilldown.filters, `row_meta.${t}.drilldown.filters`);
 			if (!n.length) throw new J(`row_meta.${t}.drilldown.filters`, "expected leaves");
 			n.forEach((e, n) => {
 				let r = `row_meta.${t}.drilldown.filters.${n}`;
-				Fu(e, [
+				Iu(e, [
 					"field",
 					"op",
 					"value",
 					"format"
-				], r), ju(e.field, `${r}.field`), Pu(e.op, ["eq", "is_null"], `${r}.op`), e.format !== void 0 && Pu(e.format, Hd, `${r}.format`);
+				], r), Mu(e.field, `${r}.field`), Fu(e.op, ["eq", "is_null"], `${r}.op`), e.format !== void 0 && Fu(e.format, Ud, `${r}.format`);
 			});
 		});
 	} else if (i.row_meta !== void 0) throw new J("row_meta", "present only with group_by");
@@ -6908,7 +6924,7 @@ function $d(e, { features: t, query: n = {}, requestId: r } = {}) {
 }
 //#endregion
 //#region node_modules/@selecto/explorer-client/dist/index.js
-var ef = {
+var tf = {
 	equals: "eq",
 	not_equals: "ne",
 	greater_than: "gt",
@@ -6921,37 +6937,37 @@ var ef = {
 	between: "between",
 	in: "in",
 	not_in: "not_in"
-}, tf = Object.fromEntries(Object.entries(ef).map(([e, t]) => [t, e])), { record: nf, nonEmptyString: rf, integer: af, keys: of, safePath: sf, CanonicalWireError: cf } = Tu, lf = class extends Error {
+}, nf = Object.fromEntries(Object.entries(tf).map(([e, t]) => [t, e])), { record: rf, nonEmptyString: af, integer: of, keys: sf, safePath: cf, CanonicalWireError: lf } = Eu, uf = class extends Error {
 	constructor(e, t, n = "operation_unsupported") {
 		super(`${e}: ${t}`), this.name = "ExplorerIntentError", this.path = e, this.code = n, this.details = { path: e };
 	}
 };
 function X(e, t, n) {
-	throw new lf(e, t, n);
+	throw new uf(e, t, n);
 }
-function uf(e, t) {
-	return e instanceof lf || e instanceof cf ? ku(e, t) : e;
+function df(e, t) {
+	return e instanceof uf || e instanceof lf ? Au(e, t) : e;
 }
-function df(e, t, n, r) {
-	throw ku(new lf(e, t, n), r);
-}
-function ff(e) {
-	return String(e).replaceAll("_", " ").split(/\s+/u).filter(Boolean).map((e) => e.charAt(0).toUpperCase() + e.slice(1).toLowerCase()).join(" ");
+function ff(e, t, n, r) {
+	throw Au(new uf(e, t, n), r);
 }
 function pf(e) {
-	return typeof e.label == "string" && e.label.trim() && e.label !== e.path && e.label !== e.id ? e.label : String(e.path ?? e.id).split(".").map(ff).join(" ");
+	return String(e).replaceAll("_", " ").split(/\s+/u).filter(Boolean).map((e) => e.charAt(0).toUpperCase() + e.slice(1).toLowerCase()).join(" ");
 }
 function mf(e) {
+	return typeof e.label == "string" && e.label.trim() && e.label !== e.path && e.label !== e.id ? e.label : String(e.path ?? e.id).split(".").map(pf).join(" ");
+}
+function hf(e) {
 	let t = e?.metadata?.canonical?.unsupported;
 	return Array.isArray(t) ? t.filter((e) => e && typeof e.id == "string" && typeof e.label == "string" && typeof e.reason == "string") : [];
 }
-function hf(e, t) {
-	return !mf(e).some((e) => e.id === t);
-}
 function gf(e, t) {
+	return !hf(e).some((e) => e.id === t);
+}
+function _f(e, t) {
 	if (e?.metadata?.canonical?.transport !== "canonical") return t;
 	let n = (t, n) => {
-		let r = mf(e).find((e) => e.id === t);
+		let r = hf(e).find((e) => e.id === t);
 		r && X(n, `${r.label} is not available: ${r.reason}`);
 	};
 	n(`view.${t.view}`, "request.view");
@@ -6968,35 +6984,35 @@ function gf(e, t) {
 	for (let [e, t] of (r.graph?.measures ?? []).entries()) t.transform && t.transform.type !== "none" && n("graph.series_planning", `request.state.graph.measures.${e}.transform`);
 	return t;
 }
-function _f(e) {
+function vf(e) {
 	return e == null || e === !1 || Array.isArray(e) && !e.length || typeof e == "object" && !Object.keys(e).length;
 }
-function vf(e, t, n, r) {
-	if (nf(e, "metadata"), e.format !== "selecto.explorer-metadata" || e.format_version !== 1) throw new cf("metadata", "expected selecto.explorer-metadata version 1");
-	if (nf(e.domain, "metadata.domain"), rf(e.domain.id, "metadata.domain.id"), rf(e.domain.fingerprint, "metadata.domain.fingerprint"), rf(e.domain.publication, "metadata.domain.publication"), t && t.domain.fingerprint !== e.domain.fingerprint) throw new cf("metadata.domain.fingerprint", "differs from manifest fingerprint");
-	if (n && (n.id !== e.domain.id || n.publication !== e.domain.publication)) throw new cf("metadata.domain", "differs from catalog publication");
-	if (rf(e.label, "metadata.label"), !Array.isArray(e.fields) || !e.fields.length) throw new cf("metadata.fields", "expected non-empty fields");
+function yf(e, t, n, r) {
+	if (rf(e, "metadata"), e.format !== "selecto.explorer-metadata" || e.format_version !== 1) throw new lf("metadata", "expected selecto.explorer-metadata version 1");
+	if (rf(e.domain, "metadata.domain"), af(e.domain.id, "metadata.domain.id"), af(e.domain.fingerprint, "metadata.domain.fingerprint"), af(e.domain.publication, "metadata.domain.publication"), t && t.domain.fingerprint !== e.domain.fingerprint) throw new lf("metadata.domain.fingerprint", "differs from manifest fingerprint");
+	if (n && (n.id !== e.domain.id || n.publication !== e.domain.publication)) throw new lf("metadata.domain", "differs from catalog publication");
+	if (af(e.label, "metadata.label"), !Array.isArray(e.fields) || !e.fields.length) throw new lf("metadata.fields", "expected non-empty fields");
 	let i = /* @__PURE__ */ new Set(), a = /* @__PURE__ */ new Set();
 	if (e.fields.forEach((e, t) => {
-		if (Gu(e, `metadata.fields.${t}`), rf(e.path, `metadata.fields.${t}.path`), r && (!r.source.fields.includes(e.path) || !Object.hasOwn(r.source.columns, e.path))) throw new cf(`metadata.fields.${t}.path`, "field absent from canonical publication");
-		if (i.has(e.id) || a.has(e.path)) throw new cf("metadata.fields", "duplicate field id or path");
+		if (Ku(e, `metadata.fields.${t}`), af(e.path, `metadata.fields.${t}.path`), r && (!r.source.fields.includes(e.path) || !Object.hasOwn(r.source.columns, e.path))) throw new lf(`metadata.fields.${t}.path`, "field absent from canonical publication");
+		if (i.has(e.id) || a.has(e.path)) throw new lf("metadata.fields", "duplicate field id or path");
 		i.add(e.id), a.add(e.path);
-	}), !Array.isArray(e.default_select) || e.default_select.some((e) => !i.has(e)) || new Set(e.default_select).size !== e.default_select.length) throw new cf("metadata.default_select", "expected unique published field IDs");
-	if (nf(e.query, "metadata.query"), e.query.profile !== "remote_query.v1") throw new cf("metadata.query.profile", "requires remote_query.v1");
-	if (!Array.isArray(e.query.operators) || e.query.operators.some((e) => typeof e != "string")) throw new cf("metadata.query.operators", "expected operator IDs");
-	nf(e.query.supports, "metadata.query.supports");
+	}), !Array.isArray(e.default_select) || e.default_select.some((e) => !i.has(e)) || new Set(e.default_select).size !== e.default_select.length) throw new lf("metadata.default_select", "expected unique published field IDs");
+	if (rf(e.query, "metadata.query"), e.query.profile !== "remote_query.v1") throw new lf("metadata.query.profile", "requires remote_query.v1");
+	if (!Array.isArray(e.query.operators) || e.query.operators.some((e) => typeof e != "string")) throw new lf("metadata.query.operators", "expected operator IDs");
+	rf(e.query.supports, "metadata.query.supports");
 	for (let t of [
 		"detail",
 		"nested",
 		"recursive_filters",
 		"aggregates"
-	]) if (typeof e.query.supports[t] != "boolean") throw new cf(`metadata.query.supports.${t}`, "expected boolean");
-	if (!e.query.supports.detail) throw new cf("metadata.query.supports.detail", "Detail profile unavailable");
-	if (nf(e.query.limits, "metadata.query.limits"), af(e.query.limits.max_limit, "metadata.query.limits.max_limit", 1), af(e.query.limits.max_offset, "metadata.query.limits.max_offset"), af(e.query.limits.max_filters, "metadata.query.limits.max_filters"), nf(e.services, "metadata.services"), e.links !== void 0 && (nf(e.links, "metadata.links"), e.links.api_console !== void 0 && (rf(e.links.api_console, "metadata.links.api_console"), sf(e.links.api_console.split("?")[0]), e.links.api_console.includes("#")))) throw new cf("metadata.links.api_console", "fragments are reserved for request handoff");
+	]) if (typeof e.query.supports[t] != "boolean") throw new lf(`metadata.query.supports.${t}`, "expected boolean");
+	if (!e.query.supports.detail) throw new lf("metadata.query.supports.detail", "Detail profile unavailable");
+	if (rf(e.query.limits, "metadata.query.limits"), of(e.query.limits.max_limit, "metadata.query.limits.max_limit", 1), of(e.query.limits.max_offset, "metadata.query.limits.max_offset"), of(e.query.limits.max_filters, "metadata.query.limits.max_filters"), rf(e.services, "metadata.services"), e.links !== void 0 && (rf(e.links, "metadata.links"), e.links.api_console !== void 0 && (af(e.links.api_console, "metadata.links.api_console"), cf(e.links.api_console.split("?")[0]), e.links.api_console.includes("#")))) throw new lf("metadata.links.api_console", "fragments are reserved for request handoff");
 	return e;
 }
-function yf(e) {
-	return vf(e), {
+function bf(e) {
+	return yf(e), {
 		schema: "selecto.spa.domain-descriptor/v1",
 		schemaVersion: 1,
 		id: e.domain.id,
@@ -7006,7 +7022,7 @@ function yf(e) {
 		protocolFeatures: e.links?.api_console ? ["api_console"] : [],
 		fields: e.fields.map((t) => ({
 			id: t.id,
-			label: pf(t),
+			label: mf(t),
 			...t.description ? { metadata: { description: t.description } } : {},
 			type: t.type === "string" || t.type === "binary" ? "text" : t.type,
 			encoding: t.encoding,
@@ -7020,7 +7036,7 @@ function yf(e) {
 				"naive_datetime",
 				"utc_datetime",
 				"epoch_datetime"
-			].includes(t.type)).map((e) => tf[e]).filter(Boolean)
+			].includes(t.type)).map((e) => nf[e]).filter(Boolean)
 		})),
 		views: [{
 			id: "detail",
@@ -7051,11 +7067,11 @@ function yf(e) {
 			supports: { ...e.query.supports },
 			limits: { ...e.query.limits },
 			services: { ...e.services ?? {} },
-			unsupported: bf(e)
+			unsupported: xf(e)
 		} }
 	};
 }
-function bf(e) {
+function xf(e) {
 	let t = e.query.supports, n = new Set(e.query.operators), r = "requires the remote_query.explorer.v1 profile", i = [
 		{
 			id: "view.aggregate",
@@ -7106,7 +7122,7 @@ function bf(e) {
 		["ends_with", "ends_with"],
 		["ends_with_ci", "ends_with_ci"],
 		["date_shortcut", "date_shortcut"]
-	]) (!n.has(t) || !ef[e]) && i.push({
+	]) (!n.has(t) || !tf[e]) && i.push({
 		id: `operator.${e}`,
 		label: `Filter operator ${e.replaceAll("_", " ")}`,
 		reason: "not advertised by this publication"
@@ -7132,8 +7148,8 @@ function bf(e) {
 	});
 	return i;
 }
-function xf(e, t) {
-	vf(t), of(e, [
+function Sf(e, t) {
+	yf(t), sf(e, [
 		"schema",
 		"domainId",
 		"view",
@@ -7143,9 +7159,9 @@ function xf(e, t) {
 		"presentation",
 		"publication",
 		"exportShape"
-	], "request"), gf(yf(t), e), e.schema !== "selecto.spa.query-request/v1" && X("request.schema", "unknown SPA request version", "invalid_query"), e.domainId !== t.domain.id && X("request.domainId", "does not match publication", "invalid_query"), e.view !== "detail" && X("request.view", "only Detail is supported"), e.publication !== void 0 && (of(e.publication, ["fingerprint", "publication"], "request.publication"), (e.publication.fingerprint !== t.domain.fingerprint || e.publication.publication !== void 0 && e.publication.publication !== t.domain.publication) && X("request.publication", "publication changed; reload the domain", "stale_domain_fingerprint")), e.exportShape !== void 0 && X("request.exportShape", "export is not available");
-	let n = nf(e.state, "request.state");
-	of(n, [
+	], "request"), _f(bf(t), e), e.schema !== "selecto.spa.query-request/v1" && X("request.schema", "unknown SPA request version", "invalid_query"), e.domainId !== t.domain.id && X("request.domainId", "does not match publication", "invalid_query"), e.view !== "detail" && X("request.view", "only Detail is supported"), e.publication !== void 0 && (sf(e.publication, ["fingerprint", "publication"], "request.publication"), (e.publication.fingerprint !== t.domain.fingerprint || e.publication.publication !== void 0 && e.publication.publication !== t.domain.publication) && X("request.publication", "publication changed; reload the domain", "stale_domain_fingerprint")), e.exportShape !== void 0 && X("request.exportShape", "export is not available");
+	let n = rf(e.state, "request.state");
+	sf(n, [
 		"selected",
 		"preventDenormalization",
 		"rowClickAction",
@@ -7170,10 +7186,10 @@ function xf(e, t) {
 		"aggregateGrid",
 		"aggregateGridColorize",
 		"aggregateGridColorScale"
-	]) _f(n[e]) || X(`request.state.${e}`, "requires a richer profile");
-	n.preventDenormalization !== void 0 && n.preventDenormalization !== !0 && X("request.state.preventDenormalization", "denormalization is unavailable"), n.rowClickAction && n.rowClickAction !== "__default_modal__" && X("request.state.rowClickAction", "configured row actions are unavailable"), n.columns !== void 0 && !_f(n.columns) && X("request.state.columns", "repeated/formatted columns require a richer profile");
-	for (let e of ["fieldConfigs", "groupConfigs"]) if (n[e] !== void 0) for (let [t, r] of Object.entries(nf(n[e], `request.state.${e}`))) {
-		let n = Object.keys(nf(r, `request.state.${e}.${t}`)).filter((e) => !["alias", "format"].includes(e));
+	]) vf(n[e]) || X(`request.state.${e}`, "requires a richer profile");
+	n.preventDenormalization !== void 0 && n.preventDenormalization !== !0 && X("request.state.preventDenormalization", "denormalization is unavailable"), n.rowClickAction && n.rowClickAction !== "__default_modal__" && X("request.state.rowClickAction", "configured row actions are unavailable"), n.columns !== void 0 && !vf(n.columns) && X("request.state.columns", "repeated/formatted columns require a richer profile");
+	for (let e of ["fieldConfigs", "groupConfigs"]) if (n[e] !== void 0) for (let [t, r] of Object.entries(rf(n[e], `request.state.${e}`))) {
+		let n = Object.keys(rf(r, `request.state.${e}.${t}`)).filter((e) => !["alias", "format"].includes(e));
 		n.length && X(`request.state.${e}.${t}`, `unsupported members: ${n.join(", ")}; they change query semantics and require a richer profile`), r.alias !== void 0 && typeof r.alias != "string" && X(`request.state.${e}.${t}.alias`, "expected text", "invalid_query"), r.format !== void 0 && typeof r.format != "string" && X(`request.state.${e}.${t}.format`, "expected a display format", "invalid_query");
 	}
 	let r = new Map(t.fields.map((e) => [e.id, e]));
@@ -7182,10 +7198,10 @@ function xf(e, t) {
 		return n || X(t, `unresolved field ${JSON.stringify(e)}`, "invalid_field"), n;
 	}
 	(!Array.isArray(n.selected) || !n.selected.length || new Set(n.selected).size !== n.selected.length) && X("request.state.selected", "expected unique non-empty fields", "invalid_query");
-	let a = { select: n.selected.map((e) => i(e, "request.state.selected").path) }, o = nf(e.filters, "request.filters");
-	return of(o, ["conjunction", "items"], "request.filters"), (o.conjunction !== "and" || !Array.isArray(o.items)) && X("request.filters", "only flat AND filters are supported"), o.items.length > t.query.limits.max_filters && X("request.filters", "exceeds advertised filter limit", "invalid_query"), a.filters = o.items.map((e, n) => {
+	let a = { select: n.selected.map((e) => i(e, "request.state.selected").path) }, o = rf(e.filters, "request.filters");
+	return sf(o, ["conjunction", "items"], "request.filters"), (o.conjunction !== "and" || !Array.isArray(o.items)) && X("request.filters", "only flat AND filters are supported"), o.items.length > t.query.limits.max_filters && X("request.filters", "exceeds advertised filter limit", "invalid_query"), a.filters = o.items.map((e, n) => {
 		let r = `request.filters.items.${n}`;
-		(e?.items !== void 0 || e?.conjunction !== void 0) && X(r, "recursive filters require a richer profile"), of(e, [
+		(e?.items !== void 0 || e?.conjunction !== void 0) && X(r, "recursive filters require a richer profile"), sf(e, [
 			"id",
 			"field",
 			"operator",
@@ -7193,33 +7209,33 @@ function xf(e, t) {
 			"valueTo",
 			"promoted",
 			"groupConfig"
-		], r), _f(e.groupConfig) || X(r, "grouping semantics require a richer profile");
-		let a = ef[e.operator];
+		], r), vf(e.groupConfig) || X(r, "grouping semantics require a richer profile");
+		let a = tf[e.operator];
 		(!a || !t.query.operators.includes(a)) && X(`${r}.operator`, "operator not supported by this profile"), e.valueTo !== void 0 && a !== "between" && X(`${r}.valueTo`, "only between carries an end value", "invalid_query");
 		let o = {
 			field: i(e.field, `${r}.field`).path,
 			op: a
 		};
-		return a === "on" ? o.value = Ju(e.value, i(e.field, `${r}.field`).type, `${r}.value`) : a === "between" ? ((!Object.hasOwn(e, "value") || !Object.hasOwn(e, "valueTo")) && X(r, "between requires value and valueTo", "invalid_query"), o.value = e.value, o.end = e.valueTo) : a === "in" || a === "not_in" ? ((!Array.isArray(e.value) || !e.value.length) && X(`${r}.value`, "a non-empty list is required", "invalid_query"), o.value = e.value) : ["is_null", "is_not_null"].includes(a) ? e.value !== void 0 && e.value !== null && e.value !== "" && X(`${r}.value`, "null test cannot carry a value", "invalid_query") : (Object.hasOwn(e, "value") || X(`${r}.value`, "a value is required", "invalid_query"), o.value = e.value), o;
-	}), Array.isArray(n.orderBy) || X("request.state.orderBy", "expected an array", "invalid_query"), a.order_by = n.orderBy.map((e, t) => (of(e, ["field", "direction"], `request.state.orderBy.${t}`), ["asc", "desc"].includes(e.direction) || X("request.state.orderBy", "invalid direction", "invalid_query"), {
+		return a === "on" ? o.value = Yu(e.value, i(e.field, `${r}.field`).type, `${r}.value`) : a === "between" ? ((!Object.hasOwn(e, "value") || !Object.hasOwn(e, "valueTo")) && X(r, "between requires value and valueTo", "invalid_query"), o.value = e.value, o.end = e.valueTo) : a === "in" || a === "not_in" ? ((!Array.isArray(e.value) || !e.value.length) && X(`${r}.value`, "a non-empty list is required", "invalid_query"), o.value = e.value) : ["is_null", "is_not_null"].includes(a) ? e.value !== void 0 && e.value !== null && e.value !== "" && X(`${r}.value`, "null test cannot carry a value", "invalid_query") : (Object.hasOwn(e, "value") || X(`${r}.value`, "a value is required", "invalid_query"), o.value = e.value), o;
+	}), Array.isArray(n.orderBy) || X("request.state.orderBy", "expected an array", "invalid_query"), a.order_by = n.orderBy.map((e, t) => (sf(e, ["field", "direction"], `request.state.orderBy.${t}`), ["asc", "desc"].includes(e.direction) || X("request.state.orderBy", "invalid direction", "invalid_query"), {
 		field: i(e.field, "request.state.orderBy").path,
 		direction: e.direction
-	})), of(e.page, ["number", "size"], "request.page"), af(e.page.number, "request.page.number", 1), af(e.page.size, "request.page.size", 1), a.limit = e.page.size, a.offset = (e.page.number - 1) * e.page.size, (!Number.isSafeInteger(a.offset) || a.limit > t.query.limits.max_limit || a.offset > t.query.limits.max_offset) && X("request.page", "exceeds advertised paging limits", "invalid_query"), e.presentation !== void 0 && (of(e.presentation, ["timezone", "locale"], "request.presentation"), e.presentation.timezone !== void 0 && (rf(e.presentation.timezone, "request.presentation.timezone"), a.timezone = e.presentation.timezone), e.presentation.locale !== void 0 && rf(e.presentation.locale, "request.presentation.locale")), rd(t.domain.fingerprint, a), a;
+	})), sf(e.page, ["number", "size"], "request.page"), of(e.page.number, "request.page.number", 1), of(e.page.size, "request.page.size", 1), a.limit = e.page.size, a.offset = (e.page.number - 1) * e.page.size, (!Number.isSafeInteger(a.offset) || a.limit > t.query.limits.max_limit || a.offset > t.query.limits.max_offset) && X("request.page", "exceeds advertised paging limits", "invalid_query"), e.presentation !== void 0 && (sf(e.presentation, ["timezone", "locale"], "request.presentation"), e.presentation.timezone !== void 0 && (af(e.presentation.timezone, "request.presentation.timezone"), a.timezone = e.presentation.timezone), e.presentation.locale !== void 0 && af(e.presentation.locale, "request.presentation.locale")), id(t.domain.fingerprint, a), a;
 }
-function Sf(e, t, n) {
-	let r = xf(t, n);
-	$u(e, n.domain.fingerprint, r);
+function Cf(e, t, n) {
+	let r = Sf(t, n);
+	ed(e, n.domain.fingerprint, r);
 	let i = new Map(n.fields.map((e) => [e.path, e])), a = e.data.columns.map((e) => {
 		let t = i.get(e.field ?? e.id);
-		if (!t) throw new cf("response.columns", "unresolved canonical field");
+		if (!t) throw new lf("response.columns", "unresolved canonical field");
 		return {
 			id: t.id,
-			label: pf(t),
+			label: mf(t),
 			type: e.type === "string" || e.type === "binary" ? "text" : e.type,
 			encoding: e.encoding
 		};
 	});
-	if (a.length !== r.select.length || a.some((e, n) => e.id !== t.state.selected[n])) throw new cf("response.columns", "selection differs from requested fields");
+	if (a.length !== r.select.length || a.some((e, n) => e.id !== t.state.selected[n])) throw new lf("response.columns", "selection differs from requested fields");
 	return {
 		schema: "selecto.spa.query-response/v1",
 		columns: a,
@@ -7235,8 +7251,8 @@ function Sf(e, t, n) {
 		} }
 	};
 }
-function Cf(e = {}) {
-	let t = id(e);
+function wf(e = {}) {
+	let t = ad(e);
 	async function n(e, n) {
 		let r = (await t.catalog(n)).domains.find((t) => t.id === e);
 		r || X("domainId", "domain is unavailable in the current publication", "operation_forbidden");
@@ -7245,18 +7261,18 @@ function Cf(e = {}) {
 			entry: r,
 			manifest: i,
 			canonicalDomain: o,
-			metadata: vf(a, i, r, o)
+			metadata: yf(a, i, r, o)
 		};
 	}
 	async function r(e, r) {
 		let i = await n(e, r), a = await t.rootPredicateFeatures(i.manifest, r);
-		return pd(a, {
+		return md(a, {
 			...i,
 			domain: i.metadata.domain
 		}), {
 			...i,
 			features: a,
-			binding: Xf(a)
+			binding: Zf(a)
 		};
 	}
 	async function i(e, n) {
@@ -7264,7 +7280,7 @@ function Cf(e = {}) {
 			let r = (await t.catalog(n)).domains.find((t) => t.id === e);
 			r || X("domainId", "domain unavailable in current publication", "operation_forbidden");
 			let i = await t.manifest(r.manifest, n), a = await t.domain(i, n), o = await t.nestedDetailFeatures(i, n);
-			return Td(o, {
+			return Ed(o, {
 				entry: r,
 				manifest: i,
 				canonicalDomain: a
@@ -7273,10 +7289,10 @@ function Cf(e = {}) {
 				manifest: i,
 				canonicalDomain: a,
 				features: o,
-				binding: ap(o)
+				binding: op(o)
 			};
 		} catch (e) {
-			throw e instanceof Eu && e.status === 401 && e.code === "authentication_required" ? ku(e, "authentication-required") : uf(e, "nested-unavailable");
+			throw e instanceof Du && e.status === 401 && e.code === "authentication_required" ? Au(e, "authentication-required") : df(e, "nested-unavailable");
 		}
 	}
 	return {
@@ -7284,21 +7300,21 @@ function Cf(e = {}) {
 			return i(e, t.signal);
 		},
 		async executeNestedDetailIntent(e, n = {}) {
-			let r = od(JSON.stringify(e));
-			sp(r);
-			let a = await i(r.binding.domain_id, n.signal), o = dp(r, a);
-			return gp(await t.queryNestedDetail(a.manifest, o, {
+			let r = sd(JSON.stringify(e));
+			cp(r);
+			let a = await i(r.binding.domain_id, n.signal), o = fp(r, a);
+			return _p(await t.queryNestedDetail(a.manifest, o, {
 				...n,
 				features: a.features,
-				context: Dd(a.features)
+				context: Od(a.features)
 			}), r, a);
 		},
 		async getRootPredicateContext(e, t = {}) {
 			return r(e, t.signal);
 		},
 		async executeRootPredicateIntent(e, n = {}) {
-			let i = od(JSON.stringify(e)), a = await r(i.binding.domain_id, n.signal), o = ep(i, a);
-			return ip(await t.queryRootPredicate(a.manifest, o, {
+			let i = sd(JSON.stringify(e)), a = await r(i.binding.domain_id, n.signal), o = tp(i, a);
+			return ap(await t.queryRootPredicate(a.manifest, o, {
 				...n,
 				features: a.features,
 				fingerprint: i.binding.fingerprint
@@ -7308,23 +7324,23 @@ function Cf(e = {}) {
 			let e = await t.catalog();
 			return Promise.all(e.domains.map(async (e) => {
 				let [n, r] = await Promise.all([t.manifest(e.manifest), t.metadata(e.explorer_metadata)]);
-				return yf(vf(r, n, e, await t.domain(n)));
+				return bf(yf(r, n, e, await t.domain(n)));
 			}));
 		},
 		async getDomain(e) {
-			return yf((await n(e)).metadata);
+			return bf((await n(e)).metadata);
 		},
 		async execute(e, r = {}) {
-			let { manifest: i, metadata: a } = await n(e.domainId, r.signal), o = xf(e, a);
-			return Sf(await t.query(i, o, r), e, a);
+			let { manifest: i, metadata: a } = await n(e.domainId, r.signal), o = Sf(e, a);
+			return Cf(await t.query(i, o, r), e, a);
 		}
 	};
 }
-async function wf(e = {}) {
+async function Tf(e = {}) {
 	let { mode: t = "auto", baseUrl: n = "/api/v1/selecto", catalogPath: r, signal: i } = e;
 	if (t === "spa" || t === "canonical") return t;
 	if (t !== "auto") throw TypeError("transport mode must be \"spa\", \"canonical\" or \"auto\"");
-	let a = Au(r ?? `${String(n).replace(/\/+$/, "")}/catalog`), o = new Headers(typeof e.headers == "function" ? e.headers() : e.headers);
+	let a = ju(r ?? `${String(n).replace(/\/+$/, "")}/catalog`), o = new Headers(typeof e.headers == "function" ? e.headers() : e.headers);
 	o.set("accept", "application/json");
 	let s = await (e.fetch ?? globalThis.fetch)(a, {
 		headers: o,
@@ -7337,7 +7353,7 @@ async function wf(e = {}) {
 		405,
 		410
 	].includes(s.status)) return "spa";
-	if (!s.ok) throw new Eu(s.status, { error: {
+	if (!s.ok) throw new Du(s.status, { error: {
 		code: "transport_selection_failed",
 		message: `canonical catalog probe failed (${s.status})`
 	} });
@@ -7347,19 +7363,19 @@ async function wf(e = {}) {
 	} catch {
 		return "spa";
 	}
-	return !c || typeof c != "object" || c.format !== "selecto.domain-catalog" ? "spa" : (Ru(c), "canonical");
+	return !c || typeof c != "object" || c.format !== "selecto.domain-catalog" ? "spa" : (zu(c), "canonical");
 }
-var Tf = class extends Error {
+var Ef = class extends Error {
 	constructor(e = "superseded by a newer request") {
 		super(e), this.name = "AbortError", this.code = "stale_result", this.stale = !0;
 	}
-}, Ef = Object.freeze({
+}, Df = Object.freeze({
 	id: "remote_query.v1",
 	accepts({ manifest: e, entry: t }) {
 		return e.profiles.includes("remote_query.v1") && typeof t.explorer_metadata == "string";
 	},
 	async discover({ client: e, entry: t, manifest: n, canonicalDomain: r, signal: i }) {
-		let a = vf(await e.metadata(t.explorer_metadata, i), n, t, r);
+		let a = yf(await e.metadata(t.explorer_metadata, i), n, t, r);
 		return {
 			profile: "remote_query.v1",
 			entry: t,
@@ -7373,18 +7389,18 @@ var Tf = class extends Error {
 		};
 	},
 	describe(e) {
-		return yf(e.metadata);
+		return bf(e.metadata);
 	},
 	translate(e, t) {
-		return xf(e, t.metadata);
+		return Sf(e, t.metadata);
 	},
 	run(e, t, n, r) {
 		return e.query(t.manifest, n, r);
 	},
 	toResponse(e, t, n) {
-		return Sf(e, t, n.metadata);
+		return Cf(e, t, n.metadata);
 	}
-}), Df = {
+}), Of = {
 	equals: "eq",
 	not_equals: "ne",
 	greater_than: "gt",
@@ -7404,7 +7420,7 @@ var Tf = class extends Error {
 	date_shortcut: "date_shortcut",
 	is_null: "is_null",
 	is_not_null: "not_null"
-}, Of = Object.fromEntries(Object.entries(Df).map(([e, t]) => [t, e])), kf = {
+}, kf = Object.fromEntries(Object.entries(Of).map(([e, t]) => [t, e])), Af = {
 	count: "Count",
 	count_distinct: "Distinct count",
 	sum: "Sum",
@@ -7414,7 +7430,7 @@ var Tf = class extends Error {
 	true_count: "True count",
 	false_count: "False count",
 	true_percentage: "True percentage"
-}, Af = /* @__PURE__ */ new Set([
+}, jf = /* @__PURE__ */ new Set([
 	"day",
 	"day_hour",
 	"week",
@@ -7425,15 +7441,15 @@ var Tf = class extends Error {
 	"day_of_month",
 	"day_of_week",
 	"hour"
-]), jf = {
+]), Mf = {
 	buckets: "numeric",
 	age_buckets: "elapsed_days",
 	custom_buckets: "relative_days",
 	year_buckets: "year"
-}, Mf = {
+}, Nf = {
 	buckets: "numeric",
 	age_buckets: "elapsed_days"
-}, Nf = [
+}, Pf = [
 	["saved_views", "Saved views"],
 	["actions", "Actions"],
 	["canned_pages", "Canned pages"],
@@ -7442,20 +7458,20 @@ var Tf = class extends Error {
 	["diagnostics", "SQL debug"],
 	["localization", "Localized descriptors"]
 ];
-function Pf(e) {
+function Ff(e) {
 	return e.path.includes(".") ? e.path : `source.${e.path}`;
 }
-function Ff(e) {
+function If(e) {
 	return e === "string" ? "text" : e === "naive_datetime" || e === "utc_datetime" ? "datetime" : e;
 }
-function If(e, t) {
+function Lf(e, t) {
 	let n = String(e).replace(/[^A-Za-z0-9_]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 56) || "c";
 	/^[A-Za-z_]/.test(n) || (n = `c_${n}`.slice(0, 56));
 	let r = n, i = 1;
 	for (; t.has(r);) r = `${n}_${++i}`;
 	return t.add(r), r;
 }
-function Lf(e, t, n = {}) {
+function Rf(e, t, n = {}) {
 	(typeof e != "string" || !e.trim()) && X("bucketRanges", "bucket ranges are required", "invalid_query");
 	let r = e.trim(), i = /^\*\/([1-9]\d{0,8})$/.exec(r);
 	if (i) return (n.allowStep === !1 || !["numeric", "year"].includes(t)) && X("bucketRanges", "step buckets apply to numeric and year buckets only", "invalid_query"), {
@@ -7508,7 +7524,7 @@ function Lf(e, t, n = {}) {
 		ranges: a
 	};
 }
-function Rf(e) {
+function zf(e) {
 	let t = e.supports, n = [], r = (e, t, r, i = "not advertised by this host's explorer features") => {
 		e || n.push({
 			id: t,
@@ -7533,30 +7549,30 @@ function Rf(e) {
 		label: "Host-planned graph series and transforms",
 		reason: "series are built in the browser from the aggregate rows"
 	});
-	for (let [t, r] of Nf) Object.hasOwn(e.services ?? {}, t) || n.push({
+	for (let [t, r] of Pf) Object.hasOwn(e.services ?? {}, t) || n.push({
 		id: `service.${t}`,
 		label: r,
 		reason: "host service not advertised"
 	});
 	return n;
 }
-function zf(e) {
-	Yd(e);
+function Bf(e) {
+	Xd(e);
 	let t = e.supports, n = new Map(e.collections.map((e) => [e.id, e])), r = e.fields.filter((e) => e.collection === null || t.nested).map((e) => {
 		let r = e.aggregates.filter((e) => e !== "bucket_count" && (t.boolean_aggregates || !e.startsWith("true_") && e !== "false_count"));
-		if (t.buckets) for (let [t, n] of Object.entries(Mf)) e.buckets.includes(n) && r.push(t);
+		if (t.buckets) for (let [t, n] of Object.entries(Nf)) e.buckets.includes(n) && r.push(t);
 		let i = {
-			id: Pf(e),
-			label: pf(e),
+			id: Ff(e),
+			label: mf(e),
 			...e.description ? { metadata: { description: e.description } } : {},
-			type: Ff(e.type),
+			type: If(e.type),
 			encoding: e.encoding,
 			selectable: e.selectable,
 			sortable: e.sortable,
 			groupable: e.groupable,
 			aggregatable: r.length > 0,
 			aggregateFunctions: r,
-			filterOperators: e.operators.map((e) => Of[e]).filter(Boolean)
+			filterOperators: e.operators.map((e) => kf[e]).filter(Boolean)
 		};
 		if (i.metadata = {
 			...i.metadata,
@@ -7571,13 +7587,13 @@ function zf(e) {
 				path: [t.path],
 				cardinality: "many",
 				collectionId: t.id,
-				collectionLabel: pf(t),
+				collectionLabel: mf(t),
 				targetSchema: t.id,
 				field: e.path.slice(t.path.length + 1)
 			};
 		}
 		return i;
-	}), i = new Map(e.fields.map((e) => [e.path, Pf(e)])), a = (e) => i.get(e) ?? e, o = [];
+	}), i = new Map(e.fields.map((e) => [e.path, Ff(e)])), a = (e) => i.get(e) ?? e, o = [];
 	t.detail && o.push({
 		id: "detail",
 		kind: "detail",
@@ -7601,11 +7617,11 @@ function zf(e) {
 		schema: "selecto.spa.domain-descriptor/v1",
 		schemaVersion: 1,
 		id: e.domain.id,
-		name: pf({
+		name: mf({
 			id: e.domain.id,
 			label: e.label
 		}),
-		source: pf({
+		source: mf({
 			id: e.domain.id,
 			label: e.label
 		}),
@@ -7633,7 +7649,7 @@ function zf(e) {
 		},
 		metadata: { canonical: {
 			transport: "canonical",
-			profile: zd,
+			profile: Bd,
 			fingerprint: e.domain.fingerprint,
 			publication: e.domain.publication,
 			revision: e.revision,
@@ -7643,7 +7659,7 @@ function zf(e) {
 			},
 			limits: { ...e.limits },
 			services: { ...e.services },
-			unsupported: Rf(e)
+			unsupported: zf(e)
 		} }
 	};
 	return c.length && (d.queryLibrary = {
@@ -7668,7 +7684,7 @@ function zf(e) {
 		}))
 	}), e.links?.api_console && (d.artifacts = { apiConsole: e.links.api_console }), d;
 }
-function Bf(e, t, n) {
+function Vf(e, t, n) {
 	if (t.type === "integer") {
 		if (Number.isSafeInteger(e)) return e;
 		if (typeof e == "string" && /^-?(0|[1-9]\d*)$/.test(e.trim()) && Number.isSafeInteger(Number(e.trim()))) return Number(e.trim());
@@ -7686,15 +7702,15 @@ function Bf(e, t, n) {
 	}
 	return (typeof e != "string" || e === "" && t.type !== "string") && X(n, "expected a text value", "invalid_query"), t.type === "naive_datetime" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(e) ? `${e}:00` : e;
 }
-function Vf(e, t, n = {}) {
+function Hf(e, t, n = {}) {
 	try {
-		return Hf(e, t, n);
+		return Uf(e, t, n);
 	} catch (e) {
-		throw e instanceof cf ? new lf(e.path, e.message.replace(/^[^:]*: /, ""), "invalid_query") : e;
+		throw e instanceof lf ? new uf(e.path, e.message.replace(/^[^:]*: /, ""), "invalid_query") : e;
 	}
 }
-function Hf(e, t, n) {
-	of(e, [
+function Uf(e, t, n) {
+	sf(e, [
 		"schema",
 		"domainId",
 		"view",
@@ -7704,15 +7720,15 @@ function Hf(e, t, n) {
 		"presentation",
 		"publication",
 		"exportShape"
-	], "request"), e.schema !== "selecto.spa.query-request/v1" && X("request.schema", "unknown SPA request version", "invalid_query"), e.domainId !== t.domain.id && X("request.domainId", "does not match publication", "invalid_query"), e.publication !== void 0 && (of(e.publication, ["fingerprint", "publication"], "request.publication"), (e.publication.fingerprint !== t.domain.fingerprint || e.publication.publication !== void 0 && e.publication.publication !== t.domain.publication) && X("request.publication", "publication changed; reload the domain", "stale_domain_fingerprint")), gf(zf(t), e);
+	], "request"), e.schema !== "selecto.spa.query-request/v1" && X("request.schema", "unknown SPA request version", "invalid_query"), e.domainId !== t.domain.id && X("request.domainId", "does not match publication", "invalid_query"), e.publication !== void 0 && (sf(e.publication, ["fingerprint", "publication"], "request.publication"), (e.publication.fingerprint !== t.domain.fingerprint || e.publication.publication !== void 0 && e.publication.publication !== t.domain.publication) && X("request.publication", "publication changed; reload the domain", "stale_domain_fingerprint")), _f(Bf(t), e);
 	let r = t.supports, i = t.limits, a = e.view;
 	(![
 		"detail",
 		"aggregate",
 		"graph"
 	].includes(a) || !r[a]) && X("request.view", `the ${a} view is not available on this host`);
-	let o = nf(e.state, "request.state");
-	of(o, [
+	let o = rf(e.state, "request.state");
+	sf(o, [
 		"selected",
 		"preventDenormalization",
 		"rowClickAction",
@@ -7729,7 +7745,7 @@ function Hf(e, t, n) {
 		"graph",
 		"queryLibrary"
 	], "request.state"), o.rowClickAction && o.rowClickAction !== "__default_modal__" && X("request.state.rowClickAction", "configured row actions are unavailable");
-	let s = new Map(t.fields.map((e) => [Pf(e), e])), c = (e, t) => {
+	let s = new Map(t.fields.map((e) => [Ff(e), e])), c = (e, t) => {
 		let n = s.get(e);
 		return n || X(t, `unresolved field ${JSON.stringify(e)}`, "invalid_field"), n;
 	}, l = {
@@ -7738,7 +7754,7 @@ function Hf(e, t, n) {
 	}, u = [], d = /* @__PURE__ */ new Set(), f = 0;
 	function p(e, t, n) {
 		if (e && typeof e == "object" && Object.hasOwn(e, "items")) {
-			of(e, [
+			sf(e, [
 				"conjunction",
 				"items",
 				"id"
@@ -7746,7 +7762,7 @@ function Hf(e, t, n) {
 			let a = e.items.map((e, r) => p(e, t + 1, `${n}.items.${r}`)).filter(Boolean);
 			return a.length ? a.length === 1 ? a[0] : (r.recursive_filters || X(n, "OR and nested filter groups are not available on this host"), { [(e.conjunction ?? "and") === "or" ? "any" : "all"]: a }) : null;
 		}
-		of(e, [
+		sf(e, [
 			"id",
 			"field",
 			"operator",
@@ -7757,12 +7773,12 @@ function Hf(e, t, n) {
 		], n), ++f > i.max_filters && X("request.filters", `more than ${i.max_filters} filters`, "invalid_query");
 		let a = c(e.field, `${n}.field`);
 		!a.filterable && !e.groupConfig?.groupFormat && X(`${n}.field`, "field is not filterable", "invalid_field");
-		let o = e.groupConfig && !_f(e.groupConfig) ? nf(e.groupConfig, `${n}.groupConfig`) : null;
+		let o = e.groupConfig && !vf(e.groupConfig) ? rf(e.groupConfig, `${n}.groupConfig`) : null;
 		if (o) return (Object.keys(o).filter((e) => ![
 			"groupFormat",
 			"alias",
 			"format"
-		].includes(e)).length || !Af.has(o.groupFormat)) && X(`${n}.groupConfig`, "only date group formats can be drilled into on this profile"), ["equals", "is_null"].includes(e.operator) || X(`${n}.operator`, "a group drilldown compares with equals or is null", "invalid_query"), e.operator === "is_null" ? {
+		].includes(e)).length || !jf.has(o.groupFormat)) && X(`${n}.groupConfig`, "only date group formats can be drilled into on this profile"), ["equals", "is_null"].includes(e.operator) || X(`${n}.operator`, "a group drilldown compares with equals or is null", "invalid_query"), e.operator === "is_null" ? {
 			field: a.path,
 			format: o.groupFormat,
 			op: "is_null"
@@ -7772,23 +7788,23 @@ function Hf(e, t, n) {
 			op: "eq",
 			value: e.value
 		});
-		let s = Df[e.operator];
-		(!s || !a.operators.includes(s)) && X(`${n}.operator`, `operator ${e.operator} is not available for ${pf(a)}`), e.valueTo !== void 0 && e.valueTo !== null && e.valueTo !== "" && s !== "between" && X(`${n}.valueTo`, "only between carries an end value", "invalid_query");
+		let s = Of[e.operator];
+		(!s || !a.operators.includes(s)) && X(`${n}.operator`, `operator ${e.operator} is not available for ${mf(a)}`), e.valueTo !== void 0 && e.valueTo !== null && e.valueTo !== "" && s !== "between" && X(`${n}.valueTo`, "only between carries an end value", "invalid_query");
 		let l = {
 			field: a.path,
 			op: s
 		};
-		if (s === "on") l.value = Ju(e.value, a.type, `${n}.value`);
-		else if (s === "between") l.value = Bf(e.value, a, `${n}.value`), l.end = Bf(e.valueTo, a, `${n}.valueTo`);
+		if (s === "on") l.value = Yu(e.value, a.type, `${n}.value`);
+		else if (s === "between") l.value = Vf(e.value, a, `${n}.value`), l.end = Vf(e.valueTo, a, `${n}.valueTo`);
 		else if (s === "in" || s === "not_in") {
 			let t = Array.isArray(e.value) ? e.value : typeof e.value == "string" ? e.value.split(",").map((e) => e.trim()).filter(Boolean) : null;
-			t?.length || X(`${n}.value`, "a non-empty list is required", "invalid_query"), t.length > i.max_filter_values && X(`${n}.value`, `at most ${i.max_filter_values} values`, "invalid_query"), l.value = t.map((e, t) => Bf(e, a, `${n}.value.${t}`));
-		} else s === "date_shortcut" ? (a.date_shortcuts.includes(e.value) || X(`${n}.value`, "unknown date shortcut", "invalid_query"), l.value = e.value) : s !== "is_null" && s !== "not_null" ? l.value = Bf(e.value, a, `${n}.value`) : e.value !== void 0 && e.value !== null && e.value !== "" && X(`${n}.value`, "null test cannot carry a value", "invalid_query");
+			t?.length || X(`${n}.value`, "a non-empty list is required", "invalid_query"), t.length > i.max_filter_values && X(`${n}.value`, `at most ${i.max_filter_values} values`, "invalid_query"), l.value = t.map((e, t) => Vf(e, a, `${n}.value.${t}`));
+		} else s === "date_shortcut" ? (a.date_shortcuts.includes(e.value) || X(`${n}.value`, "unknown date shortcut", "invalid_query"), l.value = e.value) : s !== "is_null" && s !== "not_null" ? l.value = Vf(e.value, a, `${n}.value`) : e.value !== void 0 && e.value !== null && e.value !== "" && X(`${n}.value`, "null test cannot carry a value", "invalid_query");
 		return l;
 	}
-	let m = p(nf(e.filters, "request.filters"), 0, "request.filters");
-	if (l.filters = m ? Object.hasOwn(m, "all") ? m.all : [m] : [], o.queryLibrary !== void 0 && !_f(o.queryLibrary)) {
-		of(o.queryLibrary, [
+	let m = p(rf(e.filters, "request.filters"), 0, "request.filters");
+	if (l.filters = m ? Object.hasOwn(m, "all") ? m.all : [m] : [], o.queryLibrary !== void 0 && !vf(o.queryLibrary)) {
+		sf(o.queryLibrary, [
 			"view",
 			"segments",
 			"parameters"
@@ -7796,30 +7812,30 @@ function Hf(e, t, n) {
 		let e = new Set((t.query_library.segments ?? []).map((e) => e.name)), n = [.../* @__PURE__ */ new Set([...o.queryLibrary.segments ?? [], ...(t.query_library.views ?? []).find((e) => e.name === o.queryLibrary.view)?.segments ?? []])];
 		o.queryLibrary.view !== void 0 && !(t.query_library.views ?? []).some((e) => e.name === o.queryLibrary.view) && X("request.state.queryLibrary.view", "unknown query library view", "invalid_query"), n.forEach((t) => {
 			e.has(t) || X("request.state.queryLibrary.segments", `unknown segment ${JSON.stringify(t)}`, "invalid_query");
-		}), n.length && (l.segments = n), o.queryLibrary.parameters !== void 0 && !_f(o.queryLibrary.parameters) && (l.parameters = { ...nf(o.queryLibrary.parameters, "request.state.queryLibrary.parameters") });
+		}), n.length && (l.segments = n), o.queryLibrary.parameters !== void 0 && !vf(o.queryLibrary.parameters) && (l.parameters = { ...rf(o.queryLibrary.parameters, "request.state.queryLibrary.parameters") });
 	}
-	e.presentation !== void 0 && (of(e.presentation, ["timezone", "locale"], "request.presentation"), e.presentation.timezone !== void 0 && (l.timezone = gd(e.presentation.timezone))), of(e.page, ["number", "size"], "request.page"), (!Number.isSafeInteger(e.page.number) || e.page.number < 1) && X("request.page.number", "expected a page number of at least 1", "invalid_query"), (!Number.isSafeInteger(e.page.size) || e.page.size < 1) && X("request.page.size", "expected a page size of at least 1", "invalid_query");
+	e.presentation !== void 0 && (sf(e.presentation, ["timezone", "locale"], "request.presentation"), e.presentation.timezone !== void 0 && (l.timezone = _d(e.presentation.timezone))), sf(e.page, ["number", "size"], "request.page"), (!Number.isSafeInteger(e.page.number) || e.page.number < 1) && X("request.page.number", "expected a page number of at least 1", "invalid_query"), (!Number.isSafeInteger(e.page.size) || e.page.size < 1) && X("request.page.size", "expected a page size of at least 1", "invalid_query");
 	let h = e.page.size, g = (e.page.number - 1) * e.page.size, _ = l.timezone ?? "UTC", v = (e, t) => {
 		e.type === "utc_datetime" && r.timezones === "utc" && _ !== "UTC" && X(t, "this host converts instants to UTC only");
 	}, y = !1, b = !1, x = [], S = [];
 	if (a === "detail") {
 		o.preventDenormalization === !1 && t.fields.some((e) => e.collection !== null) && X("request.state.preventDenormalization", "denormalized to-many rows are unavailable; collections are nested"), (!Array.isArray(o.selected) || !o.selected.length || new Set(o.selected).size !== o.selected.length) && X("request.state.selected", "expected unique non-empty fields", "invalid_query");
 		let e = o.selected.map((e) => ({ field: e }));
-		if (o.columns !== void 0 && !_f(o.columns)) {
+		if (o.columns !== void 0 && !vf(o.columns)) {
 			Array.isArray(o.columns) || X("request.state.columns", "expected an array", "invalid_query");
-			let t = [...new Set(o.columns.map((e) => nf(e, "request.state.columns").field))];
+			let t = [...new Set(o.columns.map((e) => rf(e, "request.state.columns").field))];
 			(t.length !== o.selected.length || t.some((e, t) => e !== o.selected[t])) && X("request.state.columns", "columns must list the selected fields", "invalid_query"), e = o.columns;
 		}
 		let i = /* @__PURE__ */ new Map(), a = /* @__PURE__ */ new Map();
 		for (let n of e) {
-			of(n, [
+			sf(n, [
 				"field",
 				"alias",
 				"format"
 			], "request.state.columns");
 			let e = c(n.field, "request.state.selected");
 			e.collection !== null && !r.nested && X("request.state.selected", "nested collection columns are not available on this host"), e.selectable || X("request.state.selected", `${e.label} is not selectable`, "invalid_field");
-			let o = typeof n.alias == "string" && n.alias.trim() ? n.alias : pf(e);
+			let o = typeof n.alias == "string" && n.alias.trim() ? n.alias : mf(e);
 			if (e.collection !== null) {
 				let n = a.get(e.collection);
 				if (!n) {
@@ -7832,7 +7848,7 @@ function Hf(e, t, n) {
 							wire: null,
 							spa: {
 								id: r.id,
-								label: pf(r),
+								label: mf(r),
 								type: "nested",
 								nestedFields: []
 							}
@@ -7841,30 +7857,30 @@ function Hf(e, t, n) {
 				}
 				if (n.children.includes(e.path)) continue;
 				n.children.push(e.path), n.column.spa.nestedFields.push({
-					id: Pf(e),
-					key: Pf(e),
+					id: Ff(e),
+					key: Ff(e),
 					label: o,
-					type: Ff(e.type),
+					type: If(e.type),
 					encoding: e.encoding,
 					nullable: e.nullable
 				});
 				continue;
 			}
-			let s = (i.get(Pf(e)) ?? 0) + 1;
-			i.set(Pf(e), s);
-			let f = s === 1 && !d.has(e.path) ? e.path : If(`${e.path}_${s}`, d);
+			let s = (i.get(Ff(e)) ?? 0) + 1;
+			i.set(Ff(e), s);
+			let f = s === 1 && !d.has(e.path) ? e.path : Lf(`${e.path}_${s}`, d);
 			d.add(f), l.select.push(f === e.path ? e.path : {
 				field: e.path,
 				alias: f
 			});
 			let p = {
-				id: s === 1 ? Pf(e) : `${Pf(e)}~${s}`,
+				id: s === 1 ? Ff(e) : `${Ff(e)}~${s}`,
 				label: o,
-				type: Ff(e.type),
+				type: If(e.type),
 				encoding: e.encoding
 			};
 			typeof n.format == "string" && (p.format = n.format), s > 1 && Object.assign(p, {
-				field: Pf(e),
+				field: Ff(e),
 				occurrence: s
 			}), u.push({
 				kind: "field",
@@ -7874,11 +7890,11 @@ function Hf(e, t, n) {
 			});
 		}
 		Array.isArray(o.orderBy) || X("request.state.orderBy", "expected an array", "invalid_query"), l.order_by = o.orderBy.map((e, t) => {
-			of(e, ["field", "direction"], `request.state.orderBy.${t}`);
+			sf(e, ["field", "direction"], `request.state.orderBy.${t}`);
 			let n = c(e.field, `request.state.orderBy.${t}.field`);
 			return n.sortable || X(`request.state.orderBy.${t}.field`, `${n.label} is not sortable`, "invalid_field"), {
 				field: n.path,
-				direction: Wf(e, `request.state.orderBy.${t}.direction`)
+				direction: Gf(e, `request.state.orderBy.${t}.direction`)
 			};
 		}), l.limit = h, l.offset = g, r.count_exact && !n.export && (l.count = "exact");
 	} else {
@@ -7893,8 +7909,8 @@ function Hf(e, t, n) {
 			n.groupable || X(`request.state.groupBy.${t}`, `${n.label} cannot be grouped`, "invalid_field");
 			let a = f[e] ?? {}, o = {
 				id: e,
-				label: typeof a.alias == "string" && a.alias.trim() ? a.alias : pf(n),
-				type: Ff(n.type),
+				label: typeof a.alias == "string" && a.alias.trim() ? a.alias : mf(n),
+				type: If(n.type),
 				encoding: n.encoding
 			};
 			typeof a.format == "string" && (o.format = a.format);
@@ -7909,8 +7925,8 @@ function Hf(e, t, n) {
 					spa: o
 				}
 			};
-			let l = If(`${n.path}_${s}`, d);
-			if (Af.has(s)) return (!r.group_formats || !n.group_formats.includes(s)) && X(`request.state.groupConfigs.${e}.groupFormat`, `grouping by ${s} is not available for ${pf(n)}`), v(n, `request.state.groupConfigs.${e}`), Object.assign(o, {
+			let l = Lf(`${n.path}_${s}`, d);
+			if (jf.has(s)) return (!r.group_formats || !n.group_formats.includes(s)) && X(`request.state.groupConfigs.${e}.groupFormat`, `grouping by ${s} is not available for ${mf(n)}`), v(n, `request.state.groupConfigs.${e}`), Object.assign(o, {
 				type: "text",
 				encoding: "string"
 			}), delete o.format, {
@@ -7928,15 +7944,15 @@ function Hf(e, t, n) {
 					spa: o
 				}
 			};
-			let u = jf[s];
-			return u || X(`request.state.groupConfigs.${e}.groupFormat`, `group format ${s} is not part of remote_query.explorer.v1`), (!r.buckets || !n.buckets.includes(u)) && X(`request.state.groupConfigs.${e}.groupFormat`, `${s} are not available for ${pf(n)}`), v(n, `request.state.groupConfigs.${e}`), Object.assign(o, {
+			let u = Mf[s];
+			return u || X(`request.state.groupConfigs.${e}.groupFormat`, `group format ${s} is not part of remote_query.explorer.v1`), (!r.buckets || !n.buckets.includes(u)) && X(`request.state.groupConfigs.${e}.groupFormat`, `${s} are not available for ${mf(n)}`), v(n, `request.state.groupConfigs.${e}`), Object.assign(o, {
 				type: "text",
 				encoding: "string"
 			}), delete o.format, {
 				entry: {
 					field: n.path,
 					alias: l,
-					buckets: Lf(a.bucketRanges, u, { maxBuckets: i.max_buckets })
+					buckets: Rf(a.bucketRanges, u, { maxBuckets: i.max_buckets })
 				},
 				wire: l,
 				column: {
@@ -7953,7 +7969,7 @@ function Hf(e, t, n) {
 		t.length > i.max_aggregates && X("request.state.aggregates", `at most ${i.max_aggregates} measures`, "invalid_query");
 		let m = new Set(e);
 		for (let [e, n] of t.entries()) {
-			of(n, [
+			sf(n, [
 				"field",
 				"function",
 				"alias",
@@ -7966,20 +7982,20 @@ function Hf(e, t, n) {
 				id: o,
 				function: n.function
 			});
-			let f = Mf[n.function];
+			let f = Nf[n.function];
 			if (f) {
-				(!r.buckets || !t.buckets.includes(f)) && X(`request.state.aggregates.${e}.function`, `${n.function} are not available for ${pf(t)}`), v(t, `request.state.aggregates.${e}`);
-				let s = Lf(n.bucketRanges, f, {
+				(!r.buckets || !t.buckets.includes(f)) && X(`request.state.aggregates.${e}.function`, `${n.function} are not available for ${mf(t)}`), v(t, `request.state.aggregates.${e}`);
+				let s = Rf(n.bucketRanges, f, {
 					allowStep: !1,
 					maxBuckets: i.max_buckets
-				}), c = If(o, d);
+				}), c = Lf(o, d);
 				l.select.push({
 					aggregate: "bucket_count",
 					field: t.path,
 					alias: c,
 					buckets: s
 				});
-				let p = a ? n.alias : pf(t);
+				let p = a ? n.alias : mf(t);
 				s.ranges.forEach((e, t) => {
 					let r = n.function === "age_buckets" ? e.label === "1" ? "1 day" : `${e.label} days` : e.label;
 					u.push({
@@ -7996,8 +8012,8 @@ function Hf(e, t, n) {
 				continue;
 			}
 			let p = n.function;
-			(!kf[p] || !t.aggregates.includes(p)) && X(`request.state.aggregates.${e}.function`, `${p} is not available for ${pf(t)}`), (p.startsWith("true_") || p === "false_count") && (r.boolean_aggregates || X(`request.state.aggregates.${e}.function`, "boolean aggregates are not available on this host"));
-			let h = If(o, d), g = {
+			(!Af[p] || !t.aggregates.includes(p)) && X(`request.state.aggregates.${e}.function`, `${p} is not available for ${mf(t)}`), (p.startsWith("true_") || p === "false_count") && (r.boolean_aggregates || X(`request.state.aggregates.${e}.function`, "boolean aggregates are not available on this host"));
+			let h = Lf(o, d), g = {
 				aggregate: p,
 				field: t.path,
 				alias: h
@@ -8005,13 +8021,13 @@ function Hf(e, t, n) {
 			n.ignoreNulls !== void 0 && n.ignoreNulls !== !1 && ((p !== "sum" || n.ignoreNulls !== !0 && n.ignoreNulls !== "auto") && X(`request.state.aggregates.${e}.ignoreNulls`, "null handling applies to sums only", "invalid_query"), g.ignore_nulls = "auto"), l.select.push(g);
 			let _ = {
 				id: o,
-				label: a ? n.alias : `${kf[p]} of ${pf(t)}`,
+				label: a ? n.alias : `${Af[p]} of ${mf(t)}`,
 				type: [
 					"count",
 					"count_distinct",
 					"true_count",
 					"false_count"
-				].includes(p) ? "integer" : ["avg", "true_percentage"].includes(p) ? "decimal" : Ff(t.type)
+				].includes(p) ? "integer" : ["avg", "true_percentage"].includes(p) ? "decimal" : If(t.type)
 			};
 			typeof n.format == "string" && (_.format = n.format), u.push({
 				kind: "aggregate",
@@ -8019,9 +8035,9 @@ function Hf(e, t, n) {
 				spa: _
 			});
 		}
-		l.select.length > i.max_select && X("request.state", `at most ${i.max_select} result columns`, "invalid_query"), y = a === "aggregate" && o.aggregateGrid === !0, y && (r.grid || X("request.state.aggregateGrid", "the aggregate grid is not available on this host"), (e.length !== 2 || t.length !== 1 || Mf[t[0].function]) && X("request.state.aggregateGrid", "the grid needs two groups and one measure", "invalid_query")), b = a === "aggregate" && !y && e.length > 0 && o.rollup !== !1, b && !r.rollup && (b = !1);
+		l.select.length > i.max_select && X("request.state", `at most ${i.max_select} result columns`, "invalid_query"), y = a === "aggregate" && o.aggregateGrid === !0, y && (r.grid || X("request.state.aggregateGrid", "the aggregate grid is not available on this host"), (e.length !== 2 || t.length !== 1 || Nf[t[0].function]) && X("request.state.aggregateGrid", "the grid needs two groups and one measure", "invalid_query")), b = a === "aggregate" && !y && e.length > 0 && o.rollup !== !1, b && !r.rollup && (b = !1);
 		let _ = Array.isArray(o.orderBy) ? o.orderBy : [];
-		_.forEach((e, t) => Wf(e ?? {}, `request.state.orderBy.${t}.direction`));
+		_.forEach((e, t) => Gf(e ?? {}, `request.state.orderBy.${t}.direction`));
 		let C = new Map([...u.filter((e) => e.kind === "group").map((e) => [e.spa.id, e.wire]), ...u.filter((e) => e.kind === "aggregate").map((e) => [e.spa.id, e.wire])]);
 		l.order_by = b ? [] : _.filter((e) => C.has(e?.field)).slice(0, i.max_orders).map((e) => ({
 			field: C.get(e.field),
@@ -8049,14 +8065,14 @@ function Hf(e, t, n) {
 		}
 	};
 }
-function Uf(e, t, n = {}) {
-	return Vf(e, t, n).query;
+function Wf(e, t, n = {}) {
+	return Hf(e, t, n).query;
 }
-function Wf(e, t) {
+function Gf(e, t) {
 	let n = e.direction ?? "asc";
 	return n !== "asc" && n !== "desc" && X(t, "sort direction must be asc or desc", "invalid_query"), n;
 }
-function Gf(e, t, n) {
+function Kf(e, t, n) {
 	let r = e.map((e) => e[t]).map((e) => typeof e == "number" ? e : typeof e == "string" && e.trim() !== "" ? Number(e) : NaN).filter(Number.isFinite), i = r.filter((e) => e > 0);
 	return {
 		scale: n === "log" ? "log" : "linear",
@@ -8066,19 +8082,19 @@ function Gf(e, t, n) {
 		minimumPositive: i.length ? Math.min(...i) : null
 	};
 }
-function Kf(e, t, n) {
-	let r = Vf(t, n);
-	$d(e, {
+function qf(e, t, n) {
+	let r = Hf(t, n);
+	ef(e, {
 		features: n,
 		query: r.query
 	});
 	let i = e.data;
-	if (i.columns.length !== r.columns.length) throw new cf("response.columns", "result columns differ from the requested selection");
+	if (i.columns.length !== r.columns.length) throw new lf("response.columns", "result columns differ from the requested selection");
 	let a = new Map(n.fields.map((e) => [e.path, e])), o = /* @__PURE__ */ new Map(), s = r.columns.map((e, t) => {
 		let n = i.columns[t];
-		if (n.id !== e.wire) throw new cf(`response.columns.${t}`, "column differs from the requested selection");
+		if (n.id !== e.wire) throw new lf(`response.columns.${t}`, "column differs from the requested selection");
 		let r = { ...e.spa };
-		return e.kind !== "collection" && (!e.bucket && !e.format && (r.type = Ff(n.type)), r.encoding = n.encoding), o.set(n.id, r.id), r;
+		return e.kind !== "collection" && (!e.bucket && !e.format && (r.type = If(n.type)), r.encoding = n.encoding), o.set(n.id, r.id), r;
 	}), c = i.rows.map((e) => Object.fromEntries(r.columns.map((t, n) => {
 		let r = Array.isArray(e) ? e[n] : e[i.columns[n].id];
 		if (t.kind !== "collection") return [s[n].id, r];
@@ -8093,7 +8109,7 @@ function Kf(e, t, n) {
 			...i.total_count === void 0 ? {} : { totalRows: i.total_count }
 		},
 		metadata: { canonical: {
-			profile: zd,
+			profile: Bd,
 			fingerprint: n.domain.fingerprint,
 			publication: n.domain.publication,
 			revision: n.revision,
@@ -8108,26 +8124,26 @@ function Kf(e, t, n) {
 			columnId: o.get(e.drilldown.column) ?? e.drilldown.column,
 			constraints: e.drilldown.filters.map((e) => {
 				let t = a.get(e.field);
-				if (!t) throw new cf("response.row_meta", "drilldown names an unpublished field");
+				if (!t) throw new lf("response.row_meta", "drilldown names an unpublished field");
 				return {
-					field: Pf(t),
+					field: Ff(t),
 					operator: e.op === "is_null" ? "is_null" : "equals",
 					...e.op === "eq" ? { value: e.value } : {},
 					...e.format ? { groupConfig: { groupFormat: e.format } } : {}
 				};
 			})
 		}]
-	}))), r.grid && t.state.aggregateGridColorize === !0 && (l.gridColor = Gf(c, s[2].id, t.state.aggregateGridColorScale)), l;
+	}))), r.grid && t.state.aggregateGridColorize === !0 && (l.gridColor = Kf(c, s[2].id, t.state.aggregateGridColorScale)), l;
 }
-var qf = Object.freeze({
-	id: zd,
+var Jf = Object.freeze({
+	id: Bd,
 	accepts({ manifest: e }) {
 		return e.profiles.includes("remote_query.explorer.v1") && ["getExplorerFeatures", "queryExplorer"].every((t) => e.routes.some((e) => e.operation_id === t));
 	},
 	async discover({ client: e, entry: t, manifest: n, canonicalDomain: r, signal: i }) {
 		let a = await e.explorerFeatures(n, i, t);
 		return {
-			profile: zd,
+			profile: Bd,
 			entry: t,
 			manifest: n,
 			canonicalDomain: r,
@@ -8140,31 +8156,31 @@ var qf = Object.freeze({
 		};
 	},
 	describe(e) {
-		return zf(e.features);
+		return Bf(e.features);
 	},
 	translate(e, t) {
-		return Uf(e, t.features);
+		return Wf(e, t.features);
 	},
 	run(e, t, n, r) {
 		return e.queryExplorer(t.manifest, t.features, n, r);
 	},
 	toResponse(e, t, n) {
-		return Kf(e, t, n.features);
+		return qf(e, t, n.features);
 	},
 	async export(e, t, n, r, i) {
-		let a = Uf(n, t.features, { export: !0 });
+		let a = Wf(n, t.features, { export: !0 });
 		return t.features.supports.export.includes(r) || X("export", `${r} export is not available on this host`), e.exportExplorer(t.manifest, t.features, a, r, i);
 	}
 });
-function Jf(e = {}) {
-	let { profiles: t = [qf, Ef], supersede: n = !1, ...r } = e;
+function Yf(e = {}) {
+	let { profiles: t = [Jf, Df], supersede: n = !1, ...r } = e;
 	if (!Array.isArray(t) || !t.length) throw TypeError("At least one canonical profile strategy is required");
 	if (![
 		!1,
 		"domain",
 		"adapter"
 	].includes(n)) throw TypeError("supersede must be false, \"domain\" or \"adapter\"");
-	let i = id(r), a = Cf(r), o = /* @__PURE__ */ new Map(), s = /* @__PURE__ */ new Map(), c = /* @__PURE__ */ new Map();
+	let i = ad(r), a = wf(r), o = /* @__PURE__ */ new Map(), s = /* @__PURE__ */ new Map(), c = /* @__PURE__ */ new Map();
 	async function l(e, n) {
 		let r = (await i.catalog(n)).domains.find((t) => t.id === e);
 		r || X("domainId", "domain is unavailable in the current publication", "operation_forbidden");
@@ -8230,7 +8246,7 @@ function Jf(e = {}) {
 		},
 		async execute(e, t = {}) {
 			let n = f(e, t), r = (s.get(n) ?? 0) + 1;
-			n !== null && (s.set(n, r), c.get(n)?.abort(new Tf()));
+			n !== null && (s.set(n, r), c.get(n)?.abort(new Ef()));
 			let a = new AbortController(), o = () => a.abort(t.signal.reason);
 			t.signal?.aborted ? o() : t.signal?.addEventListener("abort", o, { once: !0 }), n !== null && c.set(n, a);
 			try {
@@ -8238,8 +8254,8 @@ function Jf(e = {}) {
 					signal: a.signal,
 					requestId: t.requestId
 				});
-				if (n !== null && s.get(n) !== r) throw new Tf();
-				if (a.signal.aborted) throw a.signal.reason ?? new Tf("request cancelled");
+				if (n !== null && s.get(n) !== r) throw new Ef();
+				if (a.signal.aborted) throw a.signal.reason ?? new Ef("request cancelled");
 				return o.toResponse(f, l, c);
 			} finally {
 				t.signal?.removeEventListener("abort", o), n !== null && c.get(n) === a && c.delete(n);
@@ -8264,11 +8280,11 @@ function Jf(e = {}) {
 		executeNestedDetailIntent: a.executeNestedDetailIntent
 	};
 }
-function Yf(e, t, n) {
-	of(e, t, n), t.some((t) => !Object.hasOwn(e, t)) && X(n, "missing required member", "invalid_query");
+function Xf(e, t, n) {
+	sf(e, t, n), t.some((t) => !Object.hasOwn(e, t)) && X(n, "missing required member", "invalid_query");
 }
-function Xf(e) {
-	return pd(e), {
+function Zf(e) {
+	return md(e), {
 		domain_id: e.domain.id,
 		fingerprint: e.domain.fingerprint,
 		publication: e.domain.publication,
@@ -8277,8 +8293,8 @@ function Xf(e) {
 		feature_revision: e.revision
 	};
 }
-function Zf(e) {
-	Yf(e, [
+function Qf(e) {
+	Xf(e, [
 		"format",
 		"format_version",
 		"mode",
@@ -8289,24 +8305,24 @@ function Zf(e) {
 		"limit",
 		"offset",
 		"presentation"
-	], "intent"), (e.format !== "selecto.root-predicate-ui-intent" || e.format_version !== 1 || e.mode !== "recursive") && X("intent", "unknown root intent format/version/mode", "invalid_query"), Yf(e.binding, [
+	], "intent"), (e.format !== "selecto.root-predicate-ui-intent" || e.format_version !== 1 || e.mode !== "recursive") && X("intent", "unknown root intent format/version/mode", "invalid_query"), Xf(e.binding, [
 		"domain_id",
 		"fingerprint",
 		"publication",
 		"wire_profile",
 		"feature_profile",
 		"feature_revision"
-	], "intent.binding"), Object.values(e.binding).forEach((e) => ad(rf(e, "intent.binding"), "intent.binding", 16384)), (e.binding.wire_profile !== "remote_query.v2" || e.binding.feature_profile !== "canonical_root_predicates.v1") && X("intent.binding", "unsupported bound profile", "invalid_query"), (!Array.isArray(e.select) || !e.select.length || e.select.length > 100 || new Set(e.select).size !== e.select.length) && X("intent.select", "unique nonempty selection required", "invalid_query"), e.select.forEach((e) => ad(rf(e, "intent.select"), "intent.select", 16384)), Yf(e.predicate, e.predicate?.kind === "absent" ? ["kind"] : ["kind", "tree"], "intent.predicate"), ["absent", "tree"].includes(e.predicate.kind) || X("intent.predicate", "unknown predicate kind", "invalid_query");
+	], "intent.binding"), Object.values(e.binding).forEach((e) => od(af(e, "intent.binding"), "intent.binding", 16384)), (e.binding.wire_profile !== "remote_query.v2" || e.binding.feature_profile !== "canonical_root_predicates.v1") && X("intent.binding", "unsupported bound profile", "invalid_query"), (!Array.isArray(e.select) || !e.select.length || e.select.length > 100 || new Set(e.select).size !== e.select.length) && X("intent.select", "unique nonempty selection required", "invalid_query"), e.select.forEach((e) => od(af(e, "intent.select"), "intent.select", 16384)), Xf(e.predicate, e.predicate?.kind === "absent" ? ["kind"] : ["kind", "tree"], "intent.predicate"), ["absent", "tree"].includes(e.predicate.kind) || X("intent.predicate", "unknown predicate kind", "invalid_query");
 	let t = 0;
 	function n(e, r) {
-		nf(e, "intent.predicate.tree"), (++t > 20 || r > 4) && X("intent.predicate.tree", "node/depth bound exceeded", "invalid_query");
+		rf(e, "intent.predicate.tree"), (++t > 20 || r > 4) && X("intent.predicate.tree", "node/depth bound exceeded", "invalid_query");
 		let i = ["and", "or"].filter((t) => Object.hasOwn(e, t));
 		if (i.length) {
-			i.length !== 1 && X("intent.predicate.tree", "mixed group kinds", "invalid_query"), Yf(e, i, "intent.predicate.tree"), (!Array.isArray(e[i[0]]) || !e[i[0]].length) && X("intent.predicate.tree", "empty executable group", "invalid_query"), e[i[0]].forEach((e) => n(e, r + 1));
+			i.length !== 1 && X("intent.predicate.tree", "mixed group kinds", "invalid_query"), Xf(e, i, "intent.predicate.tree"), (!Array.isArray(e[i[0]]) || !e[i[0]].length) && X("intent.predicate.tree", "empty executable group", "invalid_query"), e[i[0]].forEach((e) => n(e, r + 1));
 			return;
 		}
 		let a = ["is_null", "is_not_null"].includes(e.op);
-		Yf(e, a ? ["field", "op"] : [
+		Xf(e, a ? ["field", "op"] : [
 			"field",
 			"op",
 			"value"
@@ -8319,13 +8335,13 @@ function Zf(e) {
 			"lte",
 			"is_null",
 			"is_not_null"
-		].includes(e.op) || X("intent.predicate.tree.op", "unsupported operator"), ad(rf(e.field, "intent.predicate.tree.field"), "intent.predicate.tree.field", 16384), !a && typeof e.value != "string" && typeof e.value != "boolean" && X("intent.predicate.tree.value", "typed text or boolean required", "invalid_query"), typeof e.value == "string" && ad(e.value, "intent.predicate.tree.value", 16384);
+		].includes(e.op) || X("intent.predicate.tree.op", "unsupported operator"), od(af(e.field, "intent.predicate.tree.field"), "intent.predicate.tree.field", 16384), !a && typeof e.value != "string" && typeof e.value != "boolean" && X("intent.predicate.tree.value", "typed text or boolean required", "invalid_query"), typeof e.value == "string" && od(e.value, "intent.predicate.tree.value", 16384);
 	}
 	e.predicate.kind === "tree" && n(e.predicate.tree, 1), (!Array.isArray(e.order_by) || e.order_by.length > 10) && X("intent.order_by", "order bound exceeded", "invalid_query");
 	let r = /* @__PURE__ */ new Set();
 	e.order_by.forEach((e) => {
-		Yf(e, ["field", "direction"], "intent.order_by"), ad(rf(e.field, "intent.order_by.field"), "intent.order_by.field", 16384), (r.has(e.field) || !["asc", "desc"].includes(e.direction)) && X("intent.order_by", "duplicate or invalid order", "invalid_query"), r.add(e.field);
-	}), af(e.limit, "intent.limit", 1), af(e.offset, "intent.offset"), (e.limit > 100 || e.offset > 1e5) && X("intent", "paging bound exceeded", "invalid_query"), Yf(e.presentation, ["timezone", "locale"], "intent.presentation"), gd(e.presentation.timezone), ad(rf(e.presentation.locale, "intent.presentation.locale"), "intent.presentation.locale", 16384);
+		Xf(e, ["field", "direction"], "intent.order_by"), od(af(e.field, "intent.order_by.field"), "intent.order_by.field", 16384), (r.has(e.field) || !["asc", "desc"].includes(e.direction)) && X("intent.order_by", "duplicate or invalid order", "invalid_query"), r.add(e.field);
+	}), of(e.limit, "intent.limit", 1), of(e.offset, "intent.offset"), (e.limit > 100 || e.offset > 1e5) && X("intent", "paging bound exceeded", "invalid_query"), Xf(e.presentation, ["timezone", "locale"], "intent.presentation"), _d(e.presentation.timezone), od(af(e.presentation.locale, "intent.presentation.locale"), "intent.presentation.locale", 16384);
 	try {
 		new Intl.NumberFormat(e.presentation.locale);
 	} catch {
@@ -8333,17 +8349,17 @@ function Zf(e) {
 	}
 	return e;
 }
-function Qf(e) {
+function $f(e) {
 	let t = e?.features;
-	return t || X("features", "recursive mode unavailable"), pd(t, e.canonical_fields ? e : {
+	return t || X("features", "recursive mode unavailable"), md(t, e.canonical_fields ? e : {
 		domain: e.metadata?.domain ?? t.domain,
 		manifest: e.manifest,
 		canonicalDomain: e.canonicalDomain
 	}), t;
 }
-function $f(e, t) {
-	Zf(e);
-	let n = Qf(t), r = Xf(n);
+function ep(e, t) {
+	Qf(e);
+	let n = $f(t), r = Zf(n);
 	Object.keys(r).some((t) => e.binding[t] !== r[t]) && X("intent.binding", "publication or feature revision changed; retain state and reload", "stale_domain_fingerprint");
 	let i = new Map(n.fields.map((e) => [e.id, e])), a = (e) => {
 		let t = i.get(e);
@@ -8356,12 +8372,12 @@ function $f(e, t) {
 			return;
 		}
 		let t = a(e.field);
-		t.operators.includes(e.op) || X("intent.predicate.tree.op", "operator unavailable for field"), ["is_null", "is_not_null"].includes(e.op) || md(e.value, t, "intent.predicate.tree.value", !0);
+		t.operators.includes(e.op) || X("intent.predicate.tree.op", "operator unavailable for field"), ["is_null", "is_not_null"].includes(e.op) || hd(e.value, t, "intent.predicate.tree.value", !0);
 	}
 	return e.predicate.kind === "tree" && o(e.predicate.tree), e;
 }
-function ep(e, t) {
-	$f(e, t);
+function tp(e, t) {
+	ep(e, t);
 	let n = new Map(t.features.fields.map((e) => [e.id, e]));
 	function r(e) {
 		if (Object.hasOwn(e, "and")) return { and: e.and.map(r) };
@@ -8382,26 +8398,26 @@ function ep(e, t) {
 		offset: e.offset,
 		timezone: e.presentation.timezone
 	};
-	return e.predicate.kind === "tree" && (i.where = r(e.predicate.tree)), hd(i, t.features), i;
+	return e.predicate.kind === "tree" && (i.where = r(e.predicate.tree)), gd(i, t.features), i;
 }
-function tp(e, t) {
-	let { value: n, numberTokens: r } = od(e, {
+function np(e, t) {
+	let { value: n, numberTokens: r } = sd(e, {
 		tokens: !0,
 		maxBytes: 65536
 	});
-	return Yf(n, [
+	return Xf(n, [
 		"format",
 		"format_version",
 		"intent"
-	], "state"), (n.format !== "selecto.root-predicate-state" || n.format_version !== 1 || r.get("/format_version") !== "1" || r.get("/intent/format_version") !== "1") && X("state", "unknown/noninteger root state version", "invalid_query"), Zf(n.intent), t && $f(n.intent, t), n;
+	], "state"), (n.format !== "selecto.root-predicate-state" || n.format_version !== 1 || r.get("/format_version") !== "1" || r.get("/intent/format_version") !== "1") && X("state", "unknown/noninteger root state version", "invalid_query"), Qf(n.intent), t && ep(n.intent, t), n;
 }
-function np(e) {
+function rp(e) {
 	let t = JSON.stringify(e);
-	tp(t);
+	np(t);
 	let n = encodeURIComponent(t);
 	return n.length > 65536 && X("state", "encoded state exceeds 64KiB", "invalid_query"), n;
 }
-function rp(e, t) {
+function ip(e, t) {
 	(typeof e != "string" || e.length > 65536) && X("state", "encoded state exceeds 64KiB", "invalid_query");
 	let n = e;
 	if (!n.trimStart().startsWith("{")) try {
@@ -8409,11 +8425,11 @@ function rp(e, t) {
 	} catch {
 		X("state", "invalid URI escaping", "invalid_query");
 	}
-	return tp(n, t);
+	return np(n, t);
 }
-function ip(e, t, n) {
-	let r = ep(t, n);
-	bd(e, {
+function ap(e, t, n) {
+	let r = tp(t, n);
+	xd(e, {
 		fingerprint: t.binding.fingerprint,
 		query: r,
 		features: n.features
@@ -8439,8 +8455,8 @@ function ip(e, t, n) {
 		} }
 	};
 }
-function ap(e) {
-	return Td(e), {
+function op(e) {
+	return Ed(e), {
 		domain_id: e.domain.id,
 		fingerprint: e.domain.fingerprint,
 		publication: e.domain.publication,
@@ -8449,12 +8465,12 @@ function ap(e) {
 		feature_revision: e.revision
 	};
 }
-function op(e, t, n = 256) {
-	return ad(rf(e, t), t, n), /[\r\n]/.test(e) && X(t, "line breaks unavailable", "invalid_query"), e;
+function sp(e, t, n = 256) {
+	return od(af(e, t), t, n), /[\r\n]/.test(e) && X(t, "line breaks unavailable", "invalid_query"), e;
 }
-function sp(e) {
+function cp(e) {
 	try {
-		Yf(e, [
+		Xf(e, [
 			"format",
 			"format_version",
 			"mode",
@@ -8468,15 +8484,15 @@ function sp(e) {
 			"row_format",
 			"presentation",
 			...Object.hasOwn(e, "as_of") ? ["as_of"] : []
-		], "nested.intent"), Object.hasOwn(e, "as_of") && Xu(e.as_of);
+		], "nested.intent"), Object.hasOwn(e, "as_of") && Zu(e.as_of);
 	} catch (t) {
 		throw e && typeof e == "object" && !Array.isArray(e) && [
 			"where",
 			"child_order_by",
 			"formatter"
-		].some((t) => Object.hasOwn(e, t)) ? uf(t, "closed-intent-violation") : t;
+		].some((t) => Object.hasOwn(e, t)) ? df(t, "closed-intent-violation") : t;
 	}
-	(e.format !== "selecto.nested-detail-ui-intent" || e.format_version !== 1 || e.mode !== "nested") && X("nested.intent", "unknown nested mode/version", "invalid_query"), Yf(e.binding, [
+	(e.format !== "selecto.nested-detail-ui-intent" || e.format_version !== 1 || e.mode !== "nested") && X("nested.intent", "unknown nested mode/version", "invalid_query"), Xf(e.binding, [
 		"domain_id",
 		"fingerprint",
 		"publication",
@@ -8484,16 +8500,16 @@ function sp(e) {
 		"feature_profile",
 		"feature_revision"
 	], "nested.intent.binding");
-	for (let t of Object.values(e.binding)) op(t, "nested.intent.binding", 1024);
-	(e.binding.wire_profile !== "remote_query.v1" || e.binding.feature_profile !== "canonical_nested_detail.v1") && X("nested.intent.binding", "unsupported bound profile"), op(e.collection_id, "nested.intent.collection_id"), (!Array.isArray(e.select) || e.select.length < 2 || e.select.length > 21) && X("nested.intent.select", "selection bound", "invalid_query");
+	for (let t of Object.values(e.binding)) sp(t, "nested.intent.binding", 1024);
+	(e.binding.wire_profile !== "remote_query.v1" || e.binding.feature_profile !== "canonical_nested_detail.v1") && X("nested.intent.binding", "unsupported bound profile"), sp(e.collection_id, "nested.intent.collection_id"), (!Array.isArray(e.select) || e.select.length < 2 || e.select.length > 21) && X("nested.intent.select", "selection bound", "invalid_query");
 	let t = /* @__PURE__ */ new Set(), n = 0;
 	e.select.forEach((e) => {
-		Array.isArray(e) ? (n++, (!e.length || e.length > 20 || new Set(e).size !== e.length) && X("nested.intent.select", "child selection bound/duplicate", "invalid_query"), e.forEach((e) => op(e, "nested.intent.child"))) : (op(e, "nested.intent.select"), t.has(e) && X("nested.intent.select", "duplicate root ID", "invalid_query"), t.add(e));
+		Array.isArray(e) ? (n++, (!e.length || e.length > 20 || new Set(e).size !== e.length) && X("nested.intent.select", "child selection bound/duplicate", "invalid_query"), e.forEach((e) => sp(e, "nested.intent.child"))) : (sp(e, "nested.intent.select"), t.has(e) && X("nested.intent.select", "duplicate root ID", "invalid_query"), t.add(e));
 	}), (n !== 1 || !t.size || t.size > 20) && X("nested.intent.select", "one collection and root selection required", "invalid_query"), (!Array.isArray(e.filters) || e.filters.length > 20) && X("nested.intent.filters", "filter bound", "invalid_query");
 	let r = /* @__PURE__ */ new Set();
 	e.filters.forEach((e) => {
 		let t = ["is_null", "is_not_null"].includes(e?.op);
-		Yf(e, t ? [
+		Xf(e, t ? [
 			"id",
 			"field",
 			"op"
@@ -8502,7 +8518,7 @@ function sp(e) {
 			"field",
 			"op",
 			"value"
-		], "nested.intent.filter"), op(e.id, "nested.intent.filter.id", 128), (/[\u0000-\u001f\u007f]/.test(e.id) || r.has(e.id)) && X("nested.intent.filter.id", "control/duplicate filter ID", "invalid_query"), r.add(e.id), op(e.field, "nested.intent.filter.field"), [
+		], "nested.intent.filter"), sp(e.id, "nested.intent.filter.id", 128), (/[\u0000-\u001f\u007f]/.test(e.id) || r.has(e.id)) && X("nested.intent.filter.id", "control/duplicate filter ID", "invalid_query"), r.add(e.id), sp(e.field, "nested.intent.filter.field"), [
 			"eq",
 			"ne",
 			"gt",
@@ -8512,15 +8528,15 @@ function sp(e) {
 			"is_null",
 			"is_not_null",
 			"on"
-		].includes(e.op) || X("nested.intent.filter.op", "unknown operator"), t || (typeof e.value != "string" && typeof e.value != "boolean" && X("nested.intent.filter.value", "typed text/boolean required", "invalid_query"), typeof e.value == "string" && ad(e.value, "nested.intent.filter.value", 16384));
+		].includes(e.op) || X("nested.intent.filter.op", "unknown operator"), t || (typeof e.value != "string" && typeof e.value != "boolean" && X("nested.intent.filter.value", "typed text/boolean required", "invalid_query"), typeof e.value == "string" && od(e.value, "nested.intent.filter.value", 16384));
 	}), (!Array.isArray(e.order_by) || e.order_by.length > 10) && X("nested.intent.order_by", "order bound", "invalid_query");
 	let i = /* @__PURE__ */ new Set();
 	return e.order_by.forEach((e) => {
-		Yf(e, ["field", "direction"], "nested.intent.order"), op(e.field, "nested.intent.order.field"), (i.has(e.field) || !["asc", "desc"].includes(e.direction)) && X("nested.intent.order", "duplicate/direction", "invalid_query"), i.add(e.field);
-	}), af(e.limit, "nested.intent.limit", 1), af(e.offset, "nested.intent.offset"), (e.limit > 25 || e.offset > 1e5) && X("nested.intent.page", "page bound", "invalid_query"), ["arrays", "objects"].includes(e.row_format) || X("nested.intent.row_format", "unknown format", "invalid_query"), Yf(e.presentation, ["timezone", "locale"], "nested.intent.presentation"), (e.presentation.timezone !== "UTC" || e.presentation.locale !== "en-US") && X("nested.intent.presentation", "first browser presentation is UTC/en-US"), e;
+		Xf(e, ["field", "direction"], "nested.intent.order"), sp(e.field, "nested.intent.order.field"), (i.has(e.field) || !["asc", "desc"].includes(e.direction)) && X("nested.intent.order", "duplicate/direction", "invalid_query"), i.add(e.field);
+	}), of(e.limit, "nested.intent.limit", 1), of(e.offset, "nested.intent.offset"), (e.limit > 25 || e.offset > 1e5) && X("nested.intent.page", "page bound", "invalid_query"), ["arrays", "objects"].includes(e.row_format) || X("nested.intent.row_format", "unknown format", "invalid_query"), Xf(e.presentation, ["timezone", "locale"], "nested.intent.presentation"), (e.presentation.timezone !== "UTC" || e.presentation.locale !== "en-US") && X("nested.intent.presentation", "first browser presentation is UTC/en-US"), e;
 }
-function cp(e) {
-	let t = ap(e), n = e.collections[0], r = new Map(e.root_fields.map((e) => [e.path, e.id])), i = new Map(n.fields.map((e) => [e.path, e.id]));
+function lp(e) {
+	let t = op(e), n = e.collections[0], r = new Map(e.root_fields.map((e) => [e.path, e.id])), i = new Map(n.fields.map((e) => [e.path, e.id]));
 	return {
 		format: "selecto.nested-detail-ui-intent",
 		format_version: 1,
@@ -8539,43 +8555,43 @@ function cp(e) {
 		}
 	};
 }
-function lp(e, t, n = {}) {
+function up(e, t, n = {}) {
 	try {
-		return up(e, t);
+		return dp(e, t);
 	} catch (e) {
-		throw uf(e, n.origin === "state" ? "invalid-nested-state" : "invalid-nested-intent");
+		throw df(e, n.origin === "state" ? "invalid-nested-state" : "invalid-nested-intent");
 	}
 }
-function up(e, t) {
-	sp(e);
+function dp(e, t) {
+	cp(e);
 	let n = t?.features;
-	n || df("nested.features", "nested detail unavailable", "operation_unsupported", "nested-unavailable");
+	n || ff("nested.features", "nested detail unavailable", "operation_unsupported", "nested-unavailable");
 	try {
-		Td(n, t);
+		Ed(n, t);
 	} catch (e) {
-		throw uf(e, "nested-unavailable");
+		throw df(e, "nested-unavailable");
 	}
-	let r = ap(n);
-	Object.keys(r).some((t) => e.binding[t] !== r[t]) && df("nested.intent.binding", "publication/revision changed; retain state", "stale_nested_detail_context", "stale-nested-context");
+	let r = op(n);
+	Object.keys(r).some((t) => e.binding[t] !== r[t]) && ff("nested.intent.binding", "publication/revision changed; retain state", "stale_nested_detail_context", "stale-nested-context");
 	let i = n.collections[0], a = new Map(n.root_fields.map((e) => [e.id, e])), o = new Map(i.fields.map((e) => [e.id, e]));
-	e.collection_id !== i.id && df("nested.intent.collection_id", "unpublished collection", "invalid_field", "unpublished-field-id");
+	e.collection_id !== i.id && ff("nested.intent.collection_id", "unpublished collection", "invalid_field", "unpublished-field-id");
 	let s = (e, t) => {
 		let n = t.get(e);
-		return n || df("nested.intent.field", "unpublished opaque ID", "invalid_field", "unpublished-field-id"), n;
+		return n || ff("nested.intent.field", "unpublished opaque ID", "invalid_field", "unpublished-field-id"), n;
 	};
 	return e.select.forEach((e) => Array.isArray(e) ? e.forEach((e) => s(e, o)) : s(e, a)), e.order_by.forEach((e) => s(e.field, a)), e.filters.forEach((e) => {
 		let t = s(e.field, a);
-		t.operators.includes(e.op) || X("nested.intent.filter.op", "unavailable operator"), e.op === "on" ? Ju(e.value, t.type, "nested.intent.filter.value") : Object.hasOwn(e, "value") && jd(e.value, t, "nested.intent.filter.value", { author: !0 });
+		t.operators.includes(e.op) || X("nested.intent.filter.op", "unavailable operator"), e.op === "on" ? Yu(e.value, t.type, "nested.intent.filter.value") : Object.hasOwn(e, "value") && Md(e.value, t, "nested.intent.filter.value", { author: !0 });
 	}), e;
 }
-function dp(e, t) {
-	lp(e, t);
+function fp(e, t) {
+	up(e, t);
 	let n = t.features.collections[0], r = new Map(t.features.root_fields.map((e) => [e.id, e])), i = new Map(n.fields.map((e) => [e.id, e])), a = {
 		select: e.select.map((e) => Array.isArray(e) ? e.map((e) => i.get(e).path) : r.get(e).path),
 		filters: e.filters.map((e) => ({
 			field: r.get(e.field).path,
 			op: e.op,
-			...Object.hasOwn(e, "value") ? { value: e.op === "on" ? Ju(e.value, r.get(e.field).type) : e.value } : {}
+			...Object.hasOwn(e, "value") ? { value: e.op === "on" ? Yu(e.value, r.get(e.field).type) : e.value } : {}
 		})),
 		order_by: e.order_by.map((e) => ({
 			field: r.get(e.field).path,
@@ -8586,52 +8602,52 @@ function dp(e, t) {
 		row_format: e.row_format,
 		timezone: e.presentation.timezone
 	};
-	return e.as_of !== void 0 && (a.as_of = e.as_of), Md(a, t.features), a;
+	return e.as_of !== void 0 && (a.as_of = e.as_of), Nd(a, t.features), a;
 }
-function fp(e, t) {
+function pp(e, t) {
 	try {
-		let { value: n, numberTokens: r } = od(e, {
+		let { value: n, numberTokens: r } = sd(e, {
 			tokens: !0,
 			maxBytes: 65536
 		});
-		Yf(n, [
+		Xf(n, [
 			"format",
 			"format_version",
 			"intent"
 		], "nested.state"), (n.format !== "selecto.nested-detail-state" || n.format_version !== 1 || r.get("/format_version") !== "1" || r.get("/intent/format_version") !== "1") && X("nested.state", "unknown/noninteger version", "invalid_query");
 		for (let e of ["limit", "offset"]) /^(?:0|[1-9]\d*)$/.test(r.get(`/intent/${e}`) ?? "") || X("nested.state", "noninteger page token", "invalid_query");
-		return sp(n.intent), t && lp(n.intent, t, { origin: "state" }), n;
+		return cp(n.intent), t && up(n.intent, t, { origin: "state" }), n;
 	} catch (e) {
-		throw uf(e, e instanceof cf && e.path === "JSON" && e.validationReason === "utf8-byte-limit" ? "state-limit" : "invalid-nested-state");
+		throw df(e, e instanceof lf && e.path === "JSON" && e.validationReason === "utf8-byte-limit" ? "state-limit" : "invalid-nested-state");
 	}
 }
-function pp(e) {
+function mp(e) {
 	let t = JSON.stringify(e);
-	fp(t);
+	pp(t);
 	let n = encodeURIComponent(t);
-	return n.length > 65536 && df("nested.state", "encoded state exceeds64KiB", "invalid_query", "state-limit"), n;
+	return n.length > 65536 && ff("nested.state", "encoded state exceeds64KiB", "invalid_query", "state-limit"), n;
 }
-function mp(e, t) {
-	typeof e != "string" && df("nested.state", "state exceeds64KiB", "invalid_query", "invalid-nested-state"), e.length > 65536 && df("nested.state", "state exceeds64KiB", "invalid_query", "state-limit");
+function hp(e, t) {
+	typeof e != "string" && ff("nested.state", "state exceeds64KiB", "invalid_query", "invalid-nested-state"), e.length > 65536 && ff("nested.state", "state exceeds64KiB", "invalid_query", "state-limit");
 	let n = e;
 	if (!n.trimStart().startsWith("{")) try {
 		n = decodeURIComponent(n);
 	} catch {
-		df("nested.state", "invalid URI layer", "invalid_query", "invalid-nested-state");
+		ff("nested.state", "invalid URI layer", "invalid_query", "invalid-nested-state");
 	}
-	return fp(n, t);
+	return pp(n, t);
 }
-function hp(e, t) {
-	rf(e, "nested.console.path"), e.includes("#") && X("nested.console.path", "fragment reserved for nested handoff"), sf(e.split("?")[0]);
+function gp(e, t) {
+	af(e, "nested.console.path"), e.includes("#") && X("nested.console.path", "fragment reserved for nested handoff"), cf(e.split("?")[0]);
 	let n = new URLSearchParams();
-	return n.set("nested_request", pp(t)), `${e}#${n}`;
+	return n.set("nested_request", mp(t)), `${e}#${n}`;
 }
-function gp(e, t, n, r = {}) {
-	let i = dp(t, n), a = n.features;
-	Rd(e, {
+function _p(e, t, n, r = {}) {
+	let i = fp(t, n), a = n.features;
+	zd(e, {
 		query: i,
 		features: a,
-		context: Dd(a),
+		context: Od(a),
 		pinDomain: r.pinDomain
 	});
 	let o = a.collections[0], s = new Map(a.root_fields.map((e) => [e.path, e])), c = new Map(o.fields.map((e) => [e.path, e])), l = (e) => ({
@@ -8669,23 +8685,23 @@ function gp(e, t, n, r = {}) {
 			fingerprint: t.binding.fingerprint,
 			publication: t.binding.publication,
 			hasMore: e.data.page.has_more,
-			nestedContext: Dd(a),
+			nestedContext: Od(a),
 			completeChildren: !0
 		} }
 	};
 }
 //#endregion
 //#region src/api/validation.ts
-var _p = class extends Error {
+var vp = class extends Error {
 	issues;
 	constructor(e) {
 		super(e.map((e) => e.message).join("; ")), this.name = "SelectoProtocolError", this.issues = e;
 	}
 };
-function vp(e, t) {
+function yp(e, t) {
 	let n = [];
 	try {
-		gf(e, t);
+		_f(e, t);
 	} catch (e) {
 		n.push(Z("unsupported_protocol", "request", e instanceof Error ? e.message : String(e)));
 	}
@@ -8696,29 +8712,29 @@ function vp(e, t) {
 			n.push(Z("unknown_field", `state.selected.${i}`, `Unknown selected field '${t}'.`));
 			return;
 		}
-		jp(e, t)?.selectable === !1 && n.push(Z("field_not_selectable", `state.selected.${i}`, `Field '${t}' is not selectable.`));
-	}), wp(e, t.state.fieldConfigs, new Set(t.state.selected), "state.fieldConfigs", n, !1), t.state.orderBy.forEach((t, r) => {
-		xp(e, t, `state.orderBy.${r}`, n);
+		Mp(e, t)?.selectable === !1 && n.push(Z("field_not_selectable", `state.selected.${i}`, `Field '${t}' is not selectable.`));
+	}), Tp(e, t.state.fieldConfigs, new Set(t.state.selected), "state.fieldConfigs", n, !1), t.state.orderBy.forEach((t, r) => {
+		Sp(e, t, `state.orderBy.${r}`, n);
 	});
 	let i = /* @__PURE__ */ new Set();
 	t.state.groupBy.forEach((t, r) => {
-		let a = Ap(e, t, `state.groupBy.${r}`, n, "field_not_groupable", "groupable");
+		let a = jp(e, t, `state.groupBy.${r}`, n, "field_not_groupable", "groupable");
 		if (a?.dimension) {
 			let e = `${a.dimension.keyField}\u0000${a.dimension.displayField}`;
 			i.has(e) && n.push(Z("duplicate_dimension_group", `state.groupBy.${r}`, `Dimension '${a.dimension.label ?? a.label}' can only be grouped once.`)), i.add(e);
 		}
-	}), wp(e, t.state.groupConfigs, new Set(t.state.groupBy), "state.groupConfigs", n, !0), t.state.aggregates.forEach((t, r) => {
-		Sp(e, t, `state.aggregates.${r}`, n);
-	}), Lp(e, t, n), Vp(e, t, n), Hp(t, n);
+	}), Tp(e, t.state.groupConfigs, new Set(t.state.groupBy), "state.groupConfigs", n, !0), t.state.aggregates.forEach((t, r) => {
+		Cp(e, t, `state.aggregates.${r}`, n);
+	}), Rp(e, t, n), Hp(e, t, n), Up(t, n);
 	let a = t.state.rowClickAction, o = /* @__PURE__ */ new Set([
 		"",
 		"__default_modal__",
 		...(e.detailActions ?? []).map((e) => e.id),
 		...(e.rowActions ?? []).map((e) => e.id)
 	]);
-	return a !== void 0 && !o.has(a) && n.push(Z("unknown_row_click_action", "state.rowClickAction", `Unknown row click action '${a}'.`)), yp(e, t, n), Op(e, t.filters, "filters", n), (!Number.isInteger(t.page.number) || t.page.number < 1) && n.push(Z("invalid_page", "page.number", "Page number must be a positive integer.")), (!Number.isInteger(t.page.size) || t.page.size < 1 || t.page.size > 500) && n.push(Z("invalid_page", "page.size", "Page size must be between 1 and 500.")), n;
+	return a !== void 0 && !o.has(a) && n.push(Z("unknown_row_click_action", "state.rowClickAction", `Unknown row click action '${a}'.`)), bp(e, t, n), kp(e, t.filters, "filters", n), (!Number.isInteger(t.page.number) || t.page.number < 1) && n.push(Z("invalid_page", "page.number", "Page number must be a positive integer.")), (!Number.isInteger(t.page.size) || t.page.size < 1 || t.page.size > 500) && n.push(Z("invalid_page", "page.size", "Page size must be between 1 and 500.")), n;
 }
-function yp(e, t, n) {
+function bp(e, t, n) {
 	let r = t.state.queryLibrary;
 	if (!r) return;
 	let i = e.queryLibrary ?? {
@@ -8736,25 +8752,25 @@ function yp(e, t, n) {
 		e.required && (t == null || t === "") && n.push(Z("missing_query_library_parameter", `state.queryLibrary.parameters.${e.id}`, `Query-library parameter '${e.id}' is required.`));
 	});
 }
-function bp(e, t) {
-	let n = vp(e, t);
-	if (n.length > 0) throw new _p(n);
-}
-function xp(e, t, n, r) {
-	Ap(e, t.field, `${n}.field`, r, "field_not_sortable", "sortable"), t.direction !== "asc" && t.direction !== "desc" && r.push(Z("invalid_sort_direction", `${n}.direction`, "Sort direction must be 'asc' or 'desc'."));
+function xp(e, t) {
+	let n = yp(e, t);
+	if (n.length > 0) throw new vp(n);
 }
 function Sp(e, t, n, r) {
-	let i = Ap(e, t.field, `${n}.field`, r, "field_not_aggregatable", "aggregatable");
-	i && ((i.aggregateFunctions ?? ["count"]).includes(t.function) || r.push(Z("unsupported_aggregate_function", `${n}.function`, `Field '${t.field}' does not support '${t.function}'.`)), t.format && Dp([
+	jp(e, t.field, `${n}.field`, r, "field_not_sortable", "sortable"), t.direction !== "asc" && t.direction !== "desc" && r.push(Z("invalid_sort_direction", `${n}.direction`, "Sort direction must be 'asc' or 'desc'."));
+}
+function Cp(e, t, n, r) {
+	let i = jp(e, t.field, `${n}.field`, r, "field_not_aggregatable", "aggregatable");
+	i && ((i.aggregateFunctions ?? ["count"]).includes(t.function) || r.push(Z("unsupported_aggregate_function", `${n}.function`, `Field '${t.field}' does not support '${t.function}'.`)), t.format && Op([
 		"count",
 		"count_distinct",
 		"true_count",
 		"false_count",
 		"buckets",
 		"age_buckets"
-	].includes(t.function) ? "integer" : t.function === "avg" || t.function === "true_percentage" ? "decimal" : i.type, t.format, `${n}.format`, r), t.ignoreNulls !== void 0 && t.ignoreNulls !== !0 && t.ignoreNulls !== !1 && t.ignoreNulls !== "auto" && r.push(Z("unsupported_aggregate_option", `${n}.ignoreNulls`, "NULL handling must be true, false, or \"auto\".")), t.ignoreNulls !== void 0 && t.function !== "sum" && r.push(Z("unsupported_aggregate_option", `${n}.ignoreNulls`, "NULL handling can only be configured for SUM measures.")), ["buckets", "age_buckets"].includes(t.function) ? Cp(t.bucketRanges) || r.push(Z("unsupported_aggregate_option", `${n}.bucketRanges`, "Bucket measures require explicit ranges such as '0-10, 11-25, 26+'.")) : t.bucketRanges !== void 0 && r.push(Z("unsupported_aggregate_option", `${n}.bucketRanges`, "Bucket ranges can only be configured for bucket measures.")));
+	].includes(t.function) ? "integer" : t.function === "avg" || t.function === "true_percentage" ? "decimal" : i.type, t.format, `${n}.format`, r), t.ignoreNulls !== void 0 && t.ignoreNulls !== !0 && t.ignoreNulls !== !1 && t.ignoreNulls !== "auto" && r.push(Z("unsupported_aggregate_option", `${n}.ignoreNulls`, "NULL handling must be true, false, or \"auto\".")), t.ignoreNulls !== void 0 && t.function !== "sum" && r.push(Z("unsupported_aggregate_option", `${n}.ignoreNulls`, "NULL handling can only be configured for SUM measures.")), ["buckets", "age_buckets"].includes(t.function) ? wp(t.bucketRanges) || r.push(Z("unsupported_aggregate_option", `${n}.bucketRanges`, "Bucket measures require explicit ranges such as '0-10, 11-25, 26+'.")) : t.bucketRanges !== void 0 && r.push(Z("unsupported_aggregate_option", `${n}.bucketRanges`, "Bucket ranges can only be configured for bucket measures.")));
 }
-function Cp(e) {
+function wp(e) {
 	return e?.trim() ? e.split(",").every((e) => {
 		let t = e.trim();
 		if (/^\d+$/.test(t) || /^\d+\+$/.test(t) || /^-\d+$/.test(t)) return !0;
@@ -8762,17 +8778,17 @@ function Cp(e) {
 		return n !== null && Number(n[1]) <= Number(n[2]);
 	}) : !1;
 }
-function wp(e, t, n, r, i, a) {
+function Tp(e, t, n, r, i, a) {
 	Object.entries(t ?? {}).forEach(([t, o]) => {
-		let s = jp(e, t);
+		let s = Mp(e, t);
 		if (!s || !n.has(t)) {
 			i.push(Z("inactive_field_configuration", `${r}.${t}`, `Configuration references inactive field '${t}'.`));
 			return;
 		}
-		o.format && Dp(s.type, o.format, `${r}.${t}.format`, i), a ? Tp(s, o, `${r}.${t}`, i) : (o.groupFormat || o.bucketRanges || o.prefixLength || o.excludeArticles) && i.push(Z("invalid_group_configuration", `${r}.${t}`, "Grouping options are only valid for active group fields."));
+		o.format && Op(s.type, o.format, `${r}.${t}.format`, i), a ? Ep(s, o, `${r}.${t}`, i) : (o.groupFormat || o.bucketRanges || o.prefixLength || o.excludeArticles) && i.push(Z("invalid_group_configuration", `${r}.${t}`, "Grouping options are only valid for active group fields."));
 	});
 }
-function Tp(e, t, n, r) {
+function Ep(e, t, n, r) {
 	let i = t.groupFormat;
 	if (!i) return;
 	if (e.dimension) {
@@ -8790,57 +8806,57 @@ function Tp(e, t, n, r) {
 		"custom_buckets",
 		"year_buckets"
 	].includes(i);
-	o && !Ep(t.bucketRanges, i === "custom_buckets", i === "buckets" || i === "year_buckets") && r.push(Z("invalid_group_configuration", `${n}.bucketRanges`, "Enter comma-separated ranges such as 0-10, 11+, -5, or */10.")), !o && t.bucketRanges !== void 0 && r.push(Z("invalid_group_configuration", `${n}.bucketRanges`, "Bucket ranges require a bucket group format.")), i === "text_prefix" ? t.prefixLength !== void 0 && (!Number.isInteger(t.prefixLength) || t.prefixLength < 1 || t.prefixLength > 10) && r.push(Z("invalid_group_configuration", `${n}.prefixLength`, "Prefix length must be an integer from 1 to 10.")) : (t.prefixLength !== void 0 || t.excludeArticles !== void 0) && r.push(Z("invalid_group_configuration", n, "Prefix options require the Text prefix group format."));
+	o && !Dp(t.bucketRanges, i === "custom_buckets", i === "buckets" || i === "year_buckets") && r.push(Z("invalid_group_configuration", `${n}.bucketRanges`, "Enter comma-separated ranges such as 0-10, 11+, -5, or */10.")), !o && t.bucketRanges !== void 0 && r.push(Z("invalid_group_configuration", `${n}.bucketRanges`, "Bucket ranges require a bucket group format.")), i === "text_prefix" ? t.prefixLength !== void 0 && (!Number.isInteger(t.prefixLength) || t.prefixLength < 1 || t.prefixLength > 10) && r.push(Z("invalid_group_configuration", `${n}.prefixLength`, "Prefix length must be an integer from 1 to 10.")) : (t.prefixLength !== void 0 || t.excludeArticles !== void 0) && r.push(Z("invalid_group_configuration", n, "Prefix options require the Text prefix group format."));
 }
-function Ep(e, t, n) {
+function Dp(e, t, n) {
 	return e?.trim() ? n && /^\s*\*\/[1-9]\d*\s*$/.test(e) ? !0 : e.split(",").every((e) => {
 		let n = e.trim();
 		return /^\d+$/.test(n) || /^\d+-\d+$/.test(n) || /^\d+\+$/.test(n) || /^-\d+$/.test(n) ? !0 : t && /^(today|yesterday|tomorrow)$/i.test(n);
 	}) : !1;
 }
-function Dp(e, t, n, r) {
+function Op(e, t, n, r) {
 	jl(e).some((e) => e.value === t) || r.push(Z("unsupported_display_format", n, `Display format '${t}' is not supported for '${e}' values.`));
 }
-function Op(e, t, n, r) {
+function kp(e, t, n, r) {
 	t.conjunction !== "and" && t.conjunction !== "or" && r.push(Z("invalid_filter_conjunction", `${n}.conjunction`, "Filter conjunction must be 'and' or 'or'.")), t.items.forEach((t, i) => {
 		let a = `${n}.items.${i}`;
-		if (Mp(t)) {
-			Op(e, t, a, r);
+		if (Np(t)) {
+			kp(e, t, a, r);
 			return;
 		}
-		kp(e, t, a, r);
+		Ap(e, t, a, r);
 	});
 }
-function kp(e, t, n, r) {
-	let i = jp(e, t.field);
+function Ap(e, t, n, r) {
+	let i = Mp(e, t.field);
 	if (!i) {
 		r.push(Z("unknown_field", `${n}.field`, `Unknown filter field '${t.field}'.`));
 		return;
 	}
-	if ((i.filterOperators ?? []).includes(t.operator) || r.push(Z("unsupported_filter_operator", `${n}.operator`, `Field '${t.field}' does not support '${t.operator}'.`)), t.groupConfig && Tp(i, t.groupConfig, `${n}.groupConfig`, r), t.operator === "on") try {
-		Ju(t.value, i.type);
+	if ((i.filterOperators ?? []).includes(t.operator) || r.push(Z("unsupported_filter_operator", `${n}.operator`, `Field '${t.field}' does not support '${t.operator}'.`)), t.groupConfig && Ep(i, t.groupConfig, `${n}.groupConfig`, r), t.operator === "on") try {
+		Yu(t.value, i.type);
 	} catch (e) {
 		r.push(Z("invalid_filter_value", `${n}.value`, e instanceof Error ? e.message : String(e)));
 	}
 	if ((t.operator === "in" || t.operator === "not_in") && !t.groupConfig) {
 		let e = Array.isArray(t.value) ? t.value : [t.value];
-		(e.length < 1 || e.length > 1e3 || e.some((e) => !Ip(e))) && r.push(Z("invalid_filter_value", `${n}.value`, "Choose between 1 and 1000 values."));
+		(e.length < 1 || e.length > 1e3 || e.some((e) => !Lp(e))) && r.push(Z("invalid_filter_value", `${n}.value`, "Choose between 1 and 1000 values."));
 	}
-	if (i.choices && i.choices.length > 0 && !t.groupConfig && Np.has(t.operator)) {
-		let e = new Set(i.choices.map((e) => Fp(e.value))), a = Array.isArray(t.value) ? t.value : [t.value];
-		(t.operator !== "equals" && t.operator !== "not_equals" || t.value !== "" && t.value !== null && t.value !== void 0) && a.some((t) => !e.has(Fp(t))) && r.push(Z("invalid_filter_choice", `${n}.value`, `Choose an available value for '${i.label}'.`));
+	if (i.choices && i.choices.length > 0 && !t.groupConfig && Pp.has(t.operator)) {
+		let e = new Set(i.choices.map((e) => Ip(e.value))), a = Array.isArray(t.value) ? t.value : [t.value];
+		(t.operator !== "equals" && t.operator !== "not_equals" || t.value !== "" && t.value !== null && t.value !== void 0) && a.some((t) => !e.has(Ip(t))) && r.push(Z("invalid_filter_choice", `${n}.value`, `Choose an available value for '${i.label}'.`));
 	}
 	let a = new Set(Ol(i).flatMap((e) => e.choices.map((e) => e.value)));
 	t.operator === "date_shortcut" && (typeof t.value != "string" || !a.has(t.value)) && r.push(Z("invalid_date_shortcut", `${n}.value`, `Date shortcut '${String(t.value ?? "")}' is not available.`));
 }
-function Ap(e, t, n, r, i, a) {
-	let o = jp(e, t);
+function jp(e, t, n, r, i, a) {
+	let o = Mp(e, t);
 	return o ? (o[a] || r.push(Z(i, n, `Field '${t}' is not ${a}.`)), o) : (r.push(Z("unknown_field", n, `Unknown field '${t}'.`)), null);
 }
-function jp(e, t) {
+function Mp(e, t) {
 	return e.fields.find((e) => e.id === t);
 }
-function Mp(e) {
+function Np(e) {
 	return "conjunction" in e;
 }
 function Z(e, t, n) {
@@ -8850,12 +8866,12 @@ function Z(e, t, n) {
 		message: n
 	};
 }
-var Np = /* @__PURE__ */ new Set([
+var Pp = /* @__PURE__ */ new Set([
 	"equals",
 	"not_equals",
 	"in",
 	"not_in"
-]), Pp = /* @__PURE__ */ new Set([
+]), Fp = /* @__PURE__ */ new Set([
 	...xl.map((e) => e.value),
 	"number",
 	"plain",
@@ -8869,13 +8885,13 @@ var Np = /* @__PURE__ */ new Set([
 	"time_medium",
 	"yes_no"
 ]);
-function Fp(e) {
+function Ip(e) {
 	return typeof e == "string" ? e : JSON.stringify(e ?? null);
 }
-function Ip(e) {
+function Lp(e) {
 	return typeof e == "string" ? e.length > 0 : typeof e == "number" && Number.isFinite(e) || typeof e == "boolean";
 }
-function Lp(e, t, n) {
+function Rp(e, t, n) {
 	let r = t.state.columns;
 	if (r === void 0) return;
 	if (!Array.isArray(r) || r.length < 1 || r.length > 200) {
@@ -8884,12 +8900,12 @@ function Lp(e, t, n) {
 	}
 	let i = [], a = /* @__PURE__ */ new Map();
 	r.forEach((t, r) => {
-		let o = `state.columns.${r}`, s = jp(e, t.field);
-		s ? s.selectable === !1 && n.push(Z("field_not_selectable", `${o}.field`, `Field '${t.field}' is not selectable.`)) : n.push(Z("unknown_field", `${o}.field`, `Unknown column field '${t.field}'.`)), i.includes(t.field) || i.push(t.field), a.set(t.field, (a.get(t.field) ?? 0) + 1), s?.relationship?.cardinality === "many" && (a.get(t.field) ?? 0) > 1 && n.push(Z("unsupported_repeated_column", o, `To-many field '${t.field}' can appear only once.`)), t.alias !== void 0 && (t.alias.length > 80 || /[\u0000-\u001f\u007f]/u.test(t.alias)) && n.push(Z("invalid_column_alias", `${o}.alias`, "Column labels are limited to 80 printable characters.")), t.format !== void 0 && !Pp.has(t.format) && n.push(Z("unsupported_column_format", `${o}.format`, `Display format '${t.format}' is not supported.`));
+		let o = `state.columns.${r}`, s = Mp(e, t.field);
+		s ? s.selectable === !1 && n.push(Z("field_not_selectable", `${o}.field`, `Field '${t.field}' is not selectable.`)) : n.push(Z("unknown_field", `${o}.field`, `Unknown column field '${t.field}'.`)), i.includes(t.field) || i.push(t.field), a.set(t.field, (a.get(t.field) ?? 0) + 1), s?.relationship?.cardinality === "many" && (a.get(t.field) ?? 0) > 1 && n.push(Z("unsupported_repeated_column", o, `To-many field '${t.field}' can appear only once.`)), t.alias !== void 0 && (t.alias.length > 80 || /[\u0000-\u001f\u007f]/u.test(t.alias)) && n.push(Z("invalid_column_alias", `${o}.alias`, "Column labels are limited to 80 printable characters.")), t.format !== void 0 && !Fp.has(t.format) && n.push(Z("unsupported_column_format", `${o}.format`, `Display format '${t.format}' is not supported.`));
 	}), i.join("\0") !== t.state.selected.join("\0") && n.push(Z("columns_mismatch", "state.columns", "Distinct column fields must equal the selected fields in order."));
 }
-var Rp = /^[a-z][a-z0-9_]{0,63}$/u, zp = /^[a-z][a-z0-9_]{0,31}$/u, Bp = /^#[0-9a-f]{6}$/iu;
-function Vp(e, t, n) {
+var zp = /^[a-z][a-z0-9_]{0,63}$/u, Bp = /^[a-z][a-z0-9_]{0,31}$/u, Vp = /^#[0-9a-f]{6}$/iu;
+function Hp(e, t, n) {
 	let r = t.state.graph;
 	if (!r) return;
 	r.seriesGroup !== void 0 && !t.state.groupBy.includes(r.seriesGroup) && n.push(Z("invalid_series_group", "state.graph.seriesGroup", "The series group must be one of the selected groups."));
@@ -8898,7 +8914,7 @@ function Vp(e, t, n) {
 	let a = /* @__PURE__ */ new Set();
 	i.forEach((r, i) => {
 		let o = `state.graph.measures.${i}`;
-		if (r.seriesId !== void 0 && (Rp.test(r.seriesId) ? a.has(r.seriesId) && n.push(Z("duplicate_series_id", `${o}.seriesId`, `Duplicate series id '${r.seriesId}'.`)) : n.push(Z("invalid_series_id", `${o}.seriesId`, "Series ids use lowercase letters, digits, and underscores.")), a.add(r.seriesId)), r.chartType !== void 0 && ![
+		if (r.seriesId !== void 0 && (zp.test(r.seriesId) ? a.has(r.seriesId) && n.push(Z("duplicate_series_id", `${o}.seriesId`, `Duplicate series id '${r.seriesId}'.`)) : n.push(Z("invalid_series_id", `${o}.seriesId`, "Series ids use lowercase letters, digits, and underscores.")), a.add(r.seriesId)), r.chartType !== void 0 && ![
 			"auto",
 			"bar",
 			"line",
@@ -8908,28 +8924,28 @@ function Vp(e, t, n) {
 			"auto",
 			"left",
 			"right"
-		].includes(r.axis) && n.push(Z("unsupported_series_axis", `${o}.axis`, "Series axis must be auto, left, or right.")), r.stack !== void 0 && r.stack !== "" && !zp.test(r.stack) && n.push(Z("invalid_series_stack", `${o}.stack`, "Stack groups use lowercase letters, digits, and underscores.")), r.color !== void 0 && r.color !== "" && !Bp.test(r.color) && n.push(Z("invalid_series_color", `${o}.color`, "Series colors must be #RRGGBB.")), r.transform) {
+		].includes(r.axis) && n.push(Z("unsupported_series_axis", `${o}.axis`, "Series axis must be auto, left, or right.")), r.stack !== void 0 && r.stack !== "" && !Bp.test(r.stack) && n.push(Z("invalid_series_stack", `${o}.stack`, "Stack groups use lowercase letters, digits, and underscores.")), r.color !== void 0 && r.color !== "" && !Vp.test(r.color) && n.push(Z("invalid_series_color", `${o}.color`, "Series colors must be #RRGGBB.")), r.transform) {
 			let a = t.state.aggregates[i];
-			(a ? jp(e, a.field)?.graphTransforms?.[a.function] ?? [] : []).includes(r.transform.type) || n.push(Z("unsupported_transform", `${o}.transform.type`, `Transform '${r.transform.type}' is not available for this measure.`));
+			(a ? Mp(e, a.field)?.graphTransforms?.[a.function] ?? [] : []).includes(r.transform.type) || n.push(Z("unsupported_transform", `${o}.transform.type`, `Transform '${r.transform.type}' is not available for this measure.`));
 			let { window: s, alpha: c } = r.transform;
 			(s !== void 0 && (!Number.isInteger(s) || s < 2 || s > 365) || c !== void 0 && (!(c > 0) || c > 1)) && n.push(Z("invalid_transform_parameters", `${o}.transform`, "Window must be 2-365 and alpha in (0, 1]."));
 		}
 	});
 }
-function Hp(e, t) {
+function Up(e, t) {
 	let { aggregateGridColorize: n, aggregateGridColorScale: r, aggregateGrid: i } = e.state;
 	n && !i && t.push(Z("invalid_grid_colorize", "state.aggregateGridColorize", "Colorize requires the aggregate grid.")), r !== void 0 && r !== "linear" && r !== "log" && t.push(Z("unsupported_grid_color_scale", "state.aggregateGridColorScale", "Color scale must be linear or log."));
 }
 //#endregion
 //#region src/lib/columnOccurrences.ts
-function Up(e, t = !0) {
-	return t && e.columns && e.columns.length > 0 ? e.columns.map((e) => ({ ...e })) : e.selected.map((t) => Jp({
+function Wp(e, t = !0) {
+	return t && e.columns && e.columns.length > 0 ? e.columns.map((e) => ({ ...e })) : e.selected.map((t) => Yp({
 		field: t,
 		alias: e.fieldConfigs?.[t]?.alias,
 		format: e.fieldConfigs?.[t]?.format
 	}));
 }
-function Wp(e, t = {}) {
+function Gp(e, t = {}) {
 	let n = [], r = {}, i = !1;
 	return e.forEach((e) => {
 		if (n.includes(e.field)) {
@@ -8938,7 +8954,7 @@ function Wp(e, t = {}) {
 		}
 		n.push(e.field);
 		let a = {
-			...Yp(t[e.field]),
+			...Xp(t[e.field]),
 			...e.alias ? { alias: e.alias } : {},
 			...e.format ? { format: e.format } : {}
 		};
@@ -8946,57 +8962,57 @@ function Wp(e, t = {}) {
 	}), {
 		selected: n,
 		fieldConfigs: r,
-		...i ? { columns: e.map(Jp) } : {}
+		...i ? { columns: e.map(Yp) } : {}
 	};
 }
-function Gp(e, t) {
+function Kp(e, t) {
 	let n = e[t].field, r = e.slice(0, t + 1).filter((e) => e.field === n).length;
 	return r === 1 ? n : `${n}~${r}`;
 }
-function Kp(e) {
+function qp(e) {
 	return Object.fromEntries(e.flatMap((t, n) => {
-		let { field: r, ...i } = Jp(t);
-		return Object.keys(i).length > 0 ? [[Gp(e, n), i]] : [];
+		let { field: r, ...i } = Yp(t);
+		return Object.keys(i).length > 0 ? [[Kp(e, n), i]] : [];
 	}));
 }
-function qp(e, t, n) {
+function Jp(e, t, n) {
 	return t.map((t, r) => t === null || e[t] === void 0 ? n(r) : e[t]);
 }
-function Jp(e) {
+function Yp(e) {
 	return {
 		field: e.field,
 		...e.alias ? { alias: e.alias } : {},
 		...e.format ? { format: e.format } : {}
 	};
 }
-function Yp(e) {
+function Xp(e) {
 	if (!e) return {};
 	let { alias: t, format: n, ...r } = e;
 	return r;
 }
-var Xp = "Add a column again to show it twice with its own label and format.", Zp = "Each column can be added once; this host does not support repeated columns.", Qp = "Already set; this host does not support adding it again";
-function $p(e, t) {
+var Zp = "Add a column again to show it twice with its own label and format.", Qp = "Each column can be added once; this host does not support repeated columns.", $p = "Already set; this host does not support adding it again";
+function em(e, t) {
 	if (t || e.columns === void 0) return e;
 	let { columns: n, ...r } = e;
 	return r;
 }
 //#endregion
 //#region src/lib/filterChoices.ts
-var em = /* @__PURE__ */ new Set([
+var tm = /* @__PURE__ */ new Set([
 	"equals",
 	"not_equals",
 	"in",
 	"not_in"
 ]);
-function tm(e) {
+function nm(e) {
 	return e === "in" || e === "not_in";
 }
-function nm(e, t) {
-	return (e?.choices?.length ?? 0) > 0 && em.has(t.operator) && !t.groupConfig;
-}
 function rm(e, t) {
-	let n = new Set(om(t).map(Fp)), r = /* @__PURE__ */ new Set(), i = (e.choices ?? []).map((e) => {
-		let t = Fp(e.value);
+	return (e?.choices?.length ?? 0) > 0 && tm.has(t.operator) && !t.groupConfig;
+}
+function im(e, t) {
+	let n = new Set(sm(t).map(Ip)), r = /* @__PURE__ */ new Set(), i = (e.choices ?? []).map((e) => {
+		let t = Ip(e.value);
 		return r.add(t), {
 			key: t,
 			label: e.label,
@@ -9004,8 +9020,8 @@ function rm(e, t) {
 			unavailable: !1
 		};
 	});
-	return om(t).forEach((e) => {
-		let t = Fp(e);
+	return sm(t).forEach((e) => {
+		let t = Ip(e);
 		r.has(t) || i.push({
 			key: t,
 			label: "Unavailable option",
@@ -9014,25 +9030,25 @@ function rm(e, t) {
 		});
 	}), i;
 }
-function im(e, t, n) {
-	let r = new Map((e.choices ?? []).map((e) => [Fp(e.value), e.value])), i = new Map(om(n).map((e) => [Fp(e), e]));
+function am(e, t, n) {
+	let r = new Map((e.choices ?? []).map((e) => [Ip(e.value), e.value])), i = new Map(sm(n).map((e) => [Ip(e), e]));
 	return t.filter((e) => e !== "").map((e) => r.has(e) ? r.get(e) : i.get(e) ?? e);
 }
-function am(e, t) {
-	return e?.choices?.find((e) => Fp(e.value) === Fp(t))?.label ?? String(t ?? "");
-}
-function om(e) {
-	return Array.isArray(e) ? e : e == null || e === "" ? [] : [e];
+function om(e, t) {
+	return e?.choices?.find((e) => Ip(e.value) === Ip(t))?.label ?? String(t ?? "");
 }
 function sm(e) {
+	return Array.isArray(e) ? e : e == null || e === "" ? [] : [e];
+}
+function cm(e) {
 	return (e.choices?.length ?? 0) > 0 ? "choice" : /date|time/iu.test(e.type) ? "date" : e.type === "integer" || e.type === "decimal" || e.type === "float" ? "number" : e.type === "boolean" ? "boolean" : "text";
 }
-var cm = new Map(El.flatMap((e) => e.choices.map((e) => [e.value, e.label])));
-function lm(e) {
+var lm = new Map(El.flatMap((e) => e.choices.map((e) => [e.value, e.label])));
+function um(e) {
 	let t = String(e ?? "");
-	return cm.get(t) ?? t;
+	return lm.get(t) ?? t;
 }
-var um = {
+var dm = {
 	equals: "",
 	not_equals: "≠ ",
 	greater_than: "> ",
@@ -9045,61 +9061,61 @@ var um = {
 	starts_with: "starts with ",
 	ends_with: "ends with "
 };
-function dm(e, t) {
+function fm(e, t) {
 	let n = t.operator ?? "equals";
 	if (n === "is_null") return "Empty";
 	if (n === "is_not_null") return "Not empty";
-	if (n === "date_shortcut") return lm(t.value);
+	if (n === "date_shortcut") return um(t.value);
 	if (n === "between") {
-		let e = fm(t.value), n = fm(t.valueTo);
+		let e = pm(t.value), n = pm(t.valueTo);
 		return !e && !n ? "Any" : n ? e ? `${e} – ${n}` : `until ${n}` : `from ${e}`;
 	}
-	let r = pm(t.value);
+	let r = mm(t.value);
 	if (r.length === 0) return "Any";
 	let i;
 	if ((e?.choices?.length ?? 0) > 0) {
-		let t = r.map((t) => am(e, t));
+		let t = r.map((t) => om(e, t));
 		i = t.length > 2 ? `${t.slice(0, 2).join(", ")} +${t.length - 2}` : t.join(", ");
-	} else i = r.map(fm).join(", ");
-	return (um[n] ?? "") + i;
-}
-function fm(e) {
-	return e == null ? "" : typeof e == "boolean" ? e ? "True" : "False" : String(e);
+	} else i = r.map(pm).join(", ");
+	return (dm[n] ?? "") + i;
 }
 function pm(e) {
-	return e == null ? [] : (Array.isArray(e) ? e : typeof e == "string" ? e.split(",").map((e) => e.trim()) : [e]).filter((e) => e != null && String(e) !== "");
+	return e == null ? "" : typeof e == "boolean" ? e ? "True" : "False" : String(e);
 }
 function mm(e) {
-	return "field" in e;
+	return e == null ? [] : (Array.isArray(e) ? e : typeof e == "string" ? e.split(",").map((e) => e.trim()) : [e]).filter((e) => e != null && String(e) !== "");
 }
 function hm(e) {
-	return e.conjunction !== "and" && e.items.length > 1 ? [] : e.items.flatMap((e) => mm(e) ? [e] : hm(e));
+	return "field" in e;
 }
 function gm(e) {
-	return e.promoted === !0 && !e.groupConfig;
+	return e.conjunction !== "and" && e.items.length > 1 ? [] : e.items.flatMap((e) => hm(e) ? [e] : gm(e));
 }
 function _m(e) {
-	let t = /* @__PURE__ */ new Set();
-	return hm(e).filter((e) => !gm(e) || t.has(e.field) ? !1 : (t.add(e.field), !0));
+	return e.promoted === !0 && !e.groupConfig;
 }
-function vm(e, t) {
+function vm(e) {
+	let t = /* @__PURE__ */ new Set();
+	return gm(e).filter((e) => !_m(e) || t.has(e.field) ? !1 : (t.add(e.field), !0));
+}
+function ym(e, t) {
 	let n = new Map(e.fields.map((e) => [e.id, e]));
-	return _m(t).flatMap((e) => {
+	return vm(t).flatMap((e) => {
 		let t = n.get(e.field);
 		return t ? [{
 			field: e.field,
 			label: t.label,
 			type: t.type,
-			kind: sm(t),
+			kind: cm(t),
 			rule: e,
-			summary: dm(t, e)
+			summary: fm(t, e)
 		}] : [];
 	});
 }
-function ym(e, t) {
+function bm(e, t) {
 	let n = /* @__PURE__ */ new Map();
 	return t.forEach((t) => {
-		vm(e, t.filters).forEach((e) => {
+		ym(e, t.filters).forEach((e) => {
 			let r = n.get(e.field);
 			r ? r.viewIds.push(t.id) : n.set(e.field, {
 				...e,
@@ -9108,13 +9124,13 @@ function ym(e, t) {
 		});
 	}), [...n.values()];
 }
-function bm(e, t) {
-	let n = new Set(_m(e).filter((e) => Object.prototype.hasOwnProperty.call(t, e.field)));
+function xm(e, t) {
+	let n = new Set(vm(e).filter((e) => Object.prototype.hasOwnProperty.call(t, e.field)));
 	if (n.size === 0) return e;
 	let r = (e) => ({
 		...e,
 		items: e.items.map((e) => {
-			if (!mm(e)) return r(e);
+			if (!hm(e)) return r(e);
 			if (!n.has(e)) return e;
 			let i = t[e.field], { value: a, valueTo: o, ...s } = e;
 			return {
@@ -9127,21 +9143,21 @@ function bm(e, t) {
 	});
 	return r(e);
 }
-function xm(e) {
+function Sm(e) {
 	return {
 		operator: e.operator,
 		...e.value === void 0 ? {} : { value: e.value },
 		...e.valueTo === void 0 ? {} : { valueTo: e.valueTo }
 	};
 }
-function Sm(e, t = {}, n = {}) {
+function Cm(e, t = {}, n = {}) {
 	let r = e.view === "graph" ? n.graphLimit ?? 30 : n.rowLimit ?? 5;
 	return {
 		schema: Tl.queryRequest,
 		domainId: e.domainId,
 		view: e.view,
-		state: Cu(e.state),
-		filters: bm(e.filters, t),
+		state: wu(e.state),
+		filters: xm(e.filters, t),
 		page: {
 			number: 1,
 			size: r
@@ -9149,11 +9165,11 @@ function Sm(e, t = {}, n = {}) {
 		...n.presentation ? { presentation: n.presentation } : {}
 	};
 }
-function Cm(e) {
+function wm(e) {
 	let t = e.state;
 	if (e.view === "detail") return {
 		...t.fieldConfigs ?? {},
-		...Kp(Up(t))
+		...qp(Wp(t))
 	};
 	let n = { ...t.groupConfigs ?? {} };
 	return t.aggregates.forEach((e) => {
@@ -9163,17 +9179,17 @@ function Cm(e) {
 		};
 	}), n;
 }
-function wm(e) {
+function Tm(e) {
 	return e.scope ?? (e.readonly ? "client" : "user");
 }
-function Tm(e) {
-	return e.readonly === !0 || wm(e) !== "user";
-}
 function Em(e) {
-	let t = wm(e);
+	return e.readonly === !0 || Tm(e) !== "user";
+}
+function Dm(e) {
+	let t = Tm(e);
 	return t === "priv" ? "Privilege" : t === "client" ? "Client" : "Personal";
 }
-function Dm(e, t) {
+function Om(e, t) {
 	if (t) {
 		let n = new Map(e.map((e) => [e.id, e]));
 		return t.flatMap((e) => n.get(e) ?? []);
@@ -9182,10 +9198,10 @@ function Dm(e, t) {
 }
 //#endregion
 //#region node_modules/lucide-vue-next/dist/esm/shared/src/utils.js
-var Om = (e) => e.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase(), km = (e) => e.replace(/^([A-Z])|[\s-_]+(\w)/g, (e, t, n) => n ? n.toUpperCase() : t.toLowerCase()), Am = (e) => {
-	let t = km(e);
+var km = (e) => e.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase(), Am = (e) => e.replace(/^([A-Z])|[\s-_]+(\w)/g, (e, t, n) => n ? n.toUpperCase() : t.toLowerCase()), jm = (e) => {
+	let t = Am(e);
 	return t.charAt(0).toUpperCase() + t.slice(1);
-}, jm = (...e) => e.filter((e, t, n) => !!e && e.trim() !== "" && n.indexOf(e) === t).join(" ").trim(), Mm = (e) => e === "", Nm = {
+}, Mm = (...e) => e.filter((e, t, n) => !!e && e.trim() !== "" && n.indexOf(e) === t).join(" ").trim(), Nm = (e) => e === "", Pm = {
 	xmlns: "http://www.w3.org/2000/svg",
 	width: 24,
 	height: 24,
@@ -9195,32 +9211,32 @@ var Om = (e) => e.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase(), km = (e)
 	"stroke-width": 2,
 	"stroke-linecap": "round",
 	"stroke-linejoin": "round"
-}, Pm = ({ name: e, iconNode: t, absoluteStrokeWidth: n, "absolute-stroke-width": r, strokeWidth: i, "stroke-width": a, size: o = Nm.width, color: s = Nm.stroke, ...c }, { slots: l }) => Wa("svg", {
-	...Nm,
+}, Fm = ({ name: e, iconNode: t, absoluteStrokeWidth: n, "absolute-stroke-width": r, strokeWidth: i, "stroke-width": a, size: o = Pm.width, color: s = Pm.stroke, ...c }, { slots: l }) => Wa("svg", {
+	...Pm,
 	...c,
 	width: o,
 	height: o,
 	stroke: s,
-	"stroke-width": Mm(n) || Mm(r) || n === !0 || r === !0 ? Number(i || a || Nm["stroke-width"]) * 24 / Number(o) : i || a || Nm["stroke-width"],
-	class: jm("lucide", c.class, ...e ? [`lucide-${Om(Am(e))}-icon`, `lucide-${Om(e)}`] : ["lucide-icon"])
-}, [...t.map((e) => Wa(...e)), ...l.default ? [l.default()] : []]), Fm = (e, t) => (n, { slots: r, attrs: i }) => Wa(Pm, {
+	"stroke-width": Nm(n) || Nm(r) || n === !0 || r === !0 ? Number(i || a || Pm["stroke-width"]) * 24 / Number(o) : i || a || Pm["stroke-width"],
+	class: Mm("lucide", c.class, ...e ? [`lucide-${km(jm(e))}-icon`, `lucide-${km(e)}`] : ["lucide-icon"])
+}, [...t.map((e) => Wa(...e)), ...l.default ? [l.default()] : []]), Im = (e, t) => (n, { slots: r, attrs: i }) => Wa(Fm, {
 	...i,
 	...n,
 	iconNode: t,
 	name: e
-}, r), Im = Fm("arrow-down", [["path", {
+}, r), Lm = Im("arrow-down", [["path", {
 	d: "M12 5v14",
 	key: "s699le"
 }], ["path", {
 	d: "m19 12-7 7-7-7",
 	key: "1idqje"
-}]]), Lm = Fm("arrow-up", [["path", {
+}]]), Rm = Im("arrow-up", [["path", {
 	d: "m5 12 7-7 7 7",
 	key: "hav0vg"
 }], ["path", {
 	d: "M12 19V5",
 	key: "x0mq9r"
-}]]), Rm = Fm("chart-column", [
+}]]), zm = Im("chart-column", [
 	["path", {
 		d: "M3 3v16a2 2 0 0 0 2 2h16",
 		key: "c24i48"
@@ -9237,16 +9253,16 @@ var Om = (e) => e.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase(), km = (e)
 		d: "M8 17v-3",
 		key: "17ska0"
 	}]
-]), zm = Fm("check", [["path", {
+]), Bm = Im("check", [["path", {
 	d: "M20 6 9 17l-5-5",
 	key: "1gmf2c"
-}]]), Bm = Fm("chevron-left", [["path", {
+}]]), Vm = Im("chevron-left", [["path", {
 	d: "m15 18-6-6 6-6",
 	key: "1wnfg3"
-}]]), Vm = Fm("chevron-right", [["path", {
+}]]), Hm = Im("chevron-right", [["path", {
 	d: "m9 18 6-6-6-6",
 	key: "mthhwq"
-}]]), Hm = Fm("download", [
+}]]), Um = Im("download", [
 	["path", {
 		d: "M12 15V3",
 		key: "m9g1x1"
@@ -9259,7 +9275,7 @@ var Om = (e) => e.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase(), km = (e)
 		d: "m7 10 5 5 5-5",
 		key: "brsn70"
 	}]
-]), Um = Fm("external-link", [
+]), Wm = Im("external-link", [
 	["path", {
 		d: "M15 3h6v6",
 		key: "1q9fwt"
@@ -9272,7 +9288,7 @@ var Om = (e) => e.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase(), km = (e)
 		d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6",
 		key: "a6xqqp"
 	}]
-]), Wm = Fm("folder-plus", [
+]), Gm = Im("folder-plus", [
 	["path", {
 		d: "M12 10v6",
 		key: "1bos4e"
@@ -9285,7 +9301,7 @@ var Om = (e) => e.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase(), km = (e)
 		d: "M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z",
 		key: "1kt360"
 	}]
-]), Gm = Fm("grip-vertical", [
+]), Km = Im("grip-vertical", [
 	["circle", {
 		cx: "9",
 		cy: "12",
@@ -9322,7 +9338,7 @@ var Om = (e) => e.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase(), km = (e)
 		r: "1",
 		key: "f4zoj3"
 	}]
-]), Km = Fm("list-tree", [
+]), qm = Im("list-tree", [
 	["path", {
 		d: "M8 5h13",
 		key: "1pao27"
@@ -9343,10 +9359,10 @@ var Om = (e) => e.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase(), km = (e)
 		d: "M3 5v12a2 2 0 0 0 2 2h3",
 		key: "x1gjn2"
 	}]
-]), qm = Fm("loader-circle", [["path", {
+]), Jm = Im("loader-circle", [["path", {
 	d: "M21 12a9 9 0 1 1-6.219-8.56",
 	key: "13zald"
-}]]), Jm = Fm("map", [
+}]]), Ym = Im("map", [
 	["path", {
 		d: "M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z",
 		key: "169xi5"
@@ -9359,16 +9375,16 @@ var Om = (e) => e.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase(), km = (e)
 		d: "M9 3.236v15",
 		key: "1uimfh"
 	}]
-]), Ym = Fm("play", [["path", {
+]), Xm = Im("play", [["path", {
 	d: "M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z",
 	key: "10ikf1"
-}]]), Xm = Fm("plus", [["path", {
+}]]), Zm = Im("plus", [["path", {
 	d: "M5 12h14",
 	key: "1ays0h"
 }], ["path", {
 	d: "M12 5v14",
 	key: "s699le"
-}]]), Zm = Fm("rows-3", [
+}]]), Qm = Im("rows-3", [
 	["rect", {
 		width: "18",
 		height: "18",
@@ -9385,13 +9401,13 @@ var Om = (e) => e.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase(), km = (e)
 		d: "M21 15H3",
 		key: "9uk58r"
 	}]
-]), Qm = Fm("shield-check", [["path", {
+]), $m = Im("shield-check", [["path", {
 	d: "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z",
 	key: "oel41y"
 }], ["path", {
 	d: "m9 12 2 2 4-4",
 	key: "dzmm74"
-}]]), $m = Fm("trash-2", [
+}]]), eh = Im("trash-2", [
 	["path", {
 		d: "M10 11v6",
 		key: "nco0om"
@@ -9412,13 +9428,13 @@ var Om = (e) => e.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase(), km = (e)
 		d: "M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2",
 		key: "e791ji"
 	}]
-]), eh = Fm("x", [["path", {
+]), th = Im("x", [["path", {
 	d: "M18 6 6 18",
 	key: "1bl5f8"
 }], ["path", {
 	d: "m6 6 12 12",
 	key: "d8bk6v"
-}]]), th = /* @__PURE__ */ sr({
+}]]), nh = /* @__PURE__ */ sr({
 	__name: "CustomRendererHost",
 	props: { render: { type: Function } },
 	setup(e) {
@@ -9451,117 +9467,117 @@ var Om = (e) => e.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase(), km = (e)
 			class: "selecto-custom-renderer"
 		}, null, 512));
 	}
-}), nh = /* @__PURE__ */ new Map(), rh = /* @__PURE__ */ new Map(), ih = /* @__PURE__ */ Xt(0);
-function ah(e, t) {
+}), rh = /* @__PURE__ */ new Map(), ih = /* @__PURE__ */ new Map(), ah = /* @__PURE__ */ Xt(0);
+function oh(e, t) {
 	if (!e || typeof t != "function") throw TypeError("Selecto cell renderer requires a non-empty name and a renderer function.");
-	nh.set(e, t), ih.value += 1;
+	rh.set(e, t), ah.value += 1;
 }
-function oh(e) {
-	let t = nh.delete(e);
-	return t && (ih.value += 1), t;
-}
-function sh(e, t) {
-	if (!e || typeof t != "function") throw TypeError("Selecto filter renderer requires a non-empty name and a renderer function.");
-	rh.set(e, t), ih.value += 1;
-}
-function ch(e) {
+function sh(e) {
 	let t = rh.delete(e);
-	return t && (ih.value += 1), t;
+	return t && (ah.value += 1), t;
+}
+function ch(e, t) {
+	if (!e || typeof t != "function") throw TypeError("Selecto filter renderer requires a non-empty name and a renderer function.");
+	ih.set(e, t), ah.value += 1;
 }
 function lh(e) {
-	if (ih.value, nh.size !== 0) return e.htmlFormat && nh.has(e.htmlFormat) ? nh.get(e.htmlFormat) : e.format && nh.has(e.format) ? nh.get(e.format) : nh.get(e.id);
+	let t = ih.delete(e);
+	return t && (ah.value += 1), t;
 }
-function uh(e, t) {
-	if (ih.value, rh.size === 0) return;
+function uh(e) {
+	if (ah.value, rh.size !== 0) return e.htmlFormat && rh.has(e.htmlFormat) ? rh.get(e.htmlFormat) : e.format && rh.has(e.format) ? rh.get(e.format) : rh.get(e.id);
+}
+function dh(e, t) {
+	if (ah.value, ih.size === 0) return;
 	let n = e?.metadata && typeof e.metadata.renderer == "string" ? e.metadata.renderer : void 0;
-	return n && rh.has(n) ? rh.get(n) : rh.get(t);
+	return n && ih.has(n) ? ih.get(n) : ih.get(t);
 }
-function dh() {
-	(nh.size !== 0 || rh.size !== 0) && (nh.clear(), rh.clear(), ih.value += 1);
+function fh() {
+	(rh.size !== 0 || ih.size !== 0) && (rh.clear(), ih.clear(), ah.value += 1);
 }
-function fh(e) {
+function ph(e) {
 	let t = e.replace(/^field:/u, ""), n = t.indexOf(".");
 	if (n <= 0) return "";
 	let r = t.slice(0, n);
 	return r === "source" ? "" : r;
 }
-function ph(e, t = "Main record") {
+function mh(e, t = "Main record") {
 	let n = /* @__PURE__ */ new Map();
 	return e.forEach((e) => {
-		let r = fh(e.sectionFieldId), i = n.get(r);
+		let r = ph(e.sectionFieldId), i = n.get(r);
 		i || (i = {
 			key: r,
-			label: r === "" ? t : mh(r, e.field),
+			label: r === "" ? t : hh(r, e.field),
 			items: []
 		}, n.set(r, i)), i.items.push(e);
 	}), [...n.values()].sort((e, t) => e.key === "" ? -1 : t.key === "" ? 1 : e.label.localeCompare(t.label, void 0, { sensitivity: "base" }));
 }
-function mh(e, t) {
+function hh(e, t) {
 	let n = t?.relationship;
-	return n?.collectionLabel && n.path[0] === e ? n.collectionLabel : hh(e);
+	return n?.collectionLabel && n.path[0] === e ? n.collectionLabel : gh(e);
 }
-function hh(e) {
+function gh(e) {
 	return e.replace(/([a-z])([A-Z])/gu, "$1 $2").replace(/[_-]+/gu, " ").trim().replace(/\b\p{L}/gu, (e) => e.toLocaleUpperCase());
 }
-function gh(e, t) {
+function _h(e, t) {
 	if (!t) return e;
 	let n = e.toLocaleLowerCase(), r = t.toLocaleLowerCase();
 	if (!n.startsWith(r)) return e;
 	let i = e.slice(t.length).replace(/^\s*[-:·]?\s*/u, "");
 	return i.length > 0 && i !== e ? i : e;
 }
-function _h(e) {
+function vh(e) {
 	let t = 2166136261;
 	for (let n of e) t = Math.imul(t ^ n.charCodeAt(0), 16777619);
 	return t ^= t >>> 16, (t >>> 0) % 8;
 }
-function vh(e, t) {
-	return t ? ["selecto-is-picked", `selecto-pick-tone-${_h(e)}`] : [];
+function yh(e, t) {
+	return t ? ["selecto-is-picked", `selecto-pick-tone-${vh(e)}`] : [];
 }
 //#endregion
 //#region src/components/FilterRuleEditor.vue?vue&type=script&setup=true&lang.ts
-var yh = { class: "selecto-filter-card__header" }, bh = ["aria-label"], xh = { class: "selecto-filter-card__controls" }, Sh = { key: 0 }, Ch = ["value"], wh = ["value"], Th = ["value", "aria-label"], Eh = ["value"], Dh = {
+var bh = { class: "selecto-filter-card__header" }, xh = ["aria-label"], Sh = { class: "selecto-filter-card__controls" }, Ch = { key: 0 }, wh = ["value"], Th = ["value"], Eh = ["value", "aria-label"], Dh = ["value"], Oh = {
 	key: 1,
 	class: "selecto-filter-card__value-wide"
-}, Oh = {
+}, kh = {
 	key: 2,
 	class: "selecto-filter-card__no-value"
-}, kh = {
+}, Ah = {
 	key: 3,
 	class: "selecto-filter-card__value-wide"
-}, Ah = ["value", "aria-label"], jh = ["label"], Mh = ["value"], Nh = {
+}, jh = ["value", "aria-label"], Mh = ["label"], Nh = ["value"], Ph = {
 	key: 4,
 	class: "selecto-filter-card__value-wide"
-}, Ph = [
+}, Fh = [
 	"multiple",
 	"size",
 	"aria-label"
-], Fh = ["selected"], Ih = ["value", "selected"], Lh = {
+], Ih = ["selected"], Lh = ["value", "selected"], Rh = {
 	key: 5,
 	class: "selecto-filter-card__value-wide"
-}, Rh = ["value", "aria-label"], zh = {
+}, zh = ["value", "aria-label"], Bh = {
 	key: 6,
 	class: "selecto-filter-card__range"
-}, Bh = [
+}, Vh = [
 	"value",
 	"type",
 	"aria-label"
-], Vh = [
+], Hh = [
 	"value",
 	"type",
 	"aria-label"
-], Hh = {
+], Uh = {
 	key: 7,
 	class: "selecto-filter-card__value-wide"
-}, Uh = [
+}, Wh = [
 	"value",
 	"type",
 	"placeholder",
 	"aria-label"
-], Wh = {
+], Gh = {
 	key: 8,
 	class: "selecto-filter-card__promotion"
-}, Gh = ["checked", "aria-label"], Kh = /* @__PURE__ */ sr({
+}, Kh = ["checked", "aria-label"], qh = /* @__PURE__ */ sr({
 	__name: "FilterRuleEditor",
 	props: {
 		fields: {},
@@ -9582,8 +9598,8 @@ var yh = { class: "selecto-filter-card__header" }, bh = ["aria-label"], xh = { c
 	},
 	emits: ["update:modelValue", "remove"],
 	setup(e, { emit: t }) {
-		let n = e, r = t, i = q(() => n.fields.find((e) => e.id === n.modelValue.field)), a = q(() => uh(i.value, n.modelValue.field)), o = q(() => i.value?.filterOperators ?? ["equals"]), s = q(() => {
-			if (n.modelValue.operator === "on" || tm(n.modelValue.operator)) return "text";
+		let n = e, r = t, i = q(() => n.fields.find((e) => e.id === n.modelValue.field)), a = q(() => dh(i.value, n.modelValue.field)), o = q(() => i.value?.filterOperators ?? ["equals"]), s = q(() => {
+			if (n.modelValue.operator === "on" || nm(n.modelValue.operator)) return "text";
 			let e = i.value?.type;
 			return i.value?.encoding === "decimal-string" ? "text" : e === "date" ? "date" : e === "datetime" ? "datetime-local" : e === "time" ? "time" : e === "integer" || e === "decimal" || e === "float" ? "number" : "text";
 		});
@@ -9605,7 +9621,7 @@ var yh = { class: "selecto-filter-card__header" }, bh = ["aria-label"], xh = { c
 			else if (t === "date_shortcut") {
 				let e = Ol(i.value).flatMap((e) => e.choices), t = i.value?.metadata?.canonical?.dateShortcuts;
 				a = e.some((e) => e.value === a) ? a : t?.[0] ?? "this_week";
-			} else r ? a = _(i.value?.type ?? "text") : tm(t) && !Array.isArray(a) ? a = a === "" || a === void 0 ? [] : [a] : !tm(t) && Array.isArray(a) && (a = a[0] ?? "");
+			} else r ? a = _(i.value?.type ?? "text") : nm(t) && !Array.isArray(a) ? a = a === "" || a === void 0 ? [] : [a] : !nm(t) && Array.isArray(a) && (a = a[0] ?? "");
 			p({
 				operator: t,
 				value: a,
@@ -9613,14 +9629,14 @@ var yh = { class: "selecto-filter-card__header" }, bh = ["aria-label"], xh = { c
 			});
 		}
 		function u(e, t) {
-			let r = b(t), i = tm(n.modelValue.operator) && e === "value" ? r.split(",").map((e) => h(e.trim())).filter((e) => e !== "") : h(r);
+			let r = b(t), i = nm(n.modelValue.operator) && e === "value" ? r.split(",").map((e) => h(e.trim())).filter((e) => e !== "") : h(r);
 			p({ [e]: i });
 		}
-		let d = q(() => i.value ? rm(i.value, n.modelValue.value) : []);
+		let d = q(() => i.value ? im(i.value, n.modelValue.value) : []);
 		function f(e) {
 			if (!i.value) return;
-			let t = e.target, r = Array.from(t.selectedOptions, (e) => e.value), a = im(i.value, r, n.modelValue.value);
-			p({ value: tm(n.modelValue.operator) ? a : a[0] ?? "" });
+			let t = e.target, r = Array.from(t.selectedOptions, (e) => e.value), a = am(i.value, r, n.modelValue.value);
+			p({ value: nm(n.modelValue.operator) ? a : a[0] ?? "" });
 		}
 		function p(e) {
 			r("update:modelValue", m({
@@ -9672,22 +9688,22 @@ var yh = { class: "selecto-filter-card__header" }, bh = ["aria-label"], xh = { c
 		function b(e) {
 			return e.target.value;
 		}
-		return (t, n) => (B(), V("article", { class: j(["selecto-filter-card", [{ "selecto-filter-card--promoted": e.appearance === "promoted" }, e.appearance === "promoted" ? [] : L(vh)(e.modelValue.field, !0)]]) }, [U("header", yh, [U("span", null, [U("strong", null, M(i.value?.label ?? e.modelValue.field), 1), U("small", null, M(i.value?.type ?? "unknown") + " · " + M(e.modelValue.field), 1)]), e.showRemove ? (B(), V("button", {
+		return (t, n) => (B(), V("article", { class: j(["selecto-filter-card", [{ "selecto-filter-card--promoted": e.appearance === "promoted" }, e.appearance === "promoted" ? [] : L(yh)(e.modelValue.field, !0)]]) }, [U("header", bh, [U("span", null, [U("strong", null, M(i.value?.label ?? e.modelValue.field), 1), U("small", null, M(i.value?.type ?? "unknown") + " · " + M(e.modelValue.field), 1)]), e.showRemove ? (B(), V("button", {
 			key: 0,
 			class: "selecto-icon-button",
 			type: "button",
 			"aria-label": `Remove ${i.value?.label ?? e.modelValue.field} filter`,
 			title: "Remove filter",
 			onClick: n[0] ||= (e) => t.$emit("remove")
-		}, [W(L($m), { "aria-hidden": "true" })], 8, bh)) : K("", !0)]), U("div", xh, [
-			e.allowFieldChange ? (B(), V("label", Sh, [n[7] ||= U("span", null, "Field", -1), U("select", {
+		}, [W(L(eh), { "aria-hidden": "true" })], 8, xh)) : K("", !0)]), U("div", Sh, [
+			e.allowFieldChange ? (B(), V("label", Ch, [n[7] ||= U("span", null, "Field", -1), U("select", {
 				value: e.modelValue.field,
 				"aria-label": "Filter field",
 				onChange: c
 			}, [(B(!0), V(z, null, R(e.fields, (e) => (B(), V("option", {
 				key: e.id,
 				value: e.id
-			}, M(e.label), 9, wh))), 128))], 40, Ch)])) : K("", !0),
+			}, M(e.label), 9, Th))), 128))], 40, wh)])) : K("", !0),
 			U("label", null, [n[8] ||= U("span", null, "Match", -1), U("select", {
 				value: e.modelValue.operator,
 				"aria-label": e.appearance === "promoted" ? `Match mode for ${i.value?.label ?? e.modelValue.field}` : "Filter operator",
@@ -9695,12 +9711,12 @@ var yh = { class: "selecto-filter-card__header" }, bh = ["aria-label"], xh = { c
 			}, [(B(!0), V(z, null, R(o.value, (e) => (B(), V("option", {
 				key: e,
 				value: e
-			}, M(y(e)), 9, Eh))), 128))], 40, Th)]),
-			a.value ? (B(), V("div", Dh, [W(th, { render: () => a.value({
+			}, M(y(e)), 9, Dh))), 128))], 40, Eh)]),
+			a.value ? (B(), V("div", Oh, [W(nh, { render: () => a.value({
 				rule: e.modelValue,
 				field: i.value,
 				onChange: (e) => r("update:modelValue", e)
-			}) }, null, 8, ["render"])])) : v(e.modelValue.operator) ? (B(), V("div", Oh, " No value needed ")) : e.modelValue.operator === "date_shortcut" ? (B(), V("label", kh, [n[9] ||= U("span", null, "Period", -1), U("select", {
+			}) }, null, 8, ["render"])])) : v(e.modelValue.operator) ? (B(), V("div", kh, " No value needed ")) : e.modelValue.operator === "date_shortcut" ? (B(), V("label", Ah, [n[9] ||= U("span", null, "Period", -1), U("select", {
 				value: String(e.modelValue.value ?? "this_week"),
 				"aria-label": e.appearance === "promoted" ? `Period for ${i.value?.label ?? e.modelValue.field}` : "Filter period",
 				onChange: n[1] ||= (e) => u("value", e)
@@ -9710,49 +9726,49 @@ var yh = { class: "selecto-filter-card__header" }, bh = ["aria-label"], xh = { c
 			}, [(B(!0), V(z, null, R(e.choices, (e) => (B(), V("option", {
 				key: e.value,
 				value: e.value
-			}, M(e.label), 9, Mh))), 128))], 8, jh))), 128))], 40, Ah)])) : i.value && L(nm)(i.value, e.modelValue) ? (B(), V("label", Nh, [U("span", null, M(L(tm)(e.modelValue.operator) ? "Values" : "Value"), 1), U("select", {
-				multiple: L(tm)(e.modelValue.operator),
-				size: L(tm)(e.modelValue.operator) ? Math.min(8, Math.max(3, i.value.choices.length)) : void 0,
+			}, M(e.label), 9, Nh))), 128))], 8, Mh))), 128))], 40, jh)])) : i.value && L(rm)(i.value, e.modelValue) ? (B(), V("label", Ph, [U("span", null, M(L(nm)(e.modelValue.operator) ? "Values" : "Value"), 1), U("select", {
+				multiple: L(nm)(e.modelValue.operator),
+				size: L(nm)(e.modelValue.operator) ? Math.min(8, Math.max(3, i.value.choices.length)) : void 0,
 				"aria-label": `Choices for ${i.value.label}`,
 				onChange: f
-			}, [L(tm)(e.modelValue.operator) ? K("", !0) : (B(), V("option", {
+			}, [L(nm)(e.modelValue.operator) ? K("", !0) : (B(), V("option", {
 				key: 0,
 				value: "",
 				selected: d.value.every((e) => !e.selected)
-			}, "Choose a value", 8, Fh)), (B(!0), V(z, null, R(d.value, (e) => (B(), V("option", {
+			}, "Choose a value", 8, Ih)), (B(!0), V(z, null, R(d.value, (e) => (B(), V("option", {
 				key: e.key,
 				value: e.key,
 				selected: e.selected
-			}, M(e.label), 9, Ih))), 128))], 40, Ph)])) : i.value?.type === "boolean" ? (B(), V("label", Lh, [n[11] ||= U("span", null, "Value", -1), U("select", {
+			}, M(e.label), 9, Lh))), 128))], 40, Fh)])) : i.value?.type === "boolean" ? (B(), V("label", Rh, [n[11] ||= U("span", null, "Value", -1), U("select", {
 				value: String(e.modelValue.value ?? !0),
 				"aria-label": e.appearance === "promoted" ? `Value for ${i.value.label}` : "Filter value",
 				onChange: n[2] ||= (e) => p({ value: b(e) === "true" })
-			}, [...n[10] ||= [U("option", { value: "true" }, "True", -1), U("option", { value: "false" }, "False", -1)]], 40, Rh)])) : e.modelValue.operator === "between" ? (B(), V("div", zh, [U("label", null, [n[12] ||= U("span", null, "Start", -1), U("input", {
+			}, [...n[10] ||= [U("option", { value: "true" }, "True", -1), U("option", { value: "false" }, "False", -1)]], 40, zh)])) : e.modelValue.operator === "between" ? (B(), V("div", Bh, [U("label", null, [n[12] ||= U("span", null, "Start", -1), U("input", {
 				value: g(e.modelValue.value),
 				type: s.value,
 				"aria-label": e.appearance === "promoted" ? `Start value for ${i.value?.label ?? e.modelValue.field}` : "Filter value from",
 				onInput: n[3] ||= (e) => u("value", e)
-			}, null, 40, Bh)]), U("label", null, [n[13] ||= U("span", null, "End", -1), U("input", {
+			}, null, 40, Vh)]), U("label", null, [n[13] ||= U("span", null, "End", -1), U("input", {
 				value: g(e.modelValue.valueTo),
 				type: s.value,
 				"aria-label": e.appearance === "promoted" ? `End value for ${i.value?.label ?? e.modelValue.field}` : "Filter value to",
 				onInput: n[4] ||= (e) => u("valueTo", e)
-			}, null, 40, Vh)])])) : (B(), V("label", Hh, [n[14] ||= U("span", null, "Value", -1), U("input", {
+			}, null, 40, Hh)])])) : (B(), V("label", Uh, [n[14] ||= U("span", null, "Value", -1), U("input", {
 				value: g(e.modelValue.value),
 				type: s.value,
-				placeholder: L(tm)(e.modelValue.operator) ? "Comma-separated values" : void 0,
+				placeholder: L(nm)(e.modelValue.operator) ? "Comma-separated values" : void 0,
 				"aria-label": e.appearance === "promoted" ? `Value for ${i.value?.label ?? e.modelValue.field}` : "Filter value",
 				onInput: n[5] ||= (e) => u("value", e)
-			}, null, 40, Uh)])),
-			e.showPromotion ? (B(), V("label", Wh, [U("input", {
+			}, null, 40, Wh)])),
+			e.showPromotion ? (B(), V("label", Gh, [U("input", {
 				type: "checkbox",
 				checked: e.modelValue.promoted === !0,
 				"aria-label": `Promote ${i.value?.label ?? e.modelValue.field} to View Controller`,
 				onChange: n[6] ||= (e) => p({ promoted: e.target.checked || void 0 })
-			}, null, 40, Gh), n[15] ||= U("span", null, [U("strong", null, "Promote to View Controller"), U("small", null, "Show this as a quick filter above the results.")], -1)])) : K("", !0)
+			}, null, 40, Kh), n[15] ||= U("span", null, [U("strong", null, "Promote to View Controller"), U("small", null, "Show this as a quick filter above the results.")], -1)])) : K("", !0)
 		])], 2));
 	}
-}), qh = {
+}), Jh = {
 	"explorer.brand": "SELECTO",
 	"explorer.product": "Web Explorer",
 	"explorer.connected": "Domain connected",
@@ -9799,38 +9815,38 @@ var yh = { class: "selecto-filter-card__header" }, bh = ["aria-label"], xh = { c
 	"saved.update": "Update this view",
 	"saved.readOnly": "This shared view is read-only for you. Save a new view to keep your changes."
 };
-function Jh(e, t = {}) {
+function Yh(e, t = {}) {
 	return e.replace(/\{(\w+)\}/gu, (e, n) => n in t ? String(t[n]) : e);
 }
-function Yh(e) {
-	return (t, n) => Jh(e?.[t] ?? qh[t], n);
+function Xh(e) {
+	return (t, n) => Yh(e?.[t] ?? Jh[t], n);
 }
 //#endregion
 //#region src/composables/useMessages.ts
-var Xh = Symbol("selecto-messages");
-function Zh(e) {
-	let t = q(() => Yh(e()));
-	return In(Xh, t), t;
+var Zh = Symbol("selecto-messages");
+function Qh(e) {
+	let t = q(() => Xh(e()));
+	return In(Zh, t), t;
 }
-function Qh() {
-	return Ln(Xh, q(() => Yh(void 0)));
+function $h() {
+	return Ln(Zh, q(() => Xh(void 0)));
 }
 //#endregion
 //#region src/lib/sqlPresentation.ts
-var $h = /* @__PURE__ */ new Set(/* @__PURE__ */ "ALL.AND.AS.ASC.BETWEEN.BY.CASE.CAST.CROSS.DESC.DISTINCT.ELSE.END.EXCEPT.EXISTS.FALSE.FETCH.FIRST.FROM.FULL.GROUP.HAVING.ILIKE.IN.INNER.INTERSECT.IS.JOIN.LAST.LEFT.LIKE.LIMIT.NOT.NULL.NULLS.OFFSET.ON.OR.ORDER.OUTER.OVER.PARTITION.RECURSIVE.RIGHT.SELECT.THEN.TRUE.UNION.USING.WHEN.WHERE.WINDOW.WITH".split(".")), eg = /(--[^\n]*|\/\*[\s\S]*?\*\/)|('(?:''|[^'])*')|("(?:""|[^"])*")|(\$\d+|\?(?:\d+)?|:[A-Za-z_][A-Za-z0-9_]*|@[A-Za-z_][A-Za-z0-9_]*)|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_][A-Za-z0-9_]*\b)/gu;
-function tg(e) {
-	let t = ig(e.trim());
-	return ag(rg(t.sql.replace(/\s+/gu, " ")).replace(/\s+(FROM|(?:LEFT|RIGHT|FULL|INNER|CROSS) JOIN|WHERE|GROUP BY|ORDER BY|HAVING|LIMIT|OFFSET)\s+/giu, "\n$1 ").replace(/\s+(AND|OR)\s+/giu, "\n  $1 ").replace(/\s+ON\s+/giu, "\n  ON "), t.segments);
-}
+var eg = /* @__PURE__ */ new Set(/* @__PURE__ */ "ALL.AND.AS.ASC.BETWEEN.BY.CASE.CAST.CROSS.DESC.DISTINCT.ELSE.END.EXCEPT.EXISTS.FALSE.FETCH.FIRST.FROM.FULL.GROUP.HAVING.ILIKE.IN.INNER.INTERSECT.IS.JOIN.LAST.LEFT.LIKE.LIMIT.NOT.NULL.NULLS.OFFSET.ON.OR.ORDER.OUTER.OVER.PARTITION.RECURSIVE.RIGHT.SELECT.THEN.TRUE.UNION.USING.WHEN.WHERE.WINDOW.WITH".split(".")), tg = /(--[^\n]*|\/\*[\s\S]*?\*\/)|('(?:''|[^'])*')|("(?:""|[^"])*")|(\$\d+|\?(?:\d+)?|:[A-Za-z_][A-Za-z0-9_]*|@[A-Za-z_][A-Za-z0-9_]*)|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_][A-Za-z0-9_]*\b)/gu;
 function ng(e) {
-	let t = tg(e), n = [], r = 0;
-	for (let e of t.matchAll(eg)) {
+	let t = ag(e.trim());
+	return og(ig(t.sql.replace(/\s+/gu, " ")).replace(/\s+(FROM|(?:LEFT|RIGHT|FULL|INNER|CROSS) JOIN|WHERE|GROUP BY|ORDER BY|HAVING|LIMIT|OFFSET)\s+/giu, "\n$1 ").replace(/\s+(AND|OR)\s+/giu, "\n  $1 ").replace(/\s+ON\s+/giu, "\n  ON "), t.segments);
+}
+function rg(e) {
+	let t = ng(e), n = [], r = 0;
+	for (let e of t.matchAll(tg)) {
 		let i = e.index;
 		i > r && n.push({
 			kind: "text",
 			text: t.slice(r, i)
 		}), n.push({
-			kind: og(e),
+			kind: sg(e),
 			text: e[0]
 		}), r = i + e[0].length;
 	}
@@ -9839,7 +9855,7 @@ function ng(e) {
 		text: t.slice(r)
 	}), n;
 }
-function rg(e) {
+function ig(e) {
 	let t = 0, n = !1, r = !1, i = "";
 	for (let a = 0; a < e.length; a += 1) {
 		let o = e[a], s = e[a + 1] ?? "";
@@ -9862,7 +9878,7 @@ function rg(e) {
 	}
 	return i;
 }
-function ig(e) {
+function ag(e) {
 	let t = [];
 	return {
 		sql: e.replace(/--[^\n]*(?:\n|$)|\/\*[\s\S]*?\*\/|'(?:''|[^'])*'|"(?:""|[^"])*"/gu, (e) => {
@@ -9872,23 +9888,23 @@ function ig(e) {
 		segments: t
 	};
 }
-function ag(e, t) {
+function og(e, t) {
 	return e.replace(/\uE000(\d+)\uE001/gu, (e, n) => t[Number(n)] ?? "");
 }
-function og(e) {
-	return e[1] ? "comment" : e[2] ? "string" : e[3] ? "identifier" : e[4] ? "parameter" : e[5] ? "number" : e[6] && $h.has(e[6].toUpperCase()) ? "keyword" : "text";
+function sg(e) {
+	return e[1] ? "comment" : e[2] ? "string" : e[3] ? "identifier" : e[4] ? "parameter" : e[5] ? "number" : e[6] && eg.has(e[6].toUpperCase()) ? "keyword" : "text";
 }
 //#endregion
 //#region src/components/SqlCode.vue?vue&type=script&setup=true&lang.ts
-var sg = {
+var cg = {
 	class: "selecto-sql",
 	"aria-label": "Formatted SQL"
-}, cg = /* @__PURE__ */ sr({
+}, lg = /* @__PURE__ */ sr({
 	__name: "SqlCode",
 	props: { sql: {} },
 	setup(e) {
-		let t = e, n = q(() => ng(t.sql));
-		return (e, t) => (B(), V("pre", null, [U("code", sg, [(B(!0), V(z, null, R(n.value, (e, t) => (B(), V("span", {
+		let t = e, n = q(() => rg(t.sql));
+		return (e, t) => (B(), V("pre", null, [U("code", cg, [(B(!0), V(z, null, R(n.value, (e, t) => (B(), V("span", {
 			key: t,
 			class: j(e.kind === "text" ? void 0 : `selecto-sql-${e.kind}`)
 		}, M(e.text), 3))), 128))])]));
@@ -9896,30 +9912,30 @@ var sg = {
 });
 //#endregion
 //#region src/lib/debugPresentation.ts
-function lg(e) {
+function ug(e) {
 	return e == null ? "NULL" : JSON.stringify(typeof e == "object" ? e : String(e));
 }
-function ug(e) {
+function dg(e) {
 	return typeof e == "number" && Number.isFinite(e) ? `${e} ms` : "—";
 }
-function dg(e) {
+function fg(e) {
 	return typeof e == "number" && Number.isFinite(e) ? new Intl.NumberFormat().format(e) : "—";
 }
-function fg(e) {
+function pg(e) {
 	let t = e.debug?.timings ?? {};
 	return [
-		["Total query time", ug(t.total)],
-		["Data execution", ug(t.data ?? t.execution)],
-		["Count execution", ug(t.count)],
-		["Query construction", ug(t.build)],
-		["Server total", ug(t.server)],
-		["Rows returned", dg(e.debug?.rowCount)],
-		["Rows matched", dg(e.page?.totalRows)]
+		["Total query time", dg(t.total)],
+		["Data execution", dg(t.data ?? t.execution)],
+		["Count execution", dg(t.count)],
+		["Query construction", dg(t.build)],
+		["Server total", dg(t.server)],
+		["Rows returned", fg(e.debug?.rowCount)],
+		["Rows matched", fg(e.page?.totalRows)]
 	];
 }
 //#endregion
 //#region src/lib/rowTemplates.ts
-function pg(e) {
+function mg(e) {
 	let t = {};
 	return Object.entries(e).forEach(([e, n]) => {
 		t[e] = n;
@@ -9927,8 +9943,8 @@ function pg(e) {
 		r in t || (t[r] = n);
 	}), t;
 }
-function mg(e, t, n) {
-	let r = pg(t);
+function hg(e, t, n) {
+	let r = mg(t);
 	return e.replace(/\{\{\s*([^}]+?)\s*\}\}/gu, (e, t) => {
 		let i = r[t.trim()];
 		if (i == null || typeof i == "object") return "";
@@ -9936,7 +9952,7 @@ function mg(e, t, n) {
 		return n ? encodeURIComponent(a) : a;
 	});
 }
-function hg(e, t = globalThis.location?.href ?? "http://localhost/") {
+function gg(e, t = globalThis.location?.href ?? "http://localhost/") {
 	let n = e.trim(), r = n.toLowerCase();
 	if (!n || n.includes("\0") || n.includes("\\") || /\s/u.test(n) || n.startsWith("//") || r.startsWith("javascript:") || r.startsWith("data:") || r.startsWith("vbscript:")) return null;
 	try {
@@ -9946,22 +9962,22 @@ function hg(e, t = globalThis.location?.href ?? "http://localhost/") {
 		return null;
 	}
 }
-function gg(e, t = "_self") {
+function _g(e, t = "_self") {
 	if (t === "_blank") {
 		globalThis.open?.(e, "_blank", "noopener");
 		return;
 	}
 	((t === "_parent" ? globalThis.parent : t === "_top" ? globalThis.top : globalThis) ?? globalThis).location.assign(e);
 }
-function _g(e) {
+function vg(e) {
 	return e === !0 || e === 1 || e === "1" || e === "true" || e === "t";
 }
 //#endregion
 //#region src/lib/rowRefresh.ts
-function vg(e) {
+function yg(e) {
 	return `${typeof e}:${String(e)}`;
 }
-function yg(e, t) {
+function bg(e, t) {
 	let { exportShape: n, ...r } = e;
 	return {
 		schema: "selecto.spa.row-refresh-request/v1",
@@ -9969,12 +9985,12 @@ function yg(e, t) {
 		rowIds: t.slice(0, 100)
 	};
 }
-function bg(e, t) {
+function xg(e, t) {
 	let n = new Set(e.state.orderBy.map((e) => e.field));
 	return t.some((e) => n.has(e));
 }
-function xg(e, t, n = /* @__PURE__ */ new Map()) {
-	let r = t.primaryKey, i = new Map(t.rows.map((e) => [vg(e[r]), e])), a = new Map(t.tombstones.map((e) => [vg(e.rowId), e.reason === "unavailable" ? "unavailable" : "filtered_out"])), o = (e, t) => e.get(vg(t)) ?? e.get(vg(String(t))) ?? (typeof t == "string" && t.trim() !== "" && Number.isFinite(Number(t)) ? e.get(vg(Number(t))) : void 0), s = new Map(n), c = 0, l = e.rows.map((e, t) => {
+function Sg(e, t, n = /* @__PURE__ */ new Map()) {
+	let r = t.primaryKey, i = new Map(t.rows.map((e) => [yg(e[r]), e])), a = new Map(t.tombstones.map((e) => [yg(e.rowId), e.reason === "unavailable" ? "unavailable" : "filtered_out"])), o = (e, t) => e.get(yg(t)) ?? e.get(yg(String(t))) ?? (typeof t == "string" && t.trim() !== "" && Number.isFinite(Number(t)) ? e.get(yg(Number(t))) : void 0), s = new Map(n), c = 0, l = e.rows.map((e, t) => {
 		let n = o(a, e[r]);
 		n && !s.has(t) && (s.set(t, n), c += 1);
 		let l = o(i, e[r]);
@@ -9995,12 +10011,12 @@ function xg(e, t, n = /* @__PURE__ */ new Map()) {
 		tombstones: s
 	};
 }
-function Sg(e) {
+function Cg(e) {
 	return e === "unavailable" ? "Updated — no longer available" : "Updated — no longer matches this result";
 }
 //#endregion
 //#region src/lib/chartModel.ts
-var Cg = [
+var wg = [
 	"#55d6be",
 	"#5b8ff9",
 	"#f6bd16",
@@ -10013,15 +10029,15 @@ var Cg = [
 	"#5d7092",
 	"#f08bb4",
 	"#78d3f8"
-], wg = "All rows";
-function Tg(e, t) {
-	if (e.graph) return Mg(e, e.graph, t);
+], Tg = "All rows";
+function Eg(e, t) {
+	if (e.graph) return Ng(e, e.graph, t);
 	let n = e.columns.filter((e) => !e.hidden && e.type !== "nested");
-	if (e.rows.length === 0 || n.length === 0) return Dg(e);
+	if (e.rows.length === 0 || n.length === 0) return Og(e);
 	let r = new Set(t.groupBy), i = n.filter((e) => r.has(e.id));
 	i.length === 0 && t.groupBy.length > 0 && (i = n.slice(0, Math.min(t.groupBy.length, n.length - 1)));
 	let a = new Set(i), o = n.filter((e) => !a.has(e));
-	if (o.length === 0) return Dg(e);
+	if (o.length === 0) return Og(e);
 	let s = t.columnLabel ?? ((e) => e.label), c = t.formatValue ?? ((e) => e == null ? "[NULL]" : String(e)), l = i.find((e) => e.id === t.seriesGroup), u = l ? i.filter((e) => e !== l) : i, d = l ? t.groupBy.indexOf(l.id) : -1, f = [], p = /* @__PURE__ */ new Map(), m = [], h = /* @__PURE__ */ new Map(), g = /* @__PURE__ */ new Map(), _ = /* @__PURE__ */ new Map();
 	e.rows.forEach((t, n) => {
 		let r = e.rowMeta?.[n];
@@ -10029,10 +10045,10 @@ function Tg(e, t) {
 		let i = u.map((e) => t[e.id]), a = JSON.stringify(i), o = p.get(a), s = r?.drilldowns?.find((e) => e.constraints.length > 0) ?? r?.drilldowns?.[0];
 		if (s && _.set(n, s), o === void 0) {
 			o = f.length, p.set(a, o);
-			let e = i[0], t = Eg(s, d), n = u.length > 0 && kg(e) ? Number(e) : void 0;
+			let e = i[0], t = Dg(s, d), n = u.length > 0 && Ag(e) ? Number(e) : void 0;
 			f.push({
 				key: a,
-				label: u.length === 0 ? wg : u.map((e, t) => c(i[t], e)).join(" · "),
+				label: u.length === 0 ? Tg : u.map((e, t) => c(i[t], e)).join(" · "),
 				...t ? { axisDrilldown: t } : {},
 				...n === void 0 ? {} : { x: n }
 			});
@@ -10057,8 +10073,8 @@ function Tg(e, t) {
 			v.push({
 				id: l ? `${t.id}::${n.key}` : t.id,
 				label: l ? o.length > 1 ? `${s(t)} · ${n.label}` : n.label : s(t),
-				color: Cg[v.length % Cg.length],
-				values: r.map((n) => n === null ? null : Og(e.rows[n][t.id])),
+				color: wg[v.length % wg.length],
+				values: r.map((n) => n === null ? null : kg(e.rows[n][t.id])),
 				rowIndices: r
 			});
 		});
@@ -10069,7 +10085,7 @@ function Tg(e, t) {
 		...l ? { seriesGroup: l.id } : {}
 	};
 }
-function Eg(e, t) {
+function Dg(e, t) {
 	if (!e || e.constraints.length === 0) return;
 	if (t < 0) return e;
 	let n = e.constraints.filter((e, n) => n !== t);
@@ -10078,7 +10094,7 @@ function Eg(e, t) {
 		constraints: n
 	} : void 0;
 }
-function Dg(e) {
+function Og(e) {
 	let t = e.chart;
 	return t ? {
 		points: t.labels.map((e, t) => ({
@@ -10088,8 +10104,8 @@ function Dg(e) {
 		series: t.series.map((e, n) => ({
 			id: `chart-${n}`,
 			label: e.name,
-			color: Cg[n % Cg.length],
-			values: t.labels.map((t, n) => Og(e.values[n])),
+			color: wg[n % wg.length],
+			values: t.labels.map((t, n) => kg(e.values[n])),
 			rowIndices: t.labels.map(() => null)
 		})),
 		drilldowns: /* @__PURE__ */ new Map()
@@ -10099,7 +10115,7 @@ function Dg(e) {
 		drilldowns: /* @__PURE__ */ new Map()
 	};
 }
-function Og(e) {
+function kg(e) {
 	if (typeof e == "number") return Number.isFinite(e) ? e : null;
 	if (typeof e == "string" && e.trim() !== "") {
 		let t = Number(e);
@@ -10107,10 +10123,10 @@ function Og(e) {
 	}
 	return null;
 }
-function kg(e) {
-	return Og(e) !== null && typeof e != "boolean";
+function Ag(e) {
+	return kg(e) !== null && typeof e != "boolean";
 }
-function Ag(e, t, n = 5) {
+function jg(e, t, n = 5) {
 	let r = Math.min(0, e), i = Math.max(0, t);
 	r === i && (i = r + 1);
 	let a = (i - r) / Math.max(1, n), o = 10 ** Math.floor(Math.log10(a)), s = [
@@ -10125,7 +10141,7 @@ function Ag(e, t, n = 5) {
 	for (let e = r; e <= i + s / 2; e += s) c.push(Number(e.toPrecision(12)));
 	return c;
 }
-function jg(e, t) {
+function Mg(e, t) {
 	let n = e > 0 && Number.isFinite(e) ? e : 1, r = t > n && Number.isFinite(t) ? t : n * 10, i = Math.floor(Math.log10(n)), a = Math.ceil(Math.log10(r)), o = Math.max(1, a - i), s = [];
 	for (let e = i; e <= a; e++) {
 		let t = 10 ** e;
@@ -10133,14 +10149,14 @@ function jg(e, t) {
 	}
 	return s;
 }
-function Mg(e, t, n) {
+function Ng(e, t, n) {
 	let r = /* @__PURE__ */ new Map();
 	e.rowMeta?.forEach((e, t) => {
 		let n = e?.drilldowns?.find((e) => e.constraints.length > 0);
 		n && e.rollupKind !== "subtotal" && e.rollupKind !== "total" && r.set(t, n);
 	});
 	let i = t.seriesGroup?.field, a = i ? n.groupBy.indexOf(i) : -1, o = t.labels.map((e, n) => {
-		let i = t.labelFields.length === 0 && e === "" ? wg : e, o = t.series.map((e) => e.rows[n]).find((e) => e != null), s = o == null ? void 0 : Eg(r.get(o), a), c = Number(i);
+		let i = t.labelFields.length === 0 && e === "" ? Tg : e, o = t.series.map((e) => e.rows[n]).find((e) => e != null), s = o == null ? void 0 : Dg(r.get(o), a), c = Number(i);
 		return {
 			key: `${n}:${i}`,
 			label: i,
@@ -10150,9 +10166,9 @@ function Mg(e, t, n) {
 	}), s = t.series.map((e, t) => ({
 		id: e.id,
 		label: e.name,
-		color: e.color && /^#[0-9a-f]{6}$/iu.test(e.color) ? e.color : Cg[t % Cg.length],
-		values: e.values.map(Og),
-		rawValues: e.rawValues?.map(Og),
+		color: e.color && /^#[0-9a-f]{6}$/iu.test(e.color) ? e.color : wg[t % wg.length],
+		values: e.values.map(kg),
+		rawValues: e.rawValues?.map(kg),
 		rowIndices: e.rows.map((e) => typeof e == "number" ? e : null),
 		axis: e.axis === "right" ? "right" : "left",
 		...e.chartType === "bar" || e.chartType === "line" || e.chartType === "area" || e.chartType === "tail" ? { chartType: e.chartType } : {},
@@ -10177,10 +10193,10 @@ function Mg(e, t, n) {
 		...t.referenceLines ? { referenceLines: t.referenceLines } : {}
 	};
 }
-function Ng(e) {
+function Pg(e) {
 	return e ? e.kind === "percentage" ? "%" : e.kind === "currency" ? e.code ?? "Currency" : e.code ? `${e.code.charAt(0).toUpperCase()}${e.code.slice(1)}s` : e.kind.charAt(0).toUpperCase() + e.kind.slice(1) : "";
 }
-function Pg(e, t, n = !1) {
+function Fg(e, t, n = !1) {
 	let r = n && Math.abs(e) >= 1e4 ? {
 		notation: "compact",
 		maximumFractionDigits: 1
@@ -10197,21 +10213,21 @@ function Pg(e, t, n = !1) {
 }
 //#endregion
 //#region src/components/GraphChart.vue?vue&type=script&setup=true&lang.ts
-var Fg = ["aria-label"], Ig = {
+var Ig = ["aria-label"], Lg = {
 	key: 0,
 	class: "selecto-chart-legend",
 	"aria-label": "Chart legend"
-}, Lg = [
+}, Rg = [
 	"aria-pressed",
 	"aria-label",
 	"onClick"
-], Rg = {
+], zg = {
 	key: 1,
 	class: "selecto-empty"
-}, zg = {
+}, Bg = {
 	key: 2,
 	class: "selecto-chart__canvas"
-}, Bg = ["viewBox", "aria-label"], Vg = { key: 0 }, Hg = [
+}, Vg = ["viewBox", "aria-label"], Hg = { key: 0 }, Ug = [
 	"d",
 	"fill",
 	"tabindex",
@@ -10221,55 +10237,55 @@ var Fg = ["aria-label"], Ig = {
 	"onKeydown",
 	"onMouseenter",
 	"onFocus"
-], Ug = {
+], Wg = {
 	class: "selecto-chart-axis",
 	"aria-hidden": "true"
-}, Wg = [
+}, Gg = [
 	"x1",
 	"x2",
 	"y1",
 	"y2"
-], Gg = [
+], Kg = [
 	"x1",
 	"x2",
 	"y1",
 	"y2"
-], Kg = ["x", "y"], qg = ["x", "y"], Jg = ["x", "y"], Yg = ["y", "transform"], Xg = [
+], qg = ["x", "y"], Jg = ["x", "y"], Yg = ["x", "y"], Xg = ["y", "transform"], Zg = [
 	"x",
 	"y",
 	"transform"
-], Zg = [
-	"x1",
-	"x2",
-	"y1",
-	"y2"
 ], Qg = [
 	"x1",
 	"x2",
 	"y1",
 	"y2"
-], $g = {
-	key: 0,
-	class: "selecto-chart-reflines",
-	"aria-hidden": "true"
-}, e_ = [
+], $g = [
 	"x1",
 	"x2",
 	"y1",
-	"y2",
-	"stroke"
-], t_ = [
+	"y2"
+], e_ = {
+	key: 0,
+	class: "selecto-chart-reflines",
+	"aria-hidden": "true"
+}, t_ = [
 	"x1",
 	"x2",
 	"y1",
 	"y2",
 	"stroke"
 ], n_ = [
+	"x1",
+	"x2",
+	"y1",
+	"y2",
+	"stroke"
+], r_ = [
 	"x",
 	"y",
 	"text-anchor",
 	"fill"
-], r_ = { class: "selecto-chart-axis selecto-chart-axis--category" }, i_ = [
+], i_ = { class: "selecto-chart-axis selecto-chart-axis--category" }, a_ = [
 	"x",
 	"y",
 	"text-anchor",
@@ -10279,16 +10295,16 @@ var Fg = ["aria-label"], Ig = {
 	"aria-label",
 	"onClick",
 	"onKeydown"
-], a_ = {
+], o_ = {
 	key: 1,
 	class: "selecto-chart-dumbbells"
-}, o_ = [
+}, s_ = [
 	"x1",
 	"x2",
 	"y1",
 	"y2",
 	"stroke"
-], s_ = [
+], c_ = [
 	"cx",
 	"cy",
 	"fill",
@@ -10299,7 +10315,7 @@ var Fg = ["aria-label"], Ig = {
 	"onKeydown",
 	"onMouseenter",
 	"onFocus"
-], c_ = [
+], l_ = [
 	"cx",
 	"cy",
 	"tabindex",
@@ -10309,36 +10325,36 @@ var Fg = ["aria-label"], Ig = {
 	"onKeydown",
 	"onMouseenter",
 	"onFocus"
-], l_ = ["d", "fill"], u_ = ["d", "stroke"], d_ = {
+], u_ = ["d", "fill"], d_ = ["d", "stroke"], f_ = {
 	key: 0,
 	class: "selecto-chart-tails",
 	"aria-hidden": "true"
-}, f_ = [
+}, p_ = [
 	"x1",
 	"x2",
 	"y1",
 	"y2",
 	"stroke"
-], p_ = [
+], m_ = [
 	"x1",
 	"x2",
 	"y1",
 	"y2",
 	"stroke"
-], m_ = {
+], h_ = {
 	key: 3,
 	class: "selecto-chart-annotations",
 	"aria-hidden": "true"
-}, h_ = [
+}, g_ = [
 	"x",
 	"y",
 	"font-weight",
 	"fill",
 	"fill-opacity"
-], g_ = {
+], __ = {
 	key: 3,
 	class: "selecto-chart-hint"
-}, __ = 760, v_ = /* @__PURE__ */ sr({
+}, v_ = 760, y_ = /* @__PURE__ */ sr({
 	__name: "GraphChart",
 	props: {
 		model: {},
@@ -10361,7 +10377,7 @@ var Fg = ["aria-label"], Ig = {
 			let e = u.value ? Math.min(200, Math.max(124, 36 + Math.min(h.value, 24) * 7.4)) : 72, t = S.value ? 72 : C.value ? 124 : 24, r = u.value && (n.model.referenceLines?.length ?? 0) > 0 ? 28 : 22, i = v.value - (u.value ? 34 : g.value ? 84 : 40);
 			return {
 				left: e,
-				right: __ - t,
+				right: v_ - t,
 				top: r,
 				bottom: i
 			};
@@ -10444,8 +10460,8 @@ var Fg = ["aria-label"], Ig = {
 			return n.model.valueScale === "log" && O.value[e].minPos < Infinity && O.value[e].max > 0;
 		}
 		let oe = q(() => ({
-			left: k("left") ? jg(O.value.left.minPos, O.value.left.max) : Ag(O.value.left.min, O.value.left.max),
-			right: k("right") ? jg(O.value.right.minPos, O.value.right.max) : Ag(O.value.right.min, O.value.right.max)
+			left: k("left") ? Mg(O.value.left.minPos, O.value.left.max) : jg(O.value.left.min, O.value.left.max),
+			right: k("right") ? Mg(O.value.right.minPos, O.value.right.max) : jg(O.value.right.min, O.value.right.max)
 		}));
 		function A(e, t) {
 			let n = oe.value[t], r = n[0] ?? 0, i = n.at(-1) ?? 1, a;
@@ -10467,7 +10483,7 @@ var Fg = ["aria-label"], Ig = {
 			return r === void 0 ? void 0 : n.model.series[r].unit;
 		}
 		function pe(e) {
-			return Ng(de(e));
+			return Pg(de(e));
 		}
 		let me = q(() => {
 			let e = n.model.points.map((e) => e.x);
@@ -10597,7 +10613,7 @@ var Fg = ["aria-label"], Ig = {
 					e && e.endX !== null && (s = Math.max(s, e.endX + 4));
 				}
 				let c = [];
-				n.model.showValues && c.push(Pg(e, t.unit, !0));
+				n.model.showValues && c.push(Fg(e, t.unit, !0));
 				let u = !1;
 				if (a !== null && e > 0) {
 					let t = r === "min" ? e / a : a / e;
@@ -10630,7 +10646,7 @@ var Fg = ["aria-label"], Ig = {
 			return `${Te(e)} L${a[0].toFixed(1)},${r} L${i[0].toFixed(1)},${r} Z`;
 		}
 		let Ee = q(() => {
-			let e = __ / 2, t = v.value / 2, r = Math.min(__, v.value) / 2 - 12, i = n.chartType === "doughnut" ? r * .45 : 0, o = y.value, s = (r - i) / Math.max(1, o.length);
+			let e = v_ / 2, t = v.value / 2, r = Math.min(v_, v.value) / 2 - 12, i = n.chartType === "doughnut" ? r * .45 : 0, o = y.value, s = (r - i) / Math.max(1, o.length);
 			return o.map((c, l) => {
 				let u = n.model.series[c], d = r - s * l, f = Math.max(i, d - s + (o.length > 1 ? 2 : 0)), p = (e) => !a.value.has(n.model.points[e].key), m = u.values.reduce((e, t, n) => e + (p(n) ? Math.max(0, t ?? 0) : 0), 0) || 1, h = -Math.PI / 2;
 				return {
@@ -10658,16 +10674,16 @@ var Fg = ["aria-label"], Ig = {
 			return r <= 0 ? `M${e},${t} L${s(n, i)} A${n},${n} 0 ${o} 1 ${s(n, a)} Z` : `M${s(n, i)} A${n},${n} 0 ${o} 1 ${s(n, a)} L${s(r, a)} A${r},${r} 0 ${o} 0 ${s(r, i)} Z`;
 		}
 		function De(e) {
-			return Cg[e % Cg.length];
+			return wg[e % wg.length];
 		}
 		function Oe(e, t) {
-			return Pg(e, de(t), !0);
+			return Fg(e, de(t), !0);
 		}
 		function ke(e, t) {
 			let r = n.model.series[e], i = r.values[t];
 			if (i == null) return "—";
-			let a = Pg(i, r.unit), o = r.rawValues?.[t];
-			return r.transform && o != null && o !== i ? `${a} (${Pg(o, void 0)} before transform)` : a;
+			let a = Fg(i, r.unit), o = r.rawValues?.[t];
+			return r.transform && o != null && o !== i ? `${a} (${Fg(o, void 0)} before transform)` : a;
 		}
 		function Ae(e, t) {
 			let r = n.model.series[e], i = n.model.points[t]?.label || "[blank]", a = r.label || "Value", o = ye(e, t) ? ". Drill down to Detail" : "";
@@ -10704,7 +10720,7 @@ var Fg = ["aria-label"], Ig = {
 			role: "group",
 			"aria-label": `${o.value} graph results`
 		}, [
-			ee.value.length > 0 ? (B(), V("ul", Ig, [(B(!0), V(z, null, R(ee.value, (e) => (B(), V("li", { key: e.key }, [U("button", {
+			ee.value.length > 0 ? (B(), V("ul", Lg, [(B(!0), V(z, null, R(ee.value, (e) => (B(), V("li", { key: e.key }, [U("button", {
 				type: "button",
 				class: j(["selecto-chart-legend__item", { "is-hidden": e.hidden }]),
 				"aria-pressed": e.hidden ? "false" : "true",
@@ -10717,14 +10733,14 @@ var Fg = ["aria-label"], Ig = {
 				}]),
 				style: fe(e.marker === "ring" ? { borderColor: e.color } : { background: e.color }),
 				"aria-hidden": "true"
-			}, null, 6), G(" " + M(e.label), 1)], 10, Lg)]))), 128))])) : K("", !0),
-			e.model.points.length === 0 || e.model.series.length === 0 ? (B(), V("p", Rg, " The query returned no chartable rows. ")) : (B(), V("div", zg, [(B(), V("svg", {
-				viewBox: `0 0 ${__} ${v.value}`,
+			}, null, 6), G(" " + M(e.label), 1)], 10, Rg)]))), 128))])) : K("", !0),
+			e.model.points.length === 0 || e.model.series.length === 0 ? (B(), V("p", zg, " The query returned no chartable rows. ")) : (B(), V("div", Bg, [(B(), V("svg", {
+				viewBox: `0 0 ${v_} ${v.value}`,
 				class: "selecto-chart__svg",
 				role: "img",
 				"aria-label": `${o.value} chart of ${f.value} by ${p.value}`,
 				preserveAspectRatio: "xMidYMid meet"
-			}, [_.value ? (B(), V("defs", Vg, [...n[0] ||= [U("pattern", {
+			}, [_.value ? (B(), V("defs", Hg, [...n[0] ||= [U("pattern", {
 				id: "selecto-chart-hatch",
 				patternUnits: "userSpaceOnUse",
 				width: "6",
@@ -10751,8 +10767,8 @@ var Fg = ["aria-label"], Ig = {
 				onFocus: (n) => F(e.seriesIndex, t.pointIndex, t.tipX, t.tipY),
 				onMouseleave: Me,
 				onBlur: Me
-			}, [U("title", null, M(Ae(e.seriesIndex, t.pointIndex)), 1)], 42, Hg))), 128))]))), 128)) : (B(), V(z, { key: 2 }, [
-				U("g", Ug, [
+			}, [U("title", null, M(Ae(e.seriesIndex, t.pointIndex)), 1)], 42, Ug))), 128))]))), 128)) : (B(), V(z, { key: 2 }, [
+				U("g", Wg, [
 					(B(!0), V(z, null, R(oe.value.left, (e) => (B(), V(z, { key: `l${e}` }, [u.value ? (B(), V("line", {
 						key: 0,
 						x1: A(e, "left"),
@@ -10760,30 +10776,30 @@ var Fg = ["aria-label"], Ig = {
 						y1: w.value.top,
 						y2: w.value.bottom,
 						class: "selecto-chart-grid"
-					}, null, 8, Wg)) : (B(), V("line", {
+					}, null, 8, Gg)) : (B(), V("line", {
 						key: 1,
 						x1: w.value.left,
 						x2: w.value.right,
 						y1: A(e, "left"),
 						y2: A(e, "left"),
 						class: "selecto-chart-grid"
-					}, null, 8, Gg)), u.value ? (B(), V("text", {
+					}, null, 8, Kg)), u.value ? (B(), V("text", {
 						key: 2,
 						x: A(e, "left"),
 						y: w.value.bottom + 16,
 						"text-anchor": "middle"
-					}, M(Oe(e, "left")), 9, Kg)) : (B(), V("text", {
+					}, M(Oe(e, "left")), 9, qg)) : (B(), V("text", {
 						key: 3,
 						x: w.value.left - 8,
 						y: A(e, "left") + 4,
 						"text-anchor": "end"
-					}, M(Oe(e, "left")), 9, qg))], 64))), 128)),
+					}, M(Oe(e, "left")), 9, Jg))], 64))), 128)),
 					S.value ? (B(!0), V(z, { key: 0 }, R(oe.value.right, (e) => (B(), V("text", {
 						key: `r${e}`,
 						x: w.value.right + 8,
 						y: A(e, "right") + 4,
 						"text-anchor": "start"
-					}, M(Oe(e, "right")), 9, Jg))), 128)) : K("", !0),
+					}, M(Oe(e, "right")), 9, Yg))), 128)) : K("", !0),
 					pe("left") && !u.value ? (B(), V("text", {
 						key: 1,
 						class: "selecto-chart-axis__title",
@@ -10791,7 +10807,7 @@ var Fg = ["aria-label"], Ig = {
 						y: (w.value.top + w.value.bottom) / 2,
 						transform: `rotate(-90 18 ${(w.value.top + w.value.bottom) / 2})`,
 						"text-anchor": "middle"
-					}, M(pe("left")), 9, Yg)) : K("", !0),
+					}, M(pe("left")), 9, Xg)) : K("", !0),
 					S.value && pe("right") ? (B(), V("text", {
 						key: 2,
 						class: "selecto-chart-axis__title",
@@ -10799,7 +10815,7 @@ var Fg = ["aria-label"], Ig = {
 						y: (w.value.top + w.value.bottom) / 2,
 						transform: `rotate(90 742 ${(w.value.top + w.value.bottom) / 2})`,
 						"text-anchor": "middle"
-					}, M(pe("right")), 9, Xg)) : K("", !0),
+					}, M(pe("right")), 9, Zg)) : K("", !0),
 					u.value ? (B(), V("line", {
 						key: 3,
 						x1: ce.value,
@@ -10807,16 +10823,16 @@ var Fg = ["aria-label"], Ig = {
 						y1: w.value.top,
 						y2: w.value.bottom,
 						class: "selecto-chart-baseline"
-					}, null, 8, Zg)) : (B(), V("line", {
+					}, null, 8, Qg)) : (B(), V("line", {
 						key: 4,
 						x1: w.value.left,
 						x2: w.value.right,
 						y1: le.value,
 						y2: le.value,
 						class: "selecto-chart-baseline"
-					}, null, 8, Qg))
+					}, null, 8, $g))
 				]),
-				ue.value.length > 0 ? (B(), V("g", $g, [(B(!0), V(z, null, R(ue.value, (e, t) => (B(), V(z, { key: `ref-${t}` }, [u.value ? (B(), V("line", {
+				ue.value.length > 0 ? (B(), V("g", e_, [(B(!0), V(z, null, R(ue.value, (e, t) => (B(), V(z, { key: `ref-${t}` }, [u.value ? (B(), V("line", {
 					key: 0,
 					x1: e.pos,
 					x2: e.pos,
@@ -10825,7 +10841,7 @@ var Fg = ["aria-label"], Ig = {
 					stroke: e.color,
 					"stroke-width": "1.5",
 					"stroke-dasharray": "4 3"
-				}, null, 8, e_)) : (B(), V("line", {
+				}, null, 8, t_)) : (B(), V("line", {
 					key: 1,
 					x1: w.value.left,
 					x2: w.value.right,
@@ -10834,7 +10850,7 @@ var Fg = ["aria-label"], Ig = {
 					stroke: e.color,
 					"stroke-width": "1.5",
 					"stroke-dasharray": "4 3"
-				}, null, 8, t_)), e.label ? (B(), V("text", {
+				}, null, 8, n_)), e.label ? (B(), V("text", {
 					key: 2,
 					x: u.value ? e.pos : w.value.right - 4,
 					y: u.value ? w.value.top - 7 : e.pos - 4,
@@ -10842,8 +10858,8 @@ var Fg = ["aria-label"], Ig = {
 					fill: e.color,
 					"font-size": "11",
 					"font-weight": "600"
-				}, M(e.label), 9, n_)) : K("", !0)], 64))), 128))])) : K("", !0),
-				U("g", r_, [(B(!0), V(z, null, R(e.model.points, (e, t) => (B(), V("text", {
+				}, M(e.label), 9, r_)) : K("", !0)], 64))), 128))])) : K("", !0),
+				U("g", i_, [(B(!0), V(z, null, R(e.model.points, (e, t) => (B(), V("text", {
 					key: e.key,
 					class: j({ "is-drillable": !!e.axisDrilldown }),
 					x: u.value ? w.value.left - 8 : ge(t),
@@ -10855,8 +10871,8 @@ var Fg = ["aria-label"], Ig = {
 					"aria-label": e.axisDrilldown ? `Drill down to Detail for ${e.label || "[blank]"}` : void 0,
 					onClick: (e) => Pe(t),
 					onKeydown: [as(rs((e) => Pe(t), ["prevent"]), ["enter"]), as(rs((e) => Pe(t), ["prevent"]), ["space"])]
-				}, [G(M(je(e.label)), 1), U("title", null, M(e.label), 1)], 42, i_))), 128))]),
-				l.value ? (B(), V("g", a_, [(B(!0), V(z, null, R(Se.value, (e) => (B(), V(z, { key: `db-${e.pointIndex}` }, [
+				}, [G(M(je(e.label)), 1), U("title", null, M(e.label), 1)], 42, a_))), 128))]),
+				l.value ? (B(), V("g", o_, [(B(!0), V(z, null, R(Se.value, (e) => (B(), V(z, { key: `db-${e.pointIndex}` }, [
 					e.endX === null ? K("", !0) : (B(), V("line", {
 						key: 0,
 						x1: e.startX,
@@ -10866,7 +10882,7 @@ var Fg = ["aria-label"], Ig = {
 						stroke: e.color,
 						"stroke-width": "2.5",
 						"stroke-opacity": "0.7"
-					}, null, 8, o_)),
+					}, null, 8, s_)),
 					U("circle", {
 						class: j(["selecto-chart-mark selecto-chart-mark--start", { "is-drillable": e.drillable }]),
 						cx: e.startX,
@@ -10882,7 +10898,7 @@ var Fg = ["aria-label"], Ig = {
 						onFocus: (t) => F(e.startSeries, e.pointIndex, e.startX, e.y),
 						onMouseleave: Me,
 						onBlur: Me
-					}, [U("title", null, M(Ae(e.startSeries, e.pointIndex)), 1)], 42, s_),
+					}, [U("title", null, M(Ae(e.startSeries, e.pointIndex)), 1)], 42, c_),
 					e.endX !== null && e.endSeries !== null ? (B(), V("circle", {
 						key: 1,
 						class: j(["selecto-chart-mark selecto-chart-mark--end", { "is-drillable": e.drillable }]),
@@ -10899,7 +10915,7 @@ var Fg = ["aria-label"], Ig = {
 						onFocus: (t) => F(e.endSeries, e.pointIndex, e.endX, e.y),
 						onMouseleave: Me,
 						onBlur: Me
-					}, [U("title", null, M(Ae(e.endSeries, e.pointIndex)), 1)], 46, c_)) : K("", !0)
+					}, [U("title", null, M(Ae(e.endSeries, e.pointIndex)), 1)], 46, l_)) : K("", !0)
 				], 64))), 128))])) : (B(), V(z, { key: 2 }, [
 					(B(!0), V(z, null, R(E.value, (t) => (B(), V(z, { key: `line-${t}` }, [(B(!0), V(z, null, R(we(t), (n, r) => Pn((B(), V("path", {
 						key: `area-${r}`,
@@ -10907,13 +10923,13 @@ var Fg = ["aria-label"], Ig = {
 						d: N(n, t),
 						fill: e.model.series[t].color,
 						"aria-hidden": "true"
-					}, null, 8, l_)), [[io, ne(t) === "area"]])), 128)), (B(!0), V(z, null, R(we(t), (n, r) => (B(), V("path", {
+					}, null, 8, u_)), [[io, ne(t) === "area"]])), 128)), (B(!0), V(z, null, R(we(t), (n, r) => (B(), V("path", {
 						key: `stroke-${r}`,
 						class: "selecto-chart-line",
 						d: Te(n),
 						stroke: e.model.series[t].color,
 						"aria-hidden": "true"
-					}, null, 8, u_))), 128))], 64))), 128)),
+					}, null, 8, d_))), 128))], 64))), 128)),
 					(B(!0), V(z, null, R(x.value, (t) => (B(), V("g", { key: e.model.series[t].id }, [(B(!0), V(z, null, R(be(t), (e) => (B(), V(z, { key: e.pointIndex }, [(B(), H(zr(e.shape), Sa({ ref_for: !0 }, e.attributes, {
 						class: ["selecto-chart-mark", { "is-drillable": e.drillable }],
 						fill: e.color,
@@ -10947,7 +10963,7 @@ var Fg = ["aria-label"], Ig = {
 						"pointer-events": "none",
 						"aria-hidden": "true"
 					}), null, 16)) : K("", !0)], 64))), 128))]))), 128)),
-					xe.value.length > 0 ? (B(), V("g", d_, [(B(!0), V(z, null, R(xe.value, (e) => (B(), V(z, { key: `tail-${e.seriesIndex}-${e.pointIndex}` }, [U("line", {
+					xe.value.length > 0 ? (B(), V("g", f_, [(B(!0), V(z, null, R(xe.value, (e) => (B(), V(z, { key: `tail-${e.seriesIndex}-${e.pointIndex}` }, [U("line", {
 						x1: e.startX,
 						x2: e.endX,
 						y1: e.y,
@@ -10955,7 +10971,7 @@ var Fg = ["aria-label"], Ig = {
 						stroke: e.color,
 						"stroke-width": "1.6",
 						"stroke-opacity": "0.85"
-					}, null, 8, f_), U("line", {
+					}, null, 8, p_), U("line", {
 						x1: e.endX,
 						x2: e.endX,
 						y1: e.y - 4,
@@ -10963,9 +10979,9 @@ var Fg = ["aria-label"], Ig = {
 						stroke: e.color,
 						"stroke-width": "1.6",
 						"stroke-opacity": "0.9"
-					}, null, 8, p_)], 64))), 128))])) : K("", !0)
+					}, null, 8, m_)], 64))), 128))])) : K("", !0)
 				], 64)),
-				Ce.value.length > 0 ? (B(), V("g", m_, [(B(!0), V(z, null, R(Ce.value, (e) => (B(), V("text", {
+				Ce.value.length > 0 ? (B(), V("g", h_, [(B(!0), V(z, null, R(Ce.value, (e) => (B(), V("text", {
 					key: `ann-${e.pointIndex}`,
 					x: e.x,
 					y: e.y,
@@ -10974,26 +10990,26 @@ var Fg = ["aria-label"], Ig = {
 					"font-weight": e.isBest ? "700" : "400",
 					fill: e.isBest ? "#22c55e" : "currentColor",
 					"fill-opacity": e.isBest ? "1" : "0.8"
-				}, M(e.text), 9, h_))), 128))])) : K("", !0)
-			], 64))], 8, Bg)), i.value ? (B(), V("div", {
+				}, M(e.text), 9, g_))), 128))])) : K("", !0)
+			], 64))], 8, Vg)), i.value ? (B(), V("div", {
 				key: 0,
 				class: "selecto-chart-tooltip",
 				role: "presentation",
 				style: fe({
-					left: `${i.value.x / __ * 100}%`,
+					left: `${i.value.x / v_ * 100}%`,
 					top: `${i.value.y / v.value * 100}%`
 				})
 			}, [U("strong", null, M(i.value.point), 1), U("span", null, [U("i", {
 				style: fe({ background: i.value.color }),
 				"aria-hidden": "true"
 			}, null, 4), G(M(i.value.series) + ": " + M(i.value.value), 1)])], 4)) : K("", !0)])),
-			m.value ? (B(), V("p", g_, " Click a data point or horizontal-axis label to drill down to detail rows. ")) : K("", !0)
-		], 10, Fg));
+			m.value ? (B(), V("p", __, " Click a data point or horizontal-axis label to drill down to detail rows. ")) : K("", !0)
+		], 10, Ig));
 	}
-}), y_ = { class: "selecto-table-wrap" }, b_ = {
+}), b_ = { class: "selecto-table-wrap" }, x_ = {
 	class: "selecto-table selecto-nested-detail-table",
 	"aria-label": "Nested detail query results"
-}, x_ = ["aria-label"], S_ = { key: 0 }, C_ = ["colspan"], w_ = ["aria-label"], T_ = { key: 0 }, E_ = ["colspan"], D_ = /* @__PURE__ */ sr({
+}, S_ = ["aria-label"], C_ = { key: 0 }, w_ = ["colspan"], T_ = ["aria-label"], E_ = { key: 0 }, D_ = ["colspan"], O_ = /* @__PURE__ */ sr({
 	__name: "NestedDetailResults",
 	props: { response: {} },
 	setup(e) {
@@ -11003,100 +11019,100 @@ var Fg = ["aria-label"], Ig = {
 		function n(e, t) {
 			return e[t];
 		}
-		return (r, i) => (B(), V("div", y_, [U("table", b_, [U("thead", null, [U("tr", null, [(B(!0), V(z, null, R(e.response.columns, (e) => (B(), V("th", { key: e.id }, [G(M(e.label) + " ", 1), e.type === "nested" ? (B(), V("table", {
+		return (r, i) => (B(), V("div", b_, [U("table", x_, [U("thead", null, [U("tr", null, [(B(!0), V(z, null, R(e.response.columns, (e) => (B(), V("th", { key: e.id }, [G(M(e.label) + " ", 1), e.type === "nested" ? (B(), V("table", {
 			key: 0,
 			class: "selecto-nested-table selecto-child-schema",
 			"aria-label": `${e.label} child schema`
-		}, [U("thead", null, [U("tr", null, [(B(!0), V(z, null, R(e.nestedFields, (e) => (B(), V("th", { key: e.id }, M(e.label), 1))), 128))])])], 8, x_)) : K("", !0)]))), 128))])]), U("tbody", null, [e.response.rows.length === 0 ? (B(), V("tr", S_, [U("td", { colspan: e.response.columns.length }, "No rows", 8, C_)])) : K("", !0), (B(!0), V(z, null, R(e.response.rows, (r, i) => (B(), V("tr", { key: i }, [(B(!0), V(z, null, R(e.response.columns, (e) => (B(), V("td", { key: e.id }, [e.type === "nested" ? (B(), V("table", {
+		}, [U("thead", null, [U("tr", null, [(B(!0), V(z, null, R(e.nestedFields, (e) => (B(), V("th", { key: e.id }, M(e.label), 1))), 128))])])], 8, S_)) : K("", !0)]))), 128))])]), U("tbody", null, [e.response.rows.length === 0 ? (B(), V("tr", C_, [U("td", { colspan: e.response.columns.length }, "No rows", 8, w_)])) : K("", !0), (B(!0), V(z, null, R(e.response.rows, (r, i) => (B(), V("tr", { key: i }, [(B(!0), V(z, null, R(e.response.columns, (e) => (B(), V("td", { key: e.id }, [e.type === "nested" ? (B(), V("table", {
 			key: 0,
 			class: "selecto-nested-table",
 			"aria-label": `${e.label} related rows`
-		}, [U("thead", null, [U("tr", null, [(B(!0), V(z, null, R(e.nestedFields, (e) => (B(), V("th", { key: e.id }, M(e.label), 1))), 128))])]), U("tbody", null, [(B(!0), V(z, null, R(n(r, e.id), (n, r) => (B(), V("tr", { key: r }, [(B(!0), V(z, null, R(e.nestedFields, (e) => (B(), V("td", { key: e.id }, M(t(n[e.key])), 1))), 128))]))), 128)), n(r, e.id).length === 0 ? (B(), V("tr", T_, [U("td", { colspan: e.nestedFields.length }, "No children", 8, E_)])) : K("", !0)])], 8, w_)) : (B(), V(z, { key: 1 }, [G(M(t(r[e.key])), 1)], 64))]))), 128))]))), 128))])])]));
+		}, [U("thead", null, [U("tr", null, [(B(!0), V(z, null, R(e.nestedFields, (e) => (B(), V("th", { key: e.id }, M(e.label), 1))), 128))])]), U("tbody", null, [(B(!0), V(z, null, R(n(r, e.id), (n, r) => (B(), V("tr", { key: r }, [(B(!0), V(z, null, R(e.nestedFields, (e) => (B(), V("td", { key: e.id }, M(t(n[e.key])), 1))), 128))]))), 128)), n(r, e.id).length === 0 ? (B(), V("tr", E_, [U("td", { colspan: e.nestedFields.length }, "No children", 8, D_)])) : K("", !0)])], 8, T_)) : (B(), V(z, { key: 1 }, [G(M(t(r[e.key])), 1)], 64))]))), 128))]))), 128))])])]));
 	}
-}), O_ = { class: "selecto-results" }, k_ = { class: "selecto-results__header" }, A_ = { key: 0 }, j_ = {
+}), k_ = { class: "selecto-results" }, A_ = { class: "selecto-results__header" }, j_ = { key: 0 }, M_ = {
 	key: 0,
-	class: "selecto-empty selecto-empty--large"
-}, M_ = {
-	key: 1,
 	class: "selecto-empty selecto-empty--large"
 }, N_ = {
-	key: 4,
+	key: 1,
 	class: "selecto-empty selecto-empty--large"
 }, P_ = {
+	key: 4,
+	class: "selecto-empty selecto-empty--large"
+}, F_ = {
 	class: "selecto-table",
 	"aria-label": "Selecto query results"
-}, F_ = {
+}, I_ = {
 	key: 0,
 	class: "selecto-action-select-all"
-}, I_ = [
+}, L_ = [
 	"checked",
 	".indeterminate",
 	"disabled",
 	"aria-label",
 	"onChange"
-], L_ = {
+], R_ = {
 	key: 0,
 	class: "selecto-row-retired",
 	"aria-disabled": "true"
-}, R_ = ["colspan"], z_ = { class: "selecto-row-retired-identity" }, B_ = {
+}, z_ = ["colspan"], B_ = { class: "selecto-row-retired-identity" }, V_ = {
 	class: "selecto-row-retired-badge",
 	role: "status"
-}, V_ = [
+}, H_ = [
 	"tabindex",
 	"aria-label",
 	"onClick",
 	"onKeydown"
-], H_ = [
+], U_ = [
 	"disabled",
 	"title",
 	"checked",
 	"aria-label",
 	"onChange"
-], U_ = ["aria-label"], W_ = [
+], W_ = ["aria-label"], G_ = [
 	"aria-label",
 	"aria-pressed",
 	"onClick"
-], G_ = {
+], K_ = {
 	key: 1,
 	class: "selecto-action-target-missing",
 	title: "The host did not return this action's target field"
-}, K_ = [
+}, q_ = [
 	"disabled",
 	"title",
 	"aria-label",
 	"onClick"
-], q_ = {
+], J_ = {
 	key: 0,
 	class: "selecto-nested-result"
-}, J_ = ["aria-label"], Y_ = { key: 0 }, X_ = [
+}, Y_ = ["aria-label"], X_ = { key: 0 }, Z_ = [
 	"href",
 	"target",
 	"rel",
 	"onClick"
-], Z_ = { class: "selecto-vin-suffix" }, Q_ = { class: "selecto-vin-suffix" }, $_ = { key: 0 }, ev = ["colspan"], tv = {
+], Q_ = { class: "selecto-vin-suffix" }, $_ = { class: "selecto-vin-suffix" }, ev = { key: 0 }, tv = ["colspan"], nv = {
 	key: 1,
 	class: "selecto-nested-empty"
-}, nv = ["aria-label", "onClick"], rv = [
+}, rv = ["aria-label", "onClick"], iv = [
 	"href",
 	"target",
 	"rel",
 	"onClick"
-], iv = { class: "selecto-vin-suffix" }, av = { class: "selecto-vin-suffix" }, ov = {
+], av = { class: "selecto-vin-suffix" }, ov = { class: "selecto-vin-suffix" }, sv = {
 	key: 2,
 	class: "selecto-row-retired-notice"
-}, sv = ["colspan"], cv = {
+}, cv = ["colspan"], lv = {
 	class: "selecto-row-retired-badge",
 	role: "status"
-}, lv = {
+}, uv = {
 	key: 6,
 	class: "selecto-debug"
-}, uv = { class: "selecto-debug-stats" }, dv = { class: "selecto-debug-parameters" }, fv = {
+}, dv = { class: "selecto-debug-stats" }, fv = { class: "selecto-debug-parameters" }, pv = {
 	key: 0,
 	class: "selecto-debug-params"
-}, pv = {
+}, mv = {
 	key: 1,
 	class: "selecto-debug-no-params"
-}, mv = /* @__PURE__ */ sr({
+}, hv = /* @__PURE__ */ sr({
 	__name: "ResultsSurface",
 	props: {
 		response: {},
@@ -11131,7 +11147,7 @@ var Fg = ["aria-label"], Ig = {
 		let n = e, r = t, i = q(() => n.response?.columns.filter((e) => !e.hidden) ?? []), a = q(() => n.activeView === "detail" ? n.bulkActions ?? [] : []), o = q(() => n.activeView === "detail" ? n.inlineActions ?? [] : []);
 		function s(e, t) {
 			let n = e.selection.eligibilityField;
-			return n !== void 0 && !_g(t[n]);
+			return n !== void 0 && !vg(t[n]);
 		}
 		function c(e, t) {
 			let r = D(t, e);
@@ -11176,7 +11192,7 @@ var Fg = ["aria-label"], Ig = {
 				sql: e.countSql,
 				params: e.countParams ?? []
 			}] : []] : [];
-		}), h = Qh(), g = (e, t) => h.value(e, t), _ = q(() => n.activeView === "aggregate" ? g("results.aggregate") : n.activeView === "graph" ? g("results.graph") : g("results.detail")), v = q(() => n.response ? g("results.rendered", { count: n.response.rows.length }) : g("results.noQuery")), y = q(() => n.response ? Tg(n.response, {
+		}), h = $h(), g = (e, t) => h.value(e, t), _ = q(() => n.activeView === "aggregate" ? g("results.aggregate") : n.activeView === "graph" ? g("results.graph") : g("results.detail")), v = q(() => n.response ? g("results.rendered", { count: n.response.rows.length }) : g("results.noQuery")), y = q(() => n.response ? Eg(n.response, {
 			groupBy: n.groupBy ?? [],
 			seriesGroup: n.seriesGroup,
 			columnLabel: C,
@@ -11277,7 +11293,7 @@ var Fg = ["aria-label"], Ig = {
 			return t.htmlFormat === "vin_last_six" && typeof e == "string" && /^[A-Za-z0-9]{17}$/u.test(e);
 		}
 		function _e(e, t, n) {
-			let r = lh(n);
+			let r = uh(n);
 			return r ? r({
 				value: e[n.id],
 				row: e,
@@ -11339,12 +11355,12 @@ var Fg = ["aria-label"], Ig = {
 				timeStyle: "short"
 			}).format(e) : t === "time_short" ? new Intl.DateTimeFormat(void 0, { timeStyle: "short" }).format(e) : t === "time_medium" ? new Intl.DateTimeFormat(void 0, { timeStyle: "medium" }).format(e) : String(e);
 		}
-		return (t, n) => (B(), V("section", O_, [
-			U("div", k_, [U("div", null, [U("h2", null, M(_.value), 1), U("p", null, M(v.value), 1)]), e.response?.page?.totalRows === void 0 ? K("", !0) : (B(), V("span", A_, M(e.response.page.totalRows) + " rows", 1))]),
-			e.loading ? (B(), V("div", j_, M(g("explorer.runningQuery")), 1)) : e.response ? e.nestedDetailResponse ? (B(), H(D_, {
+		return (t, n) => (B(), V("section", k_, [
+			U("div", A_, [U("div", null, [U("h2", null, M(_.value), 1), U("p", null, M(v.value), 1)]), e.response?.page?.totalRows === void 0 ? K("", !0) : (B(), V("span", j_, M(e.response.page.totalRows) + " rows", 1))]),
+			e.loading ? (B(), V("div", M_, M(g("explorer.runningQuery")), 1)) : e.response ? e.nestedDetailResponse ? (B(), H(O_, {
 				key: 2,
 				response: e.nestedDetailResponse
-			}, null, 8, ["response"])) : e.activeView === "graph" ? (B(), H(v_, {
+			}, null, 8, ["response"])) : e.activeView === "graph" ? (B(), H(y_, {
 				key: 3,
 				model: y.value,
 				"chart-type": e.chartType,
@@ -11354,22 +11370,22 @@ var Fg = ["aria-label"], Ig = {
 				"model",
 				"chart-type",
 				"axis-label"
-			])) : e.response.rows.length === 0 ? (B(), V("div", N_, M(g("results.noRows")), 1)) : K("", !0) : (B(), V("div", M_, M(g("results.configure")), 1)),
+			])) : e.response.rows.length === 0 ? (B(), V("div", P_, M(g("results.noRows")), 1)) : K("", !0) : (B(), V("div", N_, M(g("results.configure")), 1)),
 			x.value && !e.nestedDetailResponse ? (B(), V("div", {
 				key: 5,
 				class: j(["selecto-table-wrap", { "selecto-graph-table": e.activeView === "graph" }])
-			}, [U("table", P_, [U("thead", null, [U("tr", null, [
+			}, [U("table", F_, [U("thead", null, [U("tr", null, [
 				(B(!0), V(z, null, R(a.value, (e) => (B(), V("th", {
 					key: `action-${e.id}`,
 					class: "selecto-action-column"
-				}, [e.selection.mode === "multiple" ? (B(), V("label", F_, [U("input", {
+				}, [e.selection.mode === "multiple" ? (B(), V("label", I_, [U("input", {
 					type: "checkbox",
 					checked: u(e) === "all",
 					".indeterminate": u(e) === "some",
 					disabled: l(e).length === 0,
 					"aria-label": `${e.label}: select all rows on this page`,
 					onChange: (t) => r("selectpage", e.id, l(e), t.target.checked)
-				}, null, 40, I_), U("span", null, M(e.label), 1)])) : (B(), V(z, { key: 1 }, [G(M(e.label), 1)], 64))]))), 128)),
+				}, null, 40, L_), U("span", null, M(e.label), 1)])) : (B(), V(z, { key: 1 }, [G(M(e.label), 1)], 64))]))), 128)),
 				(B(!0), V(z, null, R(o.value, (e) => (B(), V("th", {
 					key: `inline-${e.id}`,
 					class: "selecto-action-column"
@@ -11378,15 +11394,15 @@ var Fg = ["aria-label"], Ig = {
 					key: e.id,
 					class: j({ "selecto-numeric": xe(e.type) })
 				}, M(C(e)), 3))), 128))
-			])]), U("tbody", null, [(B(!0), V(z, null, R(p.value, ({ row: t, sourceIndex: l }, u) => (B(), V(z, { key: `${l}:${A(t) ?? "unassigned"}` }, [e.tombstones?.get(l) === "unavailable" ? (B(), V("tr", L_, [U("td", { colspan: re.value }, [
-				U("span", z_, "Record " + M(ie(t, l)), 1),
-				U("span", B_, M(L(Sg)("unavailable")), 1),
+			])]), U("tbody", null, [(B(!0), V(z, null, R(p.value, ({ row: t, sourceIndex: l }, u) => (B(), V(z, { key: `${l}:${A(t) ?? "unassigned"}` }, [e.tombstones?.get(l) === "unavailable" ? (B(), V("tr", R_, [U("td", { colspan: re.value }, [
+				U("span", B_, "Record " + M(ie(t, l)), 1),
+				U("span", V_, M(L(Cg)("unavailable")), 1),
 				U("button", {
 					class: "selecto-button selecto-button--small",
 					type: "button",
 					onClick: n[1] ||= (e) => r("refreshresults")
 				}, M(g("results.refresh")), 1)
-			], 8, R_)])) : (B(), V("tr", {
+			], 8, z_)])) : (B(), V("tr", {
 				key: 1,
 				class: j([ne(l), {
 					"selecto-row-retired": e.tombstones?.has(l),
@@ -11403,7 +11419,7 @@ var Fg = ["aria-label"], Ig = {
 					class: "selecto-action-column",
 					onClick: n[2] ||= rs(() => {}, ["stop"]),
 					onKeydown: n[3] ||= rs(() => {}, ["stop"])
-				}, [D(t, e) === null ? (B(), V("span", G_, "—")) : (B(), V(z, { key: 0 }, [e.selection.mode === "multiple" ? (B(), V("input", {
+				}, [D(t, e) === null ? (B(), V("span", K_, "—")) : (B(), V(z, { key: 0 }, [e.selection.mode === "multiple" ? (B(), V("input", {
 					key: 0,
 					type: "checkbox",
 					disabled: !c(e, t),
@@ -11411,7 +11427,7 @@ var Fg = ["aria-label"], Ig = {
 					checked: O(e.id, D(t, e)),
 					"aria-label": `${e.label}: select row ${l + 1}`,
 					onChange: (n) => k(e, D(t, e), n)
-				}, null, 40, H_)) : (B(), V("span", {
+				}, null, 40, U_)) : (B(), V("span", {
 					key: 1,
 					class: "selecto-action-marker-choices",
 					"aria-label": `${e.label}: assign row ${l + 1} to a group`
@@ -11423,7 +11439,7 @@ var Fg = ["aria-label"], Ig = {
 					"aria-label": `${oe(e.id, D(t, e)) === n.id ? "Remove from" : "Assign to"} ${n.label}`,
 					"aria-pressed": oe(e.id, D(t, e)) === n.id,
 					onClick: (r) => ce(e, D(t, e), n.id)
-				}, M(n.symbol), 15, W_))), 128))], 8, U_))], 64))], 32))), 128)),
+				}, M(n.symbol), 15, G_))), 128))], 8, W_))], 64))], 32))), 128)),
 				(B(!0), V(z, null, R(o.value, (i) => (B(), V("td", {
 					key: `inline-${i.id}`,
 					class: "selecto-action-column",
@@ -11437,11 +11453,11 @@ var Fg = ["aria-label"], Ig = {
 					title: s(i, t) ? "Not available for this row" : void 0,
 					"aria-label": `${i.label}: row ${l + 1}`,
 					onClick: (e) => r("rowaction", i, D(t, i), l)
-				}, M(i.label), 9, K_))], 32))), 128)),
+				}, M(i.label), 9, q_))], 32))), 128)),
 				(B(!0), V(z, null, R(i.value, (e) => (B(), V("td", {
 					key: e.id,
 					class: j({ "selecto-numeric": xe(e.type) })
-				}, [e.type === "nested" ? (B(), V("div", q_, [de(e).length > 0 ? (B(), V("table", {
+				}, [e.type === "nested" ? (B(), V("div", J_, [de(e).length > 0 ? (B(), V("table", {
 					key: 0,
 					class: "selecto-nested-table",
 					"aria-label": `${C(e)} related rows`,
@@ -11451,7 +11467,7 @@ var Fg = ["aria-label"], Ig = {
 						key: t.id,
 						style: fe({ width: `${100 / Math.max(de(e).length, 1)}%` })
 					}, null, 4))), 128))]),
-					u === 0 ? (B(), V("thead", Y_, [U("tr", null, [(B(!0), V(z, null, R(de(e), (e) => (B(), V("th", {
+					u === 0 ? (B(), V("thead", X_, [U("tr", null, [(B(!0), V(z, null, R(de(e), (e) => (B(), V("th", {
 						key: e.id,
 						class: j({ "selecto-numeric": xe(e.type) })
 					}, M(pe(e)), 3))), 128))])])) : K("", !0),
@@ -11465,83 +11481,83 @@ var Fg = ["aria-label"], Ig = {
 						target: e.link?.target,
 						rel: e.link?.target === "_blank" ? "noopener" : void 0,
 						onClick: rs((n) => d(n, he(t, e), e), ["stop"])
-					}, [ge(t[e.key], e) ? (B(), V(z, { key: 0 }, [G(M(ve(t[e.key])), 1), U("strong", Z_, M(ye(t[e.key])), 1)], 64)) : (B(), V(z, { key: 1 }, [G(M(me(t, e)), 1)], 64))], 8, X_)) : ge(t[e.key], e) ? (B(), V(z, { key: 1 }, [G(M(ve(t[e.key])), 1), U("strong", Q_, M(ye(t[e.key])), 1)], 64)) : (B(), V(z, { key: 2 }, [G(M(me(t, e)), 1)], 64))], 2))), 128))]))), 128)), ue(t, e).length === 0 ? (B(), V("tr", $_, [U("td", {
+					}, [ge(t[e.key], e) ? (B(), V(z, { key: 0 }, [G(M(ve(t[e.key])), 1), U("strong", Q_, M(ye(t[e.key])), 1)], 64)) : (B(), V(z, { key: 1 }, [G(M(me(t, e)), 1)], 64))], 8, Z_)) : ge(t[e.key], e) ? (B(), V(z, { key: 1 }, [G(M(ve(t[e.key])), 1), U("strong", $_, M(ye(t[e.key])), 1)], 64)) : (B(), V(z, { key: 2 }, [G(M(me(t, e)), 1)], 64))], 2))), 128))]))), 128)), ue(t, e).length === 0 ? (B(), V("tr", ev, [U("td", {
 						class: "selecto-nested-empty",
 						colspan: Math.max(de(e).length, 1)
-					}, "No data", 8, ev)])) : K("", !0)])
-				], 12, J_)) : (B(), V("span", tv, "No data"))])) : (B(), V(z, { key: 1 }, [w(l, e.id) ? (B(), V("button", {
+					}, "No data", 8, tv)])) : K("", !0)])
+				], 12, Y_)) : (B(), V("span", nv, "No data"))])) : (B(), V(z, { key: 1 }, [w(l, e.id) ? (B(), V("button", {
 					key: 0,
 					class: "selecto-drilldown-link",
 					type: "button",
 					"aria-label": `Drill down to Detail for ${T(t[e.id], e)}`,
 					onClick: rs((t) => r("drilldown", w(l, e.id)), ["stop"])
-				}, M(T(t[e.id], e)), 9, nv)) : he(t, e) ? (B(), V("a", {
+				}, M(T(t[e.id], e)), 9, rv)) : he(t, e) ? (B(), V("a", {
 					key: 1,
 					class: "selecto-object-link",
 					href: he(t, e),
 					target: e.link?.target,
 					rel: e.link?.target === "_blank" ? "noopener" : void 0,
 					onClick: rs((n) => d(n, he(t, e), e), ["stop"])
-				}, [ge(t[e.id], e) ? (B(), V(z, { key: 0 }, [G(M(ve(t[e.id])), 1), U("strong", iv, M(ye(t[e.id])), 1)], 64)) : (B(), V(z, { key: 1 }, [G(M(ee(t, l, e)), 1)], 64))], 8, rv)) : L(lh)(e) ? (B(), H(th, {
+				}, [ge(t[e.id], e) ? (B(), V(z, { key: 0 }, [G(M(ve(t[e.id])), 1), U("strong", av, M(ye(t[e.id])), 1)], 64)) : (B(), V(z, { key: 1 }, [G(M(ee(t, l, e)), 1)], 64))], 8, iv)) : L(uh)(e) ? (B(), H(nh, {
 					key: 2,
 					render: () => _e(t, l, e)
-				}, null, 8, ["render"])) : ge(t[e.id], e) ? (B(), V(z, { key: 3 }, [G(M(ve(t[e.id])), 1), U("strong", av, M(ye(t[e.id])), 1)], 64)) : (B(), V(z, { key: 4 }, [G(M(ee(t, l, e)), 1)], 64))], 64))], 2))), 128))
-			], 42, V_)), e.tombstones?.get(l) === "filtered_out" ? (B(), V("tr", ov, [U("td", { colspan: re.value }, [U("span", cv, M(L(Sg)("filtered_out")), 1), U("button", {
+				}, null, 8, ["render"])) : ge(t[e.id], e) ? (B(), V(z, { key: 3 }, [G(M(ve(t[e.id])), 1), U("strong", ov, M(ye(t[e.id])), 1)], 64)) : (B(), V(z, { key: 4 }, [G(M(ee(t, l, e)), 1)], 64))], 64))], 2))), 128))
+			], 42, H_)), e.tombstones?.get(l) === "filtered_out" ? (B(), V("tr", sv, [U("td", { colspan: re.value }, [U("span", lv, M(L(Cg)("filtered_out")), 1), U("button", {
 				class: "selecto-button selecto-button--small",
 				type: "button",
 				onClick: n[6] ||= (e) => r("refreshresults")
-			}, M(g("results.refresh")), 1)], 8, sv)])) : K("", !0)], 64))), 128))])])], 2)) : K("", !0),
-			e.response?.debug && (e.response.debug.sql || e.response.debug.countSql) ? (B(), V("details", lv, [
+			}, M(g("results.refresh")), 1)], 8, cv)])) : K("", !0)], 64))), 128))])])], 2)) : K("", !0),
+			e.response?.debug && (e.response.debug.sql || e.response.debug.countSql) ? (B(), V("details", uv, [
 				n[8] ||= U("summary", null, "SQL and timing", -1),
-				U("div", uv, [(B(!0), V(z, null, R(L(fg)(e.response), ([e, t]) => (B(), V("article", {
+				U("div", dv, [(B(!0), V(z, null, R(L(pg)(e.response), ([e, t]) => (B(), V("article", {
 					key: e,
 					class: "selecto-debug-stat"
 				}, [U("span", null, M(e), 1), U("strong", null, M(t), 1)]))), 128))]),
 				(B(!0), V(z, null, R(m.value, (e) => (B(), V(z, { key: e.title }, [
 					U("h3", null, M(e.title), 1),
-					W(cg, { sql: e.sql }, null, 8, ["sql"]),
-					U("div", dv, [n[7] ||= U("h4", null, "Bound parameters", -1), e.params.length > 0 ? (B(), V("ol", fv, [(B(!0), V(z, null, R(e.params, (e, t) => (B(), V("li", { key: t }, [U("span", null, "$" + M(t + 1), 1), U("code", null, M(L(lg)(e)), 1)]))), 128))])) : (B(), V("p", pv, "No bound parameters."))])
+					W(lg, { sql: e.sql }, null, 8, ["sql"]),
+					U("div", fv, [n[7] ||= U("h4", null, "Bound parameters", -1), e.params.length > 0 ? (B(), V("ol", pv, [(B(!0), V(z, null, R(e.params, (e, t) => (B(), V("li", { key: t }, [U("span", null, "$" + M(t + 1), 1), U("code", null, M(L(ug)(e)), 1)]))), 128))])) : (B(), V("p", mv, "No bound parameters."))])
 				], 64))), 128))
 			])) : K("", !0)
 		]));
 	}
-}), hv = ["aria-labelledby", "data-selecto-color-scheme"], gv = { class: "selecto-dashboard-header" }, _v = { class: "selecto-eyebrow" }, vv = ["id"], yv = {
+}), gv = ["aria-labelledby", "data-selecto-color-scheme"], _v = { class: "selecto-dashboard-header" }, vv = { class: "selecto-eyebrow" }, yv = ["id"], bv = {
 	key: 0,
 	role: "status"
-}, bv = {
+}, xv = {
 	key: 1,
 	class: "selecto-alert selecto-dashboard-alert",
 	role: "alert"
-}, xv = {
+}, Sv = {
 	key: 2,
 	class: "selecto-note",
 	role: "status",
 	"aria-live": "polite"
-}, Sv = ["aria-labelledby"], Cv = { class: "selecto-dashboard-filters__heading" }, wv = ["id"], Tv = { class: "selecto-dashboard-filters__grid" }, Ev = ["data-selecto-dashboard-filter"], Dv = { class: "selecto-dashboard-filter__summary" }, Ov = { class: "selecto-dashboard-filter__value" }, kv = {
+}, Cv = ["aria-labelledby"], wv = { class: "selecto-dashboard-filters__heading" }, Tv = ["id"], Ev = { class: "selecto-dashboard-filters__grid" }, Dv = ["data-selecto-dashboard-filter"], Ov = { class: "selecto-dashboard-filter__summary" }, kv = { class: "selecto-dashboard-filter__value" }, Av = {
 	key: 1,
 	class: "selecto-note selecto-dashboard-empty"
-}, Av = {
+}, jv = {
 	key: 2,
 	class: "selecto-dashboard-tiles"
-}, jv = [
+}, Mv = [
 	"aria-labelledby",
 	"aria-busy",
 	"data-selecto-dashboard-tile"
-], Mv = { class: "selecto-dashboard-tile__header" }, Nv = ["id"], Pv = { class: "selecto-dashboard-tile__meta" }, Fv = {
+], Nv = { class: "selecto-dashboard-tile__header" }, Pv = ["id"], Fv = { class: "selecto-dashboard-tile__meta" }, Iv = {
 	key: 0,
 	class: "selecto-dashboard-tile__folder"
-}, Iv = ["title"], Lv = { class: "selecto-dashboard-badge__scope" }, Rv = { class: "selecto-dashboard-tile__kind" }, zv = { class: "selecto-dashboard-tile__body" }, Bv = {
+}, Lv = ["title"], Rv = { class: "selecto-dashboard-badge__scope" }, zv = { class: "selecto-dashboard-tile__kind" }, Bv = { class: "selecto-dashboard-tile__body" }, Vv = {
 	class: "selecto-dashboard-tile__status",
 	role: "status",
 	"aria-live": "polite"
-}, Vv = {
+}, Hv = {
 	key: 0,
 	class: "selecto-alert selecto-dashboard-tile__error",
 	role: "alert"
-}, Hv = {
+}, Uv = {
 	key: 1,
 	class: "selecto-empty selecto-dashboard-tile__empty"
-}, Uv = { class: "selecto-dashboard-tile__footer" }, Wv = ["href", "aria-label"], Gv = /* @__PURE__ */ sr({
+}, Wv = { class: "selecto-dashboard-tile__footer" }, Gv = ["href", "aria-label"], Kv = /* @__PURE__ */ sr({
 	__name: "SelectoDashboard",
 	props: {
 		adapter: {},
@@ -11556,7 +11572,7 @@ var Fg = ["aria-label"], Ig = {
 	setup(e) {
 		let t = e, n = `selecto-dashboard-${cr() ?? "0"}`, r = q(() => (ys(t.theme), vs(t.theme)));
 		ms(r);
-		let i = /* @__PURE__ */ I(null), a = /* @__PURE__ */ I([]), o = /* @__PURE__ */ I(!0), s = /* @__PURE__ */ I(null), c = /* @__PURE__ */ I({}), l = /* @__PURE__ */ I({}), u = /* @__PURE__ */ I([]), d = /* @__PURE__ */ I({}), f = /* @__PURE__ */ new Map(), p = 0, m = q(() => i.value ? ym(i.value, a.value) : []);
+		let i = /* @__PURE__ */ I(null), a = /* @__PURE__ */ I([]), o = /* @__PURE__ */ I(!0), s = /* @__PURE__ */ I(null), c = /* @__PURE__ */ I({}), l = /* @__PURE__ */ I({}), u = /* @__PURE__ */ I([]), d = /* @__PURE__ */ I({}), f = /* @__PURE__ */ new Map(), p = 0, m = q(() => i.value ? bm(i.value, a.value) : []);
 		function h() {
 			l.value = Object.fromEntries(m.value.map((e) => [e.field, e.rule])), u.value = [];
 		}
@@ -11570,7 +11586,7 @@ var Fg = ["aria-label"], Ig = {
 			let e = { ...d.value };
 			u.value.forEach((t) => {
 				let n = l.value[t];
-				n && (e[t] = xm(n));
+				n && (e[t] = Sm(n));
 			}), d.value = e, C();
 		}
 		function v() {
@@ -11578,7 +11594,7 @@ var Fg = ["aria-label"], Ig = {
 		}
 		function y(e) {
 			let t = i.value?.fields.find((t) => t.id === e.field), n = d.value[e.field];
-			return n ? dm(t, n) : e.summary;
+			return n ? fm(t, n) : e.summary;
 		}
 		function b(e) {
 			let t = a.value.length;
@@ -11600,11 +11616,11 @@ var Fg = ["aria-label"], Ig = {
 			if (!e) return;
 			let n = {};
 			a.value.forEach((r) => {
-				let i = Sm(r, d.value, {
+				let i = Cm(r, d.value, {
 					rowLimit: t.rowLimit,
 					graphLimit: t.graphLimit,
 					presentation: x()
-				}), a = r.domainId === e.id ? vp(e, i) : [{ message: `This view belongs to domain '${r.domainId}'.` }];
+				}), a = r.domainId === e.id ? yp(e, i) : [{ message: `This view belongs to domain '${r.domainId}'.` }];
 				n[r.id] = a.length > 0 ? {
 					request: i,
 					loading: !1,
@@ -11671,7 +11687,7 @@ var Fg = ["aria-label"], Ig = {
 			return i.value?.views.find((t) => t.id === e)?.label ?? e;
 		}
 		function ie(e) {
-			let { presentation: n, ...r } = c.value[e.id]?.request ?? Sm(e, d.value, {
+			let { presentation: n, ...r } = c.value[e.id]?.request ?? Cm(e, d.value, {
 				rowLimit: t.rowLimit,
 				graphLimit: t.graphLimit
 			}), i = {
@@ -11695,7 +11711,7 @@ var Fg = ["aria-label"], Ig = {
 			try {
 				let [n, r] = await Promise.all([t.adapter.getDomain(t.domainId), t.adapter.listSavedViews ? t.adapter.listSavedViews(t.domainId) : Promise.resolve([])]);
 				if (e !== p) return;
-				i.value = n, a.value = Dm(r.filter((e) => e.domainId === t.domainId), t.savedViewIds), h(), o.value = !1, C();
+				i.value = n, a.value = Om(r.filter((e) => e.domainId === t.domainId), t.savedViewIds), h(), o.value = !1, C();
 			} catch (t) {
 				if (e !== p) return;
 				s.value = te(t), o.value = !1;
@@ -11710,24 +11726,24 @@ var Fg = ["aria-label"], Ig = {
 			"aria-labelledby": `${n}-title`,
 			style: fe(r.value.style),
 			"data-selecto-color-scheme": r.value.scheme
-		}, [U("header", gv, [U("p", _v, M(i.value?.name ?? "Loading domain"), 1), U("h1", { id: `${n}-title` }, M(e.title), 9, vv)]), e.adapter.listSavedViews ? s.value ? (B(), V("p", bv, M(s.value), 1)) : o.value ? (B(), V("p", xv, "Loading saved views…")) : i.value ? (B(), V(z, { key: 3 }, [m.value.length > 0 ? (B(), V("form", {
+		}, [U("header", _v, [U("p", vv, M(i.value?.name ?? "Loading domain"), 1), U("h1", { id: `${n}-title` }, M(e.title), 9, yv)]), e.adapter.listSavedViews ? s.value ? (B(), V("p", xv, M(s.value), 1)) : o.value ? (B(), V("p", Sv, "Loading saved views…")) : i.value ? (B(), V(z, { key: 3 }, [m.value.length > 0 ? (B(), V("form", {
 			key: 0,
 			class: "selecto-dashboard-filters",
 			role: "region",
 			"aria-labelledby": `${n}-filters`,
 			onSubmit: rs(_, ["prevent"])
-		}, [U("div", Cv, [U("div", null, [u[0] ||= U("small", null, "Dashboard", -1), U("h2", { id: `${n}-filters` }, "Shared filters", 8, wv)]), U("div", { class: "selecto-dashboard-filters__actions" }, [u[1] ||= U("button", {
+		}, [U("div", wv, [U("div", null, [u[0] ||= U("small", null, "Dashboard", -1), U("h2", { id: `${n}-filters` }, "Shared filters", 8, Tv)]), U("div", { class: "selecto-dashboard-filters__actions" }, [u[1] ||= U("button", {
 			class: "selecto-button selecto-button--primary",
 			type: "submit"
 		}, "Apply to all views", -1), U("button", {
 			class: "selecto-button",
 			type: "button",
 			onClick: v
-		}, "Reset")])]), U("div", Tv, [(B(!0), V(z, null, R(m.value, (e) => (B(), V("div", {
+		}, "Reset")])]), U("div", Ev, [(B(!0), V(z, null, R(m.value, (e) => (B(), V("div", {
 			key: e.field,
 			class: "selecto-dashboard-filter",
 			"data-selecto-dashboard-filter": e.field
-		}, [W(Kh, {
+		}, [W(qh, {
 			appearance: "promoted",
 			fields: i.value.fields,
 			"model-value": l.value[e.field] ?? e.rule,
@@ -11738,29 +11754,29 @@ var Fg = ["aria-label"], Ig = {
 			"fields",
 			"model-value",
 			"onUpdate:modelValue"
-		]), U("p", Dv, [U("span", Ov, M(y(e)), 1), U("small", null, M(b(e)), 1)])], 8, Ev))), 128))])], 40, Sv)) : K("", !0), a.value.length === 0 ? (B(), V("p", kv, "No saved views to show.")) : (B(), V("div", Av, [(B(!0), V(z, null, R(a.value, (e, t) => (B(), V("article", {
+		]), U("p", Ov, [U("span", kv, M(y(e)), 1), U("small", null, M(b(e)), 1)])], 8, Dv))), 128))])], 40, Cv)) : K("", !0), a.value.length === 0 ? (B(), V("p", Av, "No saved views to show.")) : (B(), V("div", jv, [(B(!0), V(z, null, R(a.value, (e, t) => (B(), V("article", {
 			key: e.id,
 			class: "selecto-dashboard-tile",
 			"aria-labelledby": `${n}-tile-${t}`,
 			"aria-busy": c.value[e.id]?.loading === !0,
 			"data-selecto-dashboard-tile": e.id
 		}, [
-			U("header", Mv, [U("h2", { id: `${n}-tile-${t}` }, M(e.name), 9, Nv), U("div", Pv, [
-				e.folder ? (B(), V("span", Fv, M(e.folder), 1)) : K("", !0),
-				L(Tm)(e) ? (B(), V("span", {
+			U("header", Nv, [U("h2", { id: `${n}-tile-${t}` }, M(e.name), 9, Pv), U("div", Fv, [
+				e.folder ? (B(), V("span", Iv, M(e.folder), 1)) : K("", !0),
+				L(Em)(e) ? (B(), V("span", {
 					key: 1,
 					class: "selecto-dashboard-badge",
-					title: `${L(Em)(e)}${e.readonly ? ", read-only" : ""}`
-				}, [u[2] ||= G("Shared", -1), U("span", Lv, " · " + M(L(Em)(e)), 1)], 8, Iv)) : K("", !0),
-				U("span", Rv, M(re(e.view)), 1)
+					title: `${L(Dm)(e)}${e.readonly ? ", read-only" : ""}`
+				}, [u[2] ||= G("Shared", -1), U("span", Rv, " · " + M(L(Dm)(e)), 1)], 8, Lv)) : K("", !0),
+				U("span", zv, M(re(e.view)), 1)
 			])]),
-			U("div", zv, [U("p", Bv, [c.value[e.id]?.loading ? (B(), V(z, { key: 0 }, [G("Loading…")], 64)) : c.value[e.id]?.response?.page?.totalRows === void 0 ? K("", !0) : (B(), V(z, { key: 1 }, [G(M(ne(c.value[e.id].response.page.totalRows)), 1)], 64))]), c.value[e.id]?.errors ? (B(), V("div", Vv, [U("ul", null, [(B(!0), V(z, null, R(c.value[e.id].errors, (e, t) => (B(), V("li", { key: t }, M(e), 1))), 128))])])) : c.value[e.id]?.response && e.view !== "graph" && c.value[e.id].response.rows.length === 0 ? (B(), V("p", Hv, "No rows match.")) : c.value[e.id]?.response ? (B(), H(mv, {
+			U("div", Bv, [U("p", Vv, [c.value[e.id]?.loading ? (B(), V(z, { key: 0 }, [G("Loading…")], 64)) : c.value[e.id]?.response?.page?.totalRows === void 0 ? K("", !0) : (B(), V(z, { key: 1 }, [G(M(ne(c.value[e.id].response.page.totalRows)), 1)], 64))]), c.value[e.id]?.errors ? (B(), V("div", Hv, [U("ul", null, [(B(!0), V(z, null, R(c.value[e.id].errors, (e, t) => (B(), V("li", { key: t }, M(e), 1))), 128))])])) : c.value[e.id]?.response && e.view !== "graph" && c.value[e.id].response.rows.length === 0 ? (B(), V("p", Uv, "No rows match.")) : c.value[e.id]?.response ? (B(), H(hv, {
 				key: 2,
 				class: "selecto-dashboard-result",
 				response: T(e, c.value[e.id].response),
 				"active-view": e.view,
 				"chart-type": c.value[e.id].request.state.graph?.chartType ?? "bar",
-				"column-configs": L(Cm)(c.value[e.id].request),
+				"column-configs": L(wm)(c.value[e.id].request),
 				loading: !1,
 				"group-by": c.value[e.id].request.state.groupBy,
 				"series-group": c.value[e.id].request.state.graph?.seriesGroup,
@@ -11773,19 +11789,19 @@ var Fg = ["aria-label"], Ig = {
 				"group-by",
 				"series-group"
 			])) : K("", !0)]),
-			U("footer", Uv, [U("a", {
+			U("footer", Wv, [U("a", {
 				class: "selecto-dashboard-tile__link",
 				href: ie(e),
 				"aria-label": `Open ${e.name} in Explorer`
-			}, "Open in Explorer", 8, Wv)])
-		], 8, jv))), 128))]))], 64)) : K("", !0) : (B(), V("p", yv, "Saved views are unavailable for this host."))], 12, hv));
+			}, "Open in Explorer", 8, Gv)])
+		], 8, Mv))), 128))]))], 64)) : K("", !0) : (B(), V("p", bv, "Saved views are unavailable for this host."))], 12, gv));
 	}
-}), Kv = 0;
-function qv(e, t, n) {
-	return Kv += 1, {
+}), qv = 0;
+function Jv(e, t, n) {
+	return qv += 1, {
 		selecto: !0,
-		selectoKey: `selecto-${Date.now().toString(36)}-${Kv}`,
-		snapshot: Qv(e),
+		selectoKey: `selecto-${Date.now().toString(36)}-${qv}`,
+		snapshot: $v(e),
 		executed: t,
 		...n ? { savedView: {
 			id: n.id,
@@ -11793,7 +11809,7 @@ function qv(e, t, n) {
 		} } : {}
 	};
 }
-function Jv(e) {
+function Yv(e) {
 	if (!e || typeof e != "object") return null;
 	let t = e;
 	if (t.selecto !== !0 || typeof t.selectoKey != "string") return null;
@@ -11811,16 +11827,16 @@ function Jv(e) {
 		} } : {}
 	};
 }
-function Yv(e, t) {
+function Xv(e, t) {
 	return {
 		...e && typeof e == "object" ? { ...e } : {},
 		...t
 	};
 }
-function Xv(e, t) {
-	return e.domainId === t.domainId && e.view === t.view && $v(e.state) === $v(t.state) && $v(e.filters) === $v(t.filters);
+function Zv(e, t) {
+	return e.domainId === t.domainId && e.view === t.view && ey(e.state) === ey(t.state) && ey(e.filters) === ey(t.filters);
 }
-var Zv = class {
+var Qv = class {
 	limit;
 	#e = /* @__PURE__ */ new Map();
 	constructor(e = 24) {
@@ -11841,38 +11857,38 @@ var Zv = class {
 		return this.#e.size;
 	}
 };
-function Qv(e) {
+function $v(e) {
 	return JSON.parse(JSON.stringify(e));
 }
-function $v(e) {
-	return JSON.stringify(ey(e));
-}
 function ey(e) {
-	return Array.isArray(e) ? e.map(ey) : e && typeof e == "object" ? Object.fromEntries(Object.entries(e).filter(([, e]) => e !== void 0).sort(([e], [t]) => e.localeCompare(t)).map(([e, t]) => [e, ey(t)])) : e;
+	return JSON.stringify(ty(e));
+}
+function ty(e) {
+	return Array.isArray(e) ? e.map(ty) : e && typeof e == "object" ? Object.fromEntries(Object.entries(e).filter(([, e]) => e !== void 0).sort(([e], [t]) => e.localeCompare(t)).map(([e, t]) => [e, ty(t)])) : e;
 }
 //#endregion
 //#region src/lib/graphMeasures.ts
-function ty(e, t, n) {
+function ny(e, t, n) {
 	return n ? n.map((t) => t === null ? {} : e[t] ?? {}) : Array.from({ length: t }, (t, n) => e[n] ?? {});
 }
-function ny(e) {
-	let t = e.map(ry), n = t.length;
+function ry(e) {
+	let t = e.map(iy), n = t.length;
 	for (; n > 0 && Object.keys(t[n - 1]).length === 0;) --n;
 	return t.slice(0, n);
 }
-function ry(e) {
+function iy(e) {
 	let t = {};
 	return e.seriesId && (t.seriesId = e.seriesId), e.chartType && e.chartType !== "auto" && (t.chartType = e.chartType), e.axis && e.axis !== "auto" && (t.axis = e.axis), e.stack && (t.stack = e.stack), e.color && (t.color = e.color.toLowerCase()), e.transform?.type && (t.transform = { ...e.transform }), t;
 }
-var iy = [
+var ay = [
 	"percent_of_total",
 	"percent_change",
 	"index_to_first",
 	"cumulative",
 	"moving_average"
 ];
-function ay(e, t, n) {
-	return (t?.graphTransforms?.[e.function] ?? []).filter((e) => iy.includes(e)).map((e) => n.find((t) => t.id === e) ?? {
+function oy(e, t, n) {
+	return (t?.graphTransforms?.[e.function] ?? []).filter((e) => ay.includes(e)).map((e) => n.find((t) => t.id === e) ?? {
 		id: e,
 		label: e.replaceAll("_", " "),
 		result: "preserve",
@@ -11880,7 +11896,7 @@ function ay(e, t, n) {
 		parameters: {}
 	});
 }
-function oy(e) {
+function sy(e) {
 	return {
 		type: e.id,
 		...e.parameters.window || e.id === "moving_average" ? { window: 3 } : {}
@@ -11888,7 +11904,7 @@ function oy(e) {
 }
 //#endregion
 //#region src/composables/useSelectoExplorer.ts
-function sy(e) {
+function cy(e) {
 	let t = /* @__PURE__ */ I([]), n = /* @__PURE__ */ I(null), r = /* @__PURE__ */ I("detail"), i = /* @__PURE__ */ I({
 		selected: [],
 		preventDenormalization: !0,
@@ -11919,21 +11935,21 @@ function sy(e) {
 			let i = e.initialSnapshot, a = e.domainId ?? i?.domainId ?? r[0]?.id;
 			if (!a) throw Error("No Selecto domains were returned by the host.");
 			let o = await e.adapter.getDomain(a);
-			n === _ && (ke(o, i), await be());
+			n === _ && (Ae(o, i), await xe());
 		} catch (e) {
-			n === _ && (f.value = Ie(e));
+			n === _ && (f.value = Le(e));
 		} finally {
 			n === _ && (u.value = !1);
 		}
 	}
 	async function T(t) {
 		let n = ++_;
-		Fe(), u.value = !0, f.value = null;
+		Ie(), u.value = !0, f.value = null;
 		try {
 			let r = await e.adapter.getDomain(t);
-			n === _ && (ke(r), await be());
+			n === _ && (Ae(r), await xe());
 		} catch (e) {
-			n === _ && (f.value = Ie(e));
+			n === _ && (f.value = Le(e));
 		} finally {
 			n === _ && (u.value = !1);
 		}
@@ -11942,35 +11958,35 @@ function sy(e) {
 		r.value = e, e !== "aggregate" && (i.value = {
 			...i.value,
 			aggregateGrid: !1
-		}), Ne(), l.value = null;
+		}), Pe(), l.value = null;
 	}
 	function re(e) {
 		let { columns: t, ...n } = i.value;
 		i.value = {
 			...n,
 			selected: e,
-			fieldConfigs: Pe(i.value.fieldConfigs, e)
-		}, Ne();
+			fieldConfigs: Fe(i.value.fieldConfigs, e)
+		}, Pe();
 	}
 	function ie(e) {
 		let { columns: t, ...n } = i.value;
 		i.value = {
 			...n,
-			...Wp(e, i.value.fieldConfigs)
-		}, Ne();
+			...Gp(e, i.value.fieldConfigs)
+		}, Pe();
 	}
 	function E(e) {
 		let { columns: t, ...n } = i.value;
 		i.value = {
 			...n,
-			fieldConfigs: Pe(e, i.value.selected)
+			fieldConfigs: Fe(e, i.value.selected)
 		}, l.value = null;
 	}
 	function ae(e) {
 		i.value = {
 			...i.value,
 			preventDenormalization: e
-		}, Ne(), l.value = null;
+		}, Pe(), l.value = null;
 	}
 	function D(e) {
 		i.value = {
@@ -11982,16 +11998,16 @@ function sy(e) {
 		let t = i.value.graph, n = t?.seriesGroup !== void 0 && e.includes(t.seriesGroup);
 		i.value = {
 			...i.value,
-			...t?.seriesGroup !== void 0 && !n ? { graph: _e(t) } : {},
+			...t?.seriesGroup !== void 0 && !n ? { graph: ve(t) } : {},
 			groupBy: e,
 			aggregateGrid: e.length === 2 && i.value.aggregateGrid === !0,
-			groupConfigs: Pe(i.value.groupConfigs, e)
-		}, Ne();
+			groupConfigs: Fe(i.value.groupConfigs, e)
+		}, Pe();
 	}
 	function k(e) {
 		i.value = {
 			...i.value,
-			groupConfigs: Pe(e, i.value.groupBy)
+			groupConfigs: Fe(e, i.value.groupBy)
 		}, l.value = null;
 	}
 	function oe(e) {
@@ -12000,7 +12016,7 @@ function sy(e) {
 			...e ? i.value : n,
 			aggregateGrid: e,
 			rollup: !e && i.value.rollup
-		}, l.value = null, Ne();
+		}, l.value = null, Pe();
 	}
 	function A(e) {
 		let { aggregateGridColorize: t, ...n } = i.value;
@@ -12021,10 +12037,10 @@ function sy(e) {
 			...i.value,
 			rollup: e,
 			aggregateGrid: !e && i.value.aggregateGrid
-		}, Ne();
+		}, Pe();
 	}
 	function le(e, t) {
-		let n = i.value.graph, r = n?.measures ? ny(ty(n.measures, e.length, t)) : void 0, { measures: a, ...o } = n ?? {};
+		let n = i.value.graph, r = n?.measures ? ry(ny(n.measures, e.length, t)) : void 0, { measures: a, ...o } = n ?? {};
 		i.value = {
 			...i.value,
 			...n ? { graph: r && r.length > 0 ? {
@@ -12033,30 +12049,42 @@ function sy(e) {
 			} : o } : {},
 			aggregates: e,
 			aggregateGrid: e.length === 1 && i.value.aggregateGrid === !0
-		}, Ne();
+		}, Pe();
 	}
 	function ue(e) {
-		a.value = e, Ne();
+		a.value = e, Pe();
 	}
 	function de(e) {
 		i.value = {
 			...i.value,
 			orderBy: e
-		}, Ne();
+		}, Pe();
 	}
-	function fe(e, t = !1) {
+	async function fe(t, r) {
+		let a = { ...i.value.queryOptions ?? {} }, o = n.value?.queryOptions?.find((e) => e.name === t);
+		o && r === o.default ? delete a[t] : a[t] = r;
+		let { queryOptions: s, ...c } = i.value;
+		if (i.value = Object.keys(a).length > 0 ? {
+			...c,
+			queryOptions: a
+		} : c, Pe(), l.value = null, n.value) try {
+			let t = await e.adapter.getDomain(n.value.id, { queryOptions: a });
+			n.value = t;
+		} catch {}
+	}
+	function pe(e, t = !1) {
 		let a = n.value?.queryLibrary?.views.find((t) => t.id === e.view), { columns: o, ...s } = i.value;
 		i.value = {
 			...t && a ? s : i.value,
 			...t && a ? {
 				selected: a.preset.selected,
-				fieldConfigs: Pe(i.value.fieldConfigs, a.preset.selected),
+				fieldConfigs: Fe(i.value.fieldConfigs, a.preset.selected),
 				orderBy: a.preset.orderBy
 			} : {},
 			queryLibrary: e
-		}, t && a && (r.value = "detail"), Ne(), l.value = null;
+		}, t && a && (r.value = "detail"), Pe(), l.value = null;
 	}
-	function pe(e) {
+	function me(e) {
 		i.value = {
 			...i.value,
 			graph: {
@@ -12065,17 +12093,17 @@ function sy(e) {
 			}
 		}, l.value = null;
 	}
-	function me(e) {
+	function he(e) {
 		let t = i.value.graph ?? {};
 		i.value = {
 			...i.value,
 			graph: e && i.value.groupBy.includes(e) ? {
-				..._e(t),
+				...ve(t),
 				seriesGroup: e
-			} : _e(t)
+			} : ve(t)
 		};
 	}
-	function he(e) {
+	function ge(e) {
 		let { showTable: t, ...n } = i.value.graph ?? {};
 		i.value = {
 			...i.value,
@@ -12085,15 +12113,15 @@ function sy(e) {
 			} : n
 		};
 	}
-	function ge(e, t) {
+	function j(e, t) {
 		let n = { ...i.value.graph ?? {} };
 		t == null || t === !1 || e === "valueScale" && t === "linear" || e === "xScale" && t === "linear" ? delete n[e] : n[e] = t, i.value = {
 			...i.value,
 			graph: n
 		}, l.value = null;
 	}
-	function j(e) {
-		let { measures: t, ...n } = i.value.graph ?? {}, r = ny(e);
+	function _e(e) {
+		let { measures: t, ...n } = i.value.graph ?? {}, r = ry(e);
 		i.value = {
 			...i.value,
 			graph: r.length > 0 ? {
@@ -12102,38 +12130,38 @@ function sy(e) {
 			} : n
 		}, l.value = null;
 	}
-	function _e(e) {
+	function ve(e) {
 		let { series: t, seriesGroup: n, ...r } = e;
 		return r;
 	}
-	function ve(e) {
+	function ye(e) {
 		o.value = {
 			...o.value,
 			number: Math.max(1, Math.trunc(e))
 		};
 	}
-	function ye(e) {
+	function be(e) {
 		o.value = {
 			number: 1,
 			size: Math.min(500, Math.max(1, Math.trunc(e)))
 		};
 	}
-	async function be() {
+	async function xe() {
 		let t = n.value;
-		if (m.value = null, xe(t), !t?.capabilities.includes("saved_views") || !e.adapter.listSavedViews) {
+		if (m.value = null, Se(t), !t?.capabilities.includes("saved_views") || !e.adapter.listSavedViews) {
 			p.value = [];
 			return;
 		}
 		g.value = !0;
 		try {
-			p.value = Me(await e.adapter.listSavedViews(t.id));
+			p.value = Ne(await e.adapter.listSavedViews(t.id));
 		} catch (e) {
-			m.value = Ie(e);
+			m.value = Le(e);
 		} finally {
 			g.value = !1;
 		}
 	}
-	async function xe(t) {
+	async function Se(t) {
 		if (h.value = [], !(!t?.protocolFeatures?.includes("saved_views_v2") || !e.adapter.listSavedViewTargets)) try {
 			let r = await e.adapter.listSavedViewTargets(t.id);
 			n.value?.id === t.id && (h.value = r);
@@ -12141,8 +12169,8 @@ function sy(e) {
 			h.value = [];
 		}
 	}
-	async function Se(t, n = {}) {
-		let r = P();
+	async function Ce(t, n = {}) {
+		let r = Oe();
 		if (!r || !e.adapter.saveView) throw Error("Saved queries are not available.");
 		m.value = null;
 		let i = await e.adapter.saveView({
@@ -12156,34 +12184,34 @@ function sy(e) {
 			...n.revision ? { revision: n.revision } : {},
 			...n.target ? { target: n.target } : {}
 		});
-		return p.value = Me([...p.value.filter((e) => e.id !== i.id && (n.operation !== void 0 || e.name !== i.name)), i]), i;
+		return p.value = Ne([...p.value.filter((e) => e.id !== i.id && (n.operation !== void 0 || e.name !== i.name)), i]), i;
 	}
-	async function Ce(t, r) {
+	async function M(t, r) {
 		if (!n.value || !e.adapter.deleteSavedView) throw Error("Saved queries are not available.");
 		m.value = null, await e.adapter.deleteSavedView(n.value.id, t, r), p.value = p.value.filter((e) => e.id !== t);
 	}
-	function M(e) {
+	function we(e) {
 		if (!n.value || e.domainId !== n.value.id) throw Error("Saved query belongs to another domain.");
 		let t = {
 			schema: Tl.queryRequest,
 			domainId: e.domainId,
 			view: e.view,
-			state: Cu(e.state),
+			state: wu(e.state),
 			filters: e.filters,
 			page: {
 				number: 1,
 				size: o.value.size
 			}
 		};
-		bp(n.value, t), r.value = e.view, i.value = t.state, a.value = e.filters, o.value = t.page, l.value = null;
+		xp(n.value, t), r.value = e.view, i.value = t.state, a.value = e.filters, o.value = t.page, l.value = null;
 	}
-	async function we() {
-		let t = P();
+	async function Te() {
+		let t = Oe();
 		if (!t) return null;
 		try {
-			F(n.value, t), bp(n.value, t);
+			Me(n.value, t), xp(n.value, t);
 		} catch (e) {
-			return Fe(), f.value = Ie(e), null;
+			return Ie(), f.value = Le(e), null;
 		}
 		y?.abort();
 		let r = new AbortController();
@@ -12194,66 +12222,66 @@ function sy(e) {
 			let n = await e.adapter.execute(t, { signal: r.signal });
 			return i === v ? (l.value = n, n) : null;
 		} catch (e) {
-			return i === v && !Le(e) && (f.value = Ie(e)), null;
+			return i === v && !Re(e) && (f.value = Le(e)), null;
 		} finally {
 			i === v && (d.value = !1, y === r && (y = null));
 		}
 	}
-	async function Te(t) {
-		if (Fe(), f.value = null, n.value?.id === t.domainId) try {
-			return Ae(n.value, t), !0;
+	async function N(t) {
+		if (Ie(), f.value = null, n.value?.id === t.domainId) try {
+			return je(n.value, t), !0;
 		} catch (e) {
-			return f.value = Ie(e), !1;
+			return f.value = Le(e), !1;
 		}
 		let r = ++_;
 		u.value = !0;
 		try {
 			let n = await e.adapter.getDomain(t.domainId);
-			return r === _ && (ke(n, t), await be(), !0);
+			return r === _ && (Ae(n, t), await xe(), !0);
 		} catch (e) {
-			return r === _ && (f.value = Ie(e)), !1;
+			return r === _ && (f.value = Le(e)), !1;
 		} finally {
 			r === _ && (u.value = !1);
 		}
 	}
-	function N(e) {
-		Fe(), l.value = e;
-	}
-	function Ee() {
-		let e = P();
-		return e ? zl(e) : null;
+	function Ee(e) {
+		Ie(), l.value = e;
 	}
 	function P() {
+		let e = Oe();
+		return e ? zl(e) : null;
+	}
+	function Oe() {
 		return n.value ? {
 			schema: Tl.queryRequest,
 			domainId: n.value.id,
 			view: r.value,
-			state: n.value.metadata?.canonical ? i.value : $p(Oe(i.value), n.value.protocolFeatures?.includes("column_occurrences") === !0),
+			state: n.value.metadata?.canonical ? i.value : em(ke(i.value), n.value.protocolFeatures?.includes("column_occurrences") === !0),
 			filters: a.value,
 			page: o.value,
 			presentation: s.value,
 			...c.value ? { publication: c.value } : {}
 		} : null;
 	}
-	function Oe(e) {
+	function ke(e) {
 		if (e.aggregateGrid) return e;
 		let { aggregateGridColorize: t, aggregateGridColorScale: n, ...r } = e;
 		return r;
 	}
-	function ke(t, u) {
+	function Ae(t, u) {
 		n.value = t, r.value = t.views[0]?.id ?? "detail", i.value = Al(t), a.value = kl(), o.value = {
 			number: 1,
 			size: e.pageSize ?? 30
-		}, l.value = null, p.value = [], m.value = null, c.value = je(t), s.value = {
+		}, l.value = null, p.value = [], m.value = null, c.value = F(t), s.value = {
 			locale: Intl.DateTimeFormat().resolvedOptions().locale,
 			timezone: (t.metadata?.canonical)?.supports?.timezones === "utc" ? "UTC" : Intl.DateTimeFormat().resolvedOptions().timeZone
-		}, u && u.domainId === t.id && Ae(t, u);
+		}, u && u.domainId === t.id && je(t, u);
 	}
-	function Ae(e, t) {
+	function je(e, t) {
 		let n = Bl(t);
-		r.value = n.view, i.value = n.state, a.value = n.filters, o.value = n.page, c.value = n.publication ?? je(e), n.presentation && (s.value = n.presentation), l.value = null, F(e, P()), bp(e, n);
+		r.value = n.view, i.value = n.state, a.value = n.filters, o.value = n.page, c.value = n.publication ?? F(e), n.presentation && (s.value = n.presentation), l.value = null, Me(e, Oe()), xp(e, n);
 	}
-	function je(e) {
+	function F(e) {
 		if (!e.release) return;
 		let t = e.metadata?.canonical;
 		return {
@@ -12261,39 +12289,39 @@ function sy(e) {
 			...t?.publication ? { publication: t.publication } : {}
 		};
 	}
-	function F(e, t) {
-		let n = je(e);
+	function Me(e, t) {
+		let n = F(e);
 		if (t.publication && n && (t.publication.fingerprint !== n.fingerprint || t.publication.publication !== void 0 && t.publication.publication !== n.publication)) throw Error("Unresolved saved state: the domain publication changed. Reload the domain before running this query.");
 	}
-	function Me(e) {
+	function Ne(e) {
 		return [...e].sort((e, t) => (e.folder ?? "").localeCompare(t.folder ?? "", void 0, { sensitivity: "base" }) || e.name.localeCompare(t.name, void 0, { sensitivity: "base" }));
 	}
-	function Ne() {
+	function Pe() {
 		o.value.number !== 1 && (o.value = {
 			...o.value,
 			number: 1
 		});
 	}
-	function Pe(e, t) {
+	function Fe(e, t) {
 		let n = new Set(t);
 		return Object.fromEntries(Object.entries(e ?? {}).filter(([e]) => n.has(e)));
 	}
-	function Fe() {
+	function Ie() {
 		y?.abort(), y = null, v += 1, d.value = !1;
 	}
-	function Ie(e) {
+	function Le(e) {
 		return e instanceof Error ? e.message : String(e);
 	}
-	function Le(e) {
+	function Re(e) {
 		return e instanceof Error && e.name === "AbortError";
 	}
-	let Re = e.adapter.subscribeInvalidations?.(() => {
+	let ze = e.adapter.subscribeInvalidations?.(() => {
 		!l.value || b || (b = !0, queueMicrotask(() => {
-			b = !1, we();
+			b = !1, Te();
 		}));
 	});
 	return De(() => {
-		Fe(), Re?.();
+		Ie(), ze?.();
 	}), {
 		domains: t,
 		domain: n,
@@ -12329,43 +12357,44 @@ function sy(e) {
 		setAggregates: le,
 		setFilters: ue,
 		setOrderBy: de,
-		setQueryLibrary: fe,
-		setChartType: pe,
-		setGraphSeries: me,
-		setGraphShowTable: he,
-		setGraphOption: ge,
-		setGraphMeasures: j,
-		setPage: ve,
-		setPageSize: ye,
-		refreshSavedViews: be,
-		saveCurrentView: Se,
-		deleteSavedView: Ce,
-		applySavedView: M,
+		setQueryOption: fe,
+		setQueryLibrary: pe,
+		setChartType: me,
+		setGraphSeries: he,
+		setGraphShowTable: ge,
+		setGraphOption: j,
+		setGraphMeasures: _e,
+		setPage: ye,
+		setPageSize: be,
+		refreshSavedViews: xe,
+		saveCurrentView: Ce,
+		deleteSavedView: M,
+		applySavedView: we,
 		presentation: s,
 		setTimezone: (e) => {
 			s.value = {
 				...s.value,
 				timezone: e
-			}, Ne(), l.value = null;
+			}, Pe(), l.value = null;
 		},
-		currentRequest: P,
-		currentSnapshot: Ee,
-		restoreSnapshot: Te,
-		showResult: N,
-		cancel: Fe,
-		execute: we
+		currentRequest: Oe,
+		currentSnapshot: P,
+		restoreSnapshot: N,
+		showResult: Ee,
+		cancel: Ie,
+		execute: Te
 	};
 }
 //#endregion
 //#region src/lib/apiConsole.ts
-var cy = /^\/(?!\/)[A-Za-z0-9/_.-]+(?:\?[^#\s]*)?$/u;
-function ly(e, t) {
-	if (!e || !uy(e) || !t) return null;
+var ly = /^\/(?!\/)[A-Za-z0-9/_.-]+(?:\?[^#\s]*)?$/u;
+function uy(e, t) {
+	if (!e || !dy(e) || !t) return null;
 	let { exportShape: n, ...r } = t;
 	return `${e}#request=${encodeURIComponent(JSON.stringify(r))}`;
 }
-function uy(e) {
-	if (!cy.test(e)) return !1;
+function dy(e) {
+	if (!ly.test(e)) return !1;
 	let [t, n] = e.split("?", 2);
 	if (t?.split("/").some((e) => e === "." || e === "..")) return !1;
 	if (n !== void 0) {
@@ -12376,7 +12405,7 @@ function uy(e) {
 }
 //#endregion
 //#region src/api/authTransport.ts
-function dy(e, t) {
+function fy(e, t) {
 	let n = e.fetch ?? globalThis.fetch;
 	return (async (r, i) => {
 		let a = new Headers(i?.headers), o = typeof e.bearerToken == "function" ? await e.bearerToken() : e.bearerToken;
@@ -12393,60 +12422,60 @@ function dy(e, t) {
 }
 //#endregion
 //#region src/api/wireValidation.ts
-var fy = class extends Error {
+var py = class extends Error {
 	path;
 	constructor(e, t) {
 		super(`${e}: ${t}`), this.name = "SelectoWireError", this.path = e;
 	}
 };
-function py(e) {
+function my(e) {
 	let t = Q(e, "domain");
-	if (Cy(t.schema, Tl.domainDescriptor, "domain.schema"), t.schemaVersion !== 1) throw new fy("domain.schemaVersion", "expected 1");
-	$(t.id, "domain.id"), $(t.name, "domain.name"), Sy(t.source, "domain.source"), Oy(t.capabilities, "domain.capabilities");
-	let n = by(t.fields, "domain.fields"), r = /* @__PURE__ */ new Set();
+	if (wy(t.schema, Tl.domainDescriptor, "domain.schema"), t.schemaVersion !== 1) throw new py("domain.schemaVersion", "expected 1");
+	$(t.id, "domain.id"), $(t.name, "domain.name"), Cy(t.source, "domain.source"), ky(t.capabilities, "domain.capabilities");
+	let n = xy(t.fields, "domain.fields"), r = /* @__PURE__ */ new Set();
 	n.forEach((e, t) => {
 		let n = Q(e, `domain.fields.${t}`), i = $(n.id, `domain.fields.${t}.id`);
-		if (r.has(i)) throw new fy(`domain.fields.${t}.id`, `duplicate field '${i}'`);
-		if (r.add(i), $(n.label, `domain.fields.${t}.label`), $(n.type, `domain.fields.${t}.type`), Ty(n.selectable, `domain.fields.${t}.selectable`), Ty(n.sortable, `domain.fields.${t}.sortable`), Ty(n.groupable, `domain.fields.${t}.groupable`), Ty(n.aggregatable, `domain.fields.${t}.aggregatable`), ky(n.filterOperators, `domain.fields.${t}.filterOperators`), ky(n.aggregateFunctions, `domain.fields.${t}.aggregateFunctions`), Ty(n.pickerHidden, `domain.fields.${t}.pickerHidden`), n.choices !== void 0 && by(n.choices, `domain.fields.${t}.choices`).forEach((e, n) => {
+		if (r.has(i)) throw new py(`domain.fields.${t}.id`, `duplicate field '${i}'`);
+		if (r.add(i), $(n.label, `domain.fields.${t}.label`), $(n.type, `domain.fields.${t}.type`), Ey(n.selectable, `domain.fields.${t}.selectable`), Ey(n.sortable, `domain.fields.${t}.sortable`), Ey(n.groupable, `domain.fields.${t}.groupable`), Ey(n.aggregatable, `domain.fields.${t}.aggregatable`), Ay(n.filterOperators, `domain.fields.${t}.filterOperators`), Ay(n.aggregateFunctions, `domain.fields.${t}.aggregateFunctions`), Ey(n.pickerHidden, `domain.fields.${t}.pickerHidden`), n.choices !== void 0 && xy(n.choices, `domain.fields.${t}.choices`).forEach((e, n) => {
 			let r = `domain.fields.${t}.choices.${n}`, i = Q(e, r);
-			if (typeof i.value != "string" && typeof i.value != "boolean" && !Ny(i.value)) throw new fy(`${r}.value`, "expected a string, boolean, or finite number");
+			if (typeof i.value != "string" && typeof i.value != "boolean" && !Py(i.value)) throw new py(`${r}.value`, "expected a string, boolean, or finite number");
 			$(i.label, `${r}.label`);
 		}), n.dimension !== void 0) {
 			let e = `domain.fields.${t}.dimension`, r = Q(n.dimension, e);
-			$(r.keyField, `${e}.keyField`), $(r.displayField, `${e}.displayField`), wy(r.label, `${e}.label`);
+			$(r.keyField, `${e}.keyField`), $(r.displayField, `${e}.displayField`), Ty(r.label, `${e}.label`);
 		}
 		if (n.relationship !== void 0) {
-			let e = `domain.fields.${t}.relationship`, r = Q(n.relationship, e), i = Oy(r.path, `${e}.path`);
-			if (i.length === 0 || i.some((e) => e.length === 0)) throw new fy(`${e}.path`, "expected at least one non-empty relationship segment");
-			if (Dy(r.cardinality, ["one", "many"], `${e}.cardinality`), $(r.collectionId, `${e}.collectionId`), $(r.collectionLabel, `${e}.collectionLabel`), $(r.targetSchema, `${e}.targetSchema`), $(r.field, `${e}.field`), r.cardinality === "many" && n.sortable !== !1) throw new fy(`domain.fields.${t}.sortable`, "expected false for a to-many field that cannot order root detail rows");
+			let e = `domain.fields.${t}.relationship`, r = Q(n.relationship, e), i = ky(r.path, `${e}.path`);
+			if (i.length === 0 || i.some((e) => e.length === 0)) throw new py(`${e}.path`, "expected at least one non-empty relationship segment");
+			if (Oy(r.cardinality, ["one", "many"], `${e}.cardinality`), $(r.collectionId, `${e}.collectionId`), $(r.collectionLabel, `${e}.collectionLabel`), $(r.targetSchema, `${e}.targetSchema`), $(r.field, `${e}.field`), r.cardinality === "many" && n.sortable !== !1) throw new py(`domain.fields.${t}.sortable`, "expected false for a to-many field that cannot order root detail rows");
 		}
 	});
-	let i = by(t.views, "domain.views"), a = /* @__PURE__ */ new Set();
+	let i = xy(t.views, "domain.views"), a = /* @__PURE__ */ new Set();
 	if (i.forEach((e, t) => {
 		let n = Q(e, `domain.views.${t}`), r = $(n.id, `domain.views.${t}.id`);
-		if (a.has(r)) throw new fy(`domain.views.${t}.id`, `duplicate view '${r}'`);
+		if (a.has(r)) throw new py(`domain.views.${t}.id`, `duplicate view '${r}'`);
 		a.add(r), $(n.label, `domain.views.${t}.label`), $(n.kind, `domain.views.${t}.kind`);
-	}), t.detailActions !== void 0 && Fy(t.detailActions, "domain.detailActions", r, ["modal", "iframe_modal"]), t.rowActions !== void 0 && Fy(t.rowActions, "domain.rowActions", r, [
+	}), t.detailActions !== void 0 && Iy(t.detailActions, "domain.detailActions", r, ["modal", "iframe_modal"]), t.rowActions !== void 0 && Iy(t.rowActions, "domain.rowActions", r, [
 		"modal",
 		"iframe_modal",
 		"external_link",
 		"record_editor"
 	]), t.aggregatePresets !== void 0) {
 		let e = /* @__PURE__ */ new Set();
-		by(t.aggregatePresets, "domain.aggregatePresets").forEach((t, n) => {
+		xy(t.aggregatePresets, "domain.aggregatePresets").forEach((t, n) => {
 			let i = `domain.aggregatePresets.${n}`, a = Q(t, i), o = $(a.id, `${i}.id`);
-			if (e.has(o)) throw new fy(`${i}.id`, `duplicate aggregate preset '${o}'`);
+			if (e.has(o)) throw new py(`${i}.id`, `duplicate aggregate preset '${o}'`);
 			e.add(o), $(a.label, `${i}.label`);
 			let s = $(a.field, `${i}.field`);
-			if (!r.has(s)) throw new fy(`${i}.field`, `unknown field '${s}'`);
-			$(a.function, `${i}.function`), wy(a.alias, `${i}.alias`);
+			if (!r.has(s)) throw new py(`${i}.field`, `unknown field '${s}'`);
+			$(a.function, `${i}.function`), Ty(a.alias, `${i}.alias`);
 		});
 	}
-	if (t.bulkActions !== void 0 && Iy(t.bulkActions, "domain.bulkActions", r, !1), t.actions !== void 0 && Iy(t.actions, "domain.actions", r, !0), t.protocolFeatures !== void 0 && Oy(t.protocolFeatures, "domain.protocolFeatures"), t.recordEditors !== void 0 && by(t.recordEditors, "domain.recordEditors").forEach((e, t) => {
+	if (t.bulkActions !== void 0 && Ly(t.bulkActions, "domain.bulkActions", r, !1), t.actions !== void 0 && Ly(t.actions, "domain.actions", r, !0), t.protocolFeatures !== void 0 && ky(t.protocolFeatures, "domain.protocolFeatures"), t.recordEditors !== void 0 && xy(t.recordEditors, "domain.recordEditors").forEach((e, t) => {
 		let n = `domain.recordEditors.${t}`, r = Q(e, n);
-		$(r.id, `${n}.id`), $(r.title, `${n}.title`), by(r.fields, `${n}.fields`).forEach((e, t) => {
+		$(r.id, `${n}.id`), $(r.title, `${n}.title`), xy(r.fields, `${n}.fields`).forEach((e, t) => {
 			let r = Q(e, `${n}.fields.${t}`);
-			$(r.field, `${n}.fields.${t}.field`), Dy(r.control, [
+			$(r.field, `${n}.fields.${t}.field`), Oy(r.control, [
 				"text",
 				"textarea",
 				"number",
@@ -12458,34 +12487,34 @@ function py(e) {
 		});
 	}), t.queryLibrary !== void 0) {
 		let e = Q(t.queryLibrary, "domain.queryLibrary"), n = /* @__PURE__ */ new Set();
-		by(e.segments, "domain.queryLibrary.segments").forEach((e, t) => {
+		xy(e.segments, "domain.queryLibrary.segments").forEach((e, t) => {
 			let r = Q(e, `domain.queryLibrary.segments.${t}`), i = $(r.id, `domain.queryLibrary.segments.${t}.id`);
-			if (n.has(i)) throw new fy(`domain.queryLibrary.segments.${t}.id`, `duplicate segment '${i}'`);
-			n.add(i), $(r.label, `domain.queryLibrary.segments.${t}.label`), wy(r.description, `domain.queryLibrary.segments.${t}.description`), by(r.parameters, `domain.queryLibrary.segments.${t}.parameters`).forEach((e, n) => {
+			if (n.has(i)) throw new py(`domain.queryLibrary.segments.${t}.id`, `duplicate segment '${i}'`);
+			n.add(i), $(r.label, `domain.queryLibrary.segments.${t}.label`), Ty(r.description, `domain.queryLibrary.segments.${t}.description`), xy(r.parameters, `domain.queryLibrary.segments.${t}.parameters`).forEach((e, n) => {
 				let r = Q(e, `domain.queryLibrary.segments.${t}.parameters.${n}`);
-				$(r.id, `domain.queryLibrary.segments.${t}.parameters.${n}.id`), $(r.label, `domain.queryLibrary.segments.${t}.parameters.${n}.label`), $(r.type, `domain.queryLibrary.segments.${t}.parameters.${n}.type`), Ey(r.required, `domain.queryLibrary.segments.${t}.parameters.${n}.required`);
+				$(r.id, `domain.queryLibrary.segments.${t}.parameters.${n}.id`), $(r.label, `domain.queryLibrary.segments.${t}.parameters.${n}.label`), $(r.type, `domain.queryLibrary.segments.${t}.parameters.${n}.type`), Dy(r.required, `domain.queryLibrary.segments.${t}.parameters.${n}.required`);
 			});
 		});
 		let i = /* @__PURE__ */ new Set();
-		by(e.views, "domain.queryLibrary.views").forEach((e, t) => {
+		xy(e.views, "domain.queryLibrary.views").forEach((e, t) => {
 			let a = Q(e, `domain.queryLibrary.views.${t}`), o = $(a.id, `domain.queryLibrary.views.${t}.id`);
-			if (i.has(o)) throw new fy(`domain.queryLibrary.views.${t}.id`, `duplicate query-library view '${o}'`);
-			i.add(o), $(a.label, `domain.queryLibrary.views.${t}.label`), wy(a.description, `domain.queryLibrary.views.${t}.description`), Oy(a.segments, `domain.queryLibrary.views.${t}.segments`).forEach((e, r) => {
-				if (!n.has(e)) throw new fy(`domain.queryLibrary.views.${t}.segments.${r}`, `unknown segment '${e}'`);
+			if (i.has(o)) throw new py(`domain.queryLibrary.views.${t}.id`, `duplicate query-library view '${o}'`);
+			i.add(o), $(a.label, `domain.queryLibrary.views.${t}.label`), Ty(a.description, `domain.queryLibrary.views.${t}.description`), ky(a.segments, `domain.queryLibrary.views.${t}.segments`).forEach((e, r) => {
+				if (!n.has(e)) throw new py(`domain.queryLibrary.views.${t}.segments.${r}`, `unknown segment '${e}'`);
 			});
 			let s = Q(a.preset, `domain.queryLibrary.views.${t}.preset`);
-			Oy(s.selected, `domain.queryLibrary.views.${t}.preset.selected`).forEach((e, n) => {
-				if (!r.has(e)) throw new fy(`domain.queryLibrary.views.${t}.preset.selected.${n}`, `unknown field '${e}'`);
-			}), by(s.orderBy, `domain.queryLibrary.views.${t}.preset.orderBy`).forEach((e, n) => {
+			ky(s.selected, `domain.queryLibrary.views.${t}.preset.selected`).forEach((e, n) => {
+				if (!r.has(e)) throw new py(`domain.queryLibrary.views.${t}.preset.selected.${n}`, `unknown field '${e}'`);
+			}), xy(s.orderBy, `domain.queryLibrary.views.${t}.preset.orderBy`).forEach((e, n) => {
 				let i = Q(e, `domain.queryLibrary.views.${t}.preset.orderBy.${n}`), a = $(i.field, `domain.queryLibrary.views.${t}.preset.orderBy.${n}.field`);
-				if (!r.has(a)) throw new fy(`domain.queryLibrary.views.${t}.preset.orderBy.${n}.field`, `unknown field '${a}'`);
-				Dy(i.direction, ["asc", "desc"], `domain.queryLibrary.views.${t}.preset.orderBy.${n}.direction`);
+				if (!r.has(a)) throw new py(`domain.queryLibrary.views.${t}.preset.orderBy.${n}.field`, `unknown field '${a}'`);
+				Oy(i.direction, ["asc", "desc"], `domain.queryLibrary.views.${t}.preset.orderBy.${n}.direction`);
 			});
 		});
 	}
 	if (t.release !== void 0) {
 		let e = Q(t.release, "domain.release");
-		$(e.schema, "domain.release.schema"), $(e.id, "domain.release.id"), $(e.version, "domain.release.version"), Py(e.fingerprint, "domain.release.fingerprint"), wy(e.status, "domain.release.status");
+		$(e.schema, "domain.release.schema"), $(e.id, "domain.release.id"), $(e.version, "domain.release.version"), Fy(e.fingerprint, "domain.release.fingerprint"), Ty(e.status, "domain.release.status");
 	}
 	if (t.artifacts !== void 0) {
 		let e = Q(t.artifacts, "domain.artifacts");
@@ -12494,97 +12523,97 @@ function py(e) {
 		});
 	}
 }
-function my(e) {
+function hy(e) {
 	let t = Q(e, "response");
-	Cy(t.schema, Tl.queryResponse, "response.schema");
-	let n = by(t.columns, "response.columns"), r = /* @__PURE__ */ new Set(), i = /* @__PURE__ */ new Set();
+	wy(t.schema, Tl.queryResponse, "response.schema");
+	let n = xy(t.columns, "response.columns"), r = /* @__PURE__ */ new Set(), i = /* @__PURE__ */ new Set();
 	n.forEach((e, t) => {
 		let n = Q(e, `response.columns.${t}`), a = $(n.id, `response.columns.${t}.id`);
 		r.add(a), $(n.label, `response.columns.${t}.label`);
 		let o = $(n.type, `response.columns.${t}.type`);
-		Ty(n.hidden, `response.columns.${t}.hidden`), hy(n, `response.columns.${t}`), o === "nested" && (i.add(a), by(n.nestedFields, `response.columns.${t}.nestedFields`).forEach((e, n) => {
+		Ey(n.hidden, `response.columns.${t}.hidden`), gy(n, `response.columns.${t}`), o === "nested" && (i.add(a), xy(n.nestedFields, `response.columns.${t}.nestedFields`).forEach((e, n) => {
 			let r = `response.columns.${t}.nestedFields.${n}`, i = Q(e, r);
-			$(i.id, `${r}.id`), $(i.key, `${r}.key`), $(i.label, `${r}.label`), $(i.type, `${r}.type`), i.encoding !== void 0 && Dy(i.encoding, [
+			$(i.id, `${r}.id`), $(i.key, `${r}.key`), $(i.label, `${r}.label`), $(i.type, `${r}.type`), i.encoding !== void 0 && Oy(i.encoding, [
 				"json",
 				"decimal-string",
 				"string",
 				"rfc3339",
 				"base64"
-			], `${r}.encoding`), Ty(i.nullable, `${r}.nullable`), Ty(i.hidden, `${r}.hidden`), hy(i, r);
+			], `${r}.encoding`), Ey(i.nullable, `${r}.nullable`), Ey(i.hidden, `${r}.hidden`), gy(i, r);
 		}));
 	});
-	let a = by(t.rows, "response.rows");
+	let a = xy(t.rows, "response.rows");
 	if (a.forEach((e, t) => {
 		let n = Q(e, `response.rows.${t}`);
 		i.forEach((e) => {
-			e in n && by(n[e], `response.rows.${t}.${e}`);
+			e in n && xy(n[e], `response.rows.${t}.${e}`);
 		});
 	}), t.rowMeta !== void 0) {
-		let e = by(t.rowMeta, "response.rowMeta");
-		if (e.length !== a.length) throw new fy("response.rowMeta", "expected one metadata entry per result row");
+		let e = xy(t.rowMeta, "response.rowMeta");
+		if (e.length !== a.length) throw new py("response.rowMeta", "expected one metadata entry per result row");
 		e.forEach((e, t) => {
 			let n = Q(e, `response.rowMeta.${t}`);
-			jy(n.rollupLevel, `response.rowMeta.${t}.rollupLevel`), n.rollupKind !== void 0 && Dy(n.rollupKind, [
+			My(n.rollupLevel, `response.rowMeta.${t}.rollupLevel`), n.rollupKind !== void 0 && Oy(n.rollupKind, [
 				"detail",
 				"subtotal",
 				"total"
-			], `response.rowMeta.${t}.rollupKind`), n.drilldowns !== void 0 && by(n.drilldowns, `response.rowMeta.${t}.drilldowns`).forEach((e, n) => {
+			], `response.rowMeta.${t}.rollupKind`), n.drilldowns !== void 0 && xy(n.drilldowns, `response.rowMeta.${t}.drilldowns`).forEach((e, n) => {
 				let i = `response.rowMeta.${t}.drilldowns.${n}`, a = Q(e, i), o = $(a.columnId, `${i}.columnId`);
-				if (!r.has(o)) throw new fy(`${i}.columnId`, `unknown result column '${o}'`);
-				by(a.constraints, `${i}.constraints`).forEach((e, t) => {
+				if (!r.has(o)) throw new py(`${i}.columnId`, `unknown result column '${o}'`);
+				xy(a.constraints, `${i}.constraints`).forEach((e, t) => {
 					let n = `${i}.constraints.${t}`, r = Q(e, n);
-					if ($(r.field, `${n}.field`), Dy(r.operator, ["equals", "is_null"], `${n}.operator`), r.operator === "equals" && !("value" in r)) throw new fy(`${n}.value`, "expected a value for equals");
+					if ($(r.field, `${n}.field`), Oy(r.operator, ["equals", "is_null"], `${n}.operator`), r.operator === "equals" && !("value" in r)) throw new py(`${n}.value`, "expected a value for equals");
 				});
 			});
 		});
 	}
 	if (t.page !== void 0) {
 		let e = Q(t.page, "response.page");
-		Ay(e.number, "response.page.number"), Ay(e.size, "response.page.size"), jy(e.totalRows, "response.page.totalRows");
+		jy(e.number, "response.page.number"), jy(e.size, "response.page.size"), My(e.totalRows, "response.page.totalRows");
 	}
 	if (t.chart !== void 0) {
 		let e = Q(t.chart, "response.chart");
-		by(e.labels, "response.chart.labels").forEach((e, t) => Sy(e, `response.chart.labels.${t}`)), by(e.series, "response.chart.series").forEach((e, t) => {
+		xy(e.labels, "response.chart.labels").forEach((e, t) => Cy(e, `response.chart.labels.${t}`)), xy(e.series, "response.chart.series").forEach((e, t) => {
 			let n = Q(e, `response.chart.series.${t}`);
-			$(n.name, `response.chart.series.${t}.name`), by(n.values, `response.chart.series.${t}.values`).forEach((e, n) => {
-				if (typeof e != "number" || !Number.isFinite(e)) throw new fy(`response.chart.series.${t}.values.${n}`, "expected a finite number");
+			$(n.name, `response.chart.series.${t}.name`), xy(n.values, `response.chart.series.${t}.values`).forEach((e, n) => {
+				if (typeof e != "number" || !Number.isFinite(e)) throw new py(`response.chart.series.${t}.values.${n}`, "expected a finite number");
 			});
 		});
 	}
 }
-function hy(e, t) {
-	if (e.htmlFormat !== void 0 && Dy(e.htmlFormat, ["vin_last_six"], `${t}.htmlFormat`), e.link === void 0) return;
+function gy(e, t) {
+	if (e.htmlFormat !== void 0 && Oy(e.htmlFormat, ["vin_last_six"], `${t}.htmlFormat`), e.link === void 0) return;
 	let n = Q(e.link, `${t}.link`), r = $(n.urlTemplate, `${t}.link.urlTemplate`);
-	if ($(n.targetField, `${t}.link.targetField`), !r.startsWith("/") || r.startsWith("//") || !r.includes("{{id}}") || r.includes("\\")) throw new fy(`${t}.link.urlTemplate`, "expected a same-application path containing {{id}}");
-}
-function gy(e) {
-	let t = Q(e, "actionPreview");
-	Cy(t.schema, Tl.actionPreview, "actionPreview.schema"), $(t.actionId, "actionPreview.actionId"), $(t.status, "actionPreview.status"), wy(t.summary, "actionPreview.summary"), jy(t.selectedCount, "actionPreview.selectedCount"), xy(t.inputs, "actionPreview.inputs", !0), $(t.previewToken, "actionPreview.previewToken"), wy(t.expiresAt, "actionPreview.expiresAt");
+	if ($(n.targetField, `${t}.link.targetField`), !r.startsWith("/") || r.startsWith("//") || !r.includes("{{id}}") || r.includes("\\")) throw new py(`${t}.link.urlTemplate`, "expected a same-application path containing {{id}}");
 }
 function _y(e) {
-	let t = Q(e, "actionResult");
-	Cy(t.schema, Tl.actionResult, "actionResult.schema"), $(t.actionId, "actionResult.actionId"), $(t.status, "actionResult.status"), jy(t.appliedCount, "actionResult.appliedCount"), wy(t.message, "actionResult.message"), t.receipt !== void 0 && Q(t.receipt, "actionResult.receipt");
+	let t = Q(e, "actionPreview");
+	wy(t.schema, Tl.actionPreview, "actionPreview.schema"), $(t.actionId, "actionPreview.actionId"), $(t.status, "actionPreview.status"), Ty(t.summary, "actionPreview.summary"), My(t.selectedCount, "actionPreview.selectedCount"), Sy(t.inputs, "actionPreview.inputs", !0), $(t.previewToken, "actionPreview.previewToken"), Ty(t.expiresAt, "actionPreview.expiresAt");
 }
 function vy(e) {
-	return !yy(e) || e.schema !== Tl.error || !yy(e.error) || typeof e.error.code != "string" || e.error.code.length === 0 || typeof e.error.message != "string" || e.error.message.length === 0 ? null : e;
-}
-function Q(e, t) {
-	if (!yy(e)) throw new fy(t, "expected an object");
-	return e;
+	let t = Q(e, "actionResult");
+	wy(t.schema, Tl.actionResult, "actionResult.schema"), $(t.actionId, "actionResult.actionId"), $(t.status, "actionResult.status"), My(t.appliedCount, "actionResult.appliedCount"), Ty(t.message, "actionResult.message"), t.receipt !== void 0 && Q(t.receipt, "actionResult.receipt");
 }
 function yy(e) {
-	return typeof e == "object" && !!e && !Array.isArray(e);
+	return !by(e) || e.schema !== Tl.error || !by(e.error) || typeof e.error.code != "string" || e.error.code.length === 0 || typeof e.error.message != "string" || e.error.message.length === 0 ? null : e;
 }
-function by(e, t) {
-	if (!Array.isArray(e)) throw new fy(t, "expected an array");
+function Q(e, t) {
+	if (!by(e)) throw new py(t, "expected an object");
 	return e;
 }
-function xy(e, t, n = !1) {
+function by(e) {
+	return typeof e == "object" && !!e && !Array.isArray(e);
+}
+function xy(e, t) {
+	if (!Array.isArray(e)) throw new py(t, "expected an array");
+	return e;
+}
+function Sy(e, t, n = !1) {
 	let r = /* @__PURE__ */ new Set();
-	by(e, t).forEach((e, i) => {
+	xy(e, t).forEach((e, i) => {
 		let a = `${t}.${i}`, o = Q(e, a), s = $(o.id, `${a}.id`);
-		if (r.has(s)) throw new fy(`${a}.id`, `duplicate action input '${s}'`);
-		if (r.add(s), $(o.label, `${a}.label`), Dy(o.type, [
+		if (r.has(s)) throw new py(`${a}.id`, `duplicate action input '${s}'`);
+		if (r.add(s), $(o.label, `${a}.label`), Oy(o.type, [
 			"text",
 			"textarea",
 			"number",
@@ -12595,73 +12624,73 @@ function xy(e, t, n = !1) {
 			...n ? ["lookup"] : []
 		], `${a}.type`), o.type === "lookup") {
 			let e = Q(o.lookup, `${a}.lookup`);
-			jy(e.minimumQueryLength, `${a}.lookup.minimumQueryLength`), Ay(e.resultLimit, `${a}.lookup.resultLimit`);
+			My(e.minimumQueryLength, `${a}.lookup.minimumQueryLength`), jy(e.resultLimit, `${a}.lookup.resultLimit`);
 		}
-		Ey(o.required, `${a}.required`), o.maxLength !== void 0 && Ay(o.maxLength, `${a}.maxLength`), My(o.minimum, `${a}.minimum`), My(o.maximum, `${a}.maximum`), wy(o.choiceSource, `${a}.choiceSource`), by(o.choices, `${a}.choices`).forEach((e, t) => {
+		Dy(o.required, `${a}.required`), o.maxLength !== void 0 && jy(o.maxLength, `${a}.maxLength`), Ny(o.minimum, `${a}.minimum`), Ny(o.maximum, `${a}.maximum`), Ty(o.choiceSource, `${a}.choiceSource`), xy(o.choices, `${a}.choices`).forEach((e, t) => {
 			let n = `${a}.choices.${t}`, r = Q(e, n);
-			if (typeof r.value != "string" && !Ny(r.value)) throw new fy(`${n}.value`, "expected a string or finite number");
+			if (typeof r.value != "string" && !Py(r.value)) throw new py(`${n}.value`, "expected a string or finite number");
 			$(r.label, `${n}.label`);
 		});
 	});
 }
 function $(e, t) {
-	if (typeof e != "string" || e.length === 0) throw new fy(t, "expected a non-empty string");
+	if (typeof e != "string" || e.length === 0) throw new py(t, "expected a non-empty string");
 	return e;
 }
-function Sy(e, t) {
-	if (typeof e != "string") throw new fy(t, "expected a string");
+function Cy(e, t) {
+	if (typeof e != "string") throw new py(t, "expected a string");
 	return e;
 }
-function Cy(e, t, n) {
-	if (e !== t) throw new fy(n, `expected '${t}'`);
-}
-function wy(e, t) {
-	e !== void 0 && Sy(e, t);
+function wy(e, t, n) {
+	if (e !== t) throw new py(n, `expected '${t}'`);
 }
 function Ty(e, t) {
-	if (e !== void 0 && typeof e != "boolean") throw new fy(t, "expected a boolean");
+	e !== void 0 && Cy(e, t);
 }
 function Ey(e, t) {
-	if (typeof e != "boolean") throw new fy(t, "expected a boolean");
+	if (e !== void 0 && typeof e != "boolean") throw new py(t, "expected a boolean");
 }
-function Dy(e, t, n) {
-	if (typeof e != "string" || !t.includes(e)) throw new fy(n, `expected one of ${t.join(", ")}`);
+function Dy(e, t) {
+	if (typeof e != "boolean") throw new py(t, "expected a boolean");
 }
-function Oy(e, t) {
-	return by(e, t).map((e, n) => $(e, `${t}.${n}`));
+function Oy(e, t, n) {
+	if (typeof e != "string" || !t.includes(e)) throw new py(n, `expected one of ${t.join(", ")}`);
 }
 function ky(e, t) {
-	e !== void 0 && Oy(e, t);
+	return xy(e, t).map((e, n) => $(e, `${t}.${n}`));
 }
 function Ay(e, t) {
-	if (!Number.isInteger(e) || e < 1) throw new fy(t, "expected a positive integer");
-	return e;
+	e !== void 0 && ky(e, t);
 }
 function jy(e, t) {
-	if (e !== void 0 && (!Number.isInteger(e) || e < 0)) throw new fy(t, "expected a non-negative integer");
+	if (!Number.isInteger(e) || e < 1) throw new py(t, "expected a positive integer");
+	return e;
 }
 function My(e, t) {
-	if (e !== void 0 && !Ny(e)) throw new fy(t, "expected a finite number");
+	if (e !== void 0 && (!Number.isInteger(e) || e < 0)) throw new py(t, "expected a non-negative integer");
 }
-function Ny(e) {
+function Ny(e, t) {
+	if (e !== void 0 && !Py(e)) throw new py(t, "expected a finite number");
+}
+function Py(e) {
 	return typeof e == "number" && Number.isFinite(e);
 }
-function Py(e, t) {
+function Fy(e, t) {
 	let n = $(e, t);
-	if (!/^sha256:[0-9a-f]{64}$/u.test(n)) throw new fy(t, "expected a sha256 fingerprint");
+	if (!/^sha256:[0-9a-f]{64}$/u.test(n)) throw new py(t, "expected a sha256 fingerprint");
 }
-function Fy(e, t, n, r) {
+function Iy(e, t, n, r) {
 	let i = /* @__PURE__ */ new Set();
-	by(e, t).forEach((e, a) => {
+	xy(e, t).forEach((e, a) => {
 		let o = `${t}.${a}`, s = Q(e, o), c = $(s.id, `${o}.id`);
-		if (i.has(c)) throw new fy(`${o}.id`, `duplicate detail action '${c}'`);
-		i.add(c), $(s.name, `${o}.name`), wy(s.description, `${o}.description`);
+		if (i.has(c)) throw new py(`${o}.id`, `duplicate detail action '${c}'`);
+		i.add(c), $(s.name, `${o}.name`), Ty(s.description, `${o}.description`);
 		let l = $(s.type, `${o}.type`);
-		Dy(l, r, `${o}.type`), Oy(s.requiredFields, `${o}.requiredFields`).forEach((e, t) => {
-			if (!n.has(e)) throw new fy(`${o}.requiredFields.${t}`, `unknown field '${e}'`);
+		Oy(l, r, `${o}.type`), ky(s.requiredFields, `${o}.requiredFields`).forEach((e, t) => {
+			if (!n.has(e)) throw new py(`${o}.requiredFields.${t}`, `unknown field '${e}'`);
 		});
 		let u = Q(s.payload, `${o}.payload`);
-		wy(u.title, `${o}.payload.title`), wy(u.subtitleField, `${o}.payload.subtitleField`), u.size !== void 0 && Dy(u.size, [
+		Ty(u.title, `${o}.payload.title`), Ty(u.subtitleField, `${o}.payload.subtitleField`), u.size !== void 0 && Oy(u.size, [
 			"sm",
 			"md",
 			"lg",
@@ -12669,7 +12698,7 @@ function Fy(e, t, n, r) {
 			"full",
 			"third",
 			"fullscreen"
-		], `${o}.payload.size`), Ty(u.navigationEnabled, `${o}.payload.navigationEnabled`), wy(u.urlTemplate, `${o}.payload.urlTemplate`), wy(u.sandbox, `${o}.payload.sandbox`), wy(u.referrerPolicy, `${o}.payload.referrerPolicy`), wy(u.allow, `${o}.payload.allow`), (l === "iframe_modal" || l === "external_link") && $(u.urlTemplate, `${o}.payload.urlTemplate`), u.target !== void 0 && Dy(u.target, [
+		], `${o}.payload.size`), Ey(u.navigationEnabled, `${o}.payload.navigationEnabled`), Ty(u.urlTemplate, `${o}.payload.urlTemplate`), Ty(u.sandbox, `${o}.payload.sandbox`), Ty(u.referrerPolicy, `${o}.payload.referrerPolicy`), Ty(u.allow, `${o}.payload.allow`), (l === "iframe_modal" || l === "external_link") && $(u.urlTemplate, `${o}.payload.urlTemplate`), u.target !== void 0 && Oy(u.target, [
 			"_self",
 			"_blank",
 			"_parent",
@@ -12677,99 +12706,99 @@ function Fy(e, t, n, r) {
 		], `${o}.payload.target`), l === "record_editor" && ($(u.editor, `${o}.payload.editor`), $(u.targetField, `${o}.payload.targetField`));
 	});
 }
-function Iy(e, t, n, r) {
+function Ly(e, t, n, r) {
 	let i = /* @__PURE__ */ new Set();
-	by(e, t).forEach((e, a) => {
+	xy(e, t).forEach((e, a) => {
 		let o = `${t}.${a}`, s = Q(e, o), c = $(s.id, `${o}.id`);
-		if (i.has(c)) throw new fy(`${o}.id`, `duplicate bulk action '${c}'`);
-		i.add(c), $(s.label, `${o}.label`), wy(s.description, `${o}.description`), $(s.submitLabel, `${o}.submitLabel`), Ey(s.destructive, `${o}.destructive`), Ey(s.previewRequired, `${o}.previewRequired`), xy(s.inputs, `${o}.inputs`, r);
+		if (i.has(c)) throw new py(`${o}.id`, `duplicate bulk action '${c}'`);
+		i.add(c), $(s.label, `${o}.label`), Ty(s.description, `${o}.description`), $(s.submitLabel, `${o}.submitLabel`), Dy(s.destructive, `${o}.destructive`), Dy(s.previewRequired, `${o}.previewRequired`), Sy(s.inputs, `${o}.inputs`, r);
 		let l = Q(s.selection, `${o}.selection`);
-		Dy(l.mode, ["multiple", "groups"], `${o}.selection.mode`);
+		Oy(l.mode, ["multiple", "groups"], `${o}.selection.mode`);
 		let u = $(l.targetField, `${o}.selection.targetField`);
-		if (!n.has(u)) throw new fy(`${o}.selection.targetField`, `unknown field '${u}'`);
-		let d = Ay(l.maxSelected, `${o}.selection.maxSelected`);
-		if (l.presentation !== void 0 && Dy(l.presentation, [
+		if (!n.has(u)) throw new py(`${o}.selection.targetField`, `unknown field '${u}'`);
+		let d = jy(l.maxSelected, `${o}.selection.maxSelected`);
+		if (l.presentation !== void 0 && Oy(l.presentation, [
 			"toolbar",
 			"row_dialog",
 			"row_inline"
-		], `${o}.selection.presentation`), l.minSelected !== void 0 && Ay(l.minSelected, `${o}.selection.minSelected`) > d) throw new fy(`${o}.selection.minSelected`, "expected at most maxSelected");
+		], `${o}.selection.presentation`), l.minSelected !== void 0 && jy(l.minSelected, `${o}.selection.minSelected`) > d) throw new py(`${o}.selection.minSelected`, "expected at most maxSelected");
 		if (l.eligibilityField !== void 0) {
 			let e = $(l.eligibilityField, `${o}.selection.eligibilityField`);
-			if (!n.has(e)) throw new fy(`${o}.selection.eligibilityField`, `unknown field '${e}'`);
+			if (!n.has(e)) throw new py(`${o}.selection.eligibilityField`, `unknown field '${e}'`);
 		}
-		Ay(l.maxGroups, `${o}.selection.maxGroups`), xy(l.groupInputs, `${o}.selection.groupInputs`);
+		jy(l.maxGroups, `${o}.selection.maxGroups`), Sy(l.groupInputs, `${o}.selection.groupInputs`);
 		let f = /* @__PURE__ */ new Set();
-		by(l.palette, `${o}.selection.palette`).forEach((e, t) => {
+		xy(l.palette, `${o}.selection.palette`).forEach((e, t) => {
 			let n = `${o}.selection.palette.${t}`, r = Q(e, n), i = $(r.id, `${n}.id`);
-			if (f.has(i)) throw new fy(`${n}.id`, `duplicate action marker '${i}'`);
+			if (f.has(i)) throw new py(`${n}.id`, `duplicate action marker '${i}'`);
 			f.add(i), $(r.label, `${n}.label`);
 			let a = $(r.color, `${n}.color`);
-			if (!/^#[0-9a-f]{6}$/iu.test(a)) throw new fy(`${n}.color`, "expected a six-digit hex color");
+			if (!/^#[0-9a-f]{6}$/iu.test(a)) throw new py(`${n}.color`, "expected a six-digit hex color");
 			$(r.symbol, `${n}.symbol`);
 		});
 		let p = /* @__PURE__ */ new Set();
-		by(l.rowDetails, `${o}.selection.rowDetails`).forEach((e, t) => {
+		xy(l.rowDetails, `${o}.selection.rowDetails`).forEach((e, t) => {
 			let r = `${o}.selection.rowDetails.${t}`, i = Q(e, r), a = $(i.id, `${r}.id`);
-			if (p.has(a)) throw new fy(`${r}.id`, `duplicate row detail '${a}'`);
+			if (p.has(a)) throw new py(`${r}.id`, `duplicate row detail '${a}'`);
 			p.add(a);
 			let s = $(i.field, `${r}.field`);
-			if (!n.has(s)) throw new fy(`${r}.field`, `unknown field '${s}'`);
+			if (!n.has(s)) throw new py(`${r}.field`, `unknown field '${s}'`);
 			$(i.label, `${r}.label`);
 		});
 	});
 }
-function Ly(e) {
-	let t = Q(e, "lookup");
-	Cy(t.schema, "selecto.spa.lookup-results/v1", "lookup.schema"), by(t.results, "lookup.results").forEach((e, t) => {
-		let n = Q(e, `lookup.results.${t}`);
-		Sy(n.value, `lookup.results.${t}.value`), Sy(n.label, `lookup.results.${t}.label`), wy(n.description, `lookup.results.${t}.description`);
-	});
-}
 function Ry(e) {
-	let t = Q(e, "targets");
-	Cy(t.schema, "selecto.spa.saved-view-targets/v1", "targets.schema"), by(t.targets, "targets.targets").forEach((e, t) => {
-		let n = Q(e, `targets.targets.${t}`);
-		$(n.id, `targets.targets.${t}.id`), $(n.label, `targets.targets.${t}.label`), Ty(n.default, `targets.targets.${t}.default`);
+	let t = Q(e, "lookup");
+	wy(t.schema, "selecto.spa.lookup-results/v1", "lookup.schema"), xy(t.results, "lookup.results").forEach((e, t) => {
+		let n = Q(e, `lookup.results.${t}`);
+		Cy(n.value, `lookup.results.${t}.value`), Cy(n.label, `lookup.results.${t}.label`), Ty(n.description, `lookup.results.${t}.description`);
 	});
 }
 function zy(e) {
+	let t = Q(e, "targets");
+	wy(t.schema, "selecto.spa.saved-view-targets/v1", "targets.schema"), xy(t.targets, "targets.targets").forEach((e, t) => {
+		let n = Q(e, `targets.targets.${t}`);
+		$(n.id, `targets.targets.${t}.id`), $(n.label, `targets.targets.${t}.label`), Ey(n.default, `targets.targets.${t}.default`);
+	});
+}
+function By(e) {
 	let t = Q(e, "page");
-	Cy(t.schema, "selecto.spa.page-descriptor/v1", "page.schema"), $(t.id, "page.id"), $(t.title, "page.title"), $(t.domainId, "page.domainId"), Ay(t.pageSize, "page.pageSize"), Ay(t.maxPageSize, "page.maxPageSize"), by(t.views, "page.views").forEach((e, t) => {
+	wy(t.schema, "selecto.spa.page-descriptor/v1", "page.schema"), $(t.id, "page.id"), $(t.title, "page.title"), $(t.domainId, "page.domainId"), jy(t.pageSize, "page.pageSize"), jy(t.maxPageSize, "page.maxPageSize"), xy(t.views, "page.views").forEach((e, t) => {
 		let n = Q(e, `page.views.${t}`);
 		$(n.id, `page.views.${t}.id`), $(n.label, `page.views.${t}.label`);
-	}), by(t.controls, "page.controls").forEach((e, t) => {
+	}), xy(t.controls, "page.controls").forEach((e, t) => {
 		let n = Q(e, `page.controls.${t}`);
-		$(n.id, `page.controls.${t}.id`), Dy(n.kind, [
+		$(n.id, `page.controls.${t}.id`), Oy(n.kind, [
 			"facet",
 			"range",
 			"search"
 		], `page.controls.${t}.kind`), $(n.field, `page.controls.${t}.field`);
 	});
 }
-function By(e) {
+function Vy(e) {
 	let t = Q(e, "pageResponse");
-	if (Cy(t.schema, "selecto.spa.page-query-response/v1", "pageResponse.schema"), Q(t.view, "pageResponse.view"), my(t.result), Q(t.facets, "pageResponse.facets"), t.layout !== void 0 && t.layout !== null) {
+	if (wy(t.schema, "selecto.spa.page-query-response/v1", "pageResponse.schema"), Q(t.view, "pageResponse.view"), hy(t.result), Q(t.facets, "pageResponse.facets"), t.layout !== void 0 && t.layout !== null) {
 		let e = Q(t.layout, "pageResponse.layout");
-		by(e.columns, "pageResponse.layout.columns"), by(e.rows, "pageResponse.layout.rows");
+		xy(e.columns, "pageResponse.layout.columns"), xy(e.rows, "pageResponse.layout.rows");
 	}
 }
-function Vy(e) {
-	let t = Q(e, "recordEditor");
-	Cy(t.schema, "selecto.spa.record-editor/v1", "recordEditor.schema"), Q(t.editor, "recordEditor.editor"), Q(t.values, "recordEditor.values"), $(t.originalToken, "recordEditor.originalToken");
-}
 function Hy(e) {
-	let t = Q(e, "recordSave");
-	Cy(t.schema, "selecto.spa.record-save-result/v1", "recordSave.schema"), $(t.status, "recordSave.status"), Ey(t.authorized, "recordSave.authorized"), t.authorized === !0 && $(t.originalToken, "recordSave.originalToken");
+	let t = Q(e, "recordEditor");
+	wy(t.schema, "selecto.spa.record-editor/v1", "recordEditor.schema"), Q(t.editor, "recordEditor.editor"), Q(t.values, "recordEditor.values"), $(t.originalToken, "recordEditor.originalToken");
 }
 function Uy(e) {
+	let t = Q(e, "recordSave");
+	wy(t.schema, "selecto.spa.record-save-result/v1", "recordSave.schema"), $(t.status, "recordSave.status"), Dy(t.authorized, "recordSave.authorized"), t.authorized === !0 && $(t.originalToken, "recordSave.originalToken");
+}
+function Wy(e) {
 	let t = Q(e, "rowRefresh");
-	Cy(t.schema, "selecto.spa.row-refresh/v1", "rowRefresh.schema"), $(t.primaryKey, "rowRefresh.primaryKey"), by(t.rows, "rowRefresh.rows"), by(t.tombstones, "rowRefresh.tombstones").forEach((e, t) => {
+	wy(t.schema, "selecto.spa.row-refresh/v1", "rowRefresh.schema"), $(t.primaryKey, "rowRefresh.primaryKey"), xy(t.rows, "rowRefresh.rows"), xy(t.tombstones, "rowRefresh.tombstones").forEach((e, t) => {
 		$(Q(e, `rowRefresh.tombstones.${t}`).reason, `rowRefresh.tombstones.${t}.reason`);
 	});
 }
 //#endregion
 //#region src/api/httpClient.ts
-var Wy = class extends Error {
+var Gy = class extends Error {
 	status;
 	code;
 	issues;
@@ -12778,8 +12807,8 @@ var Wy = class extends Error {
 		super(t.error.message), this.name = "SelectoHttpError", this.status = e, this.code = t.error.code, this.issues = t.error.issues, this.requestId = t.error.requestId;
 	}
 };
-function Gy(e = {}) {
-	let t = Ky(e.baseUrl ?? "/api/selecto"), n = dy(e), r = e.validateResponses ?? !0;
+function Ky(e = {}) {
+	let t = qy(e.baseUrl ?? "/api/selecto"), n = fy(e), r = e.validateResponses ?? !0;
 	async function i(r, i) {
 		let a = typeof e.headers == "function" ? e.headers() : e.headers, o = new Headers(a);
 		o.set("accept", "application/json"), i?.body !== void 0 && o.set("content-type", "application/json");
@@ -12790,14 +12819,14 @@ function Gy(e = {}) {
 			headers: o
 		}), l = await c.json().catch(() => null);
 		if (!c.ok) {
-			let e = vy(l) ?? {
+			let e = yy(l) ?? {
 				schema: Tl.error,
 				error: {
 					code: "http_error",
 					message: `Selecto request failed: ${c.status} ${c.statusText}`.trim()
 				}
 			};
-			throw new Wy(c.status, e);
+			throw new Gy(c.status, e);
 		}
 		return l;
 	}
@@ -12805,14 +12834,16 @@ function Gy(e = {}) {
 		async listDomains() {
 			let e = await i("/domains");
 			if (!Array.isArray(e)) throw Error("Selecto domains response must be an array.");
-			return r && e.forEach(py), e;
+			return r && e.forEach(my), e;
 		},
-		async getDomain(e) {
-			let t = await i(`/domains/${encodeURIComponent(e)}`);
-			return r && py(t), t;
+		async getDomain(e, t) {
+			let n = new URLSearchParams();
+			if (t?.queryOptions) for (let [e, r] of Object.entries(t.queryOptions)) r != null && r !== "" && n.set(e, r);
+			let a = n.toString() ? `?${n.toString()}` : "", o = await i(`/domains/${encodeURIComponent(e)}${a}`);
+			return r && my(o), o;
 		},
 		execute(t, n) {
-			return e.validateRequests ? this.getDomain(t.domainId).then((e) => (bp(e, t), a(t, n?.signal))) : a(t, n?.signal);
+			return e.validateRequests ? this.getDomain(t.domainId).then((e) => (xp(e, t), a(t, n?.signal))) : a(t, n?.signal);
 		},
 		async listSavedViews(e) {
 			return await i(`/saved-views?domain=${encodeURIComponent(e)}`);
@@ -12829,7 +12860,7 @@ function Gy(e = {}) {
 		},
 		async listSavedViewTargets(e) {
 			let t = await i(`/saved-views/targets?domain=${encodeURIComponent(e)}`);
-			return r && Ry(t), t.targets;
+			return r && zy(t), t.targets;
 		},
 		async lookupActionInput(e, t) {
 			let n = new URLSearchParams({
@@ -12838,7 +12869,7 @@ function Gy(e = {}) {
 			});
 			e.selectedIds.forEach((e) => n.append("selectedIds[]", String(e)));
 			let a = await i(`/actions/${encodeURIComponent(e.actionId)}/lookups/${encodeURIComponent(e.inputId)}?${n}`, { signal: t?.signal });
-			return r && Ly(a), a;
+			return r && Ry(a), a;
 		},
 		async listPages() {
 			let e = await i("/pages");
@@ -12847,7 +12878,7 @@ function Gy(e = {}) {
 		},
 		async getPage(e) {
 			let t = await i(`/pages/${encodeURIComponent(e)}`);
-			return r && zy(t), t;
+			return r && By(t), t;
 		},
 		async queryPage(e, t) {
 			let n = await i(`/pages/${encodeURIComponent(e.pageId)}/query`, {
@@ -12855,45 +12886,45 @@ function Gy(e = {}) {
 				body: JSON.stringify(e),
 				signal: t?.signal
 			});
-			return r && By(n), n;
+			return r && Vy(n), n;
 		},
 		async loadRecordEditor(e) {
 			let t = new URLSearchParams({
 				domain: e.domainId,
 				editor: e.editorId
 			}), n = await i(`/records/${encodeURIComponent(String(e.recordId))}/editor?${t}`);
-			return r && Vy(n), n;
+			return r && Hy(n), n;
 		},
 		async saveRecord(e) {
 			let t = await i(`/records/${encodeURIComponent(String(e.recordId))}/editor`, {
 				method: "POST",
 				body: JSON.stringify(e)
 			});
-			return r && Hy(t), t;
+			return r && Uy(t), t;
 		},
 		async refreshRows(e) {
 			let t = await i("/rows/refresh", {
 				method: "POST",
 				body: JSON.stringify(e)
 			});
-			return r && Uy(t), t;
+			return r && Wy(t), t;
 		},
 		async previewAction(e, t) {
 			let n = await i(`/actions/${encodeURIComponent(e)}/preview`, {
 				method: "POST",
 				body: JSON.stringify(t)
 			});
-			return r && gy(n), n;
+			return r && _y(n), n;
 		},
 		async applyAction(e, t) {
 			let n = await i(`/actions/${encodeURIComponent(e)}/apply`, {
 				method: "POST",
 				body: JSON.stringify(t)
 			});
-			return r && _y(n), n;
+			return r && vy(n), n;
 		},
 		async export(t, n) {
-			return e.validateRequests && bp(await this.getDomain(t.domainId), t), await o(t, n);
+			return e.validateRequests && xp(await this.getDomain(t.domainId), t), await o(t, n);
 		}
 	};
 	async function a(e, t) {
@@ -12902,7 +12933,7 @@ function Gy(e = {}) {
 			body: JSON.stringify(e),
 			signal: t
 		});
-		return r && my(n), n;
+		return r && hy(n), n;
 	}
 	async function o(r, i) {
 		let a = typeof e.headers == "function" ? e.headers() : e.headers, o = new Headers(a);
@@ -12915,49 +12946,49 @@ function Gy(e = {}) {
 			headers: o
 		});
 		if (!c.ok) {
-			let e = vy(await c.json().catch(() => null)) ?? {
+			let e = yy(await c.json().catch(() => null)) ?? {
 				schema: Tl.error,
 				error: {
 					code: "http_error",
 					message: `Selecto export failed: ${c.status} ${c.statusText}`.trim()
 				}
 			};
-			throw new Wy(c.status, e);
+			throw new Gy(c.status, e);
 		}
 		return {
 			data: await c.blob(),
-			filename: qy(c, `${r.domainId}-export.${i}`),
+			filename: Jy(c, `${r.domainId}-export.${i}`),
 			contentType: c.headers.get("content-type") ?? "application/octet-stream"
 		};
 	}
 }
-function Ky(e) {
+function qy(e) {
 	return e.endsWith("/") ? e.slice(0, -1) : e;
 }
-function qy(e, t) {
+function Jy(e, t) {
 	let n = e.headers.get("content-disposition") ?? "", r = n.match(/filename\*=UTF-8''([^;]+)/iu)?.[1];
 	return r ? decodeURIComponent(r) : n.match(/filename="([^"]+)"/u)?.[1] ?? t;
 }
 //#endregion
 //#region src/adapters/canonical.ts
-function Jy(e) {
-	let t = Jf(Xy(e));
+function Yy(e) {
+	let t = Yf(Zy(e));
 	return {
 		transport: "canonical",
 		async listDomains() {
 			let e = await t.listDomains();
-			return e.forEach(py), e;
+			return e.forEach(my), e;
 		},
 		async getDomain(e) {
 			let n = await t.getDomain(e);
-			return py(n), n;
+			return my(n), n;
 		},
 		async execute(e, n) {
 			let r = await t.execute({
 				...e,
 				state: { ...e.state }
 			}, n);
-			return my(r), r;
+			return hy(r), r;
 		},
 		async export(e, n) {
 			return t.export({
@@ -12970,7 +13001,7 @@ function Jy(e) {
 		},
 		async executeRootPredicateIntent(e, n) {
 			let r = await t.executeRootPredicateIntent(e, n);
-			return my(r), r;
+			return hy(r), r;
 		},
 		getNestedDetailContext(e, n) {
 			return t.getNestedDetailContext(e, n);
@@ -12980,28 +13011,28 @@ function Jy(e) {
 		}
 	};
 }
-async function Yy(e) {
+async function Xy(e) {
 	let t = e.baseUrl.replace(/\/+$/, ""), n = (e.canonicalBaseUrl ?? (e.mode === "canonical" ? t : `${t}/canonical`)).replace(/\/+$/, ""), r = e.catalogPath ?? `${n}/catalog`;
-	return await wf({
-		...Xy({
+	return await Tf({
+		...Zy({
 			...e,
 			baseUrl: n,
 			catalogPath: r
 		}),
 		mode: e.mode ?? "auto"
-	}) === "canonical" ? Jy({
+	}) === "canonical" ? Yy({
 		...e,
 		baseUrl: n,
 		catalogPath: r
-	}) : Gy({
+	}) : Ky({
 		...e,
 		baseUrl: t
 	});
 }
-function Xy(e) {
+function Zy(e) {
 	if (!/^https?:\/\//u.test(e.baseUrl)) return {
 		...e,
-		fetch: dy(e)
+		fetch: fy(e)
 	};
 	let t = new URL(e.baseUrl);
 	if (t.username || t.password || t.search || t.hash) throw Error("Invalid canonical base URL");
@@ -13011,12 +13042,12 @@ function Xy(e) {
 		...e,
 		baseUrl: t.pathname,
 		catalogPath: n.pathname,
-		fetch: dy(e, t.origin)
+		fetch: fy(e, t.origin)
 	};
 }
 //#endregion
 //#region src/lib/rootPredicateState.ts
-function Zy(e) {
+function Qy(e) {
 	if (globalThis.location === void 0 || e === "disabled") return null;
 	if (e === "private") {
 		let e = globalThis.history?.state;
@@ -13030,69 +13061,69 @@ function Zy(e) {
 	} catch {}
 	return null;
 }
-function Qy(e, t) {
-	if (!e || !uy(e)) return null;
+function $y(e, t) {
+	if (!e || !dy(e)) return null;
 	try {
-		return `${e}#request=${np(t)}`;
+		return `${e}#request=${rp(t)}`;
 	} catch {
 		return null;
 	}
 }
 //#endregion
 //#region src/lib/nestedDetailState.ts
-var $y = "nested_state";
-function eb(e, t, n) {
+var eb = "nested_state";
+function tb(e, t, n) {
 	return {
 		raw: e,
 		error: t,
-		refusal: Ou(ku(Error(t), n))
+		refusal: ku(Au(Error(t), n))
 	};
 }
-function tb(e) {
+function nb(e) {
 	if (!e || typeof e != "object" || !("selectoNested" in e) || e.selectoNested !== !0) return {
 		raw: null,
 		error: null
 	};
 	let t = e, n = typeof t.nestedStateRaw == "string" ? t.nestedStateRaw : JSON.stringify(t.nestedStateRaw ?? null);
-	return t.selectoRoot === !0 ? eb(n, "Conflicting saved query modes.", "invalid-nested-state") : typeof t.nestedStateRaw == "string" ? {
+	return t.selectoRoot === !0 ? tb(n, "Conflicting saved query modes.", "invalid-nested-state") : typeof t.nestedStateRaw == "string" ? {
 		raw: n,
 		error: null
-	} : eb(n, "Invalid private nested state.", "invalid-nested-state");
+	} : tb(n, "Invalid private nested state.", "invalid-nested-state");
 }
-function nb(e) {
+function rb(e) {
 	if (e === "disabled" || typeof location > "u") return {
 		raw: null,
 		error: null
 	};
-	if (e === "private") return tb(globalThis.history?.state);
-	let t = new URLSearchParams(location.search), n = t.getAll($y);
-	return n.length ? n.length === 1 ? t.has("selecto_state") ? eb(n[0], "Conflicting saved query modes.", "invalid-nested-state") : {
+	if (e === "private") return nb(globalThis.history?.state);
+	let t = new URLSearchParams(location.search), n = t.getAll(eb);
+	return n.length ? n.length === 1 ? t.has("selecto_state") ? tb(n[0], "Conflicting saved query modes.", "invalid-nested-state") : {
 		raw: n[0],
 		error: null
-	} : eb(n[0], "Duplicate nested state slots.", "duplicate-state-slot") : {
+	} : tb(n[0], "Duplicate nested state slots.", "duplicate-state-slot") : {
 		raw: null,
 		error: null
 	};
 }
-function rb(e, t) {
+function ib(e, t) {
 	if (!e) return null;
 	try {
-		return hp(e, t);
+		return gp(e, t);
 	} catch {
 		return null;
 	}
 }
 //#endregion
 //#region src/components/RootPredicateNodeEditor.vue?vue&type=script&setup=true&lang.ts
-var ib = ["data-node-kind", "data-node-path"], ab = { class: "selecto-control" }, ob = ["value", "aria-label"], sb = { key: 0 }, cb = { class: "selecto-root-node__actions" }, lb = { class: "selecto-control" }, ub = ["value", "aria-label"], db = ["value"], fb = ["value"], pb = { class: "selecto-control" }, mb = ["value", "aria-label"], hb = ["value"], gb = {
+var ab = ["data-node-kind", "data-node-path"], ob = { class: "selecto-control" }, sb = ["value", "aria-label"], cb = { key: 0 }, lb = { class: "selecto-root-node__actions" }, ub = { class: "selecto-control" }, db = ["value", "aria-label"], fb = ["value"], pb = ["value"], mb = { class: "selecto-control" }, hb = ["value", "aria-label"], gb = ["value"], _b = {
 	key: 0,
 	class: "selecto-control"
-}, _b = ["value", "aria-label"], vb = [
+}, vb = ["value", "aria-label"], yb = [
 	"value",
 	"aria-label",
 	"inputmode",
 	"placeholder"
-], yb = ["aria-label"], bb = /* @__PURE__ */ sr({
+], bb = ["aria-label"], xb = /* @__PURE__ */ sr({
 	__name: "RootPredicateNodeEditor",
 	props: {
 		modelValue: {},
@@ -13168,31 +13199,31 @@ var ib = ["data-node-kind", "data-node-path"], ab = { class: "selecto-control" }
 			}, [
 				U("legend", null, M(i.value === "leaf" ? "Condition" : i.value.toUpperCase()), 1),
 				i.value === "leaf" ? o.value ? (B(), V(z, { key: 1 }, [
-					U("label", lb, [n[11] ||= U("span", null, "Field", -1), U("select", {
+					U("label", ub, [n[11] ||= U("span", null, "Field", -1), U("select", {
 						value: o.value.field,
 						"aria-label": `Field at ${e.path}`,
 						onChange: n[4] ||= (e) => g(c(e))
 					}, [s.value ? K("", !0) : (B(), V("option", {
 						key: 0,
 						value: o.value.field
-					}, M(o.value.field) + " (unresolved)", 9, db)), (B(!0), V(z, null, R(e.fields, (e) => (B(), V("option", {
+					}, M(o.value.field) + " (unresolved)", 9, fb)), (B(!0), V(z, null, R(e.fields, (e) => (B(), V("option", {
 						key: e.id,
 						value: e.id
-					}, M(e.label), 9, fb))), 128))], 40, ub)]),
-					U("label", pb, [n[12] ||= U("span", null, "Operator", -1), U("select", {
+					}, M(e.label), 9, pb))), 128))], 40, db)]),
+					U("label", mb, [n[12] ||= U("span", null, "Operator", -1), U("select", {
 						value: o.value.op,
 						"aria-label": `Operator at ${e.path}`,
 						onChange: n[5] ||= (e) => _(c(e))
 					}, [(B(!0), V(z, null, R(s.value?.operators ?? [o.value.op], (e) => (B(), V("option", {
 						key: e,
 						value: e
-					}, M(e), 9, hb))), 128))], 40, mb)]),
-					l(o.value.op) ? K("", !0) : (B(), V("label", gb, [n[14] ||= U("span", null, "Value", -1), s.value?.type === "boolean" ? (B(), V("select", {
+					}, M(e), 9, gb))), 128))], 40, hb)]),
+					l(o.value.op) ? K("", !0) : (B(), V("label", _b, [n[14] ||= U("span", null, "Value", -1), s.value?.type === "boolean" ? (B(), V("select", {
 						key: 0,
 						value: String(o.value.value),
 						"aria-label": `Value at ${e.path}`,
 						onChange: n[6] ||= (e) => v(c(e) === "true")
-					}, [...n[13] ||= [U("option", { value: "true" }, "true", -1), U("option", { value: "false" }, "false", -1)]], 40, _b)) : (B(), V("input", {
+					}, [...n[13] ||= [U("option", { value: "true" }, "true", -1), U("option", { value: "false" }, "false", -1)]], 40, vb)) : (B(), V("input", {
 						key: 1,
 						type: "text",
 						value: String(o.value.value ?? ""),
@@ -13200,14 +13231,14 @@ var ib = ["data-node-kind", "data-node-path"], ab = { class: "selecto-control" }
 						inputmode: s.value?.type === "integer" || s.value?.type === "decimal" ? "decimal" : "text",
 						placeholder: s.value?.type === "date" ? "YYYY-MM-DD" : void 0,
 						onInput: n[7] ||= (e) => v(c(e))
-					}, null, 40, vb))]))
+					}, null, 40, yb))]))
 				], 64)) : K("", !0) : (B(), V(z, { key: 0 }, [
-					U("label", ab, [n[10] ||= U("span", null, "Group", -1), U("select", {
+					U("label", ob, [n[10] ||= U("span", null, "Group", -1), U("select", {
 						value: i.value,
 						"aria-label": `Group at ${e.path}`,
 						onChange: n[0] ||= (e) => f(c(e))
-					}, [...n[9] ||= [U("option", { value: "and" }, "AND", -1), U("option", { value: "or" }, "OR", -1)]], 40, ob)]),
-					a.value.length === 0 ? (B(), V("p", sb, "Empty " + M(i.value.toUpperCase()) + " group: add a condition before running.", 1)) : K("", !0),
+					}, [...n[9] ||= [U("option", { value: "and" }, "AND", -1), U("option", { value: "or" }, "OR", -1)]], 40, sb)]),
+					a.value.length === 0 ? (B(), V("p", cb, "Empty " + M(i.value.toUpperCase()) + " group: add a condition before running.", 1)) : K("", !0),
 					(B(!0), V(z, null, R(a.value, (t, n) => (B(), H(d, {
 						key: n,
 						"model-value": t,
@@ -13222,7 +13253,7 @@ var ib = ["data-node-kind", "data-node-path"], ab = { class: "selecto-control" }
 						"onUpdate:modelValue",
 						"onRemove"
 					]))), 128)),
-					U("div", cb, [
+					U("div", lb, [
 						U("button", {
 							type: "button",
 							class: "selecto-button",
@@ -13246,11 +13277,11 @@ var ib = ["data-node-kind", "data-node-path"], ab = { class: "selecto-control" }
 					class: "selecto-button",
 					"aria-label": `Remove node at ${e.path}`,
 					onClick: n[8] ||= (e) => r("remove")
-				}, "Remove", 8, yb)) : K("", !0)
-			], 8, ib);
+				}, "Remove", 8, bb)) : K("", !0)
+			], 8, ab);
 		};
 	}
-}), xb = { class: "selecto-root-predicate-editor" }, Sb = { class: "selecto-control" }, Cb = ["value"], wb = ["disabled"], Tb = { key: 0 }, Eb = /* @__PURE__ */ sr({
+}), Sb = { class: "selecto-root-predicate-editor" }, Cb = { class: "selecto-control" }, wb = ["value"], Tb = ["disabled"], Eb = { key: 0 }, Db = /* @__PURE__ */ sr({
 	__name: "RootPredicateEditor",
 	props: {
 		modelValue: {},
@@ -13282,7 +13313,7 @@ var ib = ["data-node-kind", "data-node-path"], ab = { class: "selecto-control" }
 				tree: e === "and" ? { and: o } : e === "or" ? { or: o } : a
 			});
 		}
-		return (t, n) => (B(), V("div", xb, [U("label", Sb, [n[4] ||= U("span", null, "Predicate root", -1), U("select", {
+		return (t, n) => (B(), V("div", Sb, [U("label", Cb, [n[4] ||= U("span", null, "Predicate root", -1), U("select", {
 			value: i.value,
 			"aria-label": "Predicate root",
 			onChange: n[0] ||= (e) => o(e.target.value)
@@ -13291,10 +13322,10 @@ var ib = ["data-node-kind", "data-node-path"], ab = { class: "selecto-control" }
 			U("option", {
 				value: "leaf",
 				disabled: i.value === "and" || i.value === "or"
-			}, "Condition", 8, wb),
+			}, "Condition", 8, Tb),
 			n[2] ||= U("option", { value: "and" }, "AND", -1),
 			n[3] ||= U("option", { value: "or" }, "OR", -1)
-		], 40, Cb)]), e.modelValue.kind === "absent" ? (B(), V("p", Tb, "No predicate. All authorized rows may match.")) : (B(), H(bb, {
+		], 40, wb)]), e.modelValue.kind === "absent" ? (B(), V("p", Eb, "No predicate. All authorized rows may match.")) : (B(), H(xb, {
 			key: 1,
 			"model-value": e.modelValue.tree,
 			fields: e.fields,
@@ -13302,48 +13333,48 @@ var ib = ["data-node-kind", "data-node-path"], ab = { class: "selecto-control" }
 			"onUpdate:modelValue": a
 		}, null, 8, ["model-value", "fields"]))]));
 	}
-}), Db = {
+}), Ob = {
 	class: "selecto-root-workspace",
 	"aria-label": "Recursive query workspace"
-}, Ob = { class: "selecto-root-workspace__actions" }, kb = ["href"], Ab = ["href"], jb = {
+}, kb = { class: "selecto-root-workspace__actions" }, Ab = ["href"], jb = ["href"], Mb = {
 	key: 0,
 	role: "alert",
 	class: "selecto-alert"
-}, Mb = { key: 1 }, Nb = {
+}, Nb = { key: 1 }, Pb = {
 	key: 2,
 	class: "selecto-root-run"
-}, Pb = {
+}, Fb = {
 	key: 3,
 	class: "selecto-root-workspace__body"
-}, Fb = { "aria-label": "Recursive query controls" }, Ib = { class: "selecto-root-selection" }, Lb = [
+}, Ib = { "aria-label": "Recursive query controls" }, Lb = { class: "selecto-root-selection" }, Rb = [
 	"value",
 	"checked",
 	"aria-label",
 	"onChange"
-], Rb = { "aria-label": "Column order" }, zb = [
+], zb = { "aria-label": "Column order" }, Bb = [
 	"disabled",
 	"aria-label",
 	"onClick"
-], Bb = [
+], Vb = [
 	"disabled",
 	"aria-label",
 	"onClick"
-], Vb = { class: "selecto-control" }, Hb = [
+], Hb = { class: "selecto-control" }, Ub = [
 	"value",
 	"aria-label",
 	"onChange"
-], Ub = ["value"], Wb = { class: "selecto-control" }, Gb = [
+], Wb = ["value"], Gb = { class: "selecto-control" }, Kb = [
 	"value",
 	"aria-label",
 	"onChange"
-], Kb = ["aria-label", "onClick"], qb = { class: "selecto-root-paging" }, Jb = { class: "selecto-control" }, Yb = ["value"], Xb = { class: "selecto-control" }, Zb = ["value"], Qb = { class: "selecto-control" }, $b = ["value"], ex = { class: "selecto-control" }, tx = ["value"], nx = { class: "selecto-root-run" }, rx = { role: "status" }, ix = {
+], qb = ["aria-label", "onClick"], Jb = { class: "selecto-root-paging" }, Yb = { class: "selecto-control" }, Xb = ["value"], Zb = { class: "selecto-control" }, Qb = ["value"], $b = { class: "selecto-control" }, ex = ["value"], tx = { class: "selecto-control" }, nx = ["value"], rx = { class: "selecto-root-run" }, ix = { role: "status" }, ax = {
 	key: 0,
 	"aria-label": "Recursive results pagination",
 	class: "selecto-root-pagination"
-}, ax = ["disabled"], ox = ["disabled"], sx = {
+}, ox = ["disabled"], sx = ["disabled"], cx = {
 	open: "",
 	class: "selecto-root-state"
-}, cx = { class: "selecto-control" }, lx = ["value"], ux = /* @__PURE__ */ sr({
+}, lx = { class: "selecto-control" }, ux = ["value"], dx = /* @__PURE__ */ sr({
 	__name: "RootPredicateExplorer",
 	props: {
 		adapter: {},
@@ -13355,11 +13386,11 @@ var ib = ["data-node-kind", "data-node-path"], ab = { class: "selecto-control" }
 		urlState: {}
 	},
 	setup(e) {
-		let t = e, n = /* @__PURE__ */ I(t.context), r = /* @__PURE__ */ I(null), i = /* @__PURE__ */ I(t.initialStateRaw ?? ""), a = /* @__PURE__ */ I(!!t.initialStateRaw), o = /* @__PURE__ */ I(!1), s = /* @__PURE__ */ I(null), c = /* @__PURE__ */ I(null), l = /* @__PURE__ */ I(!1), u = 0, d = null, f = !1, p = null, m = null, h = q(() => s.value?.metadata?.canonical?.hasMore === !0), g = q(() => r.value && !o.value ? Qy(t.consolePath, v()) : null), _ = q(() => {
+		let t = e, n = /* @__PURE__ */ I(t.context), r = /* @__PURE__ */ I(null), i = /* @__PURE__ */ I(t.initialStateRaw ?? ""), a = /* @__PURE__ */ I(!!t.initialStateRaw), o = /* @__PURE__ */ I(!1), s = /* @__PURE__ */ I(null), c = /* @__PURE__ */ I(null), l = /* @__PURE__ */ I(!1), u = 0, d = null, f = !1, p = null, m = null, h = q(() => s.value?.metadata?.canonical?.hasMore === !0), g = q(() => r.value && !o.value ? $y(t.consolePath, v()) : null), _ = q(() => {
 			if (!r.value || o.value || typeof location > "u") return null;
 			try {
 				let e = new URL(location.href);
-				return e.searchParams.set(Ll, np(v())), e.searchParams.delete(Rl), e.searchParams.delete($y), e.toString();
+				return e.searchParams.set(Ll, rp(v())), e.searchParams.delete(Rl), e.searchParams.delete(eb), e.toString();
 			} catch {
 				return null;
 			}
@@ -13467,10 +13498,10 @@ var ib = ["data-node-kind", "data-node-path"], ab = { class: "selecto-control" }
 			let e = u, l = new AbortController();
 			d = l, o.value = !0;
 			try {
-				let s = rp(i.value);
+				let s = ip(i.value);
 				if (r.value = s.intent, !t.adapter.getRootPredicateContext) throw Error("Recursive predicates are unavailable for this publication.");
 				let c = await t.adapter.getRootPredicateContext(s.intent.binding.domain_id, { signal: l.signal });
-				return e === u && (n.value = c, $f(s.intent, c), o.value = !1, a.value = !1, i.value.trimStart().startsWith("{") || C(), !0);
+				return e === u && (n.value = c, ep(s.intent, c), o.value = !1, a.value = !1, i.value.trimStart().startsWith("{") || C(), !0);
 			} catch (t) {
 				return e === u && (o.value = !0, c.value = `Unresolved saved state: ${le(t)}`), !1;
 			} finally {
@@ -13490,7 +13521,7 @@ var ib = ["data-node-kind", "data-node-path"], ab = { class: "selecto-control" }
 				if (!t.adapter.getRootPredicateContext || !t.adapter.executeRootPredicateIntent) throw Error("Recursive predicates are unavailable for this publication.");
 				let r = await t.adapter.getRootPredicateContext(p.binding.domain_id, { signal: i.signal });
 				if (f !== u) return null;
-				n.value = r, $f(p, r), se(e, !0);
+				n.value = r, ep(p, r), se(e, !0);
 				let a = await t.adapter.executeRootPredicateIntent(p, { signal: i.signal });
 				return f === u ? (s.value = a, a) : null;
 			} catch (e) {
@@ -13513,8 +13544,8 @@ var ib = ["data-node-kind", "data-node-path"], ab = { class: "selecto-control" }
 		}
 		function se(e, n) {
 			if (!(t.urlState === "disabled" || typeof history > "u" || !r.value)) try {
-				let r = np(v()), i = new URL(location.href);
-				i.searchParams.delete(Ll), i.searchParams.delete(Rl), i.searchParams.delete($y), t.urlState === "shareable" && i.searchParams.set(Ll, r);
+				let r = rp(v()), i = new URL(location.href);
+				i.searchParams.delete(Ll), i.searchParams.delete(Rl), i.searchParams.delete(eb), t.urlState === "shareable" && i.searchParams.set(Ll, r);
 				let a = {
 					...history.state && typeof history.state == "object" ? { ...history.state } : {},
 					selectoRoot: !0,
@@ -13543,8 +13574,8 @@ var ib = ["data-node-kind", "data-node-path"], ab = { class: "selecto-control" }
 			t.urlState !== "disabled" && window.addEventListener("popstate", ce);
 		}), yr(() => {
 			O(), window.removeEventListener("popstate", ce);
-		}), (t, a) => (B(), V("section", Db, [
-			U("div", Ob, [
+		}), (t, a) => (B(), V("section", Ob, [
+			U("div", kb, [
 				U("button", {
 					type: "button",
 					class: "selecto-button",
@@ -13560,7 +13591,7 @@ var ib = ["data-node-kind", "data-node-path"], ab = { class: "selecto-control" }
 					key: 1,
 					class: "selecto-button",
 					href: _.value
-				}, "Permalink", 8, kb)) : K("", !0),
+				}, "Permalink", 8, Ab)) : K("", !0),
 				e.urlState === "shareable" && g.value ? (B(), V("a", {
 					key: 2,
 					class: "selecto-button",
@@ -13568,17 +13599,17 @@ var ib = ["data-node-kind", "data-node-path"], ab = { class: "selecto-control" }
 					target: "_blank",
 					rel: "noopener",
 					"data-selecto-api-console": ""
-				}, "API", 8, Ab)) : K("", !0)
+				}, "API", 8, jb)) : K("", !0)
 			]),
-			c.value ? (B(), V("div", jb, M(c.value), 1)) : K("", !0),
-			n.value ? K("", !0) : (B(), V("p", Mb, "Recursive predicates are unavailable for this publication.")),
-			r.value ? K("", !0) : (B(), V("div", Nb, [U("button", {
+			c.value ? (B(), V("div", Mb, M(c.value), 1)) : K("", !0),
+			n.value ? K("", !0) : (B(), V("p", Nb, "Recursive predicates are unavailable for this publication.")),
+			r.value ? K("", !0) : (B(), V("div", Pb, [U("button", {
 				type: "button",
 				class: "selecto-button selecto-button--primary",
 				onClick: a[0] ||= (e) => D()
 			}, "Run query")])),
-			r.value ? (B(), V("div", Pb, [U("aside", Fb, [
-				U("fieldset", Ib, [
+			r.value ? (B(), V("div", Fb, [U("aside", Ib, [
+				U("fieldset", Lb, [
 					a[7] ||= U("legend", null, "Selected columns", -1),
 					(B(!0), V(z, null, R(n.value?.features.fields ?? [], (e) => (B(), V("label", { key: e.id }, [U("input", {
 						type: "checkbox",
@@ -13586,24 +13617,24 @@ var ib = ["data-node-kind", "data-node-path"], ab = { class: "selecto-control" }
 						checked: r.value.select.includes(e.id),
 						"aria-label": `Select ${e.label}`,
 						onChange: (t) => ee(e.id, t.target.checked)
-					}, null, 40, Lb), G(" " + M(e.label), 1)]))), 128)),
-					U("ol", Rb, [(B(!0), V(z, null, R(r.value.select, (e, t) => (B(), V("li", { key: e }, [
+					}, null, 40, Rb), G(" " + M(e.label), 1)]))), 128)),
+					U("ol", zb, [(B(!0), V(z, null, R(r.value.select, (e, t) => (B(), V("li", { key: e }, [
 						G(M(S(e)) + " ", 1),
 						U("button", {
 							type: "button",
 							disabled: t === 0,
 							"aria-label": `Move ${S(e)} column earlier`,
 							onClick: (e) => te(t, -1)
-						}, "↑", 8, zb),
+						}, "↑", 8, Bb),
 						U("button", {
 							type: "button",
 							disabled: t === r.value.select.length - 1,
 							"aria-label": `Move ${S(e)} column later`,
 							onClick: (e) => te(t, 1)
-						}, "↓", 8, Bb)
+						}, "↓", 8, Vb)
 					]))), 128))])
 				]),
-				W(Eb, {
+				W(Db, {
 					"model-value": r.value.predicate,
 					fields: n.value?.features.fields ?? [],
 					"onUpdate:modelValue": a[1] ||= (e) => w({
@@ -13617,19 +13648,19 @@ var ib = ["data-node-kind", "data-node-path"], ab = { class: "selecto-control" }
 						key: t,
 						class: "selecto-root-order"
 					}, [
-						U("label", Vb, [a[8] ||= U("span", null, "Sort field", -1), U("select", {
+						U("label", Hb, [a[8] ||= U("span", null, "Sort field", -1), U("select", {
 							value: e.field,
 							"aria-label": `Sort field ${t + 1}`,
 							onChange: (e) => T(t, { field: y(e) })
 						}, [(B(!0), V(z, null, R(n.value?.features.fields ?? [], (e) => (B(), V("option", {
 							key: e.id,
 							value: e.id
-						}, M(e.label), 9, Ub))), 128))], 40, Hb)]),
-						U("label", Wb, [a[10] ||= U("span", null, "Direction", -1), U("select", {
+						}, M(e.label), 9, Wb))), 128))], 40, Ub)]),
+						U("label", Gb, [a[10] ||= U("span", null, "Direction", -1), U("select", {
 							value: e.direction,
 							"aria-label": `Sort direction ${t + 1}`,
 							onChange: (e) => T(t, { direction: y(e) })
-						}, [...a[9] ||= [U("option", { value: "asc" }, "asc", -1), U("option", { value: "desc" }, "desc", -1)]], 40, Gb)]),
+						}, [...a[9] ||= [U("option", { value: "asc" }, "asc", -1), U("option", { value: "desc" }, "desc", -1)]], 40, Kb)]),
 						U("button", {
 							type: "button",
 							"aria-label": `Remove sort ${t + 1}`,
@@ -13637,7 +13668,7 @@ var ib = ["data-node-kind", "data-node-path"], ab = { class: "selecto-control" }
 								order_by: r.value.order_by.filter((e, n) => n !== t),
 								offset: 0
 							})
-						}, "Remove sort", 8, Kb)
+						}, "Remove sort", 8, qb)
 					]))), 128)),
 					U("button", {
 						type: "button",
@@ -13645,8 +13676,8 @@ var ib = ["data-node-kind", "data-node-path"], ab = { class: "selecto-control" }
 						onClick: ne
 					}, "Add sort")
 				]),
-				U("div", qb, [
-					U("label", Jb, [a[12] ||= U("span", null, "Limit", -1), U("input", {
+				U("div", Jb, [
+					U("label", Yb, [a[12] ||= U("span", null, "Limit", -1), U("input", {
 						type: "number",
 						min: "1",
 						max: "100",
@@ -13656,16 +13687,16 @@ var ib = ["data-node-kind", "data-node-path"], ab = { class: "selecto-control" }
 							limit: x(e),
 							offset: 0
 						})
-					}, null, 40, Yb)]),
-					U("label", Xb, [a[13] ||= U("span", null, "Offset", -1), U("input", {
+					}, null, 40, Xb)]),
+					U("label", Zb, [a[13] ||= U("span", null, "Offset", -1), U("input", {
 						type: "number",
 						min: "0",
 						max: "100000",
 						value: r.value.offset,
 						"aria-label": "Recursive offset",
 						onInput: a[3] ||= (e) => w({ offset: x(e) })
-					}, null, 40, Zb)]),
-					U("label", Qb, [a[14] ||= U("span", null, "Timezone", -1), U("input", {
+					}, null, 40, Qb)]),
+					U("label", $b, [a[14] ||= U("span", null, "Timezone", -1), U("input", {
 						type: "text",
 						value: r.value.presentation.timezone,
 						"aria-label": "Execution timezone",
@@ -13673,8 +13704,8 @@ var ib = ["data-node-kind", "data-node-path"], ab = { class: "selecto-control" }
 							...r.value.presentation,
 							timezone: y(e)
 						} })
-					}, null, 40, $b)]),
-					U("label", ex, [a[15] ||= U("span", null, "Locale", -1), U("input", {
+					}, null, 40, ex)]),
+					U("label", tx, [a[15] ||= U("span", null, "Locale", -1), U("input", {
 						type: "text",
 						value: r.value.presentation.locale,
 						"aria-label": "Presentation locale",
@@ -13682,10 +13713,10 @@ var ib = ["data-node-kind", "data-node-path"], ab = { class: "selecto-control" }
 							...r.value.presentation,
 							locale: y(e)
 						} })
-					}, null, 40, tx)])
+					}, null, 40, nx)])
 				])
 			]), U("main", null, [
-				U("div", nx, [
+				U("div", rx, [
 					U("button", {
 						type: "button",
 						class: "selecto-button selecto-button--primary",
@@ -13697,40 +13728,40 @@ var ib = ["data-node-kind", "data-node-path"], ab = { class: "selecto-control" }
 						class: "selecto-button",
 						onClick: O
 					}, "Cancel")) : K("", !0),
-					U("span", rx, M(l.value ? "Running…" : ""), 1)
+					U("span", ix, M(l.value ? "Running…" : ""), 1)
 				]),
-				W(mv, {
+				W(hv, {
 					response: s.value,
 					"active-view": "detail",
 					"chart-type": "bar",
 					loading: l.value,
 					"exact-scalars": !0
 				}, null, 8, ["response", "loading"]),
-				s.value ? (B(), V("nav", ix, [
+				s.value ? (B(), V("nav", ax, [
 					U("button", {
 						type: "button",
 						class: "selecto-button",
 						disabled: r.value.offset === 0 || l.value,
 						onClick: k
-					}, "Previous", 8, ax),
+					}, "Previous", 8, ox),
 					U("span", null, M(h.value ? "More rows available" : "No more rows"), 1),
 					U("button", {
 						type: "button",
 						class: "selecto-button",
 						disabled: !h.value || l.value,
 						onClick: oe
-					}, "Next", 8, ox)
+					}, "Next", 8, sx)
 				])) : K("", !0)
 			])])) : K("", !0),
-			U("details", sx, [
+			U("details", cx, [
 				a[17] ||= U("summary", null, "Recursive state", -1),
-				U("label", cx, [a[16] ||= U("span", null, "Recursive state JSON", -1), U("textarea", {
+				U("label", lx, [a[16] ||= U("span", null, "Recursive state JSON", -1), U("textarea", {
 					value: i.value,
 					"aria-label": "Recursive state JSON",
 					rows: "10",
 					spellcheck: "false",
 					onInput: b
-				}, null, 40, lx)]),
+				}, null, 40, ux)]),
 				U("button", {
 					type: "button",
 					class: "selecto-button",
@@ -13743,29 +13774,29 @@ var ib = ["data-node-kind", "data-node-path"], ab = { class: "selecto-control" }
 });
 //#endregion
 //#region src/lib/nestedDetailResult.ts
-function dx(e, t) {
+function fx(e, t) {
 	if (!e || typeof e != "object" || Array.isArray(e)) throw Error(`${t}: expected object`);
 	return e;
 }
-function fx(e, t, n) {
+function px(e, t, n) {
 	if (Object.keys(e).length !== t.length || t.some((t) => !Object.hasOwn(e, t))) throw Error(`${n}: unexpected or missing members`);
 }
-function px(e, t) {
+function mx(e, t) {
 	if (!Array.isArray(e)) throw Error(`${t}: expected array`);
 	return e;
 }
-function mx(e, t, n) {
-	lp(t, n);
-	let r = dx(e, "nested response");
-	if (fx(r, [
+function hx(e, t, n) {
+	up(t, n);
+	let r = fx(e, "nested response");
+	if (px(r, [
 		"schema",
 		"columns",
 		"rows",
 		"page",
 		"metadata"
 	], "nested response"), r.schema !== "selecto.spa.query-response/v1") throw Error("Invalid nested result schema.");
-	let i = dx(dx(r.metadata, "metadata").canonical, "canonical");
-	fx(dx(r.metadata, "metadata"), ["canonical"], "metadata"), fx(i, [
+	let i = fx(fx(r.metadata, "metadata").canonical, "canonical");
+	px(fx(r.metadata, "metadata"), ["canonical"], "metadata"), px(i, [
 		"profile",
 		"fingerprint",
 		"publication",
@@ -13773,8 +13804,8 @@ function mx(e, t, n) {
 		"nestedContext",
 		"completeChildren"
 	], "canonical");
-	let a = Dd(n.features), o = dx(i.nestedContext, "nested context");
-	if (fx(o, Object.keys(a), "nested context"), i.profile !== "canonical_nested_detail.v1" || i.completeChildren !== !0 || typeof i.hasMore != "boolean" || i.fingerprint !== t.binding.fingerprint || i.publication !== t.binding.publication || Object.entries(a).some(([e, t]) => o[e] !== t)) throw Error("Nested result context or completeness changed.");
+	let a = Od(n.features), o = fx(i.nestedContext, "nested context");
+	if (px(o, Object.keys(a), "nested context"), i.profile !== "canonical_nested_detail.v1" || i.completeChildren !== !0 || typeof i.hasMore != "boolean" || i.fingerprint !== t.binding.fingerprint || i.publication !== t.binding.publication || Object.entries(a).some(([e, t]) => o[e] !== t)) throw Error("Nested result context or completeness changed.");
 	let s = n.features.collections[0], c = new Map(n.features.root_fields.map((e) => [e.id, e])), l = new Map(s.fields.map((e) => [e.id, e])), u = t.select.find(Array.isArray), d = (e) => ({
 		id: e.id,
 		key: e.id,
@@ -13795,92 +13826,92 @@ function mx(e, t, n) {
 		limit: 20
 	} : d(c.get(e)));
 	function p(e, t, n) {
-		let r = dx(e, n);
-		fx(r, Object.keys(t), n);
+		let r = fx(e, n);
+		px(r, Object.keys(t), n);
 		for (let [e, i] of Object.entries(t)) if (e === "nestedFields") {
-			let t = px(r[e], n), a = i;
+			let t = mx(r[e], n), a = i;
 			if (t.length !== a.length) throw Error("Nested child descriptors changed.");
 			t.forEach((e, t) => p(e, a[t], `${n}.${t}`));
 		} else if (r[e] !== i) throw Error(`${n}.${e}: descriptor changed`);
 	}
-	let m = px(r.columns, "columns");
+	let m = mx(r.columns, "columns");
 	if (m.length !== f.length) throw Error("Nested selected columns changed.");
 	m.forEach((e, t) => p(e, f[t], `columns.${t}`));
-	let h = dx(r.page, "page");
-	if (fx(h, ["number", "size"], "page"), h.number !== Math.floor(t.offset / t.limit) + 1 || h.size !== t.limit) throw Error("Nested result page changed.");
-	let g = px(r.rows, "rows");
+	let h = fx(r.page, "page");
+	if (px(h, ["number", "size"], "page"), h.number !== Math.floor(t.offset / t.limit) + 1 || h.size !== t.limit) throw Error("Nested result page changed.");
+	let g = mx(r.rows, "rows");
 	if (g.length > t.limit) throw Error("Nested parent limit exceeded.");
 	let _ = 0;
 	if (g.forEach((e, n) => {
-		let r = dx(e, `rows.${n}`);
-		fx(r, f.map((e) => e.id), `rows.${n}`), t.select.forEach((e) => {
+		let r = fx(e, `rows.${n}`);
+		px(r, f.map((e) => e.id), `rows.${n}`), t.select.forEach((e) => {
 			if (!Array.isArray(e)) {
-				jd(r[e], c.get(e), `rows.${n}.${e}`);
+				Md(r[e], c.get(e), `rows.${n}.${e}`);
 				return;
 			}
-			let t = px(r[s.id], `rows.${n}.${s.id}`);
+			let t = mx(r[s.id], `rows.${n}.${s.id}`);
 			if (t.length > 20) throw Error("Nested child limit exceeded.");
 			_ += t.length, t.forEach((e, t) => {
-				let n = dx(e, `children.${t}`);
-				fx(n, u, `children.${t}`), u.forEach((e) => jd(n[e], l.get(e), `children.${t}.${e}`));
+				let n = fx(e, `children.${t}`);
+				px(n, u, `children.${t}`), u.forEach((e) => Md(n[e], l.get(e), `children.${t}.${e}`));
 			});
 		});
 	}), _ > 500) throw Error("Nested total child limit exceeded.");
 }
 //#endregion
 //#region src/components/NestedDetailEditor.vue?vue&type=script&setup=true&lang.ts
-var hx = { "aria-label": "Nested detail controls" }, gx = [
+var gx = { "aria-label": "Nested detail controls" }, _x = [
 	"checked",
 	"aria-label",
 	"onChange"
-], _x = { class: "selecto-control" }, vx = ["value"], yx = ["value"], bx = [
+], vx = { class: "selecto-control" }, yx = ["value"], bx = ["value"], xx = [
 	"checked",
 	"aria-label",
 	"onChange"
-], xx = { "aria-label": "Child column order" }, Sx = [
+], Sx = { "aria-label": "Child column order" }, Cx = [
 	"disabled",
 	"aria-label",
 	"onClick"
-], Cx = [
+], wx = [
 	"disabled",
 	"aria-label",
 	"onClick"
-], wx = { "aria-label": "Nested column order" }, Tx = [
+], Tx = { "aria-label": "Nested column order" }, Ex = [
 	"disabled",
 	"aria-label",
 	"onClick"
-], Ex = [
+], Dx = [
 	"disabled",
 	"aria-label",
 	"onClick"
-], Dx = { class: "selecto-control" }, Ox = [
+], Ox = { class: "selecto-control" }, kx = [
 	"value",
 	"aria-label",
 	"onChange"
-], kx = ["value"], Ax = { class: "selecto-control" }, jx = [
+], Ax = ["value"], jx = { class: "selecto-control" }, Mx = [
 	"value",
 	"aria-label",
 	"onChange"
-], Mx = ["value"], Nx = {
+], Nx = ["value"], Px = {
 	key: 0,
 	class: "selecto-control"
-}, Px = [
+}, Fx = [
 	"value",
 	"aria-label",
 	"onChange"
-], Fx = [
+], Ix = [
 	"value",
 	"aria-label",
 	"onInput"
-], Ix = ["aria-label", "onClick"], Lx = ["disabled"], Rx = { class: "selecto-control" }, zx = [
+], Lx = ["aria-label", "onClick"], Rx = ["disabled"], zx = { class: "selecto-control" }, Bx = [
 	"value",
 	"aria-label",
 	"onChange"
-], Bx = ["value"], Vx = { class: "selecto-control" }, Hx = [
+], Vx = ["value"], Hx = { class: "selecto-control" }, Ux = [
 	"value",
 	"aria-label",
 	"onChange"
-], Ux = ["aria-label", "onClick"], Wx = ["disabled"], Gx = { class: "selecto-control" }, Kx = ["value"], qx = { class: "selecto-control" }, Jx = ["value"], Yx = { class: "selecto-control" }, Xx = ["value"], Zx = /* @__PURE__ */ sr({
+], Wx = ["aria-label", "onClick"], Gx = ["disabled"], Kx = { class: "selecto-control" }, qx = ["value"], Jx = { class: "selecto-control" }, Yx = ["value"], Xx = { class: "selecto-control" }, Zx = ["value"], Qx = /* @__PURE__ */ sr({
 	__name: "NestedDetailEditor",
 	props: {
 		modelValue: {},
@@ -13986,7 +14017,7 @@ var hx = { "aria-label": "Nested detail controls" }, gx = [
 				direction: "asc"
 			}] });
 		}
-		return (t, n) => (B(), V("aside", hx, [
+		return (t, n) => (B(), V("aside", gx, [
 			U("fieldset", null, [n[4] ||= U("legend", null, "Parent columns", -1), (B(!0), V(z, null, R(e.features.root_fields, (t) => (B(), V("label", {
 				key: t.id,
 				class: "selecto-nested-choice"
@@ -13995,17 +14026,17 @@ var hx = { "aria-label": "Nested detail controls" }, gx = [
 				checked: e.modelValue.select.includes(t.id),
 				"aria-label": `Select parent ${t.label}`,
 				onChange: (e) => d(t.id, s(e))
-			}, null, 40, gx), G(" " + M(t.label), 1)]))), 128))]),
+			}, null, 40, _x), G(" " + M(t.label), 1)]))), 128))]),
 			U("fieldset", null, [
 				n[6] ||= U("legend", null, "Child collection", -1),
-				U("label", _x, [n[5] ||= U("span", null, "Collection", -1), U("select", {
+				U("label", vx, [n[5] ||= U("span", null, "Collection", -1), U("select", {
 					value: e.modelValue.collection_id,
 					"aria-label": "Nested collection",
 					onChange: n[0] ||= (e) => u({ collection_id: o(e) })
 				}, [(B(!0), V(z, null, R(e.features.collections, (e) => (B(), V("option", {
 					key: e.id,
 					value: e.id
-				}, M(e.label), 9, yx))), 128))], 40, vx)]),
+				}, M(e.label), 9, bx))), 128))], 40, yx)]),
 				(B(!0), V(z, null, R(i.value.fields, (e) => (B(), V("label", {
 					key: e.id,
 					class: "selecto-nested-choice"
@@ -14014,37 +14045,37 @@ var hx = { "aria-label": "Nested detail controls" }, gx = [
 					checked: a.value.includes(e.id),
 					"aria-label": `Select child ${e.label}`,
 					onChange: (t) => f(e.id, s(t))
-				}, null, 40, bx), G(" " + M(e.label), 1)]))), 128)),
-				U("ol", xx, [(B(!0), V(z, null, R(a.value, (e, t) => (B(), V("li", { key: e }, [
+				}, null, 40, xx), G(" " + M(e.label), 1)]))), 128)),
+				U("ol", Sx, [(B(!0), V(z, null, R(a.value, (e, t) => (B(), V("li", { key: e }, [
 					G(M(l(e)) + " ", 1),
 					U("button", {
 						type: "button",
 						disabled: t === 0,
 						"aria-label": `Move ${l(e)} child earlier`,
 						onClick: (e) => h(t, -1)
-					}, "↑", 8, Sx),
+					}, "↑", 8, Cx),
 					U("button", {
 						type: "button",
 						disabled: t === a.value.length - 1,
 						"aria-label": `Move ${l(e)} child later`,
 						onClick: (e) => h(t, 1)
-					}, "↓", 8, Cx)
+					}, "↓", 8, wx)
 				]))), 128))])
 			]),
-			U("fieldset", null, [n[7] ||= U("legend", null, "Parent and collection order", -1), U("ol", wx, [(B(!0), V(z, null, R(e.modelValue.select, (t, n) => (B(), V("li", { key: Array.isArray(t) ? i.value.id : t }, [
+			U("fieldset", null, [n[7] ||= U("legend", null, "Parent and collection order", -1), U("ol", Tx, [(B(!0), V(z, null, R(e.modelValue.select, (t, n) => (B(), V("li", { key: Array.isArray(t) ? i.value.id : t }, [
 				G(M(Array.isArray(t) ? i.value.label : l(t)) + " ", 1),
 				U("button", {
 					type: "button",
 					disabled: n === 0,
 					"aria-label": `Move column ${n + 1} earlier`,
 					onClick: (e) => m(n, -1)
-				}, "↑", 8, Tx),
+				}, "↑", 8, Ex),
 				U("button", {
 					type: "button",
 					disabled: n === e.modelValue.select.length - 1,
 					"aria-label": `Move column ${n + 1} later`,
 					onClick: (e) => m(n, 1)
-				}, "↓", 8, Ex)
+				}, "↓", 8, Dx)
 			]))), 128))])]),
 			U("fieldset", null, [
 				n[12] ||= U("legend", null, "Parent filters (AND)", -1),
@@ -14052,117 +14083,117 @@ var hx = { "aria-label": "Nested detail controls" }, gx = [
 					key: t.id,
 					class: "selecto-nested-filter"
 				}, [
-					U("label", Dx, [n[8] ||= U("span", null, "Field", -1), U("select", {
+					U("label", Ox, [n[8] ||= U("span", null, "Field", -1), U("select", {
 						value: t.field,
 						"aria-label": `Nested filter field ${r + 1}`,
 						onChange: (e) => v(r, o(e))
 					}, [(B(!0), V(z, null, R(e.features.root_fields, (e) => (B(), V("option", {
 						key: e.id,
 						value: e.id
-					}, M(e.label), 9, kx))), 128))], 40, Ox)]),
-					U("label", Ax, [n[9] ||= U("span", null, "Operator", -1), U("select", {
+					}, M(e.label), 9, Ax))), 128))], 40, kx)]),
+					U("label", jx, [n[9] ||= U("span", null, "Operator", -1), U("select", {
 						value: t.op,
 						"aria-label": `Nested filter operator ${r + 1}`,
 						onChange: (e) => y(r, o(e))
 					}, [(B(!0), V(z, null, R(c(t.field)?.operators ?? [], (e) => (B(), V("option", {
 						key: e,
 						value: e
-					}, M(e), 9, Mx))), 128))], 40, jx)]),
-					"value" in t ? (B(), V("label", Nx, [n[11] ||= U("span", null, "Value", -1), c(t.field)?.type === "boolean" ? (B(), V("select", {
+					}, M(e), 9, Nx))), 128))], 40, Mx)]),
+					"value" in t ? (B(), V("label", Px, [n[11] ||= U("span", null, "Value", -1), c(t.field)?.type === "boolean" ? (B(), V("select", {
 						key: 0,
 						value: String(t.value),
 						"aria-label": `Nested filter value ${r + 1}`,
 						onChange: (e) => b(r, o(e) === "true")
-					}, [...n[10] ||= [U("option", { value: "true" }, "true", -1), U("option", { value: "false" }, "false", -1)]], 40, Px)) : (B(), V("input", {
+					}, [...n[10] ||= [U("option", { value: "true" }, "true", -1), U("option", { value: "false" }, "false", -1)]], 40, Fx)) : (B(), V("input", {
 						key: 1,
 						type: "text",
 						value: t.value,
 						"aria-label": `Nested filter value ${r + 1}`,
 						onInput: (e) => b(r, o(e))
-					}, null, 40, Fx))])) : K("", !0),
+					}, null, 40, Ix))])) : K("", !0),
 					U("button", {
 						type: "button",
 						"aria-label": `Remove nested filter ${r + 1}`,
 						onClick: (t) => u({ filters: e.modelValue.filters.filter((e, t) => t !== r) })
-					}, "Remove filter", 8, Ix)
+					}, "Remove filter", 8, Lx)
 				]))), 128)),
 				U("button", {
 					type: "button",
 					class: "selecto-button",
 					disabled: e.modelValue.filters.length >= 20,
 					onClick: x
-				}, "Add parent filter", 8, Lx)
+				}, "Add parent filter", 8, Rx)
 			]),
 			U("fieldset", null, [
 				n[16] ||= U("legend", null, "Parent sort order", -1),
 				(B(!0), V(z, null, R(e.modelValue.order_by, (t, r) => (B(), V("div", { key: r }, [
-					U("label", Rx, [n[13] ||= U("span", null, "Field", -1), U("select", {
+					U("label", zx, [n[13] ||= U("span", null, "Field", -1), U("select", {
 						value: t.field,
 						"aria-label": `Nested sort field ${r + 1}`,
 						onChange: (e) => S(r, { field: o(e) })
 					}, [(B(!0), V(z, null, R(e.features.root_fields, (e) => (B(), V("option", {
 						key: e.id,
 						value: e.id
-					}, M(e.label), 9, Bx))), 128))], 40, zx)]),
-					U("label", Vx, [n[15] ||= U("span", null, "Direction", -1), U("select", {
+					}, M(e.label), 9, Vx))), 128))], 40, Bx)]),
+					U("label", Hx, [n[15] ||= U("span", null, "Direction", -1), U("select", {
 						value: t.direction,
 						"aria-label": `Nested sort direction ${r + 1}`,
 						onChange: (e) => S(r, { direction: o(e) })
-					}, [...n[14] ||= [U("option", { value: "asc" }, "asc", -1), U("option", { value: "desc" }, "desc", -1)]], 40, Hx)]),
+					}, [...n[14] ||= [U("option", { value: "asc" }, "asc", -1), U("option", { value: "desc" }, "desc", -1)]], 40, Ux)]),
 					U("button", {
 						type: "button",
 						"aria-label": `Remove nested sort ${r + 1}`,
 						onClick: (t) => u({ order_by: e.modelValue.order_by.filter((e, t) => t !== r) })
-					}, "Remove sort", 8, Ux)
+					}, "Remove sort", 8, Wx)
 				]))), 128)),
 				U("button", {
 					type: "button",
 					class: "selecto-button",
 					disabled: e.modelValue.order_by.length >= 10,
 					onClick: C
-				}, "Add parent sort", 8, Wx)
+				}, "Add parent sort", 8, Gx)
 			]),
 			U("div", null, [
-				U("label", Gx, [n[17] ||= U("span", null, "Limit", -1), U("input", {
+				U("label", Kx, [n[17] ||= U("span", null, "Limit", -1), U("input", {
 					type: "number",
 					min: "1",
 					max: "25",
 					value: e.modelValue.limit,
 					"aria-label": "Nested limit",
 					onInput: n[1] ||= (e) => u({ limit: Number(o(e)) }, !0)
-				}, null, 40, Kx)]),
-				U("label", qx, [n[18] ||= U("span", null, "Offset", -1), U("input", {
+				}, null, 40, qx)]),
+				U("label", Jx, [n[18] ||= U("span", null, "Offset", -1), U("input", {
 					type: "number",
 					min: "0",
 					max: "100000",
 					value: e.modelValue.offset,
 					"aria-label": "Nested offset",
 					onInput: n[2] ||= (e) => u({ offset: Number(o(e)) }, !1)
-				}, null, 40, Jx)]),
-				U("label", Yx, [n[20] ||= U("span", null, "Row format", -1), U("select", {
+				}, null, 40, Yx)]),
+				U("label", Xx, [n[20] ||= U("span", null, "Row format", -1), U("select", {
 					value: e.modelValue.row_format,
 					"aria-label": "Nested row format",
 					onChange: n[3] ||= (e) => u({ row_format: o(e) }, !1)
-				}, [...n[19] ||= [U("option", { value: "arrays" }, "arrays", -1), U("option", { value: "objects" }, "objects", -1)]], 40, Xx)]),
+				}, [...n[19] ||= [U("option", { value: "arrays" }, "arrays", -1), U("option", { value: "objects" }, "objects", -1)]], 40, Zx)]),
 				n[21] ||= U("p", null, "UTC · en-US", -1)
 			])
 		]));
 	}
-}), Qx = {
+}), $x = {
 	class: "selecto-root-workspace selecto-nested-workspace",
 	"aria-label": "Nested detail workspace"
-}, $x = { class: "selecto-root-workspace__actions" }, eS = ["href"], tS = ["href"], nS = ["data-selecto-refusal-reason", "data-selecto-refusal-family"], rS = ["data-selecto-refusal-reason", "data-selecto-refusal-family"], iS = {
+}, eS = { class: "selecto-root-workspace__actions" }, tS = ["href"], nS = ["href"], rS = ["data-selecto-refusal-reason", "data-selecto-refusal-family"], iS = ["data-selecto-refusal-reason", "data-selecto-refusal-family"], aS = {
 	key: 2,
 	"data-selecto-refusal-reason": "nested-unavailable",
 	"data-selecto-refusal-family": "nested-unavailable"
-}, aS = { class: "selecto-root-workspace__body" }, oS = { class: "selecto-root-run" }, sS = { role: "status" }, cS = {
+}, oS = { class: "selecto-root-workspace__body" }, sS = { class: "selecto-root-run" }, cS = { role: "status" }, lS = {
 	key: 0,
 	"aria-label": "Nested results pagination",
 	class: "selecto-root-pagination"
-}, lS = ["disabled"], uS = ["disabled"], dS = {
+}, uS = ["disabled"], dS = ["disabled"], fS = {
 	open: "",
 	class: "selecto-root-state"
-}, fS = { class: "selecto-control" }, pS = ["value"], mS = /* @__PURE__ */ sr({
+}, pS = { class: "selecto-control" }, mS = ["value"], hS = /* @__PURE__ */ sr({
 	__name: "NestedDetailExplorer",
 	props: {
 		adapter: {},
@@ -14183,11 +14214,11 @@ var hx = { "aria-label": "Nested detail controls" }, gx = [
 				intent: i.value
 			};
 		}
-		let b = q(() => i.value && !s.value ? rb(n.consolePath, y()) : null), x = q(() => {
+		let b = q(() => i.value && !s.value ? ib(n.consolePath, y()) : null), x = q(() => {
 			if (!i.value || s.value || typeof location > "u") return null;
 			try {
 				let e = new URL(location.href);
-				return e.searchParams.delete(Ll), e.searchParams.delete(Rl), e.searchParams.set($y, pp(y())), e.toString();
+				return e.searchParams.delete(Ll), e.searchParams.delete(Rl), e.searchParams.set(eb, mp(y())), e.toString();
 			} catch {
 				return null;
 			}
@@ -14196,7 +14227,7 @@ var hx = { "aria-label": "Nested detail controls" }, gx = [
 			return e instanceof Error ? e.message : String(e);
 		}
 		function C(e, t = "") {
-			u.value = t + S(e), d.value = Ou(e);
+			u.value = t + S(e), d.value = ku(e);
 		}
 		function w() {
 			u.value = null, d.value = null;
@@ -14206,7 +14237,7 @@ var hx = { "aria-label": "Nested detail controls" }, gx = [
 		}
 		function te() {
 			let e = Error(c.value);
-			return l.value ? ku(e, l.value.reason) : e;
+			return l.value ? Au(e, l.value.reason) : e;
 		}
 		function T() {
 			_?.abort(), _ = null, g++, h.value = !1;
@@ -14221,13 +14252,13 @@ var hx = { "aria-label": "Nested detail controls" }, gx = [
 			T(), a.value = e.target.value, o.value = !0, s.value = !0, m.value = null, w();
 		}
 		function E(e) {
-			let t = cp(e.features);
-			lp(t, e), r.value = e, i.value = t, s.value = !1, c.value = null, l.value = null, w(), ee(), m.value = null, ne();
+			let t = lp(e.features);
+			up(t, e), r.value = e, i.value = t, s.value = !1, c.value = null, l.value = null, w(), ee(), m.value = null, ne();
 		}
 		async function ae(e, t) {
-			if (!n.adapter.getNestedDetailContext) throw ku(/* @__PURE__ */ Error("Nested detail is unavailable for this publication."), "nested-unavailable");
+			if (!n.adapter.getNestedDetailContext) throw Au(/* @__PURE__ */ Error("Nested detail is unavailable for this publication."), "nested-unavailable");
 			let r = await n.adapter.getNestedDetailContext(e, { signal: t });
-			if (r.features.domain.id !== e) throw ku(/* @__PURE__ */ Error("Nested discovery returned a different domain."), "nested-unavailable");
+			if (r.features.domain.id !== e) throw Au(/* @__PURE__ */ Error("Nested discovery returned a different domain."), "nested-unavailable");
 			return r;
 		}
 		async function D() {
@@ -14249,10 +14280,10 @@ var hx = { "aria-label": "Nested detail controls" }, gx = [
 			_ = t;
 			try {
 				if (c.value) throw te();
-				let n = mp(a.value);
+				let n = hp(a.value);
 				i.value = n.intent;
 				let l = await ae(n.intent.binding.domain_id, t.signal);
-				return e === g && (lp(n.intent, l, { origin: "state" }), r.value = l, s.value = !1, o.value = !1, a.value.trimStart().startsWith("{") || ne(), !0);
+				return e === g && (up(n.intent, l, { origin: "state" }), r.value = l, s.value = !1, o.value = !1, a.value.trimStart().startsWith("{") || ne(), !0);
 			} catch (t) {
 				return e === g && C(t, "Unresolved saved state: "), !1;
 			} finally {
@@ -14274,14 +14305,14 @@ var hx = { "aria-label": "Nested detail controls" }, gx = [
 			try {
 				let i = await ae(a.binding.domain_id, e.signal);
 				if (t !== g) return;
-				if (lp(a, i), !n.adapter.executeNestedDetailIntent) throw ku(/* @__PURE__ */ Error("Nested detail execution is unavailable."), "nested-unavailable");
+				if (up(a, i), !n.adapter.executeNestedDetailIntent) throw Au(/* @__PURE__ */ Error("Nested detail execution is unavailable."), "nested-unavailable");
 				let o = await n.adapter.executeNestedDetailIntent(a, { signal: e.signal });
 				if (t !== g) return;
-				mx(o, a, i), r.value = i, m.value = o;
+				hx(o, a, i), r.value = i, m.value = o;
 				try {
 					oe(!0);
 				} catch (e) {
-					p.value = `Query completed; state could not be saved: ${S(e)}`, f.value = Ou(e);
+					p.value = `Query completed; state could not be saved: ${S(e)}`, f.value = ku(e);
 				}
 			} catch (e) {
 				t === g && !(e instanceof Error && e.name === "AbortError") && C(e);
@@ -14291,8 +14322,8 @@ var hx = { "aria-label": "Nested detail controls" }, gx = [
 		}
 		function oe(e) {
 			if (n.urlState === "disabled" || !i.value || typeof history > "u") return;
-			let t = pp(y()), r = new URL(location.href);
-			r.searchParams.delete(Ll), r.searchParams.delete(Rl), r.searchParams.delete($y), n.urlState === "shareable" && r.searchParams.set($y, t);
+			let t = mp(y()), r = new URL(location.href);
+			r.searchParams.delete(Ll), r.searchParams.delete(Rl), r.searchParams.delete(eb), n.urlState === "shareable" && r.searchParams.set(eb, t);
 			let a = {
 				...history.state && typeof history.state == "object" ? history.state : {},
 				selectoRoot: !1,
@@ -14328,7 +14359,7 @@ var hx = { "aria-label": "Nested detail controls" }, gx = [
 		}
 		async function le(e) {
 			if (e.state?.selectoNested !== !0 || typeof e.state.nestedStateRaw != "string") return;
-			let t = tb(e.state);
+			let t = nb(e.state);
 			T(), a.value = t.raw, o.value = !0, c.value = t.error, l.value = t.refusal ?? null, await O();
 		}
 		async function ue(e, t = null, n = null) {
@@ -14354,8 +14385,8 @@ var hx = { "aria-label": "Nested detail controls" }, gx = [
 			T(), window.removeEventListener("popstate", le);
 		}), Ar(() => {
 			T(), window.removeEventListener("popstate", le);
-		}), (t, n) => (B(), V("section", Qx, [
-			U("div", $x, [
+		}), (t, n) => (B(), V("section", $x, [
+			U("div", eS, [
 				U("button", {
 					type: "button",
 					class: "selecto-button",
@@ -14371,7 +14402,7 @@ var hx = { "aria-label": "Nested detail controls" }, gx = [
 					key: 1,
 					class: "selecto-button",
 					href: x.value
-				}, "Permalink", 8, eS)) : K("", !0),
+				}, "Permalink", 8, tS)) : K("", !0),
 				e.urlState === "shareable" && b.value ? (B(), V("a", {
 					key: 2,
 					class: "selecto-button",
@@ -14379,7 +14410,7 @@ var hx = { "aria-label": "Nested detail controls" }, gx = [
 					target: "_blank",
 					rel: "noopener",
 					"data-selecto-api-console": ""
-				}, "API", 8, tS)) : K("", !0)
+				}, "API", 8, nS)) : K("", !0)
 			]),
 			u.value ? (B(), V("div", {
 				key: 0,
@@ -14387,21 +14418,21 @@ var hx = { "aria-label": "Nested detail controls" }, gx = [
 				class: "selecto-alert",
 				"data-selecto-refusal-reason": d.value?.reason,
 				"data-selecto-refusal-family": d.value?.family
-			}, M(u.value), 9, nS)) : K("", !0),
+			}, M(u.value), 9, rS)) : K("", !0),
 			p.value ? (B(), V("p", {
 				key: 1,
 				role: "status",
 				"data-selecto-refusal-reason": f.value?.reason,
 				"data-selecto-refusal-family": f.value?.family
-			}, M(p.value), 9, rS)) : K("", !0),
-			r.value ? K("", !0) : (B(), V("p", iS, "Nested detail is unavailable for this publication.")),
-			U("div", aS, [i.value && r.value ? (B(), H(Zx, {
+			}, M(p.value), 9, iS)) : K("", !0),
+			r.value ? K("", !0) : (B(), V("p", aS, "Nested detail is unavailable for this publication.")),
+			U("div", oS, [i.value && r.value ? (B(), H(Qx, {
 				key: 0,
 				"model-value": i.value,
 				features: r.value.features,
 				"onUpdate:modelValue": re
 			}, null, 8, ["model-value", "features"])) : K("", !0), U("main", null, [
-				U("div", oS, [
+				U("div", sS, [
 					U("button", {
 						type: "button",
 						class: "selecto-button selecto-button--primary",
@@ -14413,9 +14444,9 @@ var hx = { "aria-label": "Nested detail controls" }, gx = [
 						class: "selecto-button",
 						onClick: T
 					}, "Cancel")) : K("", !0),
-					U("span", sS, M(h.value ? "Running…" : ""), 1)
+					U("span", cS, M(h.value ? "Running…" : ""), 1)
 				]),
-				W(mv, {
+				W(hv, {
 					response: m.value,
 					"nested-detail-response": m.value,
 					"active-view": "detail",
@@ -14426,31 +14457,31 @@ var hx = { "aria-label": "Nested detail controls" }, gx = [
 					"nested-detail-response",
 					"loading"
 				]),
-				m.value && i.value ? (B(), V("nav", cS, [
+				m.value && i.value ? (B(), V("nav", lS, [
 					U("button", {
 						type: "button",
 						class: "selecto-button",
 						disabled: i.value.offset === 0 || h.value,
 						onClick: se
-					}, "Previous", 8, lS),
+					}, "Previous", 8, uS),
 					U("span", null, M(m.value.metadata.canonical.hasMore ? "More rows available" : "No more rows"), 1),
 					U("button", {
 						type: "button",
 						class: "selecto-button",
 						disabled: !m.value.metadata.canonical.hasMore || h.value || i.value.offset + i.value.limit > 1e5,
 						onClick: ce
-					}, "Next", 8, uS)
+					}, "Next", 8, dS)
 				])) : K("", !0)
 			])]),
-			U("details", dS, [
+			U("details", fS, [
 				n[1] ||= U("summary", null, "Nested state", -1),
-				U("label", fS, [n[0] ||= U("span", null, "Nested state JSON", -1), U("textarea", {
+				U("label", pS, [n[0] ||= U("span", null, "Nested state JSON", -1), U("textarea", {
 					value: a.value,
 					"aria-label": "Nested state JSON",
 					rows: "10",
 					spellcheck: "false",
 					onInput: ie
-				}, null, 40, pS)]),
+				}, null, 40, mS)]),
 				U("button", {
 					type: "button",
 					class: "selecto-button",
@@ -14462,7 +14493,7 @@ var hx = { "aria-label": "Nested detail controls" }, gx = [
 });
 //#endregion
 //#region src/composables/useDragReorder.ts
-function hS(e) {
+function gS(e) {
 	let t = /* @__PURE__ */ I(null);
 	function n(e, n) {
 		t.value = e, n.dataTransfer && (n.dataTransfer.effectAllowed = "move", n.dataTransfer.setData("text/plain", String(e)));
@@ -14474,7 +14505,7 @@ function hS(e) {
 		let i = t.value;
 		if (t.value = null, i === null) return;
 		r.preventDefault();
-		let a = (r.currentTarget instanceof HTMLElement ? r.currentTarget : null)?.getBoundingClientRect(), o = gS(i, n, a !== void 0 && a.height > 0 && r.clientY > a.top + a.height / 2);
+		let a = (r.currentTarget instanceof HTMLElement ? r.currentTarget : null)?.getBoundingClientRect(), o = _S(i, n, a !== void 0 && a.height > 0 && r.clientY > a.top + a.height / 2);
 		o !== i && e(i, o);
 	}
 	function a() {
@@ -14488,36 +14519,36 @@ function hS(e) {
 		dragEnd: a
 	};
 }
-function gS(e, t, n) {
+function _S(e, t, n) {
 	let r = n ? t + 1 : t;
 	return e < r && --r, r;
 }
-function _S(e, t, n) {
+function vS(e, t, n) {
 	let r = [...e], [i] = r.splice(t, 1);
 	return i === void 0 || r.splice(Math.max(0, Math.min(n, r.length)), 0, i), r;
 }
 //#endregion
 //#region src/components/PickerLayout.vue?vue&type=script&setup=true&lang.ts
-var vS = [
+var yS = [
 	"role",
 	"aria-modal",
 	"aria-label"
-], yS = { class: "selecto-picker-heading" }, bS = ["aria-label"], xS = ["aria-label", "placeholder"], SS = { class: "selecto-picker-list" }, CS = [
+], bS = { class: "selecto-picker-heading" }, xS = ["aria-label"], SS = ["aria-label", "placeholder"], CS = { class: "selecto-picker-list" }, wS = [
 	"data-section",
 	"open",
 	"onToggle"
-], wS = { class: "selecto-picker-group-items" }, TS = [
+], TS = { class: "selecto-picker-group-items" }, ES = [
 	"aria-label",
 	"aria-disabled",
 	"title",
 	"onClick"
-], ES = {
+], DS = {
 	key: 0,
 	class: "selecto-picker-relationship"
-}, DS = {
+}, OS = {
 	key: 0,
 	class: "selecto-picker-empty"
-}, OS = ["aria-label"], kS = { class: "selecto-picker-heading" }, AS = ["aria-expanded", "aria-label"], jS = "(max-width: 620px)", MS = /* @__PURE__ */ sr({
+}, kS = ["aria-label"], AS = { class: "selecto-picker-heading" }, jS = ["aria-expanded", "aria-label"], MS = "(max-width: 620px)", NS = /* @__PURE__ */ sr({
 	__name: "PickerLayout",
 	props: {
 		items: {},
@@ -14535,7 +14566,7 @@ var vS = [
 	},
 	emits: ["choose"],
 	setup(e, { expose: t, emit: n }) {
-		let r = e, i = n, a = Qh(), o = (e, t) => a.value(e, t), s = /* @__PURE__ */ I(null), c = /* @__PURE__ */ I(null), l = /* @__PURE__ */ I(null), u = /* @__PURE__ */ I(null), d = /* @__PURE__ */ I(""), f = /* @__PURE__ */ I(!1), p = /* @__PURE__ */ I(!1), m = q(() => f.value && p.value), h = /* @__PURE__ */ Lt({}), g = null, _ = q(() => d.value.trim().toLocaleLowerCase()), v = q(() => r.items.filter((e) => !e.field?.pickerHidden || e.picked)), y = q(() => ph(v.value, r.rootLabel)), b = q(() => {
+		let r = e, i = n, a = $h(), o = (e, t) => a.value(e, t), s = /* @__PURE__ */ I(null), c = /* @__PURE__ */ I(null), l = /* @__PURE__ */ I(null), u = /* @__PURE__ */ I(null), d = /* @__PURE__ */ I(""), f = /* @__PURE__ */ I(!1), p = /* @__PURE__ */ I(!1), m = q(() => f.value && p.value), h = /* @__PURE__ */ Lt({}), g = null, _ = q(() => d.value.trim().toLocaleLowerCase()), v = q(() => r.items.filter((e) => !e.field?.pickerHidden || e.picked)), y = q(() => mh(v.value, r.rootLabel)), b = q(() => {
 			let e = _.value;
 			return e ? y.value.flatMap((t) => {
 				if (t.label.toLocaleLowerCase().includes(e)) return [t];
@@ -14582,7 +14613,7 @@ var vS = [
 			p.value = ie?.matches ?? !1, T(!1);
 		}
 		return Dr(() => {
-			ie = typeof globalThis.matchMedia == "function" ? globalThis.matchMedia(jS) : null, p.value = ie?.matches ?? !1, ie?.addEventListener?.("change", E), document.addEventListener("click", re);
+			ie = typeof globalThis.matchMedia == "function" ? globalThis.matchMedia(MS) : null, p.value = ie?.matches ?? !1, ie?.addEventListener?.("change", E), document.addEventListener("click", re);
 		}), Ar(() => {
 			ie?.removeEventListener?.("change", E), document.removeEventListener("click", re);
 		}), t({
@@ -14601,14 +14632,14 @@ var vS = [
 			"aria-label": m.value ? `Available ${e.noun}` : void 0,
 			onKeydown: ne
 		}, [
-			U("div", yS, [
+			U("div", bS, [
 				U("span", null, M(o("picker.available")), 1),
 				U("button", {
 					class: "selecto-picker-available-close",
 					type: "button",
 					"aria-label": `Close available ${e.noun}`,
 					onClick: n[0] ||= (e) => T(!0)
-				}, M(o("picker.close")), 9, bS),
+				}, M(o("picker.close")), 9, xS),
 				U("span", null, M(x.value), 1)
 			]),
 			Pn(U("input", {
@@ -14619,36 +14650,36 @@ var vS = [
 				type: "search",
 				"aria-label": e.searchLabel,
 				placeholder: e.searchLabel
-			}, null, 8, xS), [[Wo, d.value]]),
-			U("div", SS, [(B(!0), V(z, null, R(b.value, (t) => (B(), V("details", {
+			}, null, 8, SS), [[Wo, d.value]]),
+			U("div", CS, [(B(!0), V(z, null, R(b.value, (t) => (B(), V("details", {
 				key: t.key,
 				class: "selecto-picker-group",
 				"data-section": t.key || "root",
 				open: S(t.key),
 				onToggle: (e) => C(t.key, e)
-			}, [U("summary", null, [G(M(t.label), 1), U("small", null, M(t.items.length), 1)]), U("div", wS, [(B(!0), V(z, null, R(t.items, (n) => (B(), V("button", {
+			}, [U("summary", null, [G(M(t.label), 1), U("small", null, M(t.items.length), 1)]), U("div", TS, [(B(!0), V(z, null, R(t.items, (n) => (B(), V("button", {
 				key: n.id,
-				class: j(["selecto-picker-choice", L(vh)(n.toneKey ?? n.sectionFieldId, n.picked === !0)]),
+				class: j(["selecto-picker-choice", L(yh)(n.toneKey ?? n.sectionFieldId, n.picked === !0)]),
 				type: "button",
 				"aria-label": n.ariaLabel,
 				"aria-disabled": n.picked && !e.repeatable ? "true" : void 0,
-				title: typeof n.field?.metadata?.description == "string" ? n.field.metadata.description : n.picked && !e.repeatable ? L(Qp) : void 0,
+				title: typeof n.field?.metadata?.description == "string" ? n.field.metadata.description : n.picked && !e.repeatable ? L($p) : void 0,
 				onClick: (e) => w(n)
 			}, [U("span", null, [
-				U("strong", null, M(t.key ? L(gh)(n.label, t.label) : n.label), 1),
+				U("strong", null, M(t.key ? L(_h)(n.label, t.label) : n.label), 1),
 				U("small", null, M(n.detail), 1),
-				n.badge ? (B(), V("em", ES, M(n.badge), 1)) : K("", !0)
-			]), n.picked && !e.repeatable ? (B(), H(L(zm), {
+				n.badge ? (B(), V("em", DS, M(n.badge), 1)) : K("", !0)
+			]), n.picked && !e.repeatable ? (B(), H(L(Bm), {
 				key: 0,
 				"aria-hidden": "true"
-			})) : (B(), H(L(Xm), {
+			})) : (B(), H(L(Zm), {
 				key: 1,
 				"aria-hidden": "true"
-			}))], 10, TS))), 128))])], 40, CS))), 128)), b.value.length === 0 ? (B(), V("div", DS, M(d.value.trim() ? e.noMatchLabel : e.allSetLabel), 1)) : K("", !0)])
-		], 40, vS), U("div", {
+			}))], 10, ES))), 128))])], 40, wS))), 128)), b.value.length === 0 ? (B(), V("div", OS, M(d.value.trim() ? e.noMatchLabel : e.allSetLabel), 1)) : K("", !0)])
+		], 40, yS), U("div", {
 			class: "selecto-picker-pane selecto-picker-set-pane",
 			"aria-label": e.setLabel
-		}, [U("div", kS, [
+		}, [U("div", AS, [
 			U("span", null, M(o("picker.set")), 1),
 			U("button", {
 				ref_key: "toggle",
@@ -14658,48 +14689,44 @@ var vS = [
 				"aria-expanded": f.value ? "true" : "false",
 				"aria-label": `Show available ${e.noun}`,
 				onClick: ee
-			}, M(o("picker.available")), 9, AS),
+			}, M(o("picker.available")), 9, jS),
 			U("span", null, M(e.setCount), 1)
-		]), Hr(t.$slots, "default")], 8, OS)], 2));
+		]), Hr(t.$slots, "default")], 8, kS)], 2));
 	}
-}), NS = {
+}), PS = {
 	class: "selecto-panel selecto-selection-picker selecto-aggregate-picker",
 	"aria-label": "Aggregate picker"
-}, PS = { class: "selecto-panel__header" }, FS = { class: "selecto-picker-list selecto-picker-set" }, IS = ["onDragstart", "onDrop"], LS = ["aria-label", "onKeydown"], RS = { class: "selecto-picker-set-label" }, zS = { class: "selecto-picker-controls" }, BS = [
+}, FS = { class: "selecto-panel__header" }, IS = { class: "selecto-picker-list selecto-picker-set" }, LS = ["onDragstart", "onDrop"], RS = ["aria-label", "onKeydown"], zS = { class: "selecto-picker-set-label" }, BS = { class: "selecto-picker-controls" }, VS = [
 	"disabled",
 	"aria-label",
 	"onClick"
-], VS = [
+], HS = [
 	"disabled",
 	"aria-label",
 	"onClick"
-], HS = ["aria-label", "onClick"], US = { class: "selecto-selection-config" }, WS = { class: "selecto-selection-config__grid" }, GS = [
+], US = ["aria-label", "onClick"], WS = { class: "selecto-selection-config" }, GS = { class: "selecto-selection-config__grid" }, KS = [
 	"value",
 	"aria-label",
 	"onChange"
-], KS = ["value"], qS = [
+], qS = ["value"], JS = [
 	"value",
 	"aria-label",
 	"onInput"
-], JS = { key: 0 }, YS = [
+], YS = { key: 0 }, XS = [
 	"value",
 	"aria-label",
 	"onChange"
-], XS = ["value"], ZS = { key: 1 }, QS = [
+], ZS = ["value"], QS = { key: 1 }, $S = [
 	"value",
 	"aria-label",
 	"onChange"
-], $S = {
+], eC = {
 	key: 0,
 	value: "zero"
-}, eC = {
+}, tC = {
 	key: 1,
 	value: "auto"
-}, tC = [
-	"value",
-	"aria-label",
-	"onChange"
-], nC = [
+}, nC = [
 	"value",
 	"aria-label",
 	"onChange"
@@ -14707,30 +14734,34 @@ var vS = [
 	"value",
 	"aria-label",
 	"onChange"
-], iC = { class: "selecto-series-color" }, aC = [
+], iC = [
+	"value",
+	"aria-label",
+	"onChange"
+], aC = { class: "selecto-series-color" }, oC = [
 	"value",
 	"disabled",
 	"aria-label",
 	"onInput"
-], oC = { class: "selecto-selection-config__checkbox" }, sC = ["checked", "onChange"], cC = [
+], sC = { class: "selecto-selection-config__checkbox" }, cC = ["checked", "onChange"], lC = [
 	"value",
 	"aria-label",
 	"onChange"
-], lC = ["value"], uC = { key: 0 }, dC = [
+], uC = ["value"], dC = { key: 0 }, fC = [
 	"value",
 	"aria-label",
 	"onChange"
-], fC = {
+], pC = {
 	key: 3,
 	class: "selecto-selection-config__wide"
-}, pC = [
+}, mC = [
 	"value",
 	"aria-label",
 	"onInput"
-], mC = {
+], hC = {
 	key: 0,
 	class: "selecto-picker-empty"
-}, hC = /* @__PURE__ */ sr({
+}, gC = /* @__PURE__ */ sr({
 	__name: "AggregatePicker",
 	props: {
 		fields: {},
@@ -14743,9 +14774,9 @@ var vS = [
 	},
 	emits: ["update:modelValue", "update:graphMeasures"],
 	setup(e, { emit: t }) {
-		let n = e, r = q(() => n.features?.includes("null_handling_auto") === !0), i = t, a = hS((e, t) => s(e, t)), o = () => n.modelValue.map((e, t) => t);
+		let n = e, r = q(() => n.features?.includes("null_handling_auto") === !0), i = t, a = gS((e, t) => s(e, t)), o = () => n.modelValue.map((e, t) => t);
 		function s(e, t) {
-			let r = _S(o(), e, t);
+			let r = vS(o(), e, t);
 			i("update:modelValue", r.map((e) => n.modelValue[e]), r);
 		}
 		let c = q(() => n.fields.map((e) => ({
@@ -14898,10 +14929,10 @@ var vS = [
 			return /^[a-z][a-z0-9_]{0,31}$/u.test(t) ? t : void 0;
 		}
 		function oe(e) {
-			return ay(e, f(e.field), n.transformCatalog ?? []);
+			return oy(e, f(e.field), n.transformCatalog ?? []);
 		}
 		function A(e, t) {
-			let r = ty(n.graphMeasures ?? [], n.modelValue.length);
+			let r = ny(n.graphMeasures ?? [], n.modelValue.length);
 			r[e] = {
 				...r[e],
 				...t
@@ -14909,9 +14940,9 @@ var vS = [
 		}
 		function se(e, t, n) {
 			let r = oe(t).find((e) => e.id === n);
-			A(e, { transform: r ? oy(r) : void 0 });
+			A(e, { transform: r ? sy(r) : void 0 });
 		}
-		return (t, n) => (B(), V("section", NS, [U("div", PS, [U("h2", null, M(e.title), 1), U("span", null, M(e.modelValue.length), 1)]), W(MS, {
+		return (t, n) => (B(), V("section", PS, [U("div", FS, [U("h2", null, M(e.title), 1), U("span", null, M(e.modelValue.length), 1)]), W(NS, {
 			items: l.value,
 			"search-label": "Filter available aggregate fields",
 			noun: "measures",
@@ -14922,9 +14953,9 @@ var vS = [
 			"all-set-label": "No measures are available",
 			onChoose: u
 		}, {
-			default: Nn(() => [n[20] ||= U("p", { class: "selecto-picker-hint" }, "Choose domain columns or curated presets, then configure functions, labels, formats, and buckets. Drag or use arrows to reorder.", -1), U("div", FS, [(B(!0), V(z, null, R(e.modelValue, (t, i) => (B(), V("article", {
+			default: Nn(() => [n[20] ||= U("p", { class: "selecto-picker-hint" }, "Choose domain columns or curated presets, then configure functions, labels, formats, and buckets. Drag or use arrows to reorder.", -1), U("div", IS, [(B(!0), V(z, null, R(e.modelValue, (t, i) => (B(), V("article", {
 				key: `${t.field}:${i}`,
-				class: j(["selecto-picker-set-item", [L(vh)(t.field, !0), { "is-dragging": L(a).draggingIndex.value === i }]]),
+				class: j(["selecto-picker-set-item", [L(yh)(t.field, !0), { "is-dragging": L(a).draggingIndex.value === i }]]),
 				draggable: "true",
 				onDragstart: (e) => L(a).dragStart(i, e),
 				onDragover: n[0] ||= (e) => L(a).dragOver(e),
@@ -14937,28 +14968,28 @@ var vS = [
 					title: "Drag to reorder",
 					"aria-label": `Drag ${t.alias || p(t.field)} to reorder`,
 					onKeydown: [as(rs((e) => E(i, -1, e), ["prevent"]), ["up"]), as(rs((e) => E(i, 1, e), ["prevent"]), ["down"])]
-				}, "⠿", 40, LS),
-				U("span", RS, [U("strong", null, M(t.alias || p(t.field)), 1), U("small", null, M(re(t.function)) + " · " + M(p(t.field)), 1)]),
-				U("span", zS, [
+				}, "⠿", 40, RS),
+				U("span", zS, [U("strong", null, M(t.alias || p(t.field)), 1), U("small", null, M(re(t.function)) + " · " + M(p(t.field)), 1)]),
+				U("span", BS, [
 					U("button", {
 						type: "button",
 						disabled: i === 0,
 						"aria-label": `Move ${p(t.field)} up`,
 						onClick: (e) => w(i, -1)
-					}, "↑", 8, BS),
+					}, "↑", 8, VS),
 					U("button", {
 						type: "button",
 						disabled: i === e.modelValue.length - 1,
 						"aria-label": `Move ${p(t.field)} down`,
 						onClick: (e) => w(i, 1)
-					}, "↓", 8, VS),
+					}, "↓", 8, HS),
 					U("button", {
 						type: "button",
 						"aria-label": `Remove ${p(t.field)}`,
 						onClick: (e) => C(i)
-					}, "×", 8, HS)
+					}, "×", 8, US)
 				]),
-				U("details", US, [n[19] ||= U("summary", null, "Configure", -1), U("div", WS, [
+				U("details", WS, [n[19] ||= U("summary", null, "Configure", -1), U("div", GS, [
 					U("label", null, [n[2] ||= U("span", null, "Function", -1), U("select", {
 						value: t.function,
 						"aria-label": `Aggregate function for ${p(t.field)}`,
@@ -14966,31 +14997,31 @@ var vS = [
 					}, [(B(!0), V(z, null, R(te(t), (e) => (B(), V("option", {
 						key: e,
 						value: e
-					}, M(re(e)), 9, KS))), 128))], 40, GS)]),
+					}, M(re(e)), 9, qS))), 128))], 40, KS)]),
 					U("label", null, [n[3] ||= U("span", null, "Measure label", -1), U("input", {
 						value: t.alias ?? "",
 						"aria-label": `Measure label for ${p(t.field)}`,
 						maxlength: "80",
 						placeholder: "Generated label",
 						onInput: (e) => v(i, e)
-					}, null, 40, qS)]),
-					T(t).length > 0 ? (B(), V("label", JS, [n[5] ||= U("span", null, "Format", -1), U("select", {
+					}, null, 40, JS)]),
+					T(t).length > 0 ? (B(), V("label", YS, [n[5] ||= U("span", null, "Format", -1), U("select", {
 						value: t.format ?? "",
 						"aria-label": `Aggregate format for ${p(t.field)}`,
 						onChange: (e) => y(i, e)
 					}, [n[4] ||= U("option", { value: "" }, "Default", -1), (B(!0), V(z, null, R(T(t), (e) => (B(), V("option", {
 						key: e.value,
 						value: e.value
-					}, M(e.label), 9, XS))), 128))], 40, YS)])) : K("", !0),
-					t.function === "sum" ? (B(), V("label", ZS, [n[7] ||= U("span", null, "NULL handling", -1), U("select", {
+					}, M(e.label), 9, ZS))), 128))], 40, XS)])) : K("", !0),
+					t.function === "sum" ? (B(), V("label", QS, [n[7] ||= U("span", null, "NULL handling", -1), U("select", {
 						value: b(t),
 						"aria-label": `NULL handling for ${p(t.field)}`,
 						onChange: (e) => x(i, e)
 					}, [
 						n[6] ||= U("option", { value: "sql" }, "Keep SQL SUM behavior", -1),
-						e.allowNullZero === !1 ? K("", !0) : (B(), V("option", $S, "Always treat NULL as 0")),
-						r.value ? (B(), V("option", eC, "Automatic for view")) : K("", !0)
-					], 40, QS)])) : K("", !0),
+						e.allowNullZero === !1 ? K("", !0) : (B(), V("option", eC, "Always treat NULL as 0")),
+						r.value ? (B(), V("option", tC, "Automatic for view")) : K("", !0)
+					], 40, $S)])) : K("", !0),
 					e.graphMeasures ? (B(), V(z, { key: 2 }, [
 						U("label", null, [n[9] ||= U("span", null, "Series style", -1), U("select", {
 							value: ae(i).chartType ?? "auto",
@@ -15001,7 +15032,7 @@ var vS = [
 							U("option", { value: "bar" }, "Bar", -1),
 							U("option", { value: "line" }, "Line", -1),
 							U("option", { value: "area" }, "Area", -1)
-						]], 40, tC)]),
+						]], 40, nC)]),
 						U("label", null, [n[11] ||= U("span", null, "Y axis", -1), U("select", {
 							value: ae(i).axis ?? "auto",
 							"aria-label": `Y axis for ${D(t)}`,
@@ -15010,7 +15041,7 @@ var vS = [
 							U("option", { value: "auto" }, "Automatic", -1),
 							U("option", { value: "left" }, "Left", -1),
 							U("option", { value: "right" }, "Right", -1)
-						]], 40, nC)]),
+						]], 40, rC)]),
 						U("label", null, [n[12] ||= U("span", null, "Stack group", -1), U("input", {
 							value: ae(i).stack ?? "",
 							maxlength: "32",
@@ -15018,8 +15049,8 @@ var vS = [
 							placeholder: "e.g. expenses",
 							"aria-label": `Stack group for ${D(t)}`,
 							onChange: (e) => A(i, { stack: k(e) })
-						}, null, 40, rC)]),
-						U("div", iC, [
+						}, null, 40, iC)]),
+						U("div", aC, [
 							n[14] ||= U("span", null, "Series color", -1),
 							U("input", {
 								type: "color",
@@ -15027,12 +15058,12 @@ var vS = [
 								disabled: !ae(i).color,
 								"aria-label": `Color for ${D(t)}`,
 								onInput: (e) => A(i, { color: O(e) })
-							}, null, 40, aC),
-							U("label", oC, [U("input", {
+							}, null, 40, oC),
+							U("label", sC, [U("input", {
 								type: "checkbox",
 								checked: !ae(i).color,
 								onChange: (e) => A(i, { color: e.target.checked ? void 0 : "#55d6be" })
-							}, null, 40, sC), n[13] ||= U("span", null, "Automatic contrasting color", -1)])
+							}, null, 40, cC), n[13] ||= U("span", null, "Automatic contrasting color", -1)])
 						]),
 						U("label", null, [n[16] ||= U("span", null, "Transform", -1), U("select", {
 							value: ae(i).transform?.type ?? "",
@@ -15041,8 +15072,8 @@ var vS = [
 						}, [n[15] ||= U("option", { value: "" }, "None", -1), (B(!0), V(z, null, R(oe(t), (e) => (B(), V("option", {
 							key: e.id,
 							value: e.id
-						}, M(e.label), 9, lC))), 128))], 40, cC)]),
-						ae(i).transform?.type === "moving_average" ? (B(), V("label", uC, [n[17] ||= U("span", null, "Moving window", -1), U("input", {
+						}, M(e.label), 9, uC))), 128))], 40, lC)]),
+						ae(i).transform?.type === "moving_average" ? (B(), V("label", dC, [n[17] ||= U("span", null, "Moving window", -1), U("input", {
 							type: "number",
 							min: "2",
 							max: "365",
@@ -15052,20 +15083,20 @@ var vS = [
 								...ae(i).transform,
 								window: Number(O(e))
 							} })
-						}, null, 40, dC)])) : K("", !0)
+						}, null, 40, fC)])) : K("", !0)
 					], 64)) : K("", !0),
-					["buckets", "age_buckets"].includes(t.function) ? (B(), V("label", fC, [n[18] ||= U("span", null, "Bucket ranges", -1), U("input", {
+					["buckets", "age_buckets"].includes(t.function) ? (B(), V("label", pC, [n[18] ||= U("span", null, "Bucket ranges", -1), U("input", {
 						value: t.bucketRanges ?? "",
 						"aria-label": `Bucket ranges for ${p(t.field)}`,
 						placeholder: "0-10, 11-25, 26+",
 						onInput: (e) => S(i, e)
-					}, null, 40, pC)])) : K("", !0)
+					}, null, 40, mC)])) : K("", !0)
 				])])
-			], 42, IS))), 128)), e.modelValue.length === 0 ? (B(), V("div", mC, "Choose aggregate fields or curated measures from Available.")) : K("", !0)])]),
+			], 42, LS))), 128)), e.modelValue.length === 0 ? (B(), V("div", hC, "Choose aggregate fields or curated measures from Available.")) : K("", !0)])]),
 			_: 1
 		}, 8, ["items", "set-count"])]));
 	}
-}), gC = { class: "selecto-action-lookup" }, _C = [
+}), _C = { class: "selecto-action-lookup" }, vC = [
 	"id",
 	"aria-expanded",
 	"aria-activedescendant",
@@ -15073,14 +15104,14 @@ var vS = [
 	"required",
 	"disabled",
 	"placeholder"
-], vC = ["aria-label"], yC = [
+], yC = ["aria-label"], bC = [
 	"id",
 	"aria-selected",
 	"onMousedown"
-], bC = { key: 0 }, xC = {
+], xC = { key: 0 }, SC = {
 	class: "selecto-action-lookup__hint",
 	"aria-live": "polite"
-}, SC = /* @__PURE__ */ sr({
+}, CC = /* @__PURE__ */ sr({
 	__name: "SelectoLookupInput",
 	props: {
 		id: {},
@@ -15141,7 +15172,7 @@ var vS = [
 		}
 		return Ar(() => {
 			d && clearTimeout(d), f?.abort();
-		}), (t, n) => (B(), V("div", gC, [
+		}), (t, n) => (B(), V("div", _C, [
 			Pn(U("input", {
 				id: e.id,
 				"onUpdate:modelValue": n[0] ||= (e) => a.value = e,
@@ -15165,7 +15196,7 @@ var vS = [
 					as(y, ["escape"])
 				],
 				onBlur: b
-			}, null, 40, _C), [[Wo, a.value]]),
+			}, null, 40, vC), [[Wo, a.value]]),
 			Pn(U("ul", {
 				id: i,
 				class: "selecto-action-lookup__results",
@@ -15178,41 +15209,41 @@ var vS = [
 				"aria-selected": t === c.value ? "true" : "false",
 				class: j({ "is-active": t === c.value }),
 				onMousedown: rs((t) => g(e), ["prevent"])
-			}, [U("strong", null, M(e.label), 1), e.description ? (B(), V("small", bC, M(e.description), 1)) : K("", !0)], 42, yC))), 128))], 8, vC), [[io, s.value]]),
-			U("small", xC, M(l.value), 1)
+			}, [U("strong", null, M(e.label), 1), e.description ? (B(), V("small", xC, M(e.description), 1)) : K("", !0)], 42, bC))), 128))], 8, yC), [[io, s.value]]),
+			U("small", SC, M(l.value), 1)
 		]));
 	}
-}), CC = ["aria-labelledby", "aria-describedby"], wC = ["id"], TC = ["id"], EC = { class: "selecto-action-dialog__body" }, DC = {
+}), wC = ["aria-labelledby", "aria-describedby"], TC = ["id"], EC = ["id"], DC = { class: "selecto-action-dialog__body" }, OC = {
 	key: 0,
 	class: "selecto-alert",
 	role: "alert"
-}, OC = {
+}, kC = {
 	class: "selecto-action-confirmation",
 	"aria-labelledby": "selecto-action-selection-heading"
-}, kC = {
-	key: 0,
-	class: "selecto-action-groups"
 }, AC = {
 	key: 0,
-	class: "selecto-action-fields"
+	class: "selecto-action-groups"
 }, jC = {
+	key: 0,
+	class: "selecto-action-fields"
+}, MC = {
 	key: 1,
 	class: "selecto-action-selected-rows"
-}, MC = {
+}, NC = {
 	key: 1,
 	class: "selecto-action-fields",
 	"aria-labelledby": "selecto-action-inputs-heading"
-}, NC = {
+}, PC = {
 	key: 2,
 	class: "selecto-action-preview",
 	role: "status",
 	"aria-live": "polite"
-}, PC = { key: 0 }, FC = {
+}, FC = { key: 0 }, IC = {
 	key: 3,
 	class: "selecto-action-preview",
 	role: "status",
 	"aria-live": "polite"
-}, IC = ["disabled"], LC = ["disabled"], RC = ["disabled"], zC = /* @__PURE__ */ sr({
+}, LC = ["disabled"], RC = ["disabled"], zC = ["disabled"], BC = /* @__PURE__ */ sr({
 	__name: "BulkActionDialog",
 	props: {
 		action: {},
@@ -15242,7 +15273,7 @@ var vS = [
 						disabled: d.value,
 						"aria-required": n.required ? "true" : void 0
 					}, o;
-					return o = n.type === "lookup" ? Wa(SC, {
+					return o = n.type === "lookup" ? Wa(CC, {
 						id: r,
 						input: n,
 						adapter: i.adapter,
@@ -15378,17 +15409,17 @@ var vS = [
 		}, [
 			U("header", null, [U("div", null, [
 				i[3] ||= U("p", { class: "selecto-eyebrow" }, "Selected-row action", -1),
-				U("h2", { id: `${s}-title` }, M(e.action.label), 9, wC),
-				U("p", { id: `${s}-description` }, M(e.action.description || `${e.selectedIds.length} selected row${e.selectedIds.length === 1 ? "" : "s"}.`), 9, TC)
+				U("h2", { id: `${s}-title` }, M(e.action.label), 9, TC),
+				U("p", { id: `${s}-description` }, M(e.action.description || `${e.selectedIds.length} selected row${e.selectedIds.length === 1 ? "" : "s"}.`), 9, EC)
 			]), U("button", {
 				class: "selecto-modal-close",
 				type: "button",
 				"aria-label": "Close action dialog",
 				onClick: i[0] ||= (e) => o("close")
 			}, "×")]),
-			U("div", EC, [
-				p.value ? (B(), V("div", DC, M(p.value), 1)) : K("", !0),
-				U("section", OC, [U("div", null, [i[4] ||= U("h3", { id: "selecto-action-selection-heading" }, "Selection", -1), U("span", null, M(e.selectedIds.length) + " rows", 1)]), e.groups.length > 0 ? (B(), V("div", kC, [(B(!0), V(z, null, R(e.groups, (t) => (B(), V("article", {
+			U("div", DC, [
+				p.value ? (B(), V("div", OC, M(p.value), 1)) : K("", !0),
+				U("section", kC, [U("div", null, [i[4] ||= U("h3", { id: "selecto-action-selection-heading" }, "Selection", -1), U("span", null, M(e.selectedIds.length) + " rows", 1)]), e.groups.length > 0 ? (B(), V("div", AC, [(B(!0), V(z, null, R(e.groups, (t) => (B(), V("article", {
 					key: t.markerId,
 					class: "selecto-action-group-card"
 				}, [
@@ -15402,7 +15433,7 @@ var vS = [
 						U("small", null, M(t.selectedIds.length) + " rows", 1)
 					], 4),
 					U("ul", null, [(B(!0), V(z, null, R(t.selectedIds, (t) => (B(), V("li", { key: te(t) }, [U("strong", null, M(t), 1), (B(!0), V(z, null, R(e.action.selection.rowDetails, (e) => (B(), V("span", { key: e.id }, M(e.label) + ": " + M(w(t, e.field)), 1))), 128))]))), 128))]),
-					e.action.selection.groupInputs.length > 0 ? (B(), V("div", AC, [(B(!0), V(z, null, R(e.action.selection.groupInputs, (e) => (B(), H(L(h), {
+					e.action.selection.groupInputs.length > 0 ? (B(), V("div", jC, [(B(!0), V(z, null, R(e.action.selection.groupInputs, (e) => (B(), H(L(h), {
 						key: e.id,
 						input: e,
 						"model-value": _(t.markerId, e.id),
@@ -15412,8 +15443,8 @@ var vS = [
 						"model-value",
 						"onUpdate:modelValue"
 					]))), 128))])) : K("", !0)
-				]))), 128))])) : (B(), V("ul", jC, [(B(!0), V(z, null, R(e.selectedRows, (t) => (B(), V("li", { key: te(t.id) }, [U("strong", null, M(t.id), 1), (B(!0), V(z, null, R(e.action.selection.rowDetails, (e) => (B(), V("span", { key: e.id }, M(e.label) + ": " + M(ee(t.row[e.field])), 1))), 128))]))), 128))]))]),
-				m.value.length > 0 ? (B(), V("section", MC, [i[5] ||= U("h3", { id: "selecto-action-inputs-heading" }, "Action details", -1), (B(!0), V(z, null, R(m.value, (e) => (B(), H(L(h), {
+				]))), 128))])) : (B(), V("ul", MC, [(B(!0), V(z, null, R(e.selectedRows, (t) => (B(), V("li", { key: te(t.id) }, [U("strong", null, M(t.id), 1), (B(!0), V(z, null, R(e.action.selection.rowDetails, (e) => (B(), V("span", { key: e.id }, M(e.label) + ": " + M(ee(t.row[e.field])), 1))), 128))]))), 128))]))]),
+				m.value.length > 0 ? (B(), V("section", NC, [i[5] ||= U("h3", { id: "selecto-action-inputs-heading" }, "Action details", -1), (B(!0), V(z, null, R(m.value, (e) => (B(), H(L(h), {
 					key: e.id,
 					input: e,
 					"model-value": c[e.id],
@@ -15423,11 +15454,11 @@ var vS = [
 					"model-value",
 					"onUpdate:modelValue"
 				]))), 128))])) : K("", !0),
-				u.value ? (B(), V("section", NC, [
+				u.value ? (B(), V("section", PC, [
 					i[6] ||= U("strong", null, "Preview ready", -1),
 					U("p", null, M(u.value.summary || `${u.value.selectedCount ?? e.selectedIds.length} rows are ready.`), 1),
-					u.value.expiresAt ? (B(), V("small", PC, "Expires " + M(u.value.expiresAt), 1)) : K("", !0)
-				])) : d.value ? (B(), V("section", FC, [...i[7] ||= [U("strong", null, "Preparing preview…", -1)]])) : K("", !0)
+					u.value.expiresAt ? (B(), V("small", FC, "Expires " + M(u.value.expiresAt), 1)) : K("", !0)
+				])) : d.value ? (B(), V("section", IC, [...i[7] ||= [U("strong", null, "Preparing preview…", -1)]])) : K("", !0)
 			]),
 			U("footer", null, [
 				U("button", {
@@ -15435,40 +15466,40 @@ var vS = [
 					type: "button",
 					disabled: d.value,
 					onClick: i[1] ||= (e) => o("close")
-				}, "Cancel", 8, IC),
+				}, "Cancel", 8, LC),
 				U("button", {
 					class: "selecto-button",
 					type: "button",
 					disabled: d.value,
 					onClick: b
-				}, M(d.value ? "Working…" : "Preview"), 9, LC),
+				}, M(d.value ? "Working…" : "Preview"), 9, RC),
 				U("button", {
 					class: j(["selecto-button selecto-button--primary", { "selecto-button--danger": e.action.destructive }]),
 					type: "button",
 					disabled: d.value || !u.value,
 					onClick: x
-				}, M(e.action.submitLabel), 11, RC)
+				}, M(e.action.submitLabel), 11, zC)
 			])
-		], 8, CC)], 16)], 8, ["to"]));
+		], 8, wC)], 16)], 8, ["to"]));
 	}
-}), BC = ["aria-label"], VC = { class: "selecto-panel__header" }, HC = {
+}), VC = ["aria-label"], HC = { class: "selecto-panel__header" }, UC = {
 	key: 0,
 	class: "selecto-picker-hint"
-}, UC = { class: "selecto-picker-list selecto-picker-set" }, WC = ["onDragstart", "onDrop"], GC = ["aria-label", "onKeydown"], KC = { class: "selecto-picker-set-label" }, qC = {
+}, WC = { class: "selecto-picker-list selecto-picker-set" }, GC = ["onDragstart", "onDrop"], KC = ["aria-label", "onKeydown"], qC = { class: "selecto-picker-set-label" }, JC = {
 	key: 0,
 	class: "selecto-picker-relationship"
-}, JC = { class: "selecto-picker-controls" }, YC = [
+}, YC = { class: "selecto-picker-controls" }, XC = [
 	"disabled",
 	"aria-label",
 	"onClick"
-], XC = [
+], ZC = [
 	"disabled",
 	"aria-label",
 	"onClick"
-], ZC = ["aria-label", "onClick"], QC = {
+], QC = ["aria-label", "onClick"], $C = {
 	key: 0,
 	class: "selecto-picker-empty"
-}, $C = /* @__PURE__ */ sr({
+}, ew = /* @__PURE__ */ sr({
 	__name: "SelectionPicker",
 	props: {
 		fields: {},
@@ -15492,9 +15523,9 @@ var vS = [
 	},
 	emits: ["update:modelValue"],
 	setup(e, { emit: t }) {
-		let n = e, r = t, i = hS((e, t) => a(e, t));
+		let n = e, r = t, i = gS((e, t) => a(e, t));
 		function a(e, t) {
-			let i = _S(n.modelValue.map((e, t) => t), e, t);
+			let i = vS(n.modelValue.map((e, t) => t), e, t);
 			r("update:modelValue", i.map((e) => n.modelValue[e]), i);
 		}
 		let o = q(() => n.modelValue.map((e) => n.fields.find((t) => t.id === e) ?? {
@@ -15536,7 +15567,7 @@ var vS = [
 		return (t, n) => (B(), V("section", {
 			class: j(["selecto-panel selecto-selection-picker", e.pickerClass]),
 			"aria-label": e.ariaLabel ?? e.title
-		}, [U("div", VC, [U("h2", null, M(e.title), 1), U("span", null, M(e.modelValue.length), 1)]), W(MS, {
+		}, [U("div", HC, [U("h2", null, M(e.title), 1), U("span", null, M(e.modelValue.length), 1)]), W(NS, {
 			items: s.value,
 			"search-label": e.searchLabel,
 			noun: e.noun,
@@ -15547,9 +15578,9 @@ var vS = [
 			"all-set-label": "Every available field is set",
 			onChoose: c
 		}, {
-			default: Nn(() => [e.hint ? (B(), V("p", HC, M(e.hint), 1)) : K("", !0), U("div", UC, [(B(!0), V(z, null, R(o.value, (r, a) => (B(), V("article", {
+			default: Nn(() => [e.hint ? (B(), V("p", UC, M(e.hint), 1)) : K("", !0), U("div", WC, [(B(!0), V(z, null, R(o.value, (r, a) => (B(), V("article", {
 				key: e.repeatable ? `${r.id}:${a}` : r.id,
-				class: j(["selecto-picker-set-item", [L(vh)(r.id, !0), { "is-dragging": L(i).draggingIndex.value === a }]]),
+				class: j(["selecto-picker-set-item", [L(yh)(r.id, !0), { "is-dragging": L(i).draggingIndex.value === a }]]),
 				draggable: "true",
 				onDragstart: (e) => L(i).dragStart(a, e),
 				onDragover: n[0] ||= (e) => L(i).dragOver(e),
@@ -15562,36 +15593,36 @@ var vS = [
 					title: "Drag to reorder",
 					"aria-label": `Drag ${r.label} to reorder`,
 					onKeydown: [as(rs((e) => d(a, -1, e), ["prevent"]), ["up"]), as(rs((e) => d(a, 1, e), ["prevent"]), ["down"])]
-				}, [W(L(Gm), { "aria-hidden": "true" })], 40, GC),
-				U("span", KC, [
+				}, [W(L(Km), { "aria-hidden": "true" })], 40, KC),
+				U("span", qC, [
 					U("strong", null, M(r.label), 1),
 					U("small", null, M(r.id) + " · " + M(r.type), 1),
-					r.relationship?.cardinality === "many" ? (B(), V("em", qC, " Nested table · " + M(r.relationship.collectionLabel), 1)) : K("", !0)
+					r.relationship?.cardinality === "many" ? (B(), V("em", JC, " Nested table · " + M(r.relationship.collectionLabel), 1)) : K("", !0)
 				]),
-				U("span", JC, [
+				U("span", YC, [
 					U("button", {
 						type: "button",
 						disabled: a === 0,
 						"aria-label": `Move ${r.label} up`,
 						onClick: (e) => u(a, -1)
-					}, [W(L(Lm), { "aria-hidden": "true" })], 8, YC),
+					}, [W(L(Rm), { "aria-hidden": "true" })], 8, XC),
 					U("button", {
 						type: "button",
 						disabled: a === o.value.length - 1,
 						"aria-label": `Move ${r.label} down`,
 						onClick: (e) => u(a, 1)
-					}, [W(L(Im), { "aria-hidden": "true" })], 8, XC),
+					}, [W(L(Lm), { "aria-hidden": "true" })], 8, ZC),
 					U("button", {
 						type: "button",
 						"aria-label": `Remove ${r.label}`,
 						onClick: (e) => l(a)
-					}, [W(L(eh), { "aria-hidden": "true" })], 8, ZC)
+					}, [W(L(th), { "aria-hidden": "true" })], 8, QC)
 				]),
 				Hr(t.$slots, "config", {
 					field: r,
 					index: a
 				})
-			], 42, WC))), 128)), o.value.length === 0 ? (B(), V("div", QC, M(e.emptyLabel), 1)) : K("", !0)])]),
+			], 42, GC))), 128)), o.value.length === 0 ? (B(), V("div", $C, M(e.emptyLabel), 1)) : K("", !0)])]),
 			_: 3
 		}, 8, [
 			"items",
@@ -15600,33 +15631,33 @@ var vS = [
 			"set-label",
 			"set-count",
 			"repeatable"
-		])], 10, BC));
+		])], 10, VC));
 	}
-}), ew = { class: "selecto-selection-config" }, tw = { class: "selecto-selection-config__grid" }, nw = [
+}), tw = { class: "selecto-selection-config" }, nw = { class: "selecto-selection-config__grid" }, rw = [
 	"value",
 	"aria-label",
 	"onInput"
-], rw = { key: 0 }, iw = [
+], iw = { key: 0 }, aw = [
 	"value",
 	"aria-label",
 	"onChange"
-], aw = ["value"], ow = { key: 1 }, sw = [
+], ow = ["value"], sw = { key: 1 }, cw = [
 	"value",
 	"aria-label",
 	"onChange"
-], cw = ["value"], lw = {
+], lw = ["value"], uw = {
 	key: 2,
 	class: "selecto-selection-config__wide"
-}, uw = [
+}, dw = [
 	"value",
 	"aria-label",
 	"placeholder",
 	"onInput"
-], dw = [
+], fw = [
 	"value",
 	"aria-label",
 	"onInput"
-], fw = { class: "selecto-selection-config__checkbox" }, pw = ["checked", "onChange"], mw = /* @__PURE__ */ sr({
+], pw = { class: "selecto-selection-config__checkbox" }, mw = ["checked", "onChange"], hw = /* @__PURE__ */ sr({
 	__name: "FieldPicker",
 	props: {
 		fields: {},
@@ -15657,11 +15688,11 @@ var vS = [
 			}
 			return n.configs[e];
 		}
-		let o = q(() => n.kind === "group" ? "Groups are ordered. Configure the formats and buckets available for each field." : `${n.fields.some((e) => e.relationship?.cardinality === "many") ? "Related to-many fields share an inline nested table. Configure labels and display formats per field." : "Drag or use arrows to reorder columns. Configure labels and display formats per column."} ${n.repeatable ? Xp : Zp}`);
+		let o = q(() => n.kind === "group" ? "Groups are ordered. Configure the formats and buckets available for each field." : `${n.fields.some((e) => e.relationship?.cardinality === "many") ? "Related to-many fields share an inline nested table. Configure labels and display formats per field." : "Drag or use arrows to reorder columns. Configure labels and display formats per column."} ${n.repeatable ? Zp : Qp}`);
 		function s(e, t = e.map(() => null)) {
 			if (n.occurrences) {
 				let i = n.occurrences;
-				r("update:occurrences", qp(i, t, (t) => ({ field: e[t] })).map((t, n) => t.field === e[n] ? t : { field: e[n] }));
+				r("update:occurrences", Jp(i, t, (t) => ({ field: e[t] })).map((t, n) => t.field === e[n] ? t : { field: e[n] }));
 				return;
 			}
 			r("update:modelValue", e);
@@ -15717,7 +15748,7 @@ var vS = [
 				"year_buckets"
 			].includes(e ?? "");
 		}
-		return (t, n) => (B(), H($C, {
+		return (t, n) => (B(), H(ew, {
 			"model-value": i.value,
 			fields: e.fields,
 			title: e.title,
@@ -15731,36 +15762,36 @@ var vS = [
 			repeatable: e.repeatable,
 			"onUpdate:modelValue": s
 		}, {
-			config: Nn(({ field: t, index: r }) => [U("details", ew, [n[7] ||= U("summary", null, "Configure", -1), U("div", tw, [
+			config: Nn(({ field: t, index: r }) => [U("details", tw, [n[7] ||= U("summary", null, "Configure", -1), U("div", nw, [
 				U("label", null, [U("span", null, M(e.kind === "group" ? "Group label" : "Column label"), 1), U("input", {
 					value: a(t.id, r)?.alias ?? "",
 					"aria-label": `${e.kind === "group" ? "Group" : "Column"} label for ${t.label}`,
 					maxlength: "80",
 					placeholder: "Use domain label",
 					onInput: (e) => c(t.id, r, { alias: l(e) || void 0 })
-				}, null, 40, nw)]),
-				e.kind === "group" && !t.dimension && L(Nl)(t).length > 0 ? (B(), V("label", rw, [n[1] ||= U("span", null, "Group values", -1), U("select", {
+				}, null, 40, rw)]),
+				e.kind === "group" && !t.dimension && L(Nl)(t).length > 0 ? (B(), V("label", iw, [n[1] ||= U("span", null, "Group values", -1), U("select", {
 					value: a(t.id, r)?.groupFormat ?? "",
 					"aria-label": `Group values for ${t.label}`,
 					onChange: (e) => f(t.id, r, e)
 				}, [n[0] ||= U("option", { value: "" }, "Default", -1), (B(!0), V(z, null, R(L(Nl)(t), (e) => (B(), V("option", {
 					key: e.value,
 					value: e.value
-				}, M(e.label), 9, aw))), 128))], 40, iw)])) : K("", !0),
-				e.kind !== "group" && L(jl)(t.type).length > 0 ? (B(), V("label", ow, [n[3] ||= U("span", null, "Format", -1), U("select", {
+				}, M(e.label), 9, ow))), 128))], 40, aw)])) : K("", !0),
+				e.kind !== "group" && L(jl)(t.type).length > 0 ? (B(), V("label", sw, [n[3] ||= U("span", null, "Format", -1), U("select", {
 					value: a(t.id, r)?.format ?? "",
 					"aria-label": `Format for ${t.label}`,
 					onChange: (e) => c(t.id, r, { format: d(e) })
 				}, [n[2] ||= U("option", { value: "" }, "Default", -1), (B(!0), V(z, null, R(L(jl)(t.type), (e) => (B(), V("option", {
 					key: e.value,
 					value: e.value
-				}, M(e.label), 9, cw))), 128))], 40, sw)])) : K("", !0),
-				e.kind === "group" && m(a(t.id, r)?.groupFormat) ? (B(), V("label", lw, [n[4] ||= U("span", null, "Bucket ranges", -1), U("input", {
+				}, M(e.label), 9, lw))), 128))], 40, cw)])) : K("", !0),
+				e.kind === "group" && m(a(t.id, r)?.groupFormat) ? (B(), V("label", uw, [n[4] ||= U("span", null, "Bucket ranges", -1), U("input", {
 					value: a(t.id, r)?.bucketRanges ?? "",
 					"aria-label": `Bucket ranges for ${t.label}`,
 					placeholder: a(t.id, r)?.groupFormat === "custom_buckets" ? "today, yesterday, 2-7, 8+" : "0-10, 11-25, 26+ or */10",
 					onInput: (e) => c(t.id, r, { bucketRanges: l(e) || void 0 })
-				}, null, 40, uw)])) : K("", !0),
+				}, null, 40, dw)])) : K("", !0),
 				e.kind === "group" && a(t.id, r)?.groupFormat === "text_prefix" ? (B(), V(z, { key: 3 }, [U("label", null, [n[5] ||= U("span", null, "Prefix length", -1), U("input", {
 					type: "number",
 					min: "1",
@@ -15768,11 +15799,11 @@ var vS = [
 					value: a(t.id, r)?.prefixLength ?? 2,
 					"aria-label": `Prefix length for ${t.label}`,
 					onInput: (e) => c(t.id, r, { prefixLength: p(l(e)) })
-				}, null, 40, dw)]), U("label", fw, [U("input", {
+				}, null, 40, fw)]), U("label", pw, [U("input", {
 					type: "checkbox",
 					checked: a(t.id, r)?.excludeArticles !== !1,
 					onChange: (e) => c(t.id, r, { excludeArticles: u(e) })
-				}, null, 40, pw), n[6] ||= U("span", null, "Ignore leading A, An, and The", -1)])], 64)) : K("", !0)
+				}, null, 40, mw), n[6] ||= U("span", null, "Ignore leading A, An, and The", -1)])], 64)) : K("", !0)
 			])])]),
 			_: 1
 		}, 8, [
@@ -15789,19 +15820,19 @@ var vS = [
 			"repeatable"
 		]));
 	}
-}), hw = { class: "selecto-filter-group__header" }, gw = {
+}), gw = { class: "selecto-filter-group__header" }, _w = {
 	key: 0,
 	class: "selecto-filter-conjunction"
-}, _w = ["value", "aria-label"], vw = ["disabled"], yw = {
+}, vw = ["value", "aria-label"], yw = ["disabled"], bw = {
 	key: 1,
 	class: "selecto-filter-group__title"
-}, bw = { class: "selecto-panel__header-actions" }, xw = {
+}, xw = { class: "selecto-panel__header-actions" }, Sw = {
 	key: 0,
 	class: "selecto-empty"
-}, Sw = {
+}, Cw = {
 	key: 1,
 	class: "selecto-filter-group__items"
-}, Cw = /* @__PURE__ */ sr({
+}, ww = /* @__PURE__ */ sr({
 	__name: "FilterGroupEditor",
 	props: {
 		fields: {},
@@ -15871,7 +15902,7 @@ var vS = [
 		}
 		return (t, n) => {
 			let r = Lr("FilterGroupEditor", !0);
-			return B(), V("div", { class: j(["selecto-filter-group", { "selecto-filter-group--nested": e.depth > 0 }]) }, [U("div", hw, [e.allowRecursive && e.modelValue.items.length > 1 ? (B(), V("div", gw, [U("label", null, [n[2] ||= U("span", null, "Combine filters", -1), U("select", {
+			return B(), V("div", { class: j(["selecto-filter-group", { "selecto-filter-group--nested": e.depth > 0 }]) }, [U("div", gw, [e.allowRecursive && e.modelValue.items.length > 1 ? (B(), V("div", _w, [U("label", null, [n[2] ||= U("span", null, "Combine filters", -1), U("select", {
 				class: "selecto-compact-select",
 				value: e.modelValue.conjunction,
 				"aria-label": e.depth === 0 ? "Combine filters" : "Combine nested filters",
@@ -15879,20 +15910,20 @@ var vS = [
 			}, [n[1] ||= U("option", { value: "and" }, "All filters must match (AND)", -1), U("option", {
 				value: "or",
 				disabled: !e.allowRecursive
-			}, "Any filter can match (OR)", 8, vw)], 40, _w)]), n[3] ||= U("small", null, "This controls how the filters in this group work together.", -1)])) : e.depth > 0 ? (B(), V("div", yw, [...n[4] ||= [U("strong", null, "Nested filter group", -1), U("small", null, "Add two or more filters to choose AND or OR.", -1)]])) : K("", !0), U("div", bw, [
+			}, "Any filter can match (OR)", 8, yw)], 40, vw)]), n[3] ||= U("small", null, "This controls how the filters in this group work together.", -1)])) : e.depth > 0 ? (B(), V("div", bw, [...n[4] ||= [U("strong", null, "Nested filter group", -1), U("small", null, "Add two or more filters to choose AND or OR.", -1)]])) : K("", !0), U("div", xw, [
 				e.allowAddRule ? (B(), V("button", {
 					key: 0,
 					class: "selecto-button selecto-button--small",
 					type: "button",
 					"aria-label": "Add filter",
 					onClick: i
-				}, [W(L(Xm), { "aria-hidden": "true" }), n[5] ||= G(" Filter ", -1)])) : K("", !0),
+				}, [W(L(Zm), { "aria-hidden": "true" }), n[5] ||= G(" Filter ", -1)])) : K("", !0),
 				e.allowRecursive ? (B(), V("button", {
 					key: 1,
 					class: "selecto-button selecto-button--small",
 					type: "button",
 					onClick: a
-				}, [W(L(Wm), { "aria-hidden": "true" }), n[6] ||= G(" Nested Group ", -1)])) : K("", !0),
+				}, [W(L(Gm), { "aria-hidden": "true" }), n[6] ||= G(" Nested Group ", -1)])) : K("", !0),
 				e.depth > 0 ? (B(), V("button", {
 					key: 2,
 					class: "selecto-icon-button",
@@ -15900,8 +15931,8 @@ var vS = [
 					"aria-label": "Remove filter group",
 					title: "Remove filter group",
 					onClick: n[0] ||= (e) => t.$emit("remove")
-				}, [W(L($m), { "aria-hidden": "true" })])) : K("", !0)
-			])]), e.modelValue.items.length === 0 ? (B(), V("div", xw, "No filters selected")) : (B(), V("div", Sw, [(B(!0), V(z, null, R(e.modelValue.items, (t, n) => (B(), V(z, { key: p(t, n) }, [f(t) ? (B(), H(r, {
+				}, [W(L(eh), { "aria-hidden": "true" })])) : K("", !0)
+			])]), e.modelValue.items.length === 0 ? (B(), V("div", Sw, "No filters selected")) : (B(), V("div", Cw, [(B(!0), V(z, null, R(e.modelValue.items, (t, n) => (B(), V(z, { key: p(t, n) }, [f(t) ? (B(), H(r, {
 				key: 0,
 				"model-value": t,
 				fields: e.fields,
@@ -15916,7 +15947,7 @@ var vS = [
 				"allow-recursive",
 				"onUpdate:modelValue",
 				"onRemove"
-			])) : (B(), H(Kh, {
+			])) : (B(), H(qh, {
 				key: 1,
 				"model-value": t,
 				fields: e.fields,
@@ -15934,10 +15965,10 @@ var vS = [
 			]))], 64))), 128))]))], 2);
 		};
 	}
-}), ww = {
+}), Tw = {
 	class: "selecto-panel selecto-filter-picker",
 	"aria-label": "Filters"
-}, Tw = { class: "selecto-panel__header" }, Ew = /* @__PURE__ */ sr({
+}, Ew = { class: "selecto-panel__header" }, Dw = /* @__PURE__ */ sr({
 	__name: "FilterBuilder",
 	props: {
 		fields: {},
@@ -15994,7 +16025,7 @@ var vS = [
 		function p() {
 			return globalThis.crypto?.randomUUID?.() ?? `filter-${Date.now()}`;
 		}
-		return (t, n) => (B(), V("section", ww, [U("div", Tw, [n[1] ||= U("h2", null, "Filters", -1), U("span", null, M(s.value), 1)]), W(MS, {
+		return (t, n) => (B(), V("section", Tw, [U("div", Ew, [n[1] ||= U("h2", null, "Filters", -1), U("span", null, M(s.value), 1)]), W(NS, {
 			items: i.value,
 			"search-label": "Filter available filters",
 			noun: "filters",
@@ -16004,7 +16035,7 @@ var vS = [
 			"all-set-label": "Every available filter is set",
 			onChoose: a
 		}, {
-			default: Nn(() => [n[2] ||= U("p", { class: "selecto-picker-hint" }, "Filters are shared by Detail, Aggregate, and Graph views.", -1), W(Cw, {
+			default: Nn(() => [n[2] ||= U("p", { class: "selecto-picker-hint" }, "Filters are shared by Detail, Aggregate, and Graph views.", -1), W(ww, {
 				"model-value": e.modelValue,
 				fields: e.fields,
 				depth: 0,
@@ -16019,10 +16050,10 @@ var vS = [
 			_: 1
 		}, 8, ["items", "set-count"])]));
 	}
-}), Dw = {
+}), Ow = {
 	class: "selecto-panel",
 	"aria-label": "Graph options"
-}, Ow = { class: "selecto-control selecto-control--wide selecto-graph-options" }, kw = ["value"], Aw = ["value"], jw = { class: "selecto-control selecto-control--wide selecto-graph-options" }, Mw = ["value", "disabled"], Nw = ["value"], Pw = { key: 0 }, Fw = { class: "selecto-control selecto-control--wide selecto-graph-options" }, Iw = ["value"], Lw = { class: "selecto-control selecto-control--wide selecto-graph-options" }, Rw = ["value"], zw = { class: "selecto-rollup-control" }, Bw = ["checked"], Vw = { class: "selecto-rollup-control" }, Hw = ["checked"], Uw = /* @__PURE__ */ sr({
+}, kw = { class: "selecto-control selecto-control--wide selecto-graph-options" }, Aw = ["value"], jw = ["value"], Mw = { class: "selecto-control selecto-control--wide selecto-graph-options" }, Nw = ["value", "disabled"], Pw = ["value"], Fw = { key: 0 }, Iw = { class: "selecto-control selecto-control--wide selecto-graph-options" }, Lw = ["value"], Rw = { class: "selecto-control selecto-control--wide selecto-graph-options" }, zw = ["value"], Bw = { class: "selecto-rollup-control" }, Vw = ["checked"], Hw = { class: "selecto-rollup-control" }, Uw = ["checked"], Ww = /* @__PURE__ */ sr({
 	__name: "GraphOptions",
 	props: {
 		modelValue: {},
@@ -16083,17 +16114,17 @@ var vS = [
 		function n(e) {
 			return e.target.value;
 		}
-		return (r, i) => (B(), V("section", Dw, [
+		return (r, i) => (B(), V("section", Ow, [
 			i[15] ||= U("div", { class: "selecto-panel__header" }, [U("h2", null, "Chart")], -1),
-			U("label", Ow, [i[6] ||= U("span", null, "Chart type", -1), U("select", {
+			U("label", kw, [i[6] ||= U("span", null, "Chart type", -1), U("select", {
 				value: e.modelValue,
 				"aria-label": "Chart type",
 				onChange: i[0] ||= (e) => r.$emit("update:modelValue", n(e))
 			}, [(B(), V(z, null, R(t, (e) => U("option", {
 				key: e.value,
 				value: e.value
-			}, M(e.label), 9, Aw)), 64))], 40, kw)]),
-			U("label", jw, [
+			}, M(e.label), 9, jw)), 64))], 40, Aw)]),
+			U("label", Mw, [
 				i[8] ||= U("span", null, "Separate series by", -1),
 				U("select", {
 					value: e.seriesGroup ?? "",
@@ -16103,15 +16134,15 @@ var vS = [
 				}, [i[7] ||= U("option", { value: "" }, "One series per measure", -1), (B(!0), V(z, null, R(e.groups, (e) => (B(), V("option", {
 					key: e.id,
 					value: e.id
-				}, M(e.label), 9, Nw))), 128))], 40, Mw),
-				e.groups.length < 1 ? (B(), V("small", Pw, "Add a group to draw one series per group value.")) : K("", !0)
+				}, M(e.label), 9, Pw))), 128))], 40, Nw),
+				e.groups.length < 1 ? (B(), V("small", Fw, "Add a group to draw one series per group value.")) : K("", !0)
 			]),
-			U("label", Fw, [i[10] ||= U("span", null, "Value scale", -1), U("select", {
+			U("label", Iw, [i[10] ||= U("span", null, "Value scale", -1), U("select", {
 				value: e.valueScale ?? "linear",
 				"aria-label": "Value scale",
 				onChange: i[2] ||= (e) => r.$emit("update:valueScale", n(e))
-			}, [...i[9] ||= [U("option", { value: "linear" }, "Linear", -1), U("option", { value: "log" }, "Logarithmic", -1)]], 40, Iw)]),
-			U("label", Lw, [i[12] ||= U("span", null, "Relative multiplier", -1), U("select", {
+			}, [...i[9] ||= [U("option", { value: "linear" }, "Linear", -1), U("option", { value: "log" }, "Logarithmic", -1)]], 40, Lw)]),
+			U("label", Rw, [i[12] ||= U("span", null, "Relative multiplier", -1), U("select", {
 				value: e.relativeMultiplier ?? "",
 				"aria-label": "Relative multiplier",
 				onChange: i[3] ||= (e) => r.$emit("update:relativeMultiplier", n(e) || null)
@@ -16119,23 +16150,23 @@ var vS = [
 				U("option", { value: "" }, "Off", -1),
 				U("option", { value: "min" }, "× min (lower is better)", -1),
 				U("option", { value: "max" }, "× max (higher is better)", -1)
-			]], 40, Rw)]),
-			U("label", zw, [U("input", {
+			]], 40, zw)]),
+			U("label", Bw, [U("input", {
 				type: "checkbox",
 				checked: !!e.showValues,
 				onChange: i[4] ||= (e) => r.$emit("update:showValues", e.target.checked)
-			}, null, 40, Bw), i[13] ||= U("span", null, [U("strong", null, "Show value labels on bars"), U("small", null, "Annotates bar tips with exact values and optional relative multipliers.")], -1)]),
-			U("label", Vw, [U("input", {
+			}, null, 40, Vw), i[13] ||= U("span", null, [U("strong", null, "Show value labels on bars"), U("small", null, "Annotates bar tips with exact values and optional relative multipliers.")], -1)]),
+			U("label", Hw, [U("input", {
 				type: "checkbox",
 				checked: e.showTable,
 				onChange: i[5] ||= (e) => r.$emit("update:showTable", e.target.checked)
-			}, null, 40, Hw), i[14] ||= U("span", null, [U("strong", null, "Show aggregate data below the graph"), U("small", null, "A series group draws one line or bar set per value. The table shows the underlying aggregate rows.")], -1)])
+			}, null, 40, Uw), i[14] ||= U("span", null, [U("strong", null, "Show aggregate data below the graph"), U("small", null, "A series group draws one line or bar set per value. The table shows the underlying aggregate rows.")], -1)])
 		]));
 	}
 });
 //#endregion
 //#region src/lib/pagination.ts
-function Ww(e, t, n) {
+function Gw(e, t, n) {
 	if (n === void 0 || !Number.isFinite(n)) return [e];
 	let r = Math.max(1, Math.ceil(n / Math.max(1, t)));
 	return r <= 7 ? Array.from({ length: r }, (e, t) => t + 1) : [.../* @__PURE__ */ new Set([
@@ -16146,17 +16177,17 @@ function Ww(e, t, n) {
 }
 //#endregion
 //#region src/components/PaginationControls.vue?vue&type=script&setup=true&lang.ts
-var Gw = ["aria-label", "aria-busy"], Kw = { class: "selecto-pagination__summary" }, qw = { key: 0 }, Jw = {
+var Kw = ["aria-label", "aria-busy"], qw = { class: "selecto-pagination__summary" }, Jw = { key: 0 }, Yw = {
 	class: "selecto-pagination__status",
 	role: "status",
 	"aria-live": "polite"
-}, Yw = { class: "selecto-pagination__buttons" }, Xw = ["disabled", "aria-disabled"], Zw = [
+}, Xw = { class: "selecto-pagination__buttons" }, Zw = ["disabled", "aria-disabled"], Qw = [
 	"aria-label",
 	"aria-current",
 	"disabled",
 	"aria-disabled",
 	"onClick"
-], Qw = ["disabled", "aria-disabled"], $w = /* @__PURE__ */ sr({
+], $w = ["disabled", "aria-disabled"], eT = /* @__PURE__ */ sr({
 	__name: "PaginationControls",
 	props: {
 		page: {},
@@ -16175,7 +16206,7 @@ var Gw = ["aria-label", "aria-busy"], Kw = { class: "selecto-pagination__summary
 		"page"
 	],
 	setup(e, { emit: t }) {
-		let n = e, r = t, i = Qh(), a = (e, t) => i.value(e, t), o = q(() => n.pendingPage !== null && n.pendingPage !== void 0), s = q(() => o.value || n.locked === !0), c = q(() => Ww(n.page.number, n.page.size, n.response?.totalRows));
+		let n = e, r = t, i = $h(), a = (e, t) => i.value(e, t), o = q(() => n.pendingPage !== null && n.pendingPage !== void 0), s = q(() => o.value || n.locked === !0), c = q(() => Gw(n.page.number, n.page.size, n.response?.totalRows));
 		function l(e, t) {
 			s.value || n.loading || (e === "previous" ? r("previous") : e === "next" ? r("next") : t !== void 0 && r("page", t));
 		}
@@ -16183,18 +16214,18 @@ var Gw = ["aria-label", "aria-busy"], Kw = { class: "selecto-pagination__summary
 			class: j(["selecto-pagination", { "is-loading": o.value }]),
 			"aria-label": "Results pagination, " + e.position,
 			"aria-busy": o.value ? "true" : void 0
-		}, [U("div", Kw, [
+		}, [U("div", qw, [
 			U("strong", null, M(a("pagination.page", { number: e.page.number })), 1),
-			e.response?.totalRows === void 0 ? K("", !0) : (B(), V("span", qw, M(a("pagination.totalRows", { count: e.response.totalRows })), 1)),
-			U("span", Jw, M(o.value ? a("pagination.loadingPage", { number: e.pendingPage }) : ""), 1)
-		]), U("div", Yw, [
+			e.response?.totalRows === void 0 ? K("", !0) : (B(), V("span", Jw, M(a("pagination.totalRows", { count: e.response.totalRows })), 1)),
+			U("span", Yw, M(o.value ? a("pagination.loadingPage", { number: e.pendingPage }) : ""), 1)
+		]), U("div", Xw, [
 			U("button", {
 				class: j(["selecto-button", { "is-loading": o.value && e.pendingControl === "previous" }]),
 				type: "button",
 				disabled: !s.value && (e.loading || !e.canPrevious),
 				"aria-disabled": s.value ? "true" : void 0,
 				onClick: n[0] ||= (e) => l("previous")
-			}, [W(L(Bm), { "aria-hidden": "true" }), G(" " + M(a("pagination.previous")), 1)], 10, Xw),
+			}, [W(L(Vm), { "aria-hidden": "true" }), G(" " + M(a("pagination.previous")), 1)], 10, Zw),
 			(B(!0), V(z, null, R(c.value, (t) => (B(), V("button", {
 				key: t,
 				class: j(["selecto-button", { "is-loading": o.value && e.pendingControl === "page" && e.pendingPage === t }]),
@@ -16204,20 +16235,20 @@ var Gw = ["aria-label", "aria-busy"], Kw = { class: "selecto-pagination__summary
 				disabled: !s.value && (e.loading || t === e.page.number),
 				"aria-disabled": s.value ? "true" : void 0,
 				onClick: (e) => l("page", t)
-			}, M(t), 11, Zw))), 128)),
+			}, M(t), 11, Qw))), 128)),
 			U("button", {
 				class: j(["selecto-button", { "is-loading": o.value && e.pendingControl === "next" }]),
 				type: "button",
 				disabled: !s.value && (e.loading || !e.canNext),
 				"aria-disabled": s.value ? "true" : void 0,
 				onClick: n[1] ||= (e) => l("next")
-			}, [G(M(a("pagination.next")) + " ", 1), W(L(Vm), { "aria-hidden": "true" })], 10, Qw)
-		])], 10, Gw));
+			}, [G(M(a("pagination.next")) + " ", 1), W(L(Hm), { "aria-hidden": "true" })], 10, $w)
+		])], 10, Kw));
 	}
-}), eT = {
+}), tT = {
 	class: "selecto-promoted-filters",
 	"aria-label": "View Controller quick filters"
-}, tT = { class: "selecto-promoted-filters__heading" }, nT = ["disabled"], rT = { class: "selecto-promoted-filters__grid" }, iT = /* @__PURE__ */ sr({
+}, nT = { class: "selecto-promoted-filters__heading" }, rT = ["disabled"], iT = { class: "selecto-promoted-filters__grid" }, aT = /* @__PURE__ */ sr({
 	__name: "PromotedFilters",
 	props: {
 		fields: {},
@@ -16226,12 +16257,12 @@ var Gw = ["aria-label", "aria-busy"], Kw = { class: "selecto-pagination__summary
 	},
 	emits: ["update:rule", "run"],
 	setup(e) {
-		return (t, n) => (B(), V("section", eT, [U("div", tT, [n[1] ||= U("div", null, [U("small", null, "View Controller"), U("strong", null, "Quick filters")], -1), U("button", {
+		return (t, n) => (B(), V("section", tT, [U("div", nT, [n[1] ||= U("div", null, [U("small", null, "View Controller"), U("strong", null, "Quick filters")], -1), U("button", {
 			class: "selecto-button selecto-button--primary",
 			type: "button",
 			disabled: e.loading,
 			onClick: n[0] ||= (e) => t.$emit("run")
-		}, [W(L(Ym), { "aria-hidden": "true" }), G(" " + M(e.loading ? "Running" : "Run query"), 1)], 8, nT)]), U("div", rT, [(B(!0), V(z, null, R(e.rules, (n) => (B(), H(Kh, {
+		}, [W(L(Xm), { "aria-hidden": "true" }), G(" " + M(e.loading ? "Running" : "Run query"), 1)], 8, rT)]), U("div", iT, [(B(!0), V(z, null, R(e.rules, (n) => (B(), H(qh, {
 			key: n.id,
 			appearance: "promoted",
 			fields: e.fields,
@@ -16245,34 +16276,34 @@ var Gw = ["aria-label", "aria-busy"], Kw = { class: "selecto-pagination__summary
 			"onUpdate:modelValue"
 		]))), 128))])]));
 	}
-}), aT = ["aria-label"], oT = { class: "selecto-panel__header" }, sT = { class: "selecto-query-library" }, cT = { class: "selecto-control selecto-control--wide" }, lT = ["value"], uT = ["value"], dT = {
+}), oT = ["aria-label"], sT = { class: "selecto-panel__header" }, cT = { class: "selecto-query-library" }, lT = { class: "selecto-control selecto-control--wide" }, uT = ["value"], dT = ["value"], fT = {
 	key: 0,
 	class: "selecto-help"
-}, fT = {
+}, pT = {
 	key: 1,
 	class: "selecto-picker-hint"
-}, pT = {
+}, mT = {
 	key: 2,
 	class: "selecto-query-library__segments"
-}, mT = [
+}, hT = [
 	"checked",
 	"disabled",
 	"onChange"
-], hT = {
+], gT = {
 	key: 3,
 	class: "selecto-query-library__parameters"
-}, gT = [
+}, _T = [
 	"value",
 	"aria-label",
 	"onChange"
-], _T = [
+], vT = [
 	"type",
 	"step",
 	"value",
 	"required",
 	"aria-label",
 	"onInput"
-], vT = { key: 2 }, yT = /* @__PURE__ */ sr({
+], yT = { key: 2 }, bT = /* @__PURE__ */ sr({
 	__name: "QueryLibraryPanel",
 	props: {
 		library: {},
@@ -16339,21 +16370,21 @@ var Gw = ["aria-label", "aria-busy"], Kw = { class: "selecto-pagination__summary
 		return (t, n) => (B(), V("section", {
 			class: "selecto-panel",
 			"aria-label": e.section === "filters" ? "Governed filters" : "Query library"
-		}, [U("div", oT, [U("h2", null, M(e.section === "filters" ? "Governed filters" : "Named views"), 1), U("span", null, M(e.section === "filters" ? o.value.size : +!!i.value), 1)]), U("div", sT, [
+		}, [U("div", sT, [U("h2", null, M(e.section === "filters" ? "Governed filters" : "Named views"), 1), U("span", null, M(e.section === "filters" ? o.value.size : +!!i.value), 1)]), U("div", cT, [
 			e.section === "filters" ? K("", !0) : (B(), V(z, { key: 0 }, [
 				n[2] ||= U("p", { class: "selecto-picker-hint" }, "Named views seed editable Detail columns and ordering once.", -1),
-				U("label", cT, [n[1] ||= U("span", null, "Named view", -1), U("select", {
+				U("label", lT, [n[1] ||= U("span", null, "Named view", -1), U("select", {
 					value: e.modelValue.view ?? "",
 					"aria-label": "Named query view",
 					onChange: c
 				}, [n[0] ||= U("option", { value: "" }, "Custom query", -1), (B(!0), V(z, null, R(e.library.views, (e) => (B(), V("option", {
 					key: e.id,
 					value: e.id
-				}, M(e.label), 9, uT))), 128))], 40, lT)]),
-				i.value?.description ? (B(), V("p", dT, M(i.value.description), 1)) : K("", !0)
+				}, M(e.label), 9, dT))), 128))], 40, uT)]),
+				i.value?.description ? (B(), V("p", fT, M(i.value.description), 1)) : K("", !0)
 			], 64)),
-			e.section === "view" ? K("", !0) : (B(), V("p", fT, " Named segments add governed constraints alongside the visual filters. ")),
-			e.section !== "view" && e.library.segments.length > 0 ? (B(), V("fieldset", pT, [n[3] ||= U("legend", null, "Segments", -1), (B(!0), V(z, null, R(e.library.segments, (e) => (B(), V("label", {
+			e.section === "view" ? K("", !0) : (B(), V("p", pT, " Named segments add governed constraints alongside the visual filters. ")),
+			e.section !== "view" && e.library.segments.length > 0 ? (B(), V("fieldset", mT, [n[3] ||= U("legend", null, "Segments", -1), (B(!0), V(z, null, R(e.library.segments, (e) => (B(), V("label", {
 				key: e.id,
 				class: "selecto-check-row"
 			}, [U("input", {
@@ -16361,8 +16392,8 @@ var Gw = ["aria-label", "aria-busy"], Kw = { class: "selecto-pagination__summary
 				checked: o.value.has(e.id),
 				disabled: a.value.has(e.id),
 				onChange: (t) => l(e.id)
-			}, null, 40, mT), U("span", null, [U("strong", null, M(e.label), 1), U("small", null, M(e.description ?? e.id), 1)])]))), 128))])) : K("", !0),
-			e.section !== "view" && s.value.length > 0 ? (B(), V("div", hT, [(B(!0), V(z, null, R(s.value, (e) => (B(), V("label", {
+			}, null, 40, hT), U("span", null, [U("strong", null, M(e.label), 1), U("small", null, M(e.description ?? e.id), 1)])]))), 128))])) : K("", !0),
+			e.section !== "view" && s.value.length > 0 ? (B(), V("div", gT, [(B(!0), V(z, null, R(s.value, (e) => (B(), V("label", {
 				key: e.id,
 				class: "selecto-control selecto-control--wide"
 			}, [
@@ -16376,7 +16407,7 @@ var Gw = ["aria-label", "aria-busy"], Kw = { class: "selecto-pagination__summary
 					U("option", { value: "" }, "Choose", -1),
 					U("option", { value: "true" }, "True", -1),
 					U("option", { value: "false" }, "False", -1)
-				]], 40, gT)) : (B(), V("input", {
+				]], 40, _T)) : (B(), V("input", {
 					key: 1,
 					type: p(e.type),
 					step: m(e.type),
@@ -16384,18 +16415,18 @@ var Gw = ["aria-label", "aria-busy"], Kw = { class: "selecto-pagination__summary
 					required: e.required,
 					"aria-label": e.label,
 					onInput: (t) => u(e.id, h(t))
-				}, null, 40, _T)),
-				e.description ? (B(), V("small", vT, M(e.description), 1)) : K("", !0)
+				}, null, 40, vT)),
+				e.description ? (B(), V("small", yT, M(e.description), 1)) : K("", !0)
 			]))), 128))])) : K("", !0)
-		])], 8, aT));
+		])], 8, oT));
 	}
-}), bT = (e, t) => JSON.stringify([e, t]), xT = (e) => JSON.stringify([
+}), xT = (e, t) => JSON.stringify([e, t]), ST = (e) => JSON.stringify([
 	e.field,
 	e.operator,
 	e.value ?? null,
 	e.groupConfig ?? null
-]), ST = (e) => e == null ? "[NULL]" : String(e);
-function CT(e, t = 1e4) {
+]), CT = (e) => e == null ? "[NULL]" : String(e);
+function wT(e, t = 1e4) {
 	if (!Number.isInteger(t) || t < 100 || t > 1e5) throw Error("Invalid grid limit.");
 	let n = e.columns.filter((e) => !e.hidden);
 	if (n.length !== 3 || e.rows.length > t) throw Error("Grid requires two groups, one measure and a bounded result.");
@@ -16403,15 +16434,15 @@ function CT(e, t = 1e4) {
 	if (e.rows.forEach((t, o) => {
 		let s = e.rowMeta?.[o]?.drilldowns?.find((e) => e.constraints.length === 2)?.constraints;
 		if (!s || e.rowMeta?.[o]?.rollupKind === "subtotal" || e.rowMeta?.[o]?.rollupKind === "total") throw Error("Host did not provide governed grid drilldown constraints.");
-		let [c, l] = s, u = xT(c), d = xT(l), f = bT(u, d);
+		let [c, l] = s, u = ST(c), d = ST(l), f = xT(u, d);
 		if (a.has(f)) throw Error("Grid contains duplicate governed cells.");
 		r.set(u, {
 			key: u,
-			label: ST(t[n[0].id]),
+			label: CT(t[n[0].id]),
 			constraint: c
 		}), i.set(d, {
 			key: d,
-			label: ST(t[n[1].id]),
+			label: CT(t[n[1].id]),
 			constraint: l
 		}), a.set(f, t[n[2].id]);
 	}), r.size * i.size > t) throw Error("Grid is too large. Add filters or lower-cardinality groups.");
@@ -16424,13 +16455,13 @@ function CT(e, t = 1e4) {
 		measureLabel: n[2].label
 	};
 }
-function wT(e, t, n = 50) {
+function TT(e, t, n = 50) {
 	let r = JSON.stringify(t);
 	if (e.some((e) => JSON.stringify(e) === r)) return e.filter((e) => JSON.stringify(e) !== r);
 	if (e.length >= n) throw Error("Select at most " + n + " cells or axes.");
 	return [...e, t];
 }
-function TT(e, t, n) {
+function ET(e, t, n) {
 	if (!t.length || t.length > 50) throw Error("Select between 1 and 50 cells or axes.");
 	let r = new Map(e.rows.map((e) => [e.key, e])), i = new Map(e.columns.map((e) => [e.key, e]));
 	return {
@@ -16451,13 +16482,13 @@ function TT(e, t, n) {
 		}]
 	};
 }
-function ET(e, t, n = "linear") {
+function DT(e, t, n = "linear") {
 	let r = typeof e == "number" ? e : typeof e == "string" && e.trim() !== "" ? Number(e) : NaN;
 	if (!Number.isFinite(r) || r <= 0 || t == null || !(t > 0)) return null;
 	let i = n === "log" ? Math.log(r + 1) / Math.log(t + 1) : r / t;
 	return 10 + (Math.min(10, Math.max(1, Math.ceil(i * 10))) - 1) * 6;
 }
-function DT(e) {
+function OT(e) {
 	let t = null;
 	return e.cells.forEach((e) => {
 		let n = typeof e == "number" ? e : Number(e);
@@ -16466,29 +16497,29 @@ function DT(e) {
 }
 //#endregion
 //#region src/components/AggregateGrid.vue?vue&type=script&setup=true&lang.ts
-var OT = {
+var kT = {
 	key: 0,
 	role: "alert"
-}, kT = {
+}, AT = {
 	key: 1,
 	class: "selecto-results",
 	"aria-label": "Aggregate grid"
-}, AT = ["disabled"], jT = ["disabled"], MT = {
+}, jT = ["disabled"], MT = ["disabled"], NT = {
 	key: 0,
 	role: "alert"
-}, NT = { class: "selecto-table-wrap" }, PT = { class: "selecto-table" }, FT = { scope: "col" }, IT = [
+}, PT = { class: "selecto-table-wrap" }, FT = { class: "selecto-table" }, IT = { scope: "col" }, LT = [
 	"aria-label",
 	"aria-pressed",
 	"onClick"
-], LT = { scope: "row" }, RT = [
+], RT = { scope: "row" }, zT = [
 	"aria-label",
 	"aria-pressed",
 	"onClick"
-], zT = ["data-selecto-grid-heat"], BT = [
+], BT = ["data-selecto-grid-heat"], VT = [
 	"aria-label",
 	"aria-pressed",
 	"onClick"
-], VT = /* @__PURE__ */ sr({
+], HT = /* @__PURE__ */ sr({
 	__name: "AggregateGrid",
 	props: {
 		response: {},
@@ -16501,7 +16532,7 @@ var OT = {
 		let n = e, r = t, i = q(() => {
 			try {
 				return {
-					grid: CT(n.response),
+					grid: wT(n.response),
 					error: ""
 				};
 			} catch (e) {
@@ -16517,46 +16548,46 @@ var OT = {
 		let s = (e) => a.value.some((t) => JSON.stringify(t) === JSON.stringify(e));
 		function c(e) {
 			try {
-				a.value = wT(a.value, e), o.value = "";
+				a.value = TT(a.value, e), o.value = "";
 			} catch (e) {
 				o.value = String(e);
 			}
 		}
 		function l(e, t) {
-			let n = i.value.grid?.cells.get(bT(e, t));
+			let n = i.value.grid?.cells.get(xT(e, t));
 			return n == null ? "—" : String(n);
 		}
-		let u = q(() => n.response.gridColor ? n.response.gridColor.maximum : i.value.grid ? DT(i.value.grid) : null);
+		let u = q(() => n.response.gridColor ? n.response.gridColor.maximum : i.value.grid ? OT(i.value.grid) : null);
 		function d(e, t) {
 			if (!n.colorize) return;
-			let r = ET(i.value.grid?.cells.get(bT(e, t)), u.value, n.response.gridColor?.scale ?? n.colorScale ?? "linear");
+			let r = DT(i.value.grid?.cells.get(xT(e, t)), u.value, n.response.gridColor?.scale ?? n.colorScale ?? "linear");
 			return r === null ? void 0 : { background: `color-mix(in srgb, var(--selecto-accent) ${r}%, var(--selecto-panel))` };
 		}
 		function f(e, t) {
 			if (!n.colorize) return;
-			let r = ET(i.value.grid?.cells.get(bT(e, t)), u.value, n.response.gridColor?.scale ?? n.colorScale ?? "linear");
+			let r = DT(i.value.grid?.cells.get(xT(e, t)), u.value, n.response.gridColor?.scale ?? n.colorScale ?? "linear");
 			return r === null ? void 0 : String(r);
 		}
 		function p() {
-			i.value.grid && r("drilldown", TT(i.value.grid, a.value, n.filters));
+			i.value.grid && r("drilldown", ET(i.value.grid, a.value, n.filters));
 		}
-		return (e, t) => i.value.grid ? (B(), V("section", kT, [
+		return (e, t) => i.value.grid ? (B(), V("section", AT, [
 			t[1] ||= U("h2", null, "Aggregate grid", -1),
 			t[2] ||= U("p", null, "Select cells or whole axes. Selections are combined as a union.", -1),
 			U("button", {
 				type: "button",
 				disabled: !a.value.length,
 				onClick: p
-			}, "Drill down selected (" + M(a.value.length) + ")", 9, AT),
+			}, "Drill down selected (" + M(a.value.length) + ")", 9, jT),
 			U("button", {
 				type: "button",
 				disabled: !a.value.length,
 				onClick: t[0] ||= (e) => a.value = []
-			}, "Clear grid selection", 8, jT),
-			o.value ? (B(), V("p", MT, M(o.value), 1)) : K("", !0),
-			U("div", NT, [U("table", PT, [
+			}, "Clear grid selection", 8, MT),
+			o.value ? (B(), V("p", NT, M(o.value), 1)) : K("", !0),
+			U("div", PT, [U("table", FT, [
 				U("caption", null, M(i.value.grid.rowLabel) + " by " + M(i.value.grid.columnLabel) + ": " + M(i.value.grid.measureLabel), 1),
-				U("thead", null, [U("tr", null, [U("th", FT, M(i.value.grid.rowLabel), 1), (B(!0), V(z, null, R(i.value.grid.columns, (e) => (B(), V("th", {
+				U("thead", null, [U("tr", null, [U("th", IT, M(i.value.grid.rowLabel), 1), (B(!0), V(z, null, R(i.value.grid.columns, (e) => (B(), V("th", {
 					key: e.key,
 					scope: "col"
 				}, [U("button", {
@@ -16570,8 +16601,8 @@ var OT = {
 						kind: "column",
 						column: e.key
 					})
-				}, M(e.label), 9, IT)]))), 128))])]),
-				U("tbody", null, [(B(!0), V(z, null, R(i.value.grid.rows, (e) => (B(), V("tr", { key: e.key }, [U("th", LT, [U("button", {
+				}, M(e.label), 9, LT)]))), 128))])]),
+				U("tbody", null, [(B(!0), V(z, null, R(i.value.grid.rows, (e) => (B(), V("tr", { key: e.key }, [U("th", RT, [U("button", {
 					type: "button",
 					"aria-label": "Select row " + e.label,
 					"aria-pressed": s({
@@ -16582,7 +16613,7 @@ var OT = {
 						kind: "row",
 						row: e.key
 					})
-				}, M(e.label), 9, RT)]), (B(!0), V(z, null, R(i.value.grid.columns, (t) => (B(), V("td", {
+				}, M(e.label), 9, zT)]), (B(!0), V(z, null, R(i.value.grid.columns, (t) => (B(), V("td", {
 					key: t.key,
 					style: fe(d(e.key, t.key)),
 					"data-selecto-grid-heat": f(e.key, t.key)
@@ -16599,38 +16630,38 @@ var OT = {
 						row: e.key,
 						column: t.key
 					})
-				}, M(l(e.key, t.key)), 9, BT)], 12, zT))), 128))]))), 128))])
+				}, M(l(e.key, t.key)), 9, VT)], 12, BT))), 128))]))), 128))])
 			])])
-		])) : (B(), V("p", OT, M(i.value.error), 1));
+		])) : (B(), V("p", kT, M(i.value.error), 1));
 	}
-}), HT = { class: "selecto-row-modal__header" }, UT = { key: 0 }, WT = {
+}), UT = { class: "selecto-row-modal__header" }, WT = { key: 0 }, GT = {
 	key: 0,
 	class: "selecto-row-modal__navigation",
 	"aria-label": "Result row navigation"
-}, GT = ["disabled"], KT = ["disabled"], qT = {
+}, KT = ["disabled"], qT = ["disabled"], JT = {
 	key: 1,
 	class: "selecto-row-modal__actions",
 	"aria-label": "Actions for this row"
-}, JT = ["onClick"], YT = { class: "selecto-row-modal__body" }, XT = { class: "selecto-iframe-toolbar" }, ZT = ["href"], QT = [
+}, YT = ["onClick"], XT = { class: "selecto-row-modal__body" }, ZT = { class: "selecto-iframe-toolbar" }, QT = ["href"], $T = [
 	"src",
 	"title",
 	"sandbox",
 	"referrerpolicy",
 	"allow"
-], $T = {
+], eE = {
 	key: 1,
 	class: "selecto-empty selecto-empty--large",
 	role: "alert"
-}, eE = {
+}, tE = {
 	key: 1,
 	class: "selecto-row-detail-grid"
-}, tE = {
+}, nE = {
 	key: 0,
 	class: "selecto-row-detail-nested"
-}, nE = { class: "selecto-table-wrap" }, rE = ["aria-label"], iE = { key: 0 }, aE = ["colspan"], oE = {
+}, rE = { class: "selecto-table-wrap" }, iE = ["aria-label"], aE = { key: 0 }, oE = ["colspan"], sE = {
 	key: 1,
 	class: "selecto-row-detail-field"
-}, sE = { class: "selecto-row-modal__footer" }, cE = /* @__PURE__ */ sr({
+}, cE = { class: "selecto-row-modal__footer" }, lE = /* @__PURE__ */ sr({
 	__name: "RowDetailModal",
 	props: {
 		response: {},
@@ -16647,7 +16678,7 @@ var OT = {
 	setup(e, { emit: t }) {
 		let n = pc(), r = hs(), i = e, a = t, o = q(() => (i.rowActions ?? []).filter((e) => {
 			let t = l.value[e.selection.targetField], n = e.selection.eligibilityField;
-			return (typeof t == "string" || typeof t == "number") && (!n || _g(l.value[n]));
+			return (typeof t == "string" || typeof t == "number") && (!n || vg(l.value[n]));
 		})), s = /* @__PURE__ */ I(null), c = `selecto-row-modal-title-${Math.random().toString(36).slice(2)}`, l = q(() => i.response.rows[i.rowIndex] ?? {}), u = q(() => i.response.columns.filter((e) => !e.hidden)), d = q(() => i.action?.payload.size ?? (i.action?.type === "iframe_modal" ? "xl" : "lg")), f = q(() => i.action?.payload.navigationEnabled !== !1), p = /* @__PURE__ */ new Set([
 			"",
 			"no-referrer",
@@ -16679,13 +16710,13 @@ var OT = {
 			document.body.classList.remove("selecto-modal-open");
 		});
 		function v() {
-			return pg(l.value);
+			return mg(l.value);
 		}
 		function y(e, t) {
-			return mg(e, l.value, t);
+			return hg(e, l.value, t);
 		}
 		function b(e) {
-			return hg(e, window.location.href);
+			return gg(e, window.location.href);
 		}
 		function x(e) {
 			return i.columnConfigs?.[e.id]?.alias || e.label;
@@ -16728,41 +16759,41 @@ var OT = {
 			"aria-labelledby": c,
 			tabindex: "-1"
 		}, [
-			U("header", HT, [U("div", null, [
+			U("header", UT, [U("div", null, [
 				U("span", null, M(e.action?.type === "iframe_modal" ? "External page" : "Detail row"), 1),
 				U("h2", { id: c }, M(h.value), 1),
-				g.value ? (B(), V("p", UT, M(g.value), 1)) : K("", !0)
+				g.value ? (B(), V("p", WT, M(g.value), 1)) : K("", !0)
 			]), U("button", {
 				class: "selecto-modal-close",
 				type: "button",
 				"aria-label": "Close row details",
 				onClick: i[0] ||= (e) => a("close")
-			}, [W(L(eh), { "aria-hidden": "true" })])]),
-			f.value && e.response.rows.length > 1 ? (B(), V("nav", WT, [
+			}, [W(L(th), { "aria-hidden": "true" })])]),
+			f.value && e.response.rows.length > 1 ? (B(), V("nav", GT, [
 				U("button", {
 					type: "button",
 					disabled: e.rowIndex === 0,
 					onClick: i[1] ||= (t) => a("navigate", e.rowIndex - 1)
-				}, [W(L(Bm), { "aria-hidden": "true" }), i[5] ||= G(" Previous ", -1)], 8, GT),
+				}, [W(L(Vm), { "aria-hidden": "true" }), i[5] ||= G(" Previous ", -1)], 8, KT),
 				U("span", null, "Record " + M(e.rowIndex + 1) + " of " + M(e.response.rows.length), 1),
 				U("button", {
 					type: "button",
 					disabled: e.rowIndex >= e.response.rows.length - 1,
 					onClick: i[2] ||= (t) => a("navigate", e.rowIndex + 1)
-				}, [i[6] ||= G(" Next ", -1), W(L(Vm), { "aria-hidden": "true" })], 8, KT)
+				}, [i[6] ||= G(" Next ", -1), W(L(Hm), { "aria-hidden": "true" })], 8, qT)
 			])) : K("", !0),
-			o.value.length > 0 ? (B(), V("section", qT, [(B(!0), V(z, null, R(o.value, (e) => (B(), V("button", {
+			o.value.length > 0 ? (B(), V("section", JT, [(B(!0), V(z, null, R(o.value, (e) => (B(), V("button", {
 				key: e.id,
 				class: j(["selecto-button selecto-button--small", { "selecto-button--danger": e.destructive }]),
 				type: "button",
 				onClick: (t) => a("action", e, l.value[e.selection.targetField])
-			}, M(e.label), 11, JT))), 128))])) : K("", !0),
-			U("div", YT, [e.action?.type === "iframe_modal" ? (B(), V(z, { key: 0 }, [U("div", XT, [i[8] ||= U("p", null, "This page is supplied by the domain host.", -1), _.value ? (B(), V("a", {
+			}, M(e.label), 11, YT))), 128))])) : K("", !0),
+			U("div", XT, [e.action?.type === "iframe_modal" ? (B(), V(z, { key: 0 }, [U("div", ZT, [i[8] ||= U("p", null, "This page is supplied by the domain host.", -1), _.value ? (B(), V("a", {
 				key: 0,
 				href: _.value,
 				target: "_blank",
 				rel: "noopener noreferrer"
-			}, [i[7] ||= G(" Open in new tab ", -1), W(L(Um), { "aria-hidden": "true" })], 8, ZT)) : K("", !0)]), _.value ? (B(), V("iframe", {
+			}, [i[7] ||= G(" Open in new tab ", -1), W(L(Wm), { "aria-hidden": "true" })], 8, QT)) : K("", !0)]), _.value ? (B(), V("iframe", {
 				key: 0,
 				class: "selecto-row-modal__iframe",
 				src: _.value,
@@ -16771,7 +16802,7 @@ var OT = {
 				referrerpolicy: m.value,
 				allow: e.action.payload.allow,
 				loading: "lazy"
-			}, null, 8, QT)) : (B(), V("div", $T, " This row did not produce a safe external-page URL. "))], 64)) : (B(), V("div", eE, [(B(!0), V(z, null, R(u.value, (t) => (B(), V(z, { key: t.id }, [t.type === "nested" ? (B(), V("section", tE, [U("h3", null, M(x(t)), 1), U("div", nE, [U("table", {
+			}, null, 8, $T)) : (B(), V("div", eE, " This row did not produce a safe external-page URL. "))], 64)) : (B(), V("div", tE, [(B(!0), V(z, null, R(u.value, (t) => (B(), V(z, { key: t.id }, [t.type === "nested" ? (B(), V("section", nE, [U("h3", null, M(x(t)), 1), U("div", rE, [U("table", {
 				class: "selecto-nested-table",
 				"aria-label": `${x(t)} row details`
 			}, [U("thead", null, [U("tr", null, [(B(!0), V(z, null, R(t.nestedFields ?? [], (e) => (B(), V("th", {
@@ -16780,11 +16811,11 @@ var OT = {
 			}, M(S(e)), 3))), 128))])]), U("tbody", null, [(B(!0), V(z, null, R(C(t), (n, r) => (B(), V("tr", { key: r }, [(B(!0), V(z, null, R(t.nestedFields ?? [], (t) => (B(), V("td", {
 				key: t.id,
 				class: j({ "selecto-numeric": ee(t.type) })
-			}, M(w(n[t.key], t.type, e.columnConfigs?.[t.id], t.encoding)), 3))), 128))]))), 128)), C(t).length === 0 ? (B(), V("tr", iE, [U("td", {
+			}, M(w(n[t.key], t.type, e.columnConfigs?.[t.id], t.encoding)), 3))), 128))]))), 128)), C(t).length === 0 ? (B(), V("tr", aE, [U("td", {
 				colspan: t.nestedFields?.length ?? 1,
 				class: "selecto-nested-empty"
-			}, "No data", 8, aE)])) : K("", !0)])], 8, rE)])])) : (B(), V("div", oE, [U("dt", null, M(x(t)), 1), U("dd", { class: j({ "selecto-numeric": ee(t.type) }) }, M(w(l.value[t.id], t.type, e.columnConfigs?.[t.id], t.encoding) || "—"), 3)]))], 64))), 128))]))]),
-			U("footer", sE, [U("button", {
+			}, "No data", 8, oE)])) : K("", !0)])], 8, iE)])])) : (B(), V("div", sE, [U("dt", null, M(x(t)), 1), U("dd", { class: j({ "selecto-numeric": ee(t.type) }) }, M(w(l.value[t.id], t.type, e.columnConfigs?.[t.id], t.encoding) || "—"), 3)]))], 64))), 128))]))]),
+			U("footer", cE, [U("button", {
 				class: "selecto-button",
 				type: "button",
 				onClick: i[3] ||= (e) => a("close")
@@ -16794,10 +16825,10 @@ var OT = {
 });
 //#endregion
 //#region src/lib/recordEditor.ts
-function lE(e) {
+function uE(e) {
 	return !e.readonly && e.control !== "datetime-local" && e.type !== "datetime";
 }
-function uE(e) {
+function dE(e) {
 	if (!e.some((e) => (e.section ?? "") !== "")) return [{
 		label: "",
 		fields: e
@@ -16811,26 +16842,26 @@ function uE(e) {
 		});
 	}), t;
 }
-function dE(e, t) {
+function fE(e, t) {
 	if (e == null) return "";
 	let n = String(e);
 	return t === "datetime-local" && (n = n.replace(" ", "T").replace(/(?:Z|[+-]\d\d:?\d\d)$/u, "")), n;
 }
-function fE(e) {
+function pE(e) {
 	return e == null || String(e) === "" ? "—" : String(e);
 }
-function pE(e) {
+function mE(e) {
 	let t = {};
 	return e.editor.fields.forEach((n) => {
-		if (!lE(n)) return;
+		if (!uE(n)) return;
 		let r = e.values[n.field];
-		t[n.field] = n.control === "checkbox" ? r === !0 || r === 1 || r === "1" || r === "true" : dE(r, n.control);
+		t[n.field] = n.control === "checkbox" ? r === !0 || r === 1 || r === "1" || r === "true" : fE(r, n.control);
 	}), t;
 }
-function mE(e) {
+function hE(e) {
 	return JSON.stringify(Object.keys(e).sort().map((t) => [t, e[t]]));
 }
-function hE(e, t) {
+function gE(e, t) {
 	let n = e.options ?? [], r = new Set(n.map((e) => String(e.value))), i = t !== "", a = [];
 	return (e.nullable || !i) && a.push({
 		value: "",
@@ -16845,8 +16876,8 @@ function hE(e, t) {
 		label: e.label
 	})), a;
 }
-function gE(e, t, n) {
-	let r = Object.fromEntries(e.editor.fields.filter(lE).map((e) => [e.field, n[e.field] ?? ""]));
+function _E(e, t, n) {
+	let r = Object.fromEntries(e.editor.fields.filter(uE).map((e) => [e.field, n[e.field] ?? ""]));
 	return {
 		schema: "selecto.spa.record-save-request/v1",
 		domainId: e.domainId,
@@ -16856,7 +16887,7 @@ function gE(e, t, n) {
 		values: r
 	};
 }
-function _E(e) {
+function vE(e) {
 	let t = {};
 	return (e ?? []).forEach((e) => {
 		let n = /^values\.(.+)$/u.exec(e.path ?? "");
@@ -16865,22 +16896,22 @@ function _E(e) {
 }
 //#endregion
 //#region src/components/SelectoRecordEditor.vue?vue&type=script&setup=true&lang.ts
-var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
+var yE = { class: "selecto-row-modal__header" }, bE = { key: 0 }, xE = {
 	key: 0,
 	class: "selecto-row-modal__navigation",
 	"aria-label": "Result row navigation"
-}, xE = ["disabled"], SE = ["disabled"], CE = { class: "selecto-row-modal__body" }, wE = {
+}, SE = ["disabled"], CE = ["disabled"], wE = { class: "selecto-row-modal__body" }, TE = {
 	key: 0,
 	class: "selecto-note",
 	role: "status"
-}, TE = {
+}, EE = {
 	key: 1,
 	class: "selecto-alert",
 	role: "alert"
-}, EE = { class: "selecto-record-editor__identity" }, DE = ["aria-label"], OE = { key: 0 }, kE = { class: "selecto-record-editor__fields" }, AE = ["data-field"], jE = ["for"], ME = {
+}, DE = { class: "selecto-record-editor__identity" }, OE = ["aria-label"], kE = { key: 0 }, AE = { class: "selecto-record-editor__fields" }, jE = ["data-field"], ME = ["for"], NE = {
 	key: 0,
 	"aria-hidden": "true"
-}, NE = ["id"], PE = [
+}, PE = ["id"], FE = [
 	"id",
 	"onUpdate:modelValue",
 	"rows",
@@ -16889,19 +16920,19 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 	"aria-invalid",
 	"aria-describedby",
 	"disabled"
-], FE = [
+], IE = [
 	"id",
 	"onUpdate:modelValue",
 	"required",
 	"aria-invalid",
 	"aria-describedby",
 	"disabled"
-], IE = ["value", "disabled"], LE = [
+], LE = ["value", "disabled"], RE = [
 	"id",
 	"onUpdate:modelValue",
 	"aria-describedby",
 	"disabled"
-], RE = [
+], zE = [
 	"id",
 	"onUpdate:modelValue",
 	"type",
@@ -16911,11 +16942,11 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 	"aria-invalid",
 	"aria-describedby",
 	"disabled"
-], zE = ["id"], BE = ["id"], VE = ["aria-label"], HE = { class: "selecto-table-wrap" }, UE = { class: "selecto-nested-table" }, WE = { key: 0 }, GE = ["colspan"], KE = { class: "selecto-record-editor__footer" }, qE = ["disabled"], JE = {
+], BE = ["id"], VE = ["id"], HE = ["aria-label"], UE = { class: "selecto-table-wrap" }, WE = { class: "selecto-nested-table" }, GE = { key: 0 }, KE = ["colspan"], qE = { class: "selecto-record-editor__footer" }, JE = ["disabled"], YE = {
 	key: 3,
 	class: "selecto-record-editor__actions",
 	"aria-labelledby": "selecto-record-editor-actions"
-}, YE = ["disabled", "onClick"], XE = "The record was reloaded with its newer values.", ZE = /* @__PURE__ */ sr({
+}, XE = ["disabled", "onClick"], ZE = "The record was reloaded with its newer values.", QE = /* @__PURE__ */ sr({
 	__name: "SelectoRecordEditor",
 	props: {
 		adapter: {},
@@ -16934,7 +16965,7 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 		"navigate"
 	],
 	setup(e, { expose: t, emit: n }) {
-		let r = pc(), i = e, a = n, o = hs(), s = /* @__PURE__ */ I(null), c = `selecto-record-editor-${Math.random().toString(36).slice(2)}`, l = /* @__PURE__ */ I(null), u = /* @__PURE__ */ I(""), d = /* @__PURE__ */ Lt({}), f = /* @__PURE__ */ I({}), p = /* @__PURE__ */ I(!1), m = /* @__PURE__ */ I(!1), h = /* @__PURE__ */ I(null), g = /* @__PURE__ */ I(null), _ = /* @__PURE__ */ I("success"), v = /* @__PURE__ */ I(!1), y = /* @__PURE__ */ I({}), b = 0, x = q(() => i.title ?? l.value?.editor.title ?? "Edit record"), S = q(() => uE(l.value?.editor.fields ?? [])), C = q(() => mE({ ...d }) !== mE(f.value));
+		let r = pc(), i = e, a = n, o = hs(), s = /* @__PURE__ */ I(null), c = `selecto-record-editor-${Math.random().toString(36).slice(2)}`, l = /* @__PURE__ */ I(null), u = /* @__PURE__ */ I(""), d = /* @__PURE__ */ Lt({}), f = /* @__PURE__ */ I({}), p = /* @__PURE__ */ I(!1), m = /* @__PURE__ */ I(!1), h = /* @__PURE__ */ I(null), g = /* @__PURE__ */ I(null), _ = /* @__PURE__ */ I("success"), v = /* @__PURE__ */ I(!1), y = /* @__PURE__ */ I({}), b = 0, x = q(() => i.title ?? l.value?.editor.title ?? "Edit record"), S = q(() => dE(l.value?.editor.fields ?? [])), C = q(() => hE({ ...d }) !== hE(f.value));
 		sc(s, { onEscape: T });
 		async function w(e = null) {
 			if (!i.adapter.loadRecordEditor) {
@@ -16959,7 +16990,7 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 		}
 		function ee(e) {
 			l.value = e, u.value = e.originalToken;
-			let t = pE(e);
+			let t = mE(e);
 			Object.keys(d).forEach((e) => {
 				delete d[e];
 			}), Object.assign(d, t), f.value = { ...t };
@@ -16969,7 +17000,7 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 			if (!(!e || !i.adapter.saveRecord || !C.value)) {
 				m.value = !0, g.value = null, v.value = !1, y.value = {};
 				try {
-					let t = await i.adapter.saveRecord(gE(e, u.value, { ...d }));
+					let t = await i.adapter.saveRecord(_E(e, u.value, { ...d }));
 					t.authorized && t.values && t.originalToken ? ee({
 						...e,
 						values: t.values,
@@ -16978,7 +17009,7 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 					}) : f.value = { ...d }, g.value = t.message, _.value = "success", a("saved", t);
 				} catch (e) {
 					let t = e;
-					y.value = _E(t.issues), v.value = t.code === "record_changed" || t.code === "invalid_record_token", g.value = t.message ?? "The record could not be saved.", _.value = "error";
+					y.value = vE(t.issues), v.value = t.code === "record_changed" || t.code === "invalid_record_token", g.value = t.message ?? "The record could not be saved.", _.value = "error";
 				} finally {
 					m.value = !1;
 				}
@@ -17010,30 +17041,30 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 			"aria-labelledby": c,
 			tabindex: "-1"
 		}, [
-			U("header", vE, [U("div", null, [
+			U("header", yE, [U("div", null, [
 				n[4] ||= U("span", null, "Record editor", -1),
 				U("h2", { id: c }, M(x.value), 1),
-				l.value?.editor.description ? (B(), V("p", yE, M(l.value.editor.description), 1)) : K("", !0)
+				l.value?.editor.description ? (B(), V("p", bE, M(l.value.editor.description), 1)) : K("", !0)
 			]), U("button", {
 				class: "selecto-modal-close",
 				type: "button",
 				"aria-label": "Close record editor",
 				onClick: T
-			}, [W(L(eh), { "aria-hidden": "true" })])]),
-			e.navigation && e.navigation.total > 1 ? (B(), V("nav", bE, [
+			}, [W(L(th), { "aria-hidden": "true" })])]),
+			e.navigation && e.navigation.total > 1 ? (B(), V("nav", xE, [
 				U("button", {
 					type: "button",
 					disabled: e.navigation.index === 0,
 					onClick: n[0] ||= (e) => ne(-1)
-				}, [W(L(Bm), { "aria-hidden": "true" }), n[5] ||= G(" Previous ", -1)], 8, xE),
+				}, [W(L(Vm), { "aria-hidden": "true" }), n[5] ||= G(" Previous ", -1)], 8, SE),
 				U("span", null, "Record " + M(e.navigation.index + 1) + " of " + M(e.navigation.total), 1),
 				U("button", {
 					type: "button",
 					disabled: e.navigation.index >= e.navigation.total - 1,
 					onClick: n[1] ||= (e) => ne(1)
-				}, [n[6] ||= G(" Next ", -1), W(L(Vm), { "aria-hidden": "true" })], 8, SE)
+				}, [n[6] ||= G(" Next ", -1), W(L(Hm), { "aria-hidden": "true" })], 8, CE)
 			])) : K("", !0),
-			U("div", CE, [p.value ? (B(), V("p", wE, "Loading record…")) : h.value ? (B(), V("div", TE, [G(M(h.value) + " ", 1), U("button", {
+			U("div", wE, [p.value ? (B(), V("p", TE, "Loading record…")) : h.value ? (B(), V("div", EE, [G(M(h.value) + " ", 1), U("button", {
 				class: "selecto-button selecto-button--small",
 				type: "button",
 				onClick: n[2] ||= (e) => w()
@@ -17043,18 +17074,18 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 				novalidate: "",
 				onSubmit: rs(te, ["prevent"])
 			}, [
-				U("p", EE, [n[7] ||= U("strong", null, "Record:", -1), G(" " + M(l.value.recordId), 1)]),
+				U("p", DE, [n[7] ||= U("strong", null, "Record:", -1), G(" " + M(l.value.recordId), 1)]),
 				(B(!0), V(z, null, R(S.value, (e) => (B(), V("section", {
 					key: e.label || "fields",
 					class: "selecto-record-editor__section",
 					"aria-label": e.label || void 0
-				}, [e.label ? (B(), V("h3", OE, M(e.label), 1)) : K("", !0), U("div", kE, [(B(!0), V(z, null, R(e.fields, (e) => (B(), V("div", {
+				}, [e.label ? (B(), V("h3", kE, M(e.label), 1)) : K("", !0), U("div", AE, [(B(!0), V(z, null, R(e.fields, (e) => (B(), V("div", {
 					key: e.field,
-					class: j(["selecto-record-editor__field", { "is-readonly": !L(lE)(e) }]),
+					class: j(["selecto-record-editor__field", { "is-readonly": !L(uE)(e) }]),
 					"data-field": e.field
 				}, [
-					U("label", { for: re(e.field) }, [G(M(e.label), 1), e.required && L(lE)(e) ? (B(), V("span", ME, " *")) : K("", !0)], 8, jE),
-					L(lE)(e) ? e.control === "textarea" ? Pn((B(), V("textarea", {
+					U("label", { for: re(e.field) }, [G(M(e.label), 1), e.required && L(uE)(e) ? (B(), V("span", NE, " *")) : K("", !0)], 8, ME),
+					L(uE)(e) ? e.control === "textarea" ? Pn((B(), V("textarea", {
 						key: 1,
 						id: re(e.field),
 						"onUpdate:modelValue": (t) => d[e.field] = t,
@@ -17064,7 +17095,7 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 						"aria-invalid": y.value[e.field] ? "true" : void 0,
 						"aria-describedby": ie(e),
 						disabled: m.value
-					}, null, 8, PE)), [[Wo, d[e.field]]]) : e.control === "select" ? Pn((B(), V("select", {
+					}, null, 8, FE)), [[Wo, d[e.field]]]) : e.control === "select" ? Pn((B(), V("select", {
 						key: 2,
 						id: re(e.field),
 						"onUpdate:modelValue": (t) => d[e.field] = t,
@@ -17072,18 +17103,18 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 						"aria-invalid": y.value[e.field] ? "true" : void 0,
 						"aria-describedby": ie(e),
 						disabled: m.value
-					}, [(B(!0), V(z, null, R(L(hE)(e, f.value[e.field] ?? ""), (e) => (B(), V("option", {
+					}, [(B(!0), V(z, null, R(L(gE)(e, f.value[e.field] ?? ""), (e) => (B(), V("option", {
 						key: `${e.legacy ? "legacy:" : ""}${e.value}`,
 						value: e.value,
 						disabled: e.disabled
-					}, M(e.label), 9, IE))), 128))], 8, FE)), [[Jo, d[e.field]]]) : e.control === "checkbox" ? Pn((B(), V("input", {
+					}, M(e.label), 9, LE))), 128))], 8, IE)), [[Jo, d[e.field]]]) : e.control === "checkbox" ? Pn((B(), V("input", {
 						key: 3,
 						id: re(e.field),
 						"onUpdate:modelValue": (t) => d[e.field] = t,
 						type: "checkbox",
 						"aria-describedby": ie(e),
 						disabled: m.value
-					}, null, 8, LE)), [[Go, d[e.field]]]) : Pn((B(), V("input", {
+					}, null, 8, RE)), [[Go, d[e.field]]]) : Pn((B(), V("input", {
 						key: 4,
 						id: re(e.field),
 						"onUpdate:modelValue": (t) => d[e.field] = t,
@@ -17094,33 +17125,33 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 						"aria-invalid": y.value[e.field] ? "true" : void 0,
 						"aria-describedby": ie(e),
 						disabled: m.value
-					}, null, 8, RE)), [[Qo, d[e.field]]]) : (B(), V("output", {
+					}, null, 8, zE)), [[Qo, d[e.field]]]) : (B(), V("output", {
 						key: 0,
 						id: re(e.field),
 						class: "selecto-record-editor__readonly"
-					}, M(L(fE)(l.value.values[e.field])), 9, NE)),
+					}, M(L(pE)(l.value.values[e.field])), 9, PE)),
 					e.help ? (B(), V("small", {
 						key: 5,
 						id: `${re(e.field)}-help`,
 						class: "selecto-record-editor__help"
-					}, M(e.help), 9, zE)) : K("", !0),
+					}, M(e.help), 9, BE)) : K("", !0),
 					y.value[e.field] ? (B(), V("small", {
 						key: 6,
 						id: `${re(e.field)}-error`,
 						class: "selecto-record-editor__error"
-					}, M(y.value[e.field]), 9, BE)) : K("", !0)
-				], 10, AE))), 128))])], 8, DE))), 128)),
+					}, M(y.value[e.field]), 9, VE)) : K("", !0)
+				], 10, jE))), 128))])], 8, OE))), 128)),
 				(B(!0), V(z, null, R(l.value.editor.collections, (e) => (B(), V("section", {
 					key: e.id,
 					class: "selecto-record-editor__collection",
 					"aria-label": e.label
-				}, [U("h3", null, M(e.label), 1), U("div", HE, [U("table", UE, [U("thead", null, [U("tr", null, [(B(!0), V(z, null, R(e.fields, (e) => (B(), V("th", {
+				}, [U("h3", null, M(e.label), 1), U("div", UE, [U("table", WE, [U("thead", null, [U("tr", null, [(B(!0), V(z, null, R(e.fields, (e) => (B(), V("th", {
 					key: e.field,
 					scope: "col"
-				}, M(e.label), 1))), 128))])]), U("tbody", null, [(B(!0), V(z, null, R(l.value.collections[e.id] ?? [], (t, n) => (B(), V("tr", { key: n }, [(B(!0), V(z, null, R(e.fields, (e) => (B(), V("td", { key: e.field }, M(L(fE)(t[e.field])), 1))), 128))]))), 128)), (l.value.collections[e.id] ?? []).length === 0 ? (B(), V("tr", WE, [U("td", {
+				}, M(e.label), 1))), 128))])]), U("tbody", null, [(B(!0), V(z, null, R(l.value.collections[e.id] ?? [], (t, n) => (B(), V("tr", { key: n }, [(B(!0), V(z, null, R(e.fields, (e) => (B(), V("td", { key: e.field }, M(L(pE)(t[e.field])), 1))), 128))]))), 128)), (l.value.collections[e.id] ?? []).length === 0 ? (B(), V("tr", GE, [U("td", {
 					colspan: e.fields.length,
 					class: "selecto-nested-empty"
-				}, M(e.emptyLabel ?? "No records."), 9, GE)])) : K("", !0)])])])], 8, VE))), 128)),
+				}, M(e.emptyLabel ?? "No records."), 9, KE)])) : K("", !0)])])])], 8, HE))), 128)),
 				g.value ? (B(), V("div", {
 					key: 0,
 					class: j(["selecto-record-editor__result", `is-${_.value}`]),
@@ -17129,9 +17160,9 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 					key: 0,
 					class: "selecto-button selecto-button--small",
 					type: "button",
-					onClick: n[3] ||= (e) => w(XE)
+					onClick: n[3] ||= (e) => w(ZE)
 				}, " Reload the record ")) : K("", !0)], 2)) : K("", !0),
-				U("footer", KE, [U("button", {
+				U("footer", qE, [U("button", {
 					class: "selecto-button",
 					type: "button",
 					onClick: T
@@ -17139,8 +17170,8 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 					class: "selecto-button selecto-button--primary",
 					type: "submit",
 					disabled: m.value || !C.value
-				}, M(m.value ? "Saving…" : l.value.editor.submitLabel ?? "Save changes"), 9, qE)])
-			], 32)) : K("", !0), l.value && l.value.actions.length > 0 ? (B(), V("section", JE, [
+				}, M(m.value ? "Saving…" : l.value.editor.submitLabel ?? "Save changes"), 9, JE)])
+			], 32)) : K("", !0), l.value && l.value.actions.length > 0 ? (B(), V("section", YE, [
 				n[8] ||= U("h3", { id: "selecto-record-editor-actions" }, "Operational actions", -1),
 				n[9] ||= U("p", null, "Choose an action to open its form. Actions run separately from profile Save.", -1),
 				U("div", null, [(B(!0), V(z, null, R(l.value.actions, (e) => (B(), V("button", {
@@ -17149,11 +17180,11 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 					type: "button",
 					disabled: m.value,
 					onClick: (t) => a("action", e, l.value.recordId)
-				}, M(e.label), 9, YE))), 128))])
+				}, M(e.label), 9, XE))), 128))])
 			])) : K("", !0)])
 		], 2)], 16)], 8, ["to"]));
 	}
-}), QE = { class: "selecto-row-modal__header" }, $E = { class: "selecto-row-modal__body" }, eD = { class: "selecto-iframe-toolbar" }, tD = ["href"], nD = ["src", "title"], rD = /* @__PURE__ */ sr({
+}), $E = { class: "selecto-row-modal__header" }, eD = { class: "selecto-row-modal__body" }, tD = { class: "selecto-iframe-toolbar" }, nD = ["href"], rD = ["src", "title"], iD = /* @__PURE__ */ sr({
 	__name: "SelectoLinkModal",
 	props: {
 		href: {},
@@ -17170,28 +17201,28 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 			"aria-modal": "true",
 			"aria-labelledby": o,
 			tabindex: "-1"
-		}, [U("header", QE, [U("div", null, [s[2] ||= U("span", null, "Linked page", -1), U("h2", { id: o }, M(e.title), 1)]), U("button", {
+		}, [U("header", $E, [U("div", null, [s[2] ||= U("span", null, "Linked page", -1), U("h2", { id: o }, M(e.title), 1)]), U("button", {
 			class: "selecto-modal-close",
 			type: "button",
 			"aria-label": "Close linked page",
 			onClick: s[0] ||= (e) => r("close")
-		}, [W(L(eh), { "aria-hidden": "true" })])]), U("div", $E, [U("div", eD, [s[4] ||= U("p", null, "This page is supplied by the domain host.", -1), U("a", {
+		}, [W(L(th), { "aria-hidden": "true" })])]), U("div", eD, [U("div", tD, [s[4] ||= U("p", null, "This page is supplied by the domain host.", -1), U("a", {
 			href: e.href,
 			target: "_blank",
 			rel: "noopener noreferrer"
-		}, [s[3] ||= G("Open in new tab ", -1), W(L(Um), { "aria-hidden": "true" })], 8, tD)]), U("iframe", {
+		}, [s[3] ||= G("Open in new tab ", -1), W(L(Wm), { "aria-hidden": "true" })], 8, nD)]), U("iframe", {
 			class: "selecto-row-modal__iframe",
 			src: e.href,
 			title: e.title,
 			sandbox: "allow-scripts",
 			referrerpolicy: "strict-origin-when-cross-origin",
 			loading: "lazy"
-		}, null, 8, nD)])], 512)], 16)], 8, ["to"]));
+		}, null, 8, rD)])], 512)], 16)], 8, ["to"]));
 	}
-}), iD = {
+}), aD = {
 	class: "selecto-panel selecto-rows-control",
 	"aria-label": "Rows"
-}, aD = ["value", "disabled"], oD = ["value"], sD = /* @__PURE__ */ sr({
+}, oD = ["value", "disabled"], sD = ["value"], cD = /* @__PURE__ */ sr({
 	__name: "RowsControl",
 	props: {
 		modelValue: {},
@@ -17212,7 +17243,7 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 		function a(e) {
 			r("update:modelValue", Number(e.target.value));
 		}
-		return (t, n) => (B(), V("section", iD, [
+		return (t, n) => (B(), V("section", aD, [
 			n[1] ||= U("div", { class: "selecto-panel__header" }, [U("h2", null, "Rows")], -1),
 			U("label", null, [n[0] ||= U("span", null, "Rows per page", -1), U("select", {
 				value: e.modelValue,
@@ -17222,48 +17253,48 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 			}, [(B(!0), V(z, null, R(i.value, (e) => (B(), V("option", {
 				key: e,
 				value: e
-			}, M(e), 9, oD))), 128))], 40, aD)]),
+			}, M(e), 9, sD))), 128))], 40, oD)]),
 			n[2] ||= U("p", null, "Changes apply when you run the query.", -1)
 		]));
 	}
-}), cD = {
+}), lD = {
 	class: "selecto-saved-queries",
 	"aria-labelledby": "selecto-saved-queries-heading"
-}, lD = { class: "selecto-saved-query-heading" }, uD = { id: "selecto-saved-queries-heading" }, dD = ["disabled"], fD = {
+}, uD = { class: "selecto-saved-query-heading" }, dD = { id: "selecto-saved-queries-heading" }, fD = ["disabled"], pD = {
 	key: 0,
 	class: "selecto-note"
-}, pD = {
+}, mD = {
 	key: 1,
 	class: "selecto-alert",
 	role: "alert"
-}, mD = {
+}, hD = {
 	key: 2,
 	class: "selecto-note",
 	role: "status"
-}, hD = {
+}, gD = {
 	key: 3,
 	class: "selecto-note"
-}, gD = {
+}, _D = {
 	key: 4,
 	class: "selecto-saved-query-list"
-}, _D = [
+}, vD = [
 	"title",
 	"disabled",
 	"onClick"
-], vD = {
+], yD = {
 	key: 0,
 	class: "selecto-saved-query-scope"
-}, yD = {
+}, bD = {
 	key: 1,
 	class: "selecto-saved-query-folder"
-}, bD = { key: 2 }, xD = ["disabled", "onClick"], SD = [
+}, xD = { key: 2 }, SD = ["disabled", "onClick"], CD = [
 	"disabled",
 	"aria-label",
 	"onClick"
-], CD = {
+], wD = {
 	key: 0,
 	class: "selecto-control"
-}, wD = ["disabled"], TD = ["value"], ED = { class: "selecto-control" }, DD = ["disabled"], OD = ["disabled"], kD = { key: 1 }, AD = { role: "status" }, jD = { class: "selecto-saved-query-confirm" }, MD = ["disabled"], ND = ["disabled"], PD = /* @__PURE__ */ sr({
+}, TD = ["disabled"], ED = ["value"], DD = { class: "selecto-control" }, OD = ["disabled"], kD = ["disabled"], AD = { key: 1 }, jD = { role: "status" }, MD = { class: "selecto-saved-query-confirm" }, ND = ["disabled"], PD = ["disabled"], FD = /* @__PURE__ */ sr({
 	__name: "SavedQueryPanel",
 	props: {
 		savedViews: {},
@@ -17288,7 +17319,7 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 		"refresh"
 	],
 	setup(e, { emit: t }) {
-		let n = e, r = t, i = Qh(), a = (e, t) => i.value(e, t), o = /* @__PURE__ */ I(""), s = /* @__PURE__ */ I(""), c = /* @__PURE__ */ I(!1);
+		let n = e, r = t, i = $h(), a = (e, t) => i.value(e, t), o = /* @__PURE__ */ I(""), s = /* @__PURE__ */ I(""), c = /* @__PURE__ */ I(!1);
 		Vn(() => n.targets, (e) => {
 			e.some((e) => e.id === s.value) || (s.value = e.find((e) => e.default)?.id ?? e[0]?.id ?? "");
 		}, { immediate: !0 }), Vn(() => [n.loaded?.id, n.loaded?.revision], () => {
@@ -17316,16 +17347,16 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 		function f(e) {
 			return `${e.charAt(0).toUpperCase()}${e.slice(1)} view`;
 		}
-		return (t, n) => (B(), V("section", cD, [
-			U("header", lD, [U("h2", uD, M(a("saved.title")), 1), U("button", {
+		return (t, n) => (B(), V("section", lD, [
+			U("header", uD, [U("h2", dD, M(a("saved.title")), 1), U("button", {
 				class: "selecto-saved-query-refresh",
 				type: "button",
 				disabled: e.busy,
 				onClick: n[0] ||= (e) => t.$emit("refresh")
-			}, " Refresh ", 8, dD)]),
-			e.v2 && e.loaded?.readonly ? (B(), V("p", fD, M(a("saved.readOnly")), 1)) : K("", !0),
-			e.error ? (B(), V("p", pD, M(e.error), 1)) : K("", !0),
-			e.loading ? (B(), V("p", mD, "Loading saved queries…")) : e.savedViews.length === 0 ? (B(), V("p", hD, M(a("saved.none")), 1)) : (B(), V("ul", gD, [(B(!0), V(z, null, R(e.savedViews, (n) => (B(), V("li", {
+			}, " Refresh ", 8, fD)]),
+			e.v2 && e.loaded?.readonly ? (B(), V("p", pD, M(a("saved.readOnly")), 1)) : K("", !0),
+			e.error ? (B(), V("p", mD, M(e.error), 1)) : K("", !0),
+			e.loading ? (B(), V("p", hD, "Loading saved queries…")) : e.savedViews.length === 0 ? (B(), V("p", gD, M(a("saved.none")), 1)) : (B(), V("ul", _D, [(B(!0), V(z, null, R(e.savedViews, (n) => (B(), V("li", {
 				key: n.id,
 				class: j({ "is-loaded": e.loaded?.id === n.id })
 			}, [
@@ -17335,75 +17366,75 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 					title: f(n.view),
 					disabled: e.busy,
 					onClick: (e) => t.$emit("apply", n)
-				}, M(n.name), 9, _D),
-				e.v2 ? (B(), V("span", vD, M(d(n)), 1)) : K("", !0),
-				e.v2 && n.folder ? (B(), V("small", yD, M(n.folder), 1)) : K("", !0),
-				n.readonly ? K("", !0) : (B(), V("div", bD, [e.v2 ? K("", !0) : (B(), V("button", {
+				}, M(n.name), 9, vD),
+				e.v2 ? (B(), V("span", yD, M(d(n)), 1)) : K("", !0),
+				e.v2 && n.folder ? (B(), V("small", bD, M(n.folder), 1)) : K("", !0),
+				n.readonly ? K("", !0) : (B(), V("div", xD, [e.v2 ? K("", !0) : (B(), V("button", {
 					key: 0,
 					class: "selecto-button selecto-button--small",
 					type: "button",
 					disabled: e.busy,
 					onClick: (e) => t.$emit("save", { name: n.name })
-				}, " Update ", 8, xD)), U("button", {
+				}, " Update ", 8, SD)), U("button", {
 					class: "selecto-saved-query-delete",
 					type: "button",
 					disabled: e.busy,
 					"aria-label": `Delete saved query ${n.name}`,
 					onClick: (e) => t.$emit("delete", n)
-				}, " Delete ", 8, SD)]))
+				}, " Delete ", 8, CD)]))
 			], 2))), 128))])),
 			U("form", {
 				class: "selecto-saved-query-form",
 				onSubmit: rs(l, ["prevent"])
 			}, [
-				e.v2 && e.targets.length > 0 ? (B(), V("label", CD, [n[4] ||= U("span", null, "Save for", -1), Pn(U("select", {
+				e.v2 && e.targets.length > 0 ? (B(), V("label", wD, [n[4] ||= U("span", null, "Save for", -1), Pn(U("select", {
 					"onUpdate:modelValue": n[1] ||= (e) => s.value = e,
 					required: "",
 					disabled: e.busy
 				}, [(B(!0), V(z, null, R(e.targets, (e) => (B(), V("option", {
 					key: e.id,
 					value: e.id
-				}, M(e.label), 9, TD))), 128))], 8, wD), [[Jo, s.value]])])) : K("", !0),
-				U("label", ED, [n[5] ||= U("span", null, "Name", -1), Pn(U("input", {
+				}, M(e.label), 9, ED))), 128))], 8, TD), [[Jo, s.value]])])) : K("", !0),
+				U("label", DD, [n[5] ||= U("span", null, "Name", -1), Pn(U("input", {
 					"onUpdate:modelValue": n[2] ||= (e) => o.value = e,
 					maxlength: "30",
 					autocomplete: "off",
 					placeholder: "e.g. Active catalog",
 					required: "",
 					disabled: e.busy
-				}, null, 8, DD), [[Wo, o.value]])]),
+				}, null, 8, OD), [[Wo, o.value]])]),
 				U("button", {
 					class: "selecto-button selecto-button--primary",
 					type: "submit",
 					disabled: e.busy || o.value.trim() === ""
-				}, M(e.busy ? "Saving…" : e.v2 ? a("saved.saveNew") : a("saved.saveCurrent")), 9, OD),
-				e.v2 ? K("", !0) : (B(), V("p", kD, "Saving an existing name updates it after the host validates the complete query again."))
+				}, M(e.busy ? "Saving…" : e.v2 ? a("saved.saveNew") : a("saved.saveCurrent")), 9, kD),
+				e.v2 ? K("", !0) : (B(), V("p", AD, "Saving an existing name updates it after the host validates the complete query again."))
 			], 32),
 			e.v2 && e.loaded && !e.loaded.readonly && e.loaded.revision ? (B(), V("form", {
 				key: 5,
 				class: "selecto-saved-query-form selecto-saved-query-update",
 				onSubmit: rs(u, ["prevent"])
 			}, [
-				U("p", AD, "Editing " + M(e.loaded.name) + " — " + M(e.dirty ? "unsaved changes" : "unchanged"), 1),
-				U("label", jD, [Pn(U("input", {
+				U("p", jD, "Editing " + M(e.loaded.name) + " — " + M(e.dirty ? "unsaved changes" : "unchanged"), 1),
+				U("label", MD, [Pn(U("input", {
 					"onUpdate:modelValue": n[3] ||= (e) => c.value = e,
 					type: "checkbox",
 					required: "",
 					disabled: e.busy
-				}, null, 8, MD), [[Go, c.value]]), n[6] ||= U("span", null, "Replace this saved view with the current query", -1)]),
+				}, null, 8, ND), [[Go, c.value]]), n[6] ||= U("span", null, "Replace this saved view with the current query", -1)]),
 				U("button", {
 					class: "selecto-button",
 					type: "submit",
 					disabled: e.busy || !c.value
-				}, M(a("saved.update")), 9, ND)
+				}, M(a("saved.update")), 9, PD)
 			], 32)) : K("", !0)
 		]));
 	}
-}), FD = { class: "selecto-selection-config selecto-order-direction" }, ID = [
+}), ID = { class: "selecto-selection-config selecto-order-direction" }, LD = [
 	"value",
 	"aria-label",
 	"onChange"
-], LD = /* @__PURE__ */ sr({
+], RD = /* @__PURE__ */ sr({
 	__name: "SortBuilder",
 	props: {
 		fields: {},
@@ -17428,7 +17459,7 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 		function s(e) {
 			return n.modelValue.find((t) => t.field === e);
 		}
-		return (t, n) => (B(), H($C, {
+		return (t, n) => (B(), H(ew, {
 			"model-value": i.value,
 			fields: e.fields,
 			title: "Order by",
@@ -17441,124 +17472,139 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 			noun: "sort fields",
 			"onUpdate:modelValue": a
 		}, {
-			config: Nn(({ field: e }) => [U("label", FD, [n[1] ||= U("span", null, "Direction", -1), U("select", {
+			config: Nn(({ field: e }) => [U("label", ID, [n[1] ||= U("span", null, "Direction", -1), U("select", {
 				value: s(e.id)?.direction ?? "asc",
 				"aria-label": `Direction for ${e.label}`,
 				onChange: (t) => o(e.id, t)
-			}, [...n[0] ||= [U("option", { value: "asc" }, "Ascending", -1), U("option", { value: "desc" }, "Descending", -1)]], 40, ID)])]),
+			}, [...n[0] ||= [U("option", { value: "asc" }, "Ascending", -1), U("option", { value: "desc" }, "Descending", -1)]], 40, LD)])]),
 			_: 1
 		}, 8, ["model-value", "fields"]));
 	}
-}), RD = ["data-selecto-color-scheme"], zD = { class: "selecto-masthead" }, BD = { class: "selecto-brand" }, VD = { class: "selecto-product" }, HD = { class: "selecto-explorer__topbar" }, UD = { class: "selecto-explorer__identity" }, WD = { class: "selecto-eyebrow" }, GD = {
+}), zD = ["data-selecto-color-scheme"], BD = { class: "selecto-masthead" }, VD = { class: "selecto-brand" }, HD = { class: "selecto-product" }, UD = { class: "selecto-explorer__topbar" }, WD = { class: "selecto-explorer__identity" }, GD = { class: "selecto-eyebrow" }, KD = {
 	key: 0,
 	class: "selecto-contract-line"
-}, KD = { class: "selecto-contract-badge" }, qD = ["title"], JD = { class: "selecto-explorer__actions" }, YD = {
+}, qD = { class: "selecto-contract-badge" }, JD = ["title"], YD = { class: "selecto-explorer__actions" }, XD = {
 	key: 0,
 	class: "selecto-private-mode"
-}, XD = ["href"], ZD = {
+}, ZD = ["href"], QD = {
 	key: 2,
 	class: "selecto-export-options",
 	role: "group",
 	"aria-label": "Export all matched rows"
-}, QD = [
+}, $D = [
 	"aria-label",
 	"disabled",
 	"onClick"
-], $D = ["href"], eO = { class: "selecto-control" }, tO = ["value", "disabled"], nO = ["value"], rO = {
+], eO = ["href"], tO = ["href"], nO = { class: "selecto-control" }, rO = ["value", "disabled"], iO = ["value"], aO = {
 	key: 0,
 	class: "selecto-alert",
 	role: "alert"
-}, iO = {
+}, oO = {
 	key: 1,
 	class: "selecto-alert",
 	role: "alert"
-}, aO = {
+}, sO = {
 	key: 2,
 	class: "selecto-canonical-notice",
 	"data-selecto-canonical-unsupported": ""
-}, oO = ["data-selecto-unsupported-feature"], sO = {
+}, cO = ["data-selecto-unsupported-feature"], lO = {
 	key: 3,
 	class: "selecto-action-notice",
 	role: "status"
-}, cO = {
+}, uO = {
 	key: 4,
 	class: "selecto-root-mode",
 	role: "group",
 	"aria-label": "Query mode"
-}, lO = ["name", "checked"], uO = { key: 0 }, dO = [
+}, dO = ["name", "checked"], fO = { key: 0 }, pO = [
 	"name",
 	"checked",
 	"disabled"
-], fO = { key: 1 }, pO = [
+], mO = { key: 1 }, hO = [
 	"name",
 	"checked",
 	"disabled"
-], mO = {
+], gO = {
 	key: 2,
 	role: "status"
-}, hO = {
+}, _O = {
 	key: 3,
 	role: "status"
-}, gO = { key: 7 }, _O = ["data-selecto-refusal-reason", "data-selecto-refusal-family"], vO = { class: "selecto-builder-tray-header" }, yO = ["aria-label", "title"], bO = { key: 0 }, xO = {
+}, vO = { key: 7 }, yO = ["data-selecto-refusal-reason", "data-selecto-refusal-family"], bO = { class: "selecto-builder-tray-header" }, xO = ["aria-label", "title"], SO = { key: 0 }, CO = {
 	class: "selecto-builder-tabs",
 	role: "tablist",
 	"aria-label": "Explorer sections"
-}, SO = ["aria-selected"], CO = ["aria-selected"], wO = ["aria-selected"], TO = {
+}, wO = ["aria-selected"], TO = ["aria-selected"], EO = ["aria-selected"], DO = {
 	id: "selecto-builder-view-panel",
 	class: "selecto-builder-panel",
 	role: "tabpanel",
 	"aria-labelledby": "selecto-builder-view-tab"
-}, EO = {
+}, OO = {
 	class: "selecto-tabs",
 	"aria-label": "View mode"
-}, DO = ["onClick"], OO = {
+}, kO = ["onClick"], AO = {
 	key: 0,
 	class: "selecto-rollup-control selecto-denormalization-control"
-}, kO = {
+}, jO = {
 	class: "selecto-row-click-control",
 	"aria-labelledby": "selecto-row-click-heading"
-}, AO = { class: "selecto-control" }, jO = ["value"], MO = {
+}, MO = { class: "selecto-control" }, NO = ["value"], PO = {
 	key: 0,
 	class: "selecto-row-click-control__description"
-}, NO = {
+}, FO = {
 	key: 0,
 	class: "selecto-grid-options"
-}, PO = ["disabled"], FO = ["checked", "disabled"], IO = { class: "selecto-control" }, LO = ["value", "disabled"], RO = {
+}, IO = ["disabled"], LO = ["checked", "disabled"], RO = { class: "selecto-control" }, zO = ["value", "disabled"], BO = {
 	key: 1,
 	class: "selecto-rollup-control"
-}, zO = {
+}, VO = {
 	key: 0,
 	id: "selecto-builder-saved-panel",
 	class: "selecto-builder-panel",
 	role: "tabpanel",
 	"aria-labelledby": "selecto-builder-saved-tab"
-}, BO = {
+}, HO = {
 	id: "selecto-builder-filters-panel",
 	class: "selecto-builder-panel",
 	role: "tabpanel",
 	"aria-labelledby": "selecto-builder-filters-tab"
-}, VO = {
+}, UO = {
 	key: 1,
 	class: "selecto-artifact-links",
 	"aria-label": "Published domain artifacts"
-}, HO = ["href"], UO = {
+}, WO = ["href"], GO = {
 	key: 2,
 	role: "status"
-}, WO = {
+}, KO = {
 	key: 3,
+	class: "selecto-query-options",
+	"data-selecto-query-options": ""
+}, qO = {
+	key: 0,
+	class: "selecto-rollup-control"
+}, JO = ["checked", "onChange"], YO = {
+	key: 1,
 	class: "selecto-control"
-}, GO = ["value", "disabled"], KO = {
+}, XO = ["value", "onChange"], ZO = ["value"], QO = ["href"], $O = {
+	key: 4,
+	class: "selecto-control"
+}, ek = ["value", "disabled"], tk = {
 	class: "selecto-builder-run",
 	"aria-label": "Run query controls"
-}, qO = ["disabled"], JO = ["aria-busy"], YO = ["aria-label"], XO = {
-	key: 1,
+}, nk = ["disabled"], rk = ["aria-busy"], ik = ["aria-label"], ak = {
+	key: 0,
+	class: "selecto-note selecto-results-note",
+	role: "status",
+	"data-selecto-results-note": ""
+}, ok = {
+	key: 2,
 	class: "selecto-bulk-action-bar",
 	"aria-label": "Actions for selected rows"
-}, ZO = [
+}, sk = [
 	"disabled",
 	"title",
 	"onClick"
-], QO = /* @__PURE__ */ sr({
+], ck = /* @__PURE__ */ sr({
 	__name: "SelectoExplorer",
 	props: {
 		adapter: {},
@@ -17567,18 +17613,21 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 		title: { default: "Selecto Explorer" },
 		urlState: { default: "shareable" },
 		theme: {},
-		messages: {}
+		messages: {},
+		initialState: {},
+		headerLinks: {},
+		apiConsoleUrl: {}
 	},
 	emits: ["titlechange"],
 	setup(e, { emit: t }) {
-		let n = e, r = t, i = Zh(() => n.messages), a = (e, t) => i.value(e, t), o = q(() => (ys(n.theme), vs(n.theme)));
+		let n = e, r = t, i = Qh(() => n.messages), a = (e, t) => i.value(e, t), o = q(() => (ys(n.theme), vs(n.theme)));
 		ms(o);
-		let s = /* @__PURE__ */ I(null), c = cr(), l = nb(n.urlState), u = /* @__PURE__ */ I(l.raw), d = /* @__PURE__ */ I(l.error), f = /* @__PURE__ */ I(l.refusal ?? null), p = /* @__PURE__ */ I(Zy(n.urlState)), m = /* @__PURE__ */ I(l.raw === null ? p.value === null ? "basic" : "root" : "nested"), h = q({
+		let s = /* @__PURE__ */ I(null), c = cr(), l = rb(n.urlState), u = /* @__PURE__ */ I(l.raw), d = /* @__PURE__ */ I(l.error), f = /* @__PURE__ */ I(l.refusal ?? null), p = /* @__PURE__ */ I(Qy(n.urlState)), m = /* @__PURE__ */ I(l.raw === null ? p.value === null ? "basic" : "root" : "nested"), h = q({
 			get: () => m.value === "root",
 			set: (e) => {
 				m.value = e ? "root" : "basic";
 			}
-		}), g = /* @__PURE__ */ I(null), _ = /* @__PURE__ */ I(null), v = /* @__PURE__ */ I(!1), y = /* @__PURE__ */ I(null), b = /* @__PURE__ */ I(null), x = 0, S = /* @__PURE__ */ I(!1), C = /* @__PURE__ */ I(null), w = /* @__PURE__ */ I(!1), ee = /* @__PURE__ */ I(null), te = 0, T = /* @__PURE__ */ I(!1), ne = /* @__PURE__ */ I(!1), re = q(() => p.value !== null || T.value), ie = q(() => u.value !== null || ne.value), E = q(() => !!N.value && !w.value && !v.value && (!!C.value || !!_.value || re.value || ie.value)), ae = lr(), D = dr(), O = /* @__PURE__ */ I(null), k = /* @__PURE__ */ I(null), oe = /* @__PURE__ */ I(null), A = /* @__PURE__ */ I(null), se = /* @__PURE__ */ I(null), ce = new Zv(), le = null, ue = !1, de = !1, pe = /* @__PURE__ */ I("view"), me = /* @__PURE__ */ I(!1), he = /* @__PURE__ */ I(null), ge = /* @__PURE__ */ I(null), _e = /* @__PURE__ */ I(null), ve = /* @__PURE__ */ I(!1), ye = /* @__PURE__ */ I(null), be = /* @__PURE__ */ I({}), xe = /* @__PURE__ */ I({}), Se = /* @__PURE__ */ I(null), Ce = /* @__PURE__ */ I(null), we = [
+		}), g = /* @__PURE__ */ I(null), _ = /* @__PURE__ */ I(null), v = /* @__PURE__ */ I(!1), y = /* @__PURE__ */ I(null), b = /* @__PURE__ */ I(null), x = 0, S = /* @__PURE__ */ I(!1), C = /* @__PURE__ */ I(null), w = /* @__PURE__ */ I(!1), ee = /* @__PURE__ */ I(null), te = 0, T = /* @__PURE__ */ I(!1), ne = /* @__PURE__ */ I(!1), re = q(() => p.value !== null || T.value), ie = q(() => u.value !== null || ne.value), E = q(() => !!N.value && !w.value && !v.value && (!!C.value || !!_.value || re.value || ie.value)), ae = fr(), D = mr(), O = /* @__PURE__ */ I(null), k = /* @__PURE__ */ I(null), oe = /* @__PURE__ */ I(null), A = /* @__PURE__ */ I(null), se = /* @__PURE__ */ I(null), ce = new Qv(), le = null, ue = !1, de = !1, pe = /* @__PURE__ */ I("view"), me = /* @__PURE__ */ I(!1), he = /* @__PURE__ */ I(null), ge = /* @__PURE__ */ I(null), _e = /* @__PURE__ */ I(null), ve = /* @__PURE__ */ I(!1), ye = /* @__PURE__ */ I(null), be = /* @__PURE__ */ I({}), xe = /* @__PURE__ */ I({}), Se = /* @__PURE__ */ I(null), Ce = /* @__PURE__ */ I(null), we = [
 			{
 				format: "xlsx",
 				label: "Excel"
@@ -17595,47 +17644,55 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 				format: "json",
 				label: "JSON"
 			}
-		], { domains: Te, domain: N, activeView: Ee, state: P, fields: De, filters: Oe, page: ke, canPreviousPage: Ae, canNextPage: je, result: F, loading: Me, error: Ne, savedViews: Pe, savedViewError: Fe, savedViewTargets: Ie, loadingSavedViews: Le, load: Re, selectDomain: ze, setView: Be, setColumns: Ve, setPreventDenormalization: He, setRowClickAction: Ue, setGroupBy: We, setGroupConfigs: Ge, setRollup: Ke, setAggregateGrid: qe, setGridColorize: Je, setGridColorScale: Ye, setAggregates: Xe, setFilters: Ze, setOrderBy: Qe, setQueryLibrary: $e, setChartType: et, setGraphSeries: tt, setGraphShowTable: nt, setGraphOption: rt, setGraphMeasures: it, setPage: at, setPageSize: ot, refreshSavedViews: st, saveCurrentView: ct, deleteSavedView: lt, applySavedView: ut, presentation: dt, setTimezone: ft, currentRequest: pt, currentSnapshot: mt, restoreSnapshot: ht, showResult: gt, cancel: _t, execute: vt } = sy({
+		], { domains: Te, domain: N, activeView: Ee, state: P, fields: De, filters: Oe, page: ke, canPreviousPage: Ae, canNextPage: je, result: F, loading: Me, error: Ne, savedViews: Pe, savedViewError: Fe, savedViewTargets: Ie, loadingSavedViews: Le, load: Re, selectDomain: ze, setView: Be, setColumns: Ve, setPreventDenormalization: He, setRowClickAction: Ue, setGroupBy: We, setGroupConfigs: Ge, setRollup: Ke, setAggregateGrid: qe, setGridColorize: Je, setGridColorScale: Ye, setAggregates: Xe, setFilters: Ze, setOrderBy: Qe, setQueryOption: $e, setQueryLibrary: et, setChartType: tt, setGraphSeries: nt, setGraphShowTable: rt, setGraphOption: it, setGraphMeasures: at, setPage: ot, setPageSize: st, refreshSavedViews: ct, saveCurrentView: lt, deleteSavedView: ut, applySavedView: dt, presentation: ft, setTimezone: pt, currentRequest: mt, currentSnapshot: ht, restoreSnapshot: gt, showResult: _t, cancel: vt, execute: yt } = cy({
 			adapter: n.adapter,
 			domainId: n.domainId,
 			pageSize: n.pageSize,
 			initialSnapshot: ae
-		}), yt = /* @__PURE__ */ I(!1), bt = q({
-			get: () => St.value.has("graph_series") ? P.value.graph?.showTable === !0 : yt.value,
+		}), bt = /* @__PURE__ */ I(!1), xt = q({
+			get: () => Ct.value.has("graph_series") ? P.value.graph?.showTable === !0 : bt.value,
 			set: (e) => {
-				St.value.has("graph_series") ? nt(e) : yt.value = e;
+				Ct.value.has("graph_series") ? rt(e) : bt.value = e;
 			}
-		}), xt = q(() => P.value.groupBy.map((e) => ({
+		}), St = q(() => P.value.groupBy.map((e) => ({
 			id: e,
 			label: P.value.groupConfigs?.[e]?.alias || De.value.find((t) => t.id === e)?.label || e
-		}))), St = q(() => new Set(N.value?.protocolFeatures ?? [])), Ct = q(() => mf(N.value)), wt = q(() => N.value?.metadata?.canonical?.supports), Tt = q(() => we.filter((e) => !wt.value?.export || wt.value.export.includes(e.format))), Et = q(() => !!(D && !ae && N.value && !hf(N.value, "service.saved_views"))), Dt = q(() => wt.value?.aggregates === !1), Ot = q(() => {
+		}))), Ct = q(() => new Set(N.value?.protocolFeatures ?? [])), wt = q(() => hf(N.value)), Tt = q(() => N.value?.metadata?.canonical?.supports), Et = q(() => we.filter((e) => !Tt.value?.export || Tt.value.export.includes(e.format))), Dt = q(() => !!(D && !ae && N.value && !gf(N.value, "service.saved_views"))), Ot = q(() => Tt.value?.aggregates === !1), kt = q(() => {
 			let e = N.value?.metadata?.canonical, t = F.value?.metadata?.canonical, n = N.value?.release;
 			return Ee.value === "detail" && (e?.profile === "remote_query.v1" || e?.profile === "remote_query.explorer.v1") && !!(n?.fingerprint && n?.id) && e.fingerprint === n?.fingerprint && e.publication === n?.id && t?.fingerprint === e.fingerprint && t?.publication === e.publication;
-		}), kt = q(() => Up(P.value, St.value.has("column_occurrences"))), At = q(() => {
-			if (m.value !== "basic" || !St.value.has("api_console") || n.urlState !== "shareable") return null;
-			let e = pt(), t = N.value?.views.find((e) => e.kind === "detail");
-			return !e || !t ? null : ly(N.value?.artifacts?.apiConsole, {
-				...e,
-				view: t.id
+		}), At = q(() => Wp(P.value, Ct.value.has("column_occurrences"))), jt = q(() => {
+			let e = n.headerLinks ?? [], t = Array.isArray(N.value?.metadata?.headerLinks) ? N.value?.metadata?.headerLinks : [];
+			return (e.length > 0 ? e : t).filter((e) => e && typeof e.label == "string" && e.label.length > 0 && typeof e.href == "string" && /^\/(?![/\\])[^\s"'<>\\]*$/.test(e.href));
+		});
+		async function Mt(e, t) {
+			await $e(e, t), await Fn();
+		}
+		let Nt = q(() => {
+			let e = n.apiConsoleUrl ?? N.value?.artifacts?.apiConsole;
+			if (m.value !== "basic" || !e || n.urlState !== "shareable" || !n.apiConsoleUrl && !Ct.value.has("api_console")) return null;
+			let t = mt(), r = N.value?.views.find((e) => e.kind === "detail");
+			return !t || !r ? null : uy(e, {
+				...t,
+				view: r.id
 			});
-		}), jt = q(() => F.value?.page ? {
+		}), Pt = q(() => F.value?.page ? {
 			number: F.value.page.number,
 			size: F.value.page.size
-		} : ke.value), Mt = q(() => Pe.value.find((e) => e.id === se.value?.id) ?? null), Nt = /* @__PURE__ */ I(null), Pt = q(() => {
-			let e = mt(), t = Mt.value;
-			return !!(t && e && !Xv(wu(t), wu(e)));
-		}), Ft = q(() => {
+		} : ke.value), Ft = q(() => Pe.value.find((e) => e.id === se.value?.id) ?? null), It = /* @__PURE__ */ I(null), Lt = q(() => {
+			let e = ht(), t = Ft.value;
+			return !!(t && e && !Zv(Tu(t), Tu(e)));
+		}), Rt = q(() => {
 			let e = se.value;
 			if (!e) return n.title;
-			let t = Mt.value, r = Nt.value;
-			return t && r && !Xv(wu(t), wu(r)) ? `${t?.name ?? e.name} (modified)` : t?.name ?? e.name;
-		}), It = q(() => N.value?.capabilities.includes("saved_views") === !0 && n.adapter.listSavedViews !== void 0 && n.adapter.saveView !== void 0 && n.adapter.deleteSavedView !== void 0), Lt = q(() => {
+			let t = Ft.value, r = It.value;
+			return t && r && !Zv(Tu(t), Tu(r)) ? `${t?.name ?? e.name} (modified)` : t?.name ?? e.name;
+		}), zt = q(() => N.value?.capabilities.includes("saved_views") === !0 && n.adapter.listSavedViews !== void 0 && n.adapter.saveView !== void 0 && n.adapter.deleteSavedView !== void 0), Bt = q(() => {
 			let e = N.value;
-			return e ? (St.value.has("action_presentation") && e.actions ? e.actions : e.bulkActions ?? []).filter((e) => !e.inputs.some((e) => e.type === "lookup") || St.value.has("action_lookups") && n.adapter.lookupActionInput !== void 0) : [];
-		}), Rt = q(() => N.value?.capabilities.includes("bulk_actions") === !0 && n.adapter.previewAction !== void 0 && n.adapter.applyAction !== void 0), zt = (e) => e.selection.presentation ?? "toolbar", Bt = q(() => Rt.value ? Lt.value.filter((e) => zt(e) === "toolbar") : []), Vt = q(() => Rt.value ? Lt.value.filter((e) => zt(e) === "row_inline") : []), Ht = q(() => Rt.value ? Lt.value.filter((e) => zt(e) === "row_dialog") : []), Ut = q(() => Bt.value.length > 0), Wt = /* @__PURE__ */ I(null), Gt = q({
+			return e ? (Ct.value.has("action_presentation") && e.actions ? e.actions : e.bulkActions ?? []).filter((e) => !e.inputs.some((e) => e.type === "lookup") || Ct.value.has("action_lookups") && n.adapter.lookupActionInput !== void 0) : [];
+		}), Vt = q(() => N.value?.capabilities.includes("bulk_actions") === !0 && n.adapter.previewAction !== void 0 && n.adapter.applyAction !== void 0), Ht = (e) => e.selection.presentation ?? "toolbar", Ut = q(() => Vt.value ? Bt.value.filter((e) => Ht(e) === "toolbar") : []), Wt = q(() => Vt.value ? Bt.value.filter((e) => Ht(e) === "row_inline") : []), Gt = q(() => Vt.value ? Bt.value.filter((e) => Ht(e) === "row_dialog") : []), Kt = q(() => Ut.value.length > 0), qt = /* @__PURE__ */ I(null), Jt = q({
 			get: () => P.value.preventDenormalization !== !1,
 			set: (e) => He(e)
-		}), Kt = {
+		}), Yt = {
 			id: "__default_modal__",
 			name: "Built-in detail modal",
 			description: "Open the clicked result in the standard row-detail modal.",
@@ -17645,39 +17702,39 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 				size: "lg",
 				navigationEnabled: !0
 			}
-		}, qt = q(() => [Kt, ...St.value.has("row_actions") && N.value?.rowActions ? N.value.rowActions.filter((e) => e.type !== "record_editor" || St.value.has("record_editor") && n.adapter.loadRecordEditor !== void 0 && n.adapter.saveRecord !== void 0) : N.value?.detailActions ?? []]), Jt = q({
+		}, Xt = q(() => [Yt, ...Ct.value.has("row_actions") && N.value?.rowActions ? N.value.rowActions.filter((e) => e.type !== "record_editor" || Ct.value.has("record_editor") && n.adapter.loadRecordEditor !== void 0 && n.adapter.saveRecord !== void 0) : N.value?.detailActions ?? []]), Zt = q({
 			get: () => P.value.rowClickAction ?? "__default_modal__",
 			set: (e) => {
 				_e.value = null, Ue(e);
 			}
-		}), Yt = q(() => qt.value.find((e) => e.id === Jt.value)), Xt = q(() => {
-			let e = Yt.value;
-			if (!(Jt.value === "__default_modal__" || !e)) return e.type === "modal" || e.type === "iframe_modal" ? e : void 0;
-		}), Zt = q(() => Yt.value?.type === "record_editor" ? Yt.value : null), Qt = q(() => {
-			let e = Zt.value?.payload.targetField, t = e && _e.value !== null ? F.value?.rows[_e.value]?.[e] : void 0;
+		}), Qt = q(() => Xt.value.find((e) => e.id === Zt.value)), $t = q(() => {
+			let e = Qt.value;
+			if (!(Zt.value === "__default_modal__" || !e)) return e.type === "modal" || e.type === "iframe_modal" ? e : void 0;
+		}), en = q(() => Qt.value?.type === "record_editor" ? Qt.value : null), tn = q(() => {
+			let e = en.value?.payload.targetField, t = e && _e.value !== null ? F.value?.rows[_e.value]?.[e] : void 0;
 			return typeof t == "string" || typeof t == "number" ? t : null;
-		}), $t = q(() => {
-			let e = Zt.value?.payload.title, t = _e.value === null ? void 0 : F.value?.rows[_e.value];
-			return e && t ? mg(e, t, !1) : void 0;
-		}), en = /* @__PURE__ */ I(null), tn = /* @__PURE__ */ I(null), nn = /* @__PURE__ */ I(/* @__PURE__ */ new Map()), rn = q(() => {
+		}), nn = q(() => {
+			let e = en.value?.payload.title, t = _e.value === null ? void 0 : F.value?.rows[_e.value];
+			return e && t ? hg(e, t, !1) : void 0;
+		}), rn = /* @__PURE__ */ I(null), an = /* @__PURE__ */ I(null), on = /* @__PURE__ */ I(/* @__PURE__ */ new Map()), sn = q(() => {
 			let e = N.value?.primaryKey;
 			if (e) return e.includes(".") ? e : `source.${e}`;
-		}), an = q({
+		}), cn = q({
 			get: () => P.value.groupBy,
 			set: (e) => We(e)
-		}), on = q(() => P.value.groupConfigs ?? {}), sn = q({
+		}), ln = q(() => P.value.groupConfigs ?? {}), un = q({
 			get: () => P.value.aggregateGrid === !0,
 			set: (e) => qe(e)
-		}), cn = q({
+		}), dn = q({
 			get: () => P.value.rollup !== !1,
 			set: (e) => Ke(e)
-		}), ln = q({
+		}), fn = q({
 			get: () => P.value.orderBy,
 			set: (e) => Qe(e)
-		}), un = q({
+		}), pn = q({
 			get: () => Oe.value,
 			set: (e) => Ze(e)
-		}), dn = q(() => De.value.filter((e) => (e.filterOperators?.length ?? 0) > 0)), fn = q(() => hn(De.value)), pn = q(() => [...De.value.filter((e) => e.aggregatable), ...(N.value?.aggregatePresets ?? []).flatMap((e) => {
+		}), mn = q(() => De.value.filter((e) => (e.filterOperators?.length ?? 0) > 0)), hn = q(() => vn(De.value)), gn = q(() => [...De.value.filter((e) => e.aggregatable), ...(N.value?.aggregatePresets ?? []).flatMap((e) => {
 			let t = De.value.find((t) => t.id === e.field);
 			return t ? [{
 				...t,
@@ -17689,8 +17746,8 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 					sourceLabel: t.label
 				}
 			}] : [];
-		})]), mn = q(() => De.value.filter((e) => e.sortable));
-		function hn(e) {
+		})]), _n = q(() => De.value.filter((e) => e.sortable));
+		function vn(e) {
 			let t = new Set(e.map((e) => e.id)), n = /* @__PURE__ */ new Set();
 			return e.filter((e) => {
 				if (!e.groupable) return !1;
@@ -17699,15 +17756,15 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 				return n.has(r) || t.has(e.dimension.displayField) && e.id !== e.dimension.displayField ? !1 : (n.add(r), !0);
 			});
 		}
-		let gn = q(() => De.value.some((e) => e.relationship?.cardinality === "many")), _n = q(() => !!(N.value?.capabilities.includes("export") && n.adapter.export)), vn = q(() => {
+		let yn = q(() => De.value.some((e) => e.relationship?.cardinality === "many")), bn = q(() => !!(N.value?.capabilities.includes("export") && n.adapter.export)), Sn = q(() => {
 			let e = N.value?.queryLibrary, t = P.value.queryLibrary;
 			if (!e || !t) return /* @__PURE__ */ new Set();
 			let n = e.views.find((e) => e.id === t.view)?.segments ?? [];
 			return /* @__PURE__ */ new Set([...n, ...t.segments]);
-		}), yn = q(() => rr(Oe.value) + vn.value.size), bn = q(() => ar(Oe.value)), Sn = q(() => {
+		}), Cn = q(() => or(Oe.value) + Sn.value.size), wn = q(() => lr(Oe.value)), Tn = q(() => {
 			if (Ee.value === "detail") return {
 				...P.value.fieldConfigs ?? {},
-				...Kp(kt.value)
+				...qp(At.value)
 			};
 			let e = { ...P.value.groupConfigs ?? {} };
 			return P.value.aggregates.forEach((t) => {
@@ -17717,75 +17774,75 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 					...t.format ? { format: t.format } : {}
 				};
 			}), e;
-		}), Cn = {
+		}), En = {
 			queryContract: "Query contract",
 			writeContract: "Write contract",
 			operationsManifest: "Operations manifest",
 			subscriptionCollection: "Domain subscriptions",
 			domain: "Published domain"
-		}, wn = q(() => Object.entries(N.value?.artifacts ?? {}).filter((e) => e[0] !== "apiConsole" && typeof e[1] == "string" && e[1].length > 0).map(([e, t]) => ({
+		}, Dn = q(() => Object.entries(N.value?.artifacts ?? {}).filter((e) => e[0] !== "apiConsole" && typeof e[1] == "string" && e[1].length > 0).map(([e, t]) => ({
 			name: e,
 			href: t,
-			label: Cn[e] ?? nr(e)
+			label: En[e] ?? ar(e)
 		})));
-		function Tn(e) {
+		function On(e) {
 			let t = e.target.value;
 			m.value = "basic", p.value = null, u.value = null, d.value = null, T.value = !1, ne.value = !1, S.value = !1, pe.value = "view", se.value = null, se.value = null, de = !0, ze(t);
 		}
-		function En(e) {
-			return e === "aggregate" ? Km : e === "graph" ? Rm : e === "map" ? Jm : Zm;
+		function kn(e) {
+			return e === "aggregate" ? qm : e === "graph" ? zm : e === "map" ? Ym : Qm;
 		}
-		async function Dn(e, t) {
-			await An(e, "page", t);
+		async function An(e, t) {
+			await Nn(e, "page", t);
 		}
-		async function On(e) {
-			await An(jt.value.number - 1, "previous", e);
+		async function jn(e) {
+			await Nn(Pt.value.number - 1, "previous", e);
 		}
-		async function kn(e) {
-			await An(jt.value.number + 1, "next", e);
+		async function Mn(e) {
+			await Nn(Pt.value.number + 1, "next", e);
 		}
-		async function An(e, t, n) {
-			at(e), k.value = ke.value.number, oe.value = t, A.value = n;
+		async function Nn(e, t, n) {
+			ot(e), k.value = ke.value.number, oe.value = t, A.value = n;
 			try {
-				await jn({ collapseBuilder: !1 });
+				await Fn({ collapseBuilder: !1 });
 			} finally {
 				k.value = null, oe.value = null, A.value = null;
 			}
 		}
-		async function jn(e = {}) {
-			if (s.value || Et.value) return;
-			_e.value = null, nn.value = /* @__PURE__ */ new Map(), e.collapseBuilder !== !1 && (me.value = !0);
-			let t = mr(e.history !== "replace", !0), n = await vt();
+		async function Fn(e = {}) {
+			if (s.value || Dt.value) return;
+			_e.value = null, on.value = /* @__PURE__ */ new Map(), e.collapseBuilder !== !1 && (me.value = !0);
+			let t = vr(e.history !== "replace", !0), n = await yt();
 			n && t && le === t.selectoKey && ce.set(t.selectoKey, n);
 		}
-		function Mn(e, t, n) {
-			let r = be.value[e] ?? [], i = Kn(t), a = r.filter((e) => Kn(e) !== i);
+		function In(e, t, n) {
+			let r = be.value[e] ?? [], i = Yn(t), a = r.filter((e) => Yn(e) !== i);
 			n && a.push(t), be.value = {
 				...be.value,
 				[e]: a
 			};
 		}
-		function Nn(e, t, n) {
-			let r = Kn(t), i = { ...xe.value[e] ?? {} };
+		function Ln(e, t, n) {
+			let r = Yn(t), i = { ...xe.value[e] ?? {} };
 			n === null ? delete i[r] : i[r] = n, xe.value = {
 				...xe.value,
 				[e]: i
 			};
 		}
-		function Fn(e) {
+		function Rn(e) {
 			if (e.selection.mode === "multiple") return be.value[e.id] ?? [];
 			if (!F.value) return [];
 			let t = xe.value[e.id] ?? {};
 			return F.value.rows.flatMap((n) => {
 				let r = n[e.selection.targetField];
-				return (typeof r == "string" || typeof r == "number") && t[Kn(r)] ? [r] : [];
+				return (typeof r == "string" || typeof r == "number") && t[Yn(r)] ? [r] : [];
 			});
 		}
-		function In(e) {
+		function zn(e) {
 			if (e.selection.mode !== "groups") return [];
 			let t = xe.value[e.id] ?? {};
 			return e.selection.palette.slice(0, e.selection.maxGroups).flatMap((n) => {
-				let r = Fn(e).filter((e) => t[Kn(e)] === n.id);
+				let r = Rn(e).filter((e) => t[Yn(e)] === n.id);
 				return r.length > 0 ? [{
 					markerId: n.id,
 					selectedIds: r,
@@ -17793,23 +17850,23 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 				}] : [];
 			});
 		}
-		function Ln(e) {
+		function Bn(e) {
 			if (!F.value) return [];
-			let t = new Set(Fn(e).map(Kn));
+			let t = new Set(Rn(e).map(Yn));
 			return F.value.rows.flatMap((n) => {
 				let r = n[e.selection.targetField];
-				return (typeof r == "string" || typeof r == "number") && t.has(Kn(r)) ? [{
+				return (typeof r == "string" || typeof r == "number") && t.has(Yn(r)) ? [{
 					id: r,
 					row: n
 				}] : [];
 			});
 		}
-		async function Rn(e) {
+		async function Hn(e) {
 			let t = Se.value;
 			if (!t) return;
-			let n = Wt.value;
-			if (Ce.value = e.message || `${t.label} applied to ${e.appliedCount ?? (n ? 1 : Fn(t).length)} rows.`, Se.value = null, Wt.value = null, n) {
-				!await Wn([n.id]) && Zt.value ? _e.value = null : en.value?.reload("The action was completed.");
+			let n = qt.value;
+			if (Ce.value = e.message || `${t.label} applied to ${e.appliedCount ?? (n ? 1 : Rn(t).length)} rows.`, Se.value = null, qt.value = null, n) {
+				!await qn([n.id]) && en.value ? _e.value = null : rn.value?.reload("The action was completed.");
 				return;
 			}
 			be.value = {
@@ -17818,64 +17875,64 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 			}, xe.value = {
 				...xe.value,
 				[t.id]: {}
-			}, await jn({ history: "replace" });
+			}, await Fn({ history: "replace" });
 		}
-		function zn(e) {
-			Wt.value = null, Se.value = e;
+		function Un(e) {
+			qt.value = null, Se.value = e;
 		}
-		function Bn(e, t, n) {
+		function Wn(e, t, n) {
 			let r = F.value?.rows[n] ?? {};
-			Wt.value = {
+			qt.value = {
 				id: t,
 				row: r
 			}, Se.value = e;
 		}
-		function Hn() {
-			Se.value = null, Wt.value = null;
+		function Gn() {
+			Se.value = null, qt.value = null;
 		}
-		function Un(e, t, n) {
-			let r = Lt.value.find((t) => t.id === e);
+		function Kn(e, t, n) {
+			let r = Bt.value.find((t) => t.id === e);
 			if (!r) return;
-			let i = new Set(t.map(Kn)), a = be.value[e] ?? [];
+			let i = new Set(t.map(Yn)), a = be.value[e] ?? [];
 			if (!n) {
 				be.value = {
 					...be.value,
-					[e]: a.filter((e) => !i.has(Kn(e)))
+					[e]: a.filter((e) => !i.has(Yn(e)))
 				};
 				return;
 			}
-			let o = [...a], s = new Set(a.map(Kn));
+			let o = [...a], s = new Set(a.map(Yn));
 			for (let e of t) {
 				if (o.length >= r.selection.maxSelected) break;
-				s.has(Kn(e)) || o.push(e);
+				s.has(Yn(e)) || o.push(e);
 			}
 			be.value = {
 				...be.value,
 				[e]: o
 			};
 		}
-		async function Wn(e, t = []) {
-			let r = pt();
+		async function qn(e, t = []) {
+			let r = mt();
 			if (!r || !F.value) return !1;
-			if (!St.value.has("row_refresh") || !n.adapter.refreshRows || bg(r, t) || r.view !== "detail") return await jn({
+			if (!Ct.value.has("row_refresh") || !n.adapter.refreshRows || xg(r, t) || r.view !== "detail") return await Fn({
 				history: "replace",
 				collapseBuilder: !1
 			}), !0;
 			try {
-				let t = await n.adapter.refreshRows(yg(r, e)), i = xg(F.value, t, nn.value);
-				return gt(i.response), nn.value = i.tombstones, t.tombstones.length === 0;
+				let t = await n.adapter.refreshRows(bg(r, e)), i = Sg(F.value, t, on.value);
+				return _t(i.response), on.value = i.tombstones, t.tombstones.length === 0;
 			} catch {
-				return await jn({
+				return await Fn({
 					history: "replace",
 					collapseBuilder: !1
 				}), !0;
 			}
 		}
-		async function Gn(e) {
-			let t = _e.value, n = Qt.value;
+		async function Jn(e) {
+			let t = _e.value, n = tn.value;
 			if (t !== null && n !== null) {
 				if (!e.authorized) {
-					nn.value = new Map(nn.value).set(t, "unavailable"), F.value?.page?.totalRows !== void 0 && gt({
+					on.value = new Map(on.value).set(t, "unavailable"), F.value?.page?.totalRows !== void 0 && _t({
 						...F.value,
 						page: {
 							...F.value.page,
@@ -17884,74 +17941,74 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 					}), _e.value = null;
 					return;
 				}
-				e.changedFields.length !== 0 && (!await Wn([n], e.changedFields) || e.closeDialog) && (_e.value = null);
+				e.changedFields.length !== 0 && (!await qn([n], e.changedFields) || e.closeDialog) && (_e.value = null);
 			}
 		}
-		function Kn(e) {
+		function Yn(e) {
 			return `${typeof e}:${String(e)}`;
 		}
-		function qn(e) {
-			if (Ee.value !== "detail" || Jt.value === "") return;
-			let t = Yt.value;
+		function Xn(e) {
+			if (Ee.value !== "detail" || Zt.value === "") return;
+			let t = Qt.value;
 			if (t?.type === "external_link") {
-				let n = F.value?.rows[e], r = n && t.payload.urlTemplate ? hg(mg(t.payload.urlTemplate, n, !0)) : null;
-				r && gg(r, t.payload.target ?? "_self");
+				let n = F.value?.rows[e], r = n && t.payload.urlTemplate ? gg(hg(t.payload.urlTemplate, n, !0)) : null;
+				r && _g(r, t.payload.target ?? "_self");
 				return;
 			}
 			_e.value = e;
 		}
-		async function Jn(e) {
+		async function Zn(e) {
 			ve.value = !0, ye.value = null;
 			try {
-				let t = e.operation === "update" && e.view ? await ct(e.name, {
+				let t = e.operation === "update" && e.view ? await lt(e.name, {
 					operation: "update",
 					id: e.view.id,
 					revision: e.view.revision
-				}) : await ct(e.name, e.operation ? {
+				}) : await lt(e.name, e.operation ? {
 					operation: e.operation,
 					target: e.target
 				} : {});
 				se.value = {
 					id: t.id,
 					name: t.name
-				}, mr(!1, Jv(globalThis.history?.state)?.executed ?? !1);
+				}, vr(!1, Yv(globalThis.history?.state)?.executed ?? !1);
 			} catch (e) {
-				ye.value = Yn(e);
+				ye.value = Qn(e);
 			} finally {
 				ve.value = !1;
 			}
 		}
-		function Yn(e) {
+		function Qn(e) {
 			let t = e instanceof Error ? e.message : String(e);
-			return e?.code === "stale_saved_view" ? (st(), `${t} Saved queries were reloaded; review the newer version before updating.`) : t;
+			return e?.code === "stale_saved_view" ? (ct(), `${t} Saved queries were reloaded; review the newer version before updating.`) : t;
 		}
-		async function Xn(e) {
+		async function $n(e) {
 			ve.value = !0, ye.value = null;
 			try {
-				await lt(e.id, e.revision), se.value?.id === e.id && (se.value = null);
+				await ut(e.id, e.revision), se.value?.id === e.id && (se.value = null);
 			} catch (e) {
-				ye.value = Yn(e);
+				ye.value = Qn(e);
 			} finally {
 				ve.value = !1;
 			}
 		}
-		async function Zn(e) {
+		async function er(e) {
 			ye.value = null;
 			try {
-				ut(e), se.value = {
+				dt(e), se.value = {
 					id: e.id,
 					name: e.name
-				}, pe.value = "view", await jn();
+				}, pe.value = "view", await Fn();
 			} catch (e) {
 				ye.value = e instanceof Error ? e.message : String(e);
 			}
 		}
-		async function Qn(e) {
-			let t = pt(), r = t && t.state.aggregateGrid && t.view === "aggregate" && St.value.has("grid_export") ? {
+		async function tr(e) {
+			let t = mt(), r = t && t.state.aggregateGrid && t.view === "aggregate" && Ct.value.has("grid_export") ? {
 				...t,
 				exportShape: "grid"
 			} : t;
-			if (!(!r || !n.adapter.export || Et.value)) {
+			if (!(!r || !n.adapter.export || Dt.value)) {
 				he.value = e, ge.value = null;
 				try {
 					let t = await n.adapter.export(r, e), i = URL.createObjectURL(t.data), a = document.createElement("a");
@@ -17963,10 +18020,10 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 				}
 			}
 		}
-		async function $n(e) {
-			Ze(e), Be("detail"), await jn();
+		async function nr(e) {
+			Ze(e), Be("detail"), await Fn();
 		}
-		async function er(e) {
+		async function rr(e) {
 			let t = Oe.value, n = e.constraints.map((e, t) => ({
 				id: `drilldown-${Date.now()}-${t}`,
 				promoted: !0,
@@ -17978,35 +18035,41 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 			Ze({
 				conjunction: "and",
 				items: r
-			}), Be("detail"), await jn();
-		}
-		function tr(e) {
-			return `${e.slice(0, 14)}…${e.slice(-8)}`;
-		}
-		function nr(e) {
-			return e.replace(/([a-z])([A-Z])/gu, "$1 $2").replaceAll("_", " ").toLowerCase();
-		}
-		function rr(e) {
-			return e.items.reduce((e, t) => e + (ir(t) ? 1 : rr(t)), 0);
+			}), Be("detail"), await Fn();
 		}
 		function ir(e) {
-			return "field" in e;
+			return `${e.slice(0, 14)}…${e.slice(-8)}`;
 		}
 		function ar(e) {
-			return e.items.flatMap((e) => ir(e) ? e.promoted ? [e] : [] : ar(e));
+			return e.replace(/([a-z])([A-Z])/gu, "$1 $2").replaceAll("_", " ").toLowerCase();
 		}
-		function or(e, t) {
-			Ze(sr(Oe.value, e, t));
+		function or(e) {
+			return e.items.reduce((e, t) => e + (sr(t) ? 1 : or(t)), 0);
 		}
-		function sr(e, t, n) {
+		function sr(e) {
+			return "field" in e;
+		}
+		function lr(e) {
+			return e.items.flatMap((e) => sr(e) ? e.promoted ? [e] : [] : lr(e));
+		}
+		function ur(e, t) {
+			Ze(dr(Oe.value, e, t));
+		}
+		function dr(e, t, n) {
 			return {
 				...e,
-				items: e.items.map((e) => ir(e) ? e.id === t ? n : e : sr(e, t, n))
+				items: e.items.map((e) => sr(e) ? e.id === t ? n : e : dr(e, t, n))
 			};
 		}
-		function lr() {
-			if (p.value !== null || u.value !== null || globalThis.location === void 0) return null;
-			if (n.urlState === "private") return Jv(globalThis.history?.state)?.snapshot ?? null;
+		function fr() {
+			if (p.value !== null || u.value !== null) return null;
+			if (n.initialState) try {
+				return Tu(n.initialState);
+			} catch (e) {
+				return s.value = `Unresolved saved state: ${e instanceof Error ? e.message : String(e)}`, null;
+			}
+			if (globalThis.location === void 0) return null;
+			if (n.urlState === "private") return Yv(globalThis.history?.state)?.snapshot ?? null;
 			if (n.urlState !== "shareable") return null;
 			try {
 				return Wl(new URLSearchParams(globalThis.location.search));
@@ -18014,82 +18077,82 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 				return s.value = `Unresolved saved state: ${e instanceof Error ? e.message : String(e)}`, null;
 			}
 		}
-		async function ur() {
+		async function pr() {
 			N.value && (s.value = null, await ze(N.value.id));
 		}
-		function dr() {
+		function mr() {
 			if (globalThis.location === void 0 || n.urlState === "disabled") return null;
-			let e = Jv(globalThis.history?.state);
+			let e = Yv(globalThis.history?.state);
 			return e?.savedView ? e.savedView.id : n.urlState === "shareable" ? new URLSearchParams(globalThis.location.search).get(Rl) : null;
 		}
-		function fr() {
+		function hr() {
 			return n.urlState !== "disabled" && globalThis.location !== void 0 && globalThis.history !== void 0;
 		}
-		function pr(e) {
+		function _r(e) {
 			let t = new URL(globalThis.location.href);
-			return t.searchParams.delete(Ll), t.searchParams.delete($y), t.searchParams.delete(Rl), n.urlState === "shareable" && (Ul(e.snapshot, t.searchParams), e.savedView && t.searchParams.set(Rl, e.savedView.id)), t;
+			return t.searchParams.delete(Ll), t.searchParams.delete(eb), t.searchParams.delete(Rl), n.urlState === "shareable" && (Ul(e.snapshot, t.searchParams), e.savedView && t.searchParams.set(Rl, e.savedView.id)), t;
 		}
-		function mr(e, t) {
+		function vr(e, t) {
 			if (m.value !== "basic") return null;
-			let r = mt();
+			let r = ht();
 			if (!r) return null;
-			Nt.value = r;
-			let i = e || !fr() ? null : Jv(globalThis.history.state), a = i && Xv(i.snapshot, r) ? {
+			It.value = r;
+			let i = e || !hr() ? null : Yv(globalThis.history.state), a = i && Zv(i.snapshot, r) ? {
 				...i,
 				snapshot: r,
 				executed: t || i.executed,
 				savedView: se.value ?? i.savedView
-			} : qv(r, t, se.value);
-			if (a.savedView || delete a.savedView, !fr()) return le = a.selectoKey, a;
-			let o = pr(a), s = Yv(globalThis.history.state, a);
+			} : Jv(r, t, se.value);
+			if (a.savedView || delete a.savedView, !hr()) return le = a.selectoKey, a;
+			let o = _r(a), s = Xv(globalThis.history.state, a);
 			try {
 				e ? globalThis.history.pushState(s, "", o) : globalThis.history.replaceState(s, "", o);
 			} catch {}
 			return le = a.selectoKey, O.value = n.urlState === "shareable" ? o.toString() : null, a;
 		}
-		async function hr(e) {
+		async function yr(e) {
 			if (e.state?.selectoNested === !0) {
-				_t(), m.value = "nested";
-				let t = tb(e.state);
+				vt(), m.value = "nested";
+				let t = nb(e.state);
 				u.value = t.raw, d.value = t.error, f.value = t.refusal ?? null, await xn(), await g.value?.restoreState(t.raw, t.error, t.refusal ?? null);
 				return;
 			}
 			if (e.state?.selectoRoot === !0 && typeof e.state.rootStateRaw == "string") {
-				h.value ||= (_t(), p.value = e.state.rootStateRaw, S.value = e.state.rootExecuted === !0, !0);
+				h.value ||= (vt(), p.value = e.state.rootStateRaw, S.value = e.state.rootExecuted === !0, !0);
 				return;
 			}
 			m.value !== "basic" && (m.value = "basic", p.value = null, u.value = null, S.value = !1);
-			let t = Jv(e.state) ?? vr();
+			let t = Yv(e.state) ?? xr();
 			if (t) {
 				ue = !0;
 				try {
-					await _r(t);
+					await br(t);
 				} finally {
 					ue = !1;
 				}
 			}
 		}
-		async function _r(e) {
-			if (le = e.selectoKey, _e.value = null, Se.value = null, k.value = null, oe.value = null, !await ht(e.snapshot)) return;
-			se.value = e.savedView ?? null, Nt.value = e.snapshot, O.value = n.urlState === "shareable" ? globalThis.location.href : null;
+		async function br(e) {
+			if (le = e.selectoKey, _e.value = null, Se.value = null, k.value = null, oe.value = null, !await gt(e.snapshot)) return;
+			se.value = e.savedView ?? null, It.value = e.snapshot, O.value = n.urlState === "shareable" ? globalThis.location.href : null;
 			let t = ce.get(e.selectoKey);
-			if (t) gt(t);
+			if (t) _t(t);
 			else if (e.executed) {
-				let t = await vt();
+				let t = await yt();
 				t && le === e.selectoKey && ce.set(e.selectoKey, t);
 			}
 		}
-		function vr() {
+		function xr() {
 			if (n.urlState !== "shareable") return null;
 			try {
 				let e = Wl(new URLSearchParams(globalThis.location.search));
-				return e ? qv(e, !1) : null;
+				return e ? Jv(e, !1) : null;
 			} catch {
 				return null;
 			}
 		}
 		Vn(() => N.value?.id, (e) => {
-			!e || ue || Ne.value || s.value || Et.value || (mr(de, !1), de = !1);
+			!e || ue || Ne.value || s.value || Dt.value || (vr(de, !1), de = !1);
 		}, { flush: "post" }), Vn(() => N.value?.id, async (e) => {
 			let t = ++te;
 			if (C.value = null, ee.value = null, !e || !n.adapter.getRootPredicateContext) {
@@ -18115,21 +18178,21 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 			try {
 				let r = await n.adapter.getNestedDetailContext(e);
 				try {
-					Td(r.features, r);
+					Ed(r.features, r);
 				} catch (e) {
-					throw e instanceof J ? ku(e, "nested-unavailable") : e;
+					throw e instanceof J ? Au(e, "nested-unavailable") : e;
 				}
-				if (r.features.domain.id !== e) throw ku(/* @__PURE__ */ Error("Nested discovery returned a different domain."), "nested-unavailable");
+				if (r.features.domain.id !== e) throw Au(/* @__PURE__ */ Error("Nested discovery returned a different domain."), "nested-unavailable");
 				t === x && (_.value = r);
 			} catch (e) {
-				t === x && (y.value = e instanceof Error ? e.message : String(e), b.value = Ou(e));
+				t === x && (y.value = e instanceof Error ? e.message : String(e), b.value = ku(e));
 			} finally {
 				t === x && (v.value = !1);
 			}
 		});
-		function yr(e) {
-			if (h.value && (T.value = !0), m.value === "nested" && (ne.value = !0), _t(), m.value = e, S.value = !1, e === "basic") {
-				if (fr()) {
+		function Sr(e) {
+			if (h.value && (T.value = !0), m.value === "nested" && (ne.value = !0), vt(), m.value = e, S.value = !1, e === "basic") {
+				if (hr()) {
 					let e = {
 						...globalThis.history.state,
 						selectoRoot: !1,
@@ -18137,7 +18200,7 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 					};
 					delete e.rootStateRaw, delete e.rootExecuted, delete e.nestedStateRaw, globalThis.history.replaceState(e, "");
 				}
-				mr(!1, !1);
+				vr(!1, !1);
 			}
 		}
 		return Vn(Pe, (e) => {
@@ -18146,138 +18209,144 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 			t && (se.value = {
 				id: t.id,
 				name: t.name
-			}, mr(!1, Jv(globalThis.history?.state)?.executed ?? !1));
-		}), Vn(Ft, (e) => r("titlechange", e), { immediate: !0 }), Vn(F, () => {
+			}, vr(!1, Yv(globalThis.history?.state)?.executed ?? !1));
+		}), Vn(Rt, (e) => r("titlechange", e), { immediate: !0 }), Vn(F, () => {
 			be.value = {}, xe.value = {}, Se.value = null;
 		}), Dr(() => {
-			let e = n.urlState !== "disabled" && fr() ? Jv(globalThis.history.state) : null;
-			if (fr() && globalThis.addEventListener("popstate", hr), n.urlState === "private" && globalThis.location !== void 0) {
+			let e = n.urlState !== "disabled" && hr() ? Yv(globalThis.history.state) : null;
+			if (hr() && globalThis.addEventListener("popstate", yr), n.urlState === "private" && globalThis.location !== void 0) {
 				let e = new URL(globalThis.location.href);
-				(e.searchParams.has("selecto_state") || e.searchParams.has("selecto_saved_view") || e.searchParams.has("nested_state")) && (e.searchParams.delete(Ll), e.searchParams.delete($y), e.searchParams.delete(Rl), globalThis.history.replaceState(globalThis.history.state, "", e));
+				(e.searchParams.has("selecto_state") || e.searchParams.has("selecto_saved_view") || e.searchParams.has("nested_state")) && (e.searchParams.delete(Ll), e.searchParams.delete(eb), e.searchParams.delete(Rl), globalThis.history.replaceState(globalThis.history.state, "", e));
 			}
 			Re().then(async () => {
-				if (!(m.value !== "basic" || !e?.executed || !ae || Ne.value || s.value || !Xv(e.snapshot, ae) || e.snapshot.page?.number !== ae.page?.number || e.snapshot.page?.size !== ae.page?.size)) {
+				if (!(m.value !== "basic" || !e?.executed || !ae || Ne.value || s.value || !Zv(e.snapshot, ae) || e.snapshot.page?.number !== ae.page?.number || e.snapshot.page?.size !== ae.page?.size)) {
 					ue = !0;
 					try {
-						await _r(e);
+						await br(e);
 					} finally {
 						ue = !1;
 					}
 				}
 			});
 		}), Ar(() => {
-			globalThis.removeEventListener?.("popstate", hr);
+			globalThis.removeEventListener?.("popstate", yr);
 		}), (t, n) => (B(), V("section", {
 			class: "selecto-explorer selecto-theme-scope",
 			"aria-label": "Selecto explorer",
 			style: fe(o.value.style),
 			"data-selecto-color-scheme": o.value.scheme
 		}, [
-			U("div", zD, [U("div", null, [U("span", BD, M(a("explorer.brand")), 1), U("span", VD, M(a("explorer.product")), 1)]), U("span", { class: j(["selecto-connection", { "selecto-connection--live": L(N) }]) }, M(L(N) ? a("explorer.connected") : a("explorer.connecting")), 3)]),
-			U("header", HD, [U("div", UD, [U("div", null, [
-				U("p", WD, M(L(N)?.name ?? a("explorer.loadingDomains")), 1),
-				U("h1", null, M(Ft.value), 1),
+			U("div", BD, [U("div", null, [U("span", VD, M(a("explorer.brand")), 1), U("span", HD, M(a("explorer.product")), 1)]), U("span", { class: j(["selecto-connection", { "selecto-connection--live": L(N) }]) }, M(L(N) ? a("explorer.connected") : a("explorer.connecting")), 3)]),
+			U("header", UD, [U("div", WD, [U("div", null, [
+				U("p", GD, M(L(N)?.name ?? a("explorer.loadingDomains")), 1),
+				U("h1", null, M(Rt.value), 1),
 				U("p", null, M(L(N)?.description ?? a("explorer.defaultDescription")), 1),
-				L(N) ? (B(), V("div", GD, [U("span", KD, [W(L(Qm), { "aria-hidden": "true" }), G(" " + M(L(N).release ? `${L(N).release.id} v${L(N).release.version}` : "Unreleased descriptor"), 1)]), L(N).release ? (B(), V("code", {
+				L(N) ? (B(), V("div", KD, [U("span", qD, [W(L($m), { "aria-hidden": "true" }), G(" " + M(L(N).release ? `${L(N).release.id} v${L(N).release.version}` : "Unreleased descriptor"), 1)]), L(N).release ? (B(), V("code", {
 					key: 0,
 					title: L(N).release.fingerprint
-				}, M(tr(L(N).release.fingerprint)), 9, qD)) : K("", !0)])) : K("", !0)
-			])]), U("div", JD, [
-				e.urlState === "private" ? (B(), V("span", YD, [W(L(Qm), { "aria-hidden": "true" }), G(" " + M(a("explorer.privateUrl")), 1)])) : m.value === "basic" && e.urlState === "shareable" && O.value ? (B(), V("a", {
+				}, M(ir(L(N).release.fingerprint)), 9, JD)) : K("", !0)])) : K("", !0)
+			])]), U("div", YD, [
+				e.urlState === "private" ? (B(), V("span", XD, [W(L($m), { "aria-hidden": "true" }), G(" " + M(a("explorer.privateUrl")), 1)])) : m.value === "basic" && e.urlState === "shareable" && O.value ? (B(), V("a", {
 					key: 1,
 					class: "selecto-button",
 					href: O.value
-				}, M(a("explorer.permalink")), 9, XD)) : K("", !0),
-				_n.value ? (B(), V("div", ZD, [U("span", null, [W(L(Hm), { "aria-hidden": "true" }), G(" " + M(a("explorer.exportAll")), 1)]), (B(!0), V(z, null, R(Tt.value, (e) => (B(), V("button", {
+				}, M(a("explorer.permalink")), 9, ZD)) : K("", !0),
+				bn.value ? (B(), V("div", QD, [U("span", null, [W(L(Um), { "aria-hidden": "true" }), G(" " + M(a("explorer.exportAll")), 1)]), (B(!0), V(z, null, R(Et.value, (e) => (B(), V("button", {
 					key: e.format,
 					class: "selecto-button selecto-button--small",
 					type: "button",
 					"aria-label": `Export all matched rows as ${e.label}`,
-					disabled: L(Me) || he.value !== null || Et.value,
-					onClick: (t) => Qn(e.format)
-				}, M(he.value === e.format ? a("explorer.preparing") : e.label), 9, QD))), 128))])) : K("", !0),
-				At.value ? (B(), V("a", {
+					disabled: L(Me) || he.value !== null || Dt.value,
+					onClick: (t) => tr(e.format)
+				}, M(he.value === e.format ? a("explorer.preparing") : e.label), 9, $D))), 128))])) : K("", !0),
+				(B(!0), V(z, null, R(jt.value, (e) => (B(), V("a", {
+					key: `${e.href}:${e.label}`,
+					class: "selecto-button",
+					href: e.href,
+					"data-selecto-header-link": ""
+				}, M(e.label), 9, eO))), 128)),
+				Nt.value ? (B(), V("a", {
 					key: 3,
 					class: "selecto-button",
-					href: At.value,
+					href: Nt.value,
 					target: "_blank",
 					rel: "noopener",
 					"data-selecto-api-console": "",
 					title: "Open the current Detail query in the API Console"
-				}, "API", 8, $D)) : K("", !0),
-				U("label", eO, [U("span", null, M(a("explorer.domain")), 1), U("select", {
+				}, "API", 8, tO)) : K("", !0),
+				U("label", nO, [U("span", null, M(a("explorer.domain")), 1), U("select", {
 					value: L(N)?.id,
 					disabled: L(Me),
-					onChange: Tn
+					onChange: On
 				}, [(B(!0), V(z, null, R(L(Te), (e) => (B(), V("option", {
 					key: e.id,
 					value: e.id
-				}, M(e.name), 9, nO))), 128))], 40, tO)])
+				}, M(e.name), 9, iO))), 128))], 40, rO)])
 			])]),
-			Et.value ? (B(), V("div", rO, "Saved views are unavailable for this canonical publication. Open a full shared query state instead.")) : K("", !0),
-			ge.value || L(Ne) || s.value ? (B(), V("div", iO, [G(M(s.value ?? ge.value ?? L(Ne)) + " ", 1), L(N) && (s.value || L(Ne)?.includes("Unresolved saved state") || L(Ne)?.includes("Unknown selected field")) ? (B(), V("button", {
+			Dt.value ? (B(), V("div", aO, "Saved views are unavailable for this canonical publication. Open a full shared query state instead.")) : K("", !0),
+			ge.value || L(Ne) || s.value ? (B(), V("div", oO, [G(M(s.value ?? ge.value ?? L(Ne)) + " ", 1), L(N) && (s.value || L(Ne)?.includes("Unresolved saved state") || L(Ne)?.includes("Unknown selected field")) ? (B(), V("button", {
 				key: 0,
 				class: "selecto-button",
 				type: "button",
-				onClick: ur
+				onClick: pr
 			}, "Reset query")) : K("", !0)])) : K("", !0),
-			Ct.value.length > 0 ? (B(), V("details", aO, [U("summary", null, "Canonical API: " + M(Ct.value.length) + " explorer features are unavailable for this publication", 1), U("ul", null, [(B(!0), V(z, null, R(Ct.value, (e) => (B(), V("li", {
+			wt.value.length > 0 ? (B(), V("details", sO, [U("summary", null, "Canonical API: " + M(wt.value.length) + " explorer features are unavailable for this publication", 1), U("ul", null, [(B(!0), V(z, null, R(wt.value, (e) => (B(), V("li", {
 				key: e.id,
 				"data-selecto-unsupported-feature": e.id
-			}, [U("strong", null, M(e.label), 1), G(": " + M(e.reason), 1)], 8, oO))), 128))])])) : K("", !0),
-			Ce.value ? (B(), V("div", sO, M(Ce.value), 1)) : K("", !0),
-			E.value ? (B(), V("div", cO, [
+			}, [U("strong", null, M(e.label), 1), G(": " + M(e.reason), 1)], 8, cO))), 128))])])) : K("", !0),
+			Ce.value ? (B(), V("div", lO, M(Ce.value), 1)) : K("", !0),
+			E.value ? (B(), V("div", uO, [
 				U("label", null, [U("input", {
 					type: "radio",
 					name: L(c),
 					checked: m.value === "basic",
 					"aria-label": "Basic query",
-					onChange: n[0] ||= (e) => yr("basic")
-				}, null, 40, lO), n[46] ||= G(" Basic ", -1)]),
-				e.adapter.getRootPredicateContext || re.value ? (B(), V("label", uO, [U("input", {
+					onChange: n[0] ||= (e) => Sr("basic")
+				}, null, 40, dO), n[46] ||= G(" Basic ", -1)]),
+				e.adapter.getRootPredicateContext || re.value ? (B(), V("label", fO, [U("input", {
 					type: "radio",
 					name: L(c),
 					checked: h.value,
 					disabled: !C.value,
 					"aria-label": "Recursive predicates",
-					onChange: n[1] ||= (e) => yr("root")
-				}, null, 40, dO), n[47] ||= G(" Root predicates ", -1)])) : K("", !0),
-				e.adapter.getNestedDetailContext || ie.value ? (B(), V("label", fO, [U("input", {
+					onChange: n[1] ||= (e) => Sr("root")
+				}, null, 40, pO), n[47] ||= G(" Root predicates ", -1)])) : K("", !0),
+				e.adapter.getNestedDetailContext || ie.value ? (B(), V("label", mO, [U("input", {
 					type: "radio",
 					name: L(c),
 					checked: m.value === "nested",
 					disabled: !_.value,
 					"aria-label": "Nested detail",
-					onChange: n[2] ||= (e) => yr("nested")
-				}, null, 40, pO), n[48] ||= G(" Nested detail ", -1)])) : K("", !0),
-				e.adapter.getRootPredicateContext ? (B(), V("span", mO, M(w.value ? "Checking recursive support…" : C.value ? "Recursive predicates available" : "Recursive predicates unavailable"), 1)) : K("", !0),
-				e.adapter.getNestedDetailContext ? (B(), V("span", hO, M(v.value ? "Checking nested support…" : _.value ? "Nested detail available" : "Nested detail unavailable"), 1)) : K("", !0),
+					onChange: n[2] ||= (e) => Sr("nested")
+				}, null, 40, hO), n[48] ||= G(" Nested detail ", -1)])) : K("", !0),
+				e.adapter.getRootPredicateContext ? (B(), V("span", gO, M(w.value ? "Checking recursive support…" : C.value ? "Recursive predicates available" : "Recursive predicates unavailable"), 1)) : K("", !0),
+				e.adapter.getNestedDetailContext ? (B(), V("span", _O, M(v.value ? "Checking nested support…" : _.value ? "Nested detail available" : "Nested detail unavailable"), 1)) : K("", !0),
 				re.value && !h.value ? (B(), V("button", {
 					key: 4,
 					type: "button",
 					class: "selecto-button",
-					onClick: n[3] ||= (e) => yr("root")
+					onClick: n[3] ||= (e) => Sr("root")
 				}, "Restore recursive state")) : K("", !0),
 				ie.value && m.value !== "nested" ? (B(), V("button", {
 					key: 5,
 					type: "button",
 					class: "selecto-button",
-					onClick: n[4] ||= (e) => yr("nested")
+					onClick: n[4] ||= (e) => Sr("nested")
 				}, "Restore nested state")) : K("", !0),
 				m.value !== "basic" && !(h.value ? C.value : _.value) ? (B(), V("button", {
 					key: 6,
 					type: "button",
 					class: "selecto-button",
-					onClick: n[5] ||= (e) => yr("basic")
+					onClick: n[5] ||= (e) => Sr("basic")
 				}, "Back to flat query")) : K("", !0),
-				ee.value ? (B(), V("p", gO, M(ee.value), 1)) : K("", !0),
+				ee.value ? (B(), V("p", vO, M(ee.value), 1)) : K("", !0),
 				y.value ? (B(), V("p", {
 					key: 8,
 					"data-selecto-refusal-reason": b.value?.reason,
 					"data-selecto-refusal-family": b.value?.family
-				}, M(y.value), 9, _O)) : K("", !0)
+				}, M(y.value), 9, yO)) : K("", !0)
 			])) : K("", !0),
-			(B(), H(gr, null, [L(N) && h.value && !w.value ? (B(), H(ux, {
+			(B(), H(gr, null, [L(N) && h.value && !w.value ? (B(), H(dx, {
 				key: `root:${L(N).id}`,
 				adapter: e.adapter,
 				"domain-id": L(N).id,
@@ -18294,7 +18363,7 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 				"initial-executed",
 				"console-path",
 				"url-state"
-			])) : L(N) && m.value === "nested" && !v.value ? (B(), H(mS, {
+			])) : L(N) && m.value === "nested" && !v.value ? (B(), H(hS, {
 				key: `nested:${L(N).id}`,
 				ref_key: "nestedWorkspace",
 				ref: g,
@@ -18323,20 +18392,20 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 				class: j(["selecto-explorer__sidebar", { "is-builder-collapsed": me.value }]),
 				"aria-label": "Query controls"
 			}, [
-				U("div", vO, [U("button", {
+				U("div", bO, [U("button", {
 					class: "selecto-builder-toggle",
 					type: "button",
 					"aria-label": me.value ? a("explorer.expandBuilder") : a("explorer.collapseBuilder"),
 					title: me.value ? a("explorer.expandBuilder") : a("explorer.collapseBuilder"),
 					onClick: n[6] ||= (e) => me.value = !me.value
-				}, [me.value ? (B(), H(L(Vm), {
+				}, [me.value ? (B(), H(L(Hm), {
 					key: 0,
 					"aria-hidden": "true"
-				})) : (B(), H(L(Bm), {
+				})) : (B(), H(L(Vm), {
 					key: 1,
 					"aria-hidden": "true"
-				}))], 8, yO), me.value ? K("", !0) : (B(), V("span", bO, M(a("explorer.queryBuilder")), 1))]),
-				Pn(U("nav", xO, [
+				}))], 8, xO), me.value ? K("", !0) : (B(), V("span", SO, M(a("explorer.queryBuilder")), 1))]),
+				Pn(U("nav", CO, [
 					U("button", {
 						id: "selecto-builder-view-tab",
 						class: j(["selecto-builder-tab", { "selecto-builder-tab--active": pe.value === "view" }]),
@@ -18345,7 +18414,7 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 						"aria-controls": "selecto-builder-view-panel",
 						"aria-selected": pe.value === "view",
 						onClick: n[7] ||= (e) => pe.value = "view"
-					}, M(a("explorer.tabView")), 11, SO),
+					}, M(a("explorer.tabView")), 11, wO),
 					U("button", {
 						id: "selecto-builder-filters-tab",
 						class: j(["selecto-builder-tab", { "selecto-builder-tab--active": pe.value === "filters" }]),
@@ -18354,8 +18423,8 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 						"aria-controls": "selecto-builder-filters-panel",
 						"aria-selected": pe.value === "filters",
 						onClick: n[8] ||= (e) => pe.value = "filters"
-					}, [G(M(a("explorer.tabFilters")) + " ", 1), U("span", null, M(yn.value), 1)], 10, CO),
-					It.value ? (B(), V("button", {
+					}, [G(M(a("explorer.tabFilters")) + " ", 1), U("span", null, M(Cn.value), 1)], 10, TO),
+					zt.value ? (B(), V("button", {
 						key: 0,
 						id: "selecto-builder-saved-tab",
 						class: j(["selecto-builder-tab", { "selecto-builder-tab--active": pe.value === "saved" }]),
@@ -18364,28 +18433,28 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 						"aria-controls": "selecto-builder-saved-panel",
 						"aria-selected": pe.value === "saved",
 						onClick: n[9] ||= (e) => pe.value = "saved"
-					}, M(a("explorer.tabSaved")), 11, wO)) : K("", !0)
+					}, M(a("explorer.tabSaved")), 11, EO)) : K("", !0)
 				], 512), [[io, !me.value]]),
-				Pn(U("section", TO, [
-					L(N).queryLibrary && L(P).queryLibrary ? (B(), H(yT, {
+				Pn(U("section", DO, [
+					L(N).queryLibrary && L(P).queryLibrary ? (B(), H(bT, {
 						key: 0,
 						section: "view",
 						library: L(N).queryLibrary,
 						"model-value": L(P).queryLibrary,
-						"onUpdate:modelValue": n[10] ||= (e) => L($e)(e),
-						onApplyView: n[11] ||= (e) => L($e)(e, !0)
+						"onUpdate:modelValue": n[10] ||= (e) => L(et)(e),
+						onApplyView: n[11] ||= (e) => L(et)(e, !0)
 					}, null, 8, ["library", "model-value"])) : K("", !0),
-					U("nav", EO, [(B(!0), V(z, null, R(L(N).views, (e) => (B(), V("button", {
+					U("nav", OO, [(B(!0), V(z, null, R(L(N).views, (e) => (B(), V("button", {
 						key: e.id,
 						class: j(["selecto-tab", { "selecto-tab--active": L(Ee) === e.id }]),
 						type: "button",
 						onClick: (t) => L(Be)(e.id)
-					}, [(B(), H(zr(En(e.kind)), { "aria-hidden": "true" })), U("span", null, M(e.label), 1)], 10, DO))), 128))]),
+					}, [(B(), H(zr(kn(e.kind)), { "aria-hidden": "true" })), U("span", null, M(e.label), 1)], 10, kO))), 128))]),
 					L(Ee) === "detail" ? (B(), V(z, { key: 1 }, [
-						W(mw, {
+						W(hw, {
 							"model-value": L(P).selected,
-							occurrences: kt.value,
-							repeatable: St.value.has("column_occurrences"),
+							occurrences: At.value,
+							repeatable: Ct.value.has("column_occurrences"),
 							fields: L(De),
 							title: "Columns",
 							"onUpdate:occurrences": L(Ve)
@@ -18396,39 +18465,39 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 							"fields",
 							"onUpdate:occurrences"
 						]),
-						gn.value && L(hf)(L(N), "detail.denormalization") ? (B(), V("label", OO, [Pn(U("input", {
-							"onUpdate:modelValue": n[12] ||= (e) => Gt.value = e,
+						yn.value && L(gf)(L(N), "detail.denormalization") ? (B(), V("label", AO, [Pn(U("input", {
+							"onUpdate:modelValue": n[12] ||= (e) => Jt.value = e,
 							type: "checkbox"
-						}, null, 512), [[Go, Gt.value]]), n[49] ||= U("span", null, [U("strong", null, "Prevent Denormalization"), U("small", null, "Show related to-many data in nested tables so each source record stays on one row.")], -1)])) : K("", !0),
-						U("section", kO, [
+						}, null, 512), [[Go, Jt.value]]), n[49] ||= U("span", null, [U("strong", null, "Prevent Denormalization"), U("small", null, "Show related to-many data in nested tables so each source record stays on one row.")], -1)])) : K("", !0),
+						U("section", jO, [
 							n[52] ||= U("div", null, [U("h2", { id: "selecto-row-click-heading" }, "Row click"), U("p", null, "Open one result by itself or show a domain-configured page in a modal.")], -1),
-							U("label", AO, [n[51] ||= U("span", null, "Action", -1), Pn(U("select", { "onUpdate:modelValue": n[13] ||= (e) => Jt.value = e }, [n[50] ||= U("option", { value: "" }, "None", -1), (B(!0), V(z, null, R(qt.value, (e) => (B(), V("option", {
+							U("label", MO, [n[51] ||= U("span", null, "Action", -1), Pn(U("select", { "onUpdate:modelValue": n[13] ||= (e) => Zt.value = e }, [n[50] ||= U("option", { value: "" }, "None", -1), (B(!0), V(z, null, R(Xt.value, (e) => (B(), V("option", {
 								key: e.id,
 								value: e.id
-							}, M(e.name), 9, jO))), 128))], 512), [[Jo, Jt.value]])]),
-							Yt.value?.description ? (B(), V("p", MO, M(Yt.value.description), 1)) : K("", !0)
+							}, M(e.name), 9, NO))), 128))], 512), [[Jo, Zt.value]])]),
+							Qt.value?.description ? (B(), V("p", PO, M(Qt.value.description), 1)) : K("", !0)
 						]),
-						W(LD, {
-							modelValue: ln.value,
-							"onUpdate:modelValue": n[14] ||= (e) => ln.value = e,
-							fields: mn.value
+						W(RD, {
+							modelValue: fn.value,
+							"onUpdate:modelValue": n[14] ||= (e) => fn.value = e,
+							fields: _n.value
 						}, null, 8, ["modelValue", "fields"]),
-						W(sD, {
+						W(cD, {
 							"model-value": L(ke).size,
 							loading: L(Me),
-							"onUpdate:modelValue": L(ot)
+							"onUpdate:modelValue": L(st)
 						}, null, 8, [
 							"model-value",
 							"loading",
 							"onUpdate:modelValue"
 						])
 					], 64)) : (B(), V(z, { key: 2 }, [
-						W(mw, {
-							modelValue: an.value,
-							"onUpdate:modelValue": n[15] ||= (e) => an.value = e,
+						W(hw, {
+							modelValue: cn.value,
+							"onUpdate:modelValue": n[15] ||= (e) => cn.value = e,
 							kind: "group",
-							configs: on.value,
-							fields: fn.value,
+							configs: ln.value,
+							fields: hn.value,
 							title: "Group by",
 							"onUpdate:configs": L(Ge)
 						}, null, 8, [
@@ -18437,16 +18506,16 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 							"fields",
 							"onUpdate:configs"
 						]),
-						W(hC, {
+						W(gC, {
 							"model-value": L(P).aggregates,
-							fields: pn.value,
-							"allow-null-zero": L(hf)(L(N), "aggregate.nulls_zero"),
+							fields: gn.value,
+							"allow-null-zero": L(gf)(L(N), "aggregate.nulls_zero"),
 							features: L(N).protocolFeatures ?? [],
-							"graph-measures": L(Ee) === "graph" && St.value.has("graph_series") ? L(P).graph?.measures ?? [] : void 0,
+							"graph-measures": L(Ee) === "graph" && Ct.value.has("graph_series") ? L(P).graph?.measures ?? [] : void 0,
 							"transform-catalog": L(N).graphTransformCatalog ?? [],
 							title: "Measures",
 							"onUpdate:modelValue": n[16] ||= (e, t) => L(Xe)(e, t),
-							"onUpdate:graphMeasures": L(it)
+							"onUpdate:graphMeasures": L(at)
 						}, null, 8, [
 							"model-value",
 							"fields",
@@ -18456,44 +18525,44 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 							"transform-catalog",
 							"onUpdate:graphMeasures"
 						]),
-						L(Ee) === "aggregate" && L(N).capabilities.includes("aggregate_grid") ? (B(), V("fieldset", NO, [
+						L(Ee) === "aggregate" && L(N).capabilities.includes("aggregate_grid") ? (B(), V("fieldset", FO, [
 							n[57] ||= U("legend", null, "Grid display", -1),
 							U("label", null, [Pn(U("input", {
-								"onUpdate:modelValue": n[17] ||= (e) => sn.value = e,
+								"onUpdate:modelValue": n[17] ||= (e) => un.value = e,
 								type: "checkbox",
 								disabled: L(P).groupBy.length !== 2 || L(P).aggregates.length !== 1
-							}, null, 8, PO), [[Go, sn.value]]), n[53] ||= G("Aggregate grid (two groups, one measure)", -1)]),
-							St.value.has("grid_colorize") ? (B(), V(z, { key: 0 }, [U("label", null, [U("input", {
+							}, null, 8, IO), [[Go, un.value]]), n[53] ||= G("Aggregate grid (two groups, one measure)", -1)]),
+							Ct.value.has("grid_colorize") ? (B(), V(z, { key: 0 }, [U("label", null, [U("input", {
 								checked: L(P).aggregateGridColorize === !0,
 								type: "checkbox",
 								disabled: !L(P).aggregateGrid,
 								onChange: n[18] ||= (e) => L(Je)(e.target.checked)
-							}, null, 40, FO), n[54] ||= G("Heat map colors", -1)]), U("label", IO, [n[56] ||= U("span", null, "Color scale", -1), U("select", {
+							}, null, 40, LO), n[54] ||= G("Heat map colors", -1)]), U("label", RO, [n[56] ||= U("span", null, "Color scale", -1), U("select", {
 								value: L(P).aggregateGridColorScale ?? "linear",
 								disabled: !L(P).aggregateGrid,
 								"aria-label": "Color scale",
 								onChange: n[19] ||= (e) => L(Ye)(e.target.value)
-							}, [...n[55] ||= [U("option", { value: "linear" }, "Linear", -1), U("option", { value: "log" }, "Log", -1)]], 40, LO)])], 64)) : K("", !0)
+							}, [...n[55] ||= [U("option", { value: "linear" }, "Linear", -1), U("option", { value: "log" }, "Log", -1)]], 40, zO)])], 64)) : K("", !0)
 						])) : K("", !0),
-						L(Ee) === "aggregate" && L(hf)(L(N), "aggregate.rollup") ? (B(), V("label", RO, [Pn(U("input", {
-							"onUpdate:modelValue": n[20] ||= (e) => cn.value = e,
+						L(Ee) === "aggregate" && L(gf)(L(N), "aggregate.rollup") ? (B(), V("label", BO, [Pn(U("input", {
+							"onUpdate:modelValue": n[20] ||= (e) => dn.value = e,
 							type: "checkbox"
-						}, null, 512), [[Go, cn.value]]), n[58] ||= U("span", null, [U("strong", null, "Rollup"), U("small", null, "Include subtotals and a grand total. Group values open the matching Detail rows.")], -1)])) : K("", !0),
-						L(Ee) === "graph" ? (B(), H(Uw, {
+						}, null, 512), [[Go, dn.value]]), n[58] ||= U("span", null, [U("strong", null, "Rollup"), U("small", null, "Include subtotals and a grand total. Group values open the matching Detail rows.")], -1)])) : K("", !0),
+						L(Ee) === "graph" ? (B(), H(Ww, {
 							key: 2,
-							"show-table": bt.value,
-							"onUpdate:showTable": n[21] ||= (e) => bt.value = e,
+							"show-table": xt.value,
+							"onUpdate:showTable": n[21] ||= (e) => xt.value = e,
 							"model-value": L(P).graph?.chartType ?? "bar",
-							groups: xt.value,
+							groups: St.value,
 							"series-group": L(P).graph?.seriesGroup,
 							"value-scale": L(P).graph?.valueScale,
 							"show-values": L(P).graph?.showValues,
 							"relative-multiplier": L(P).graph?.relativeMultiplier ?? null,
-							"onUpdate:modelValue": L(et),
-							"onUpdate:seriesGroup": L(tt),
-							"onUpdate:valueScale": n[22] ||= (e) => L(rt)("valueScale", e),
-							"onUpdate:showValues": n[23] ||= (e) => L(rt)("showValues", e),
-							"onUpdate:relativeMultiplier": n[24] ||= (e) => L(rt)("relativeMultiplier", e)
+							"onUpdate:modelValue": L(tt),
+							"onUpdate:seriesGroup": L(nt),
+							"onUpdate:valueScale": n[22] ||= (e) => L(it)("valueScale", e),
+							"onUpdate:showValues": n[23] ||= (e) => L(it)("showValues", e),
+							"onUpdate:relativeMultiplier": n[24] ||= (e) => L(it)("relativeMultiplier", e)
 						}, null, 8, [
 							"show-table",
 							"model-value",
@@ -18507,19 +18576,19 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 						])) : K("", !0)
 					], 64))
 				], 512), [[io, !me.value && pe.value === "view"]]),
-				It.value ? Pn((B(), V("section", zO, [W(PD, {
+				zt.value ? Pn((B(), V("section", VO, [W(FD, {
 					"saved-views": L(Pe),
 					loading: L(Le),
 					busy: ve.value,
 					error: ye.value ?? L(Fe),
-					v2: St.value.has("saved_views_v2"),
+					v2: Ct.value.has("saved_views_v2"),
 					targets: L(Ie),
-					loaded: Mt.value,
-					dirty: Pt.value,
-					onSave: Jn,
-					onApply: Zn,
-					onDelete: Xn,
-					onRefresh: L(st)
+					loaded: Ft.value,
+					dirty: Lt.value,
+					onSave: Zn,
+					onApply: er,
+					onDelete: $n,
+					onRefresh: L(ct)
 				}, null, 8, [
 					"saved-views",
 					"loading",
@@ -18531,41 +18600,59 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 					"dirty",
 					"onRefresh"
 				])], 512)), [[io, !me.value && pe.value === "saved"]]) : K("", !0),
-				Pn(U("section", BO, [L(N).queryLibrary && L(P).queryLibrary ? (B(), H(yT, {
+				Pn(U("section", HO, [L(N).queryLibrary && L(P).queryLibrary ? (B(), H(bT, {
 					key: 0,
 					section: "filters",
 					library: L(N).queryLibrary,
 					"model-value": L(P).queryLibrary,
-					"onUpdate:modelValue": n[25] ||= (e) => L($e)(e),
-					onApplyView: n[26] ||= (e) => L($e)(e, !0)
-				}, null, 8, ["library", "model-value"])) : K("", !0), W(Ew, {
-					modelValue: un.value,
-					"onUpdate:modelValue": n[27] ||= (e) => un.value = e,
-					fields: dn.value,
-					"allow-recursive": L(hf)(L(N), "filters.groups")
+					"onUpdate:modelValue": n[25] ||= (e) => L(et)(e),
+					onApplyView: n[26] ||= (e) => L(et)(e, !0)
+				}, null, 8, ["library", "model-value"])) : K("", !0), W(Dw, {
+					modelValue: pn.value,
+					"onUpdate:modelValue": n[27] ||= (e) => pn.value = e,
+					fields: mn.value,
+					"allow-recursive": L(gf)(L(N), "filters.groups")
 				}, null, 8, [
 					"modelValue",
 					"fields",
 					"allow-recursive"
 				])], 512), [[io, !me.value && pe.value === "filters"]]),
-				wn.value.length > 0 && !me.value ? (B(), V("nav", VO, [n[59] ||= U("h2", null, "Published artifacts", -1), (B(!0), V(z, null, R(wn.value, (e) => (B(), V("a", {
+				Dn.value.length > 0 && !me.value ? (B(), V("nav", UO, [n[59] ||= U("h2", null, "Published artifacts", -1), (B(!0), V(z, null, R(Dn.value, (e) => (B(), V("a", {
 					key: e.name,
 					href: e.href
-				}, [U("span", null, M(e.label), 1), W(L(Um), { "aria-hidden": "true" })], 8, HO))), 128))])) : K("", !0),
-				Dt.value && !me.value ? (B(), V("p", UO, "This host supports Detail queries. Aggregate, Graph and optional workflows are unavailable.")) : K("", !0),
-				L(N).metadata?.canonical && !me.value ? (B(), V("label", WO, [n[60] ||= U("span", null, "Query timezone", -1), U("input", {
+				}, [U("span", null, M(e.label), 1), W(L(Wm), { "aria-hidden": "true" })], 8, WO))), 128))])) : K("", !0),
+				Ot.value && !me.value ? (B(), V("p", GO, "This host supports Detail queries. Aggregate, Graph and optional workflows are unavailable.")) : K("", !0),
+				L(N).queryOptions?.length && !me.value ? (B(), V("fieldset", KO, [n[60] ||= U("legend", null, "Query options", -1), (B(!0), V(z, null, R(L(N).queryOptions, (e) => (B(), V("div", {
+					key: e.name,
+					class: "selecto-query-option"
+				}, [e.control === "checkbox" && e.choices.length === 2 ? (B(), V("label", qO, [U("input", {
+					type: "checkbox",
+					checked: (L(P).queryOptions?.[e.name] ?? e.default) === e.choices[1].value,
+					onChange: (t) => Mt(e.name, t.target.checked ? e.choices[1].value : e.choices[0].value)
+				}, null, 40, JO), U("span", null, [U("strong", null, M(e.checkboxLabel || e.label), 1)])])) : (B(), V("label", YO, [U("span", null, M(e.label), 1), U("select", {
+					value: L(P).queryOptions?.[e.name] ?? e.default,
+					onChange: (t) => Mt(e.name, t.target.value)
+				}, [(B(!0), V(z, null, R(e.choices, (e) => (B(), V("option", {
+					key: e.value,
+					value: e.value
+				}, M(e.label), 9, ZO))), 128))], 40, XO)])), e.helpLink ? (B(), V("a", {
+					key: 2,
+					class: "selecto-link",
+					href: e.helpLink.href
+				}, M(e.helpLink.label), 9, QO)) : K("", !0)]))), 128))])) : K("", !0),
+				L(N).metadata?.canonical && !me.value ? (B(), V("label", $O, [n[61] ||= U("span", null, "Query timezone", -1), U("input", {
 					"aria-label": "Query timezone",
-					value: L(dt).timezone ?? "UTC",
-					disabled: wt.value?.timezones === "utc",
-					onChange: n[28] ||= (e) => L(ft)(e.target.value)
-				}, null, 40, GO)])) : K("", !0),
-				Pn(U("footer", KO, [U("span", null, [U("strong", null, M(a("explorer.readyToQuery")), 1), U("small", null, M(a("explorer.applyTogether")), 1)]), U("button", {
+					value: L(ft).timezone ?? "UTC",
+					disabled: Tt.value?.timezones === "utc",
+					onChange: n[28] ||= (e) => L(pt)(e.target.value)
+				}, null, 40, ek)])) : K("", !0),
+				Pn(U("footer", tk, [U("span", null, [U("strong", null, M(a("explorer.readyToQuery")), 1), U("small", null, M(a("explorer.applyTogether")), 1)]), U("button", {
 					id: "selecto-builder-run-button",
 					class: "selecto-button selecto-button--primary",
 					type: "button",
-					disabled: L(Me) || !L(N) || s.value !== null || Et.value,
-					onClick: n[29] ||= (e) => jn()
-				}, [W(L(Ym), { "aria-hidden": "true" }), U("span", null, M(L(Me) ? a("explorer.running") : a("explorer.runQuery")), 1)], 8, qO)], 512), [[io, !me.value]])
+					disabled: L(Me) || !L(N) || s.value !== null || Dt.value,
+					onClick: n[29] ||= (e) => Fn()
+				}, [W(L(Xm), { "aria-hidden": "true" }), U("span", null, M(L(Me) ? a("explorer.running") : a("explorer.runQuery")), 1)], 8, nk)], 512), [[io, !me.value]])
 			], 2), U("main", {
 				class: "selecto-explorer__main",
 				"aria-label": "Results",
@@ -18577,37 +18664,38 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 				"aria-label": a("explorer.runningQuery"),
 				"aria-live": "polite"
 			}, [U("div", null, [
-				W(L(qm), {
+				W(L(Jm), {
 					class: "selecto-query-loading__spinner",
 					"aria-hidden": "true"
 				}),
 				U("strong", null, M(a("explorer.runningQuery")), 1),
 				U("span", null, M(a("explorer.preparingResults")), 1)
-			])], 8, YO)) : (B(), V(z, { key: 1 }, [
-				bn.value.length > 0 ? (B(), H(iT, {
-					key: 0,
-					fields: dn.value,
-					rules: bn.value,
+			])], 8, ik)) : (B(), V(z, { key: 1 }, [
+				L(F)?.resultsNote ? (B(), V("div", ak, M(L(F).resultsNote), 1)) : K("", !0),
+				wn.value.length > 0 ? (B(), H(aT, {
+					key: 1,
+					fields: mn.value,
+					rules: wn.value,
 					loading: L(Me),
-					"onUpdate:rule": or,
-					onRun: n[30] ||= (e) => jn()
+					"onUpdate:rule": ur,
+					onRun: n[30] ||= (e) => Fn()
 				}, null, 8, [
 					"fields",
 					"rules",
 					"loading"
 				])) : K("", !0),
-				Ut.value && L(F) && L(Ee) === "detail" ? (B(), V("section", XO, [n[61] ||= U("div", null, [U("strong", null, "Selected-row actions"), U("span", null, "Each action keeps its own selection.")], -1), (B(!0), V(z, null, R(Bt.value, (e) => (B(), V("button", {
+				Kt.value && L(F) && L(Ee) === "detail" ? (B(), V("section", ok, [n[62] ||= U("div", null, [U("strong", null, "Selected-row actions"), U("span", null, "Each action keeps its own selection.")], -1), (B(!0), V(z, null, R(Ut.value, (e) => (B(), V("button", {
 					key: e.id,
 					class: j(["selecto-button", { "selecto-button--danger": e.destructive }]),
 					type: "button",
-					disabled: Fn(e).length < (e.selection.minSelected ?? 1),
+					disabled: Rn(e).length < (e.selection.minSelected ?? 1),
 					title: (e.selection.minSelected ?? 1) > 1 ? `Select at least ${e.selection.minSelected} rows` : void 0,
-					onClick: (t) => zn(e)
-				}, [G(M(e.label) + " ", 1), U("span", null, M(Fn(e).length), 1)], 10, ZO))), 128))])) : K("", !0),
-				L(F)?.page && !L(P).aggregateGrid ? (B(), H($w, {
-					key: 2,
+					onClick: (t) => Un(e)
+				}, [G(M(e.label) + " ", 1), U("span", null, M(Rn(e).length), 1)], 10, sk))), 128))])) : K("", !0),
+				L(F)?.page && !L(P).aggregateGrid ? (B(), H(eT, {
+					key: 3,
 					position: "top",
-					page: jt.value,
+					page: Pt.value,
 					response: L(F).page,
 					"can-previous": L(Ae),
 					"can-next": L(je),
@@ -18615,9 +18703,9 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 					"pending-page": A.value === "top" ? k.value : null,
 					"pending-control": oe.value,
 					locked: k.value !== null,
-					onPrevious: n[31] ||= (e) => On("top"),
-					onNext: n[32] ||= (e) => kn("top"),
-					onPage: n[33] ||= (e) => Dn(e, "top")
+					onPrevious: n[31] ||= (e) => jn("top"),
+					onNext: n[32] ||= (e) => Mn("top"),
+					onPage: n[33] ||= (e) => An(e, "top")
 				}, null, 8, [
 					"page",
 					"response",
@@ -18628,44 +18716,44 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 					"pending-control",
 					"locked"
 				])) : K("", !0),
-				L(P).aggregateGrid && L(Ee) === "aggregate" && L(F) ? (B(), H(VT, {
-					key: 3,
+				L(P).aggregateGrid && L(Ee) === "aggregate" && L(F) ? (B(), H(HT, {
+					key: 4,
 					response: L(F),
 					filters: L(Oe),
 					colorize: L(P).aggregateGridColorize === !0,
 					"color-scale": L(P).aggregateGridColorScale ?? "linear",
-					onDrilldown: $n
+					onDrilldown: nr
 				}, null, 8, [
 					"response",
 					"filters",
 					"colorize",
 					"color-scale"
-				])) : (B(), H(mv, {
-					key: 4,
+				])) : (B(), H(hv, {
+					key: 5,
 					response: L(F),
 					"active-view": L(Ee),
 					"chart-type": L(P).graph?.chartType ?? "bar",
-					"column-configs": Sn.value,
+					"column-configs": Tn.value,
 					loading: L(Me) && k.value === null,
-					"exact-scalars": Ot.value,
-					"row-click-enabled": L(Ee) === "detail" && Jt.value !== "",
-					"bulk-actions": Ut.value ? Bt.value : [],
+					"exact-scalars": kt.value,
+					"row-click-enabled": L(Ee) === "detail" && Zt.value !== "",
+					"bulk-actions": Kt.value ? Ut.value : [],
 					"action-selections": be.value,
 					"action-group-assignments": xe.value,
-					"inline-actions": Vt.value,
-					tombstones: nn.value,
-					"record-id-field": rn.value,
+					"inline-actions": Wt.value,
+					tombstones: on.value,
+					"record-id-field": sn.value,
 					"group-by": L(P).groupBy,
 					"series-group": L(P).graph?.seriesGroup,
-					"show-graph-table": bt.value,
-					onDrilldown: er,
-					onRowclick: qn,
-					onToggleaction: Mn,
-					onAssignaction: Nn,
-					onSelectpage: Un,
-					onRowaction: Bn,
-					onOpenlink: n[34] ||= (e) => tn.value = e,
-					onRefreshresults: n[35] ||= (e) => jn({
+					"show-graph-table": xt.value,
+					onDrilldown: rr,
+					onRowclick: Xn,
+					onToggleaction: In,
+					onAssignaction: Ln,
+					onSelectpage: Kn,
+					onRowaction: Wn,
+					onOpenlink: n[34] ||= (e) => an.value = e,
+					onRefreshresults: n[35] ||= (e) => Fn({
 						history: "replace",
 						collapseBuilder: !1
 					})
@@ -18687,10 +18775,10 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 					"series-group",
 					"show-graph-table"
 				])),
-				L(F)?.page && !L(P).aggregateGrid ? (B(), H($w, {
-					key: 5,
+				L(F)?.page && !L(P).aggregateGrid ? (B(), H(eT, {
+					key: 6,
 					position: "bottom",
-					page: jt.value,
+					page: Pt.value,
 					response: L(F).page,
 					"can-previous": L(Ae),
 					"can-next": L(je),
@@ -18698,9 +18786,9 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 					"pending-page": A.value === "bottom" ? k.value : null,
 					"pending-control": oe.value,
 					locked: k.value !== null,
-					onPrevious: n[36] ||= (e) => On("bottom"),
-					onNext: n[37] ||= (e) => kn("bottom"),
-					onPage: n[38] ||= (e) => Dn(e, "bottom")
+					onPrevious: n[36] ||= (e) => jn("bottom"),
+					onNext: n[37] ||= (e) => Mn("bottom"),
+					onPage: n[38] ||= (e) => An(e, "bottom")
 				}, null, 8, [
 					"page",
 					"response",
@@ -18711,17 +18799,17 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 					"pending-control",
 					"locked"
 				])) : K("", !0)
-			], 64))], 8, JO)], 2)) : K("", !0),
-			_e.value !== null && L(F) && L(Ee) === "detail" && Jt.value !== "" && !Zt.value ? (B(), H(cE, {
+			], 64))], 8, rk)], 2)) : K("", !0),
+			_e.value !== null && L(F) && L(Ee) === "detail" && Zt.value !== "" && !en.value ? (B(), H(lE, {
 				key: 6,
 				response: L(F),
 				"row-index": _e.value,
-				action: Xt.value,
-				"column-configs": Sn.value,
-				"row-actions": Ht.value,
+				action: $t.value,
+				"column-configs": Tn.value,
+				"row-actions": Gt.value,
 				onClose: n[39] ||= (e) => _e.value = null,
 				onNavigate: n[40] ||= (e) => _e.value = e,
-				onAction: n[41] ||= (e, t) => Bn(e, t, _e.value)
+				onAction: n[41] ||= (e, t) => Wn(e, t, _e.value)
 			}, null, 8, [
 				"response",
 				"row-index",
@@ -18729,24 +18817,24 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 				"column-configs",
 				"row-actions"
 			])) : K("", !0),
-			_e.value !== null && L(F) && Zt.value && L(N) && Qt.value !== null ? (B(), H(ZE, {
+			_e.value !== null && L(F) && en.value && L(N) && tn.value !== null ? (B(), H(QE, {
 				key: 7,
 				ref_key: "recordEditor",
-				ref: en,
+				ref: rn,
 				adapter: e.adapter,
 				"domain-id": L(N).id,
-				"editor-id": Zt.value.payload.editor,
-				"record-id": Qt.value,
-				title: $t.value,
-				size: Zt.value.payload.size ?? "lg",
-				navigation: Zt.value.payload.navigationEnabled === !1 ? null : {
+				"editor-id": en.value.payload.editor,
+				"record-id": tn.value,
+				title: nn.value,
+				size: en.value.payload.size ?? "lg",
+				navigation: en.value.payload.navigationEnabled === !1 ? null : {
 					index: _e.value,
 					total: L(F).rows.length
 				},
 				onClose: n[42] ||= (e) => _e.value = null,
 				onNavigate: n[43] ||= (e) => _e.value = Math.max(0, Math.min(L(F).rows.length - 1, _e.value + e)),
-				onSaved: Gn,
-				onAction: n[44] ||= (e, t) => Bn(e, t, _e.value)
+				onSaved: Jn,
+				onAction: n[44] ||= (e, t) => Wn(e, t, _e.value)
 			}, null, 8, [
 				"adapter",
 				"domain-id",
@@ -18756,22 +18844,22 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 				"size",
 				"navigation"
 			])) : K("", !0),
-			tn.value ? (B(), H(rD, {
+			an.value ? (B(), H(iD, {
 				key: 8,
-				href: tn.value.href,
-				title: tn.value.title,
-				onClose: n[45] ||= (e) => tn.value = null
+				href: an.value.href,
+				title: an.value.title,
+				onClose: n[45] ||= (e) => an.value = null
 			}, null, 8, ["href", "title"])) : K("", !0),
-			Se.value && L(N) ? (B(), H(zC, {
+			Se.value && L(N) ? (B(), H(BC, {
 				key: 9,
 				action: Se.value,
 				adapter: e.adapter,
 				"domain-id": L(N).id,
-				"selected-ids": Wt.value ? [Wt.value.id] : Fn(Se.value),
-				groups: Wt.value ? [] : In(Se.value),
-				"selected-rows": Wt.value ? [Wt.value] : Ln(Se.value),
-				onClose: Hn,
-				onApplied: Rn
+				"selected-ids": qt.value ? [qt.value.id] : Rn(Se.value),
+				groups: qt.value ? [] : zn(Se.value),
+				"selected-rows": qt.value ? [qt.value] : Bn(Se.value),
+				onClose: Gn,
+				onApplied: Hn
 			}, null, 8, [
 				"action",
 				"adapter",
@@ -18780,12 +18868,12 @@ var vE = { class: "selecto-row-modal__header" }, yE = { key: 0 }, bE = {
 				"groups",
 				"selected-rows"
 			])) : K("", !0)
-		], 12, RD));
+		], 12, zD));
 	}
 });
 //#endregion
 //#region src/runtimeConfig.ts
-function $O(e) {
+function lk(e) {
 	return {
 		baseUrl: e.VITE_SELECTO_API_BASE_URL || void 0,
 		mode: e.VITE_SELECTO_API_MODE || "auto",
@@ -18795,7 +18883,7 @@ function $O(e) {
 		bearerToken: e.VITE_SELECTO_BEARER_TOKEN || void 0
 	};
 }
-function ek(e, t) {
+function uk(e, t) {
 	if (!e || typeof e != "object" || Array.isArray(e)) throw Error("Selecto config must be an object");
 	let n = e, r = [
 		"baseUrl",
@@ -18832,40 +18920,40 @@ function ek(e, t) {
 	}
 	return n;
 }
-async function tk(e = {}) {
+async function dk(e = {}) {
 	let t = await (e.fetch ?? globalThis.fetch)(new URL("config.json", e.pageUrl ?? document.baseURI), {
 		cache: "no-store",
 		credentials: "same-origin",
 		redirect: "error"
 	});
 	if (!t.ok && t.status !== 404) throw Error(`Selecto config load failed: HTTP ${t.status}`);
-	let n = t.status === 404 ? {} : ek(await t.json(), !1), r = ek(e.injected ?? {}, !0);
-	return ek({
-		...$O(e.env ?? {}),
+	let n = t.status === 404 ? {} : uk(await t.json(), !1), r = uk(e.injected ?? {}, !0);
+	return uk({
+		...lk(e.env ?? {}),
 		...n,
 		...r
 	}, !0);
 }
 //#endregion
 //#region src/elements.ts
-var nk = ["\n:host {\n  display: block;\n  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;\n  font-synthesis: none;\n  text-rendering: optimizeLegibility;\n}\n:host([hidden]) {\n  display: none;\n}\n.selecto-wc-root {\n  display: block;\n  min-width: 0;\n}\n", "[aria-label=Aggregate\\ grid] button[aria-pressed]{border:1px solid var(--selecto-line,#cbd5d8);min-width:2.5rem;min-height:2rem;color:inherit;cursor:pointer;background:0 0;border-radius:.35rem;padding:.35rem .6rem}[aria-label=Aggregate\\ grid] button[aria-pressed=true]{outline-offset:-2px;color:#174a2c;background:#eaf7ef;outline:2px solid #176b55;font-weight:700}[aria-label=Aggregate\\ grid] button:focus-visible{outline-offset:2px;outline:3px solid #2856a6}:root{color:#1f2937;font-synthesis:none;text-rendering:optimizelegibility;background:#f6f7f9;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif}.selecto-action-notice{color:#174a2c;background:#eaf7ef;border:1px solid #8bc7a2;border-radius:8px;margin:0 24px 16px;padding:12px 16px;font-weight:700}.selecto-bulk-action-bar{border:1px solid var(--selecto-line,#cbd5d8);background:var(--selecto-panel-2,#f7faf9);border-radius:10px;align-items:center;gap:10px;margin-bottom:12px;padding:12px 14px;display:flex}.selecto-bulk-action-bar>div{gap:2px;margin-right:auto;display:grid}.selecto-bulk-action-bar>div span{color:var(--selecto-muted,#5c6b6e);font-size:.78rem}.selecto-bulk-action-bar .selecto-button>span{font-variant-numeric:tabular-nums;background:#1420231a;border-radius:999px;place-items:center;min-width:1.5rem;min-height:1.5rem;display:inline-grid}.selecto-button--danger{color:#8f2222!important;background:#fff4f4!important;border-color:#b53d3d!important}.selecto-button--danger.selecto-button--primary{color:#fff!important;background:#a92f2f!important}.selecto-table th.selecto-action-column,.selecto-table td.selecto-action-column{text-align:center;white-space:nowrap;width:1%;min-width:94px}.selecto-action-marker-choices{align-items:center;gap:5px;display:inline-flex}.selecto-action-marker{border:2px solid var(--selecto-marker-color,currentColor);width:28px;height:28px;color:var(--selecto-marker-color,inherit);cursor:pointer;background:0 0;border-radius:999px;place-items:center;padding:0;font-size:.95rem;line-height:1;display:inline-grid}.selecto-action-marker--filled{background:var(--selecto-marker-color,currentColor);color:#07100b;box-shadow:inset 0 0 0 3px #fff}.selecto-action-grouped-row{animation:.18s ease-out selecto-action-row-settle}.selecto-action-target-missing{color:#8a9698}.selecto-action-dialog-backdrop{z-index:1300}.selecto-action-dialog{background:#fff;border:1px solid #aebabc;border-radius:14px;grid-template-rows:auto minmax(0,1fr) auto;width:min(780px,100vw - 36px);max-height:min(860px,100vh - 36px);display:grid;overflow:hidden;box-shadow:0 24px 70px #14202347}.selecto-action-dialog>header,.selecto-action-dialog>footer{border-bottom:1px solid #d9e0e1;align-items:center;gap:12px;padding:18px 20px;display:flex}.selecto-action-dialog>header>div{gap:4px;margin-right:auto;display:grid}.selecto-action-dialog>header h2,.selecto-action-dialog>header p{margin:0}.selecto-action-dialog>footer{background:#f5f8f7;border-top:1px solid #d9e0e1;border-bottom:0;justify-content:flex-end}.selecto-action-dialog__body{overscroll-behavior:contain;gap:16px;padding:20px;display:grid;overflow:auto}.selecto-action-confirmation,.selecto-action-fields,.selecto-action-preview{background:#fbfcfc;border:1px solid #d5ddde;border-radius:10px;gap:12px;padding:14px;display:grid}.selecto-action-confirmation>div:first-child,.selecto-action-group-card>header{align-items:center;gap:10px;display:flex}.selecto-action-confirmation h3,.selecto-action-fields h3,.selecto-action-preview p{margin:0}.selecto-action-confirmation>div:first-child>span,.selecto-action-group-card>header small{color:#5d6b6e;font-variant-numeric:tabular-nums;margin-left:auto}.selecto-action-groups{gap:12px;display:grid}.selecto-action-group-card{background:var(--selecto-panel);border:1px solid #d8dfe0;border-radius:8px;gap:12px;padding:12px;display:grid}.selecto-action-group-card>header{border-bottom:3px solid;padding-bottom:8px}.selecto-action-group-card ul,.selecto-action-selected-rows{gap:6px;margin:0;padding:0;list-style:none;display:grid}.selecto-action-group-card li,.selecto-action-selected-rows li{background:#f3f6f5;border-radius:6px;flex-wrap:wrap;gap:6px 12px;padding:8px 10px;display:flex}.selecto-action-group-card li span,.selecto-action-selected-rows li span{color:#526164}.selecto-action-fields{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}.selecto-action-fields h3{grid-column:1/-1}.selecto-action-field span{justify-content:space-between;gap:12px;display:flex}.selecto-action-field em{color:#8b3d24;text-transform:uppercase;font-size:.7rem;font-style:normal}.selecto-action-field textarea{resize:vertical;min-height:84px}@media (width<=700px){.selecto-bulk-action-bar{flex-direction:column;align-items:stretch}.selecto-action-dialog>footer{flex-direction:column-reverse;align-items:stretch}}body{min-width:320px;margin:0}button,input,select{font:inherit}.selecto-explorer{color:#1f2937;background:#f6f7f9;min-height:100vh}.selecto-explorer__topbar{background:var(--selecto-panel);border-bottom:1px solid #d7dce3;justify-content:space-between;align-items:center;gap:20px;padding:18px 22px;display:flex}.selecto-explorer__identity{align-items:center;gap:12px;min-width:0;display:flex}.selecto-explorer__identity h1,.selecto-results h2,.selecto-panel h2{letter-spacing:0;margin:0;line-height:1.2}.selecto-explorer__identity h1{font-size:1.15rem}.selecto-explorer__identity p,.selecto-results p{color:#64748b;margin:3px 0 0;font-size:.9rem}.selecto-contract-line{flex-wrap:wrap;align-items:center;gap:7px;margin-top:7px;display:flex}.selecto-contract-badge{color:#0f766e;background:#eef7f4;border:1px solid #b7ded5;border-radius:999px;align-items:center;gap:5px;padding:3px 8px;font-size:.72rem;font-weight:700;display:inline-flex}.selecto-contract-badge svg{width:13px;height:13px}.selecto-contract-line code{color:#64748b;font-size:.7rem}.selecto-explorer__icon{color:#0f766e;background:#eef7f4;border:1px solid #d7dce3;border-radius:8px;width:34px;height:34px;padding:7px}.selecto-explorer__actions{align-items:end;gap:12px;display:flex}.selecto-export-options{flex-wrap:wrap;align-self:end;align-items:center;gap:6px;display:flex}.selecto-export-options>span{color:#64748b;text-transform:uppercase;align-items:center;gap:5px;font-size:.72rem;font-weight:800;display:inline-flex}.selecto-export-options>span svg{width:14px;height:14px}.selecto-control{color:#475569;gap:5px;min-width:210px;font-size:.78rem;font-weight:700;display:grid}.selecto-control select,.selecto-control input,.selecto-filter-row select,.selecto-filter-row input,.selecto-compact-select{color:#1f2937;background:var(--selecto-panel);border:1px solid #cbd5e1;border-radius:6px;min-height:36px;padding:0 10px}.selecto-control--wide{min-width:0}.selecto-control small,.selecto-help{color:#64748b;margin:0;font-size:.75rem;font-weight:400}.selecto-private-mode{color:#7c2d12;align-items:center;gap:6px;font-size:.78rem;font-weight:700;display:inline-flex}.selecto-private-mode svg{width:15px;height:15px}.selecto-button,.selecto-icon-button,.selecto-tab{color:#334155;cursor:pointer;background:#fff;border:1px solid #cbd5e1;border-radius:6px;justify-content:center;align-items:center;gap:8px;min-height:36px;display:inline-flex}.selecto-button{padding:0 14px;font-weight:700}a.selecto-button{text-decoration:none}.selecto-button--small{min-height:32px;padding:0 9px;font-size:.75rem}.selecto-button svg,.selecto-icon-button svg,.selecto-tab svg{width:16px;height:16px}.selecto-button--primary{color:#fff;background:#0f766e;border-color:#0f766e}.selecto-button:disabled{cursor:not-allowed;opacity:.6}.selecto-icon-button{width:34px;padding:0}.selecto-canonical-notice{border:1px solid var(--selecto-border,#d8dee8);border-radius:6px;margin:12px 22px 0;padding:8px 12px;font-size:.875rem}.selecto-canonical-notice summary{cursor:pointer}.selecto-canonical-notice ul{margin:8px 0 0;padding-left:20px}.selecto-alert{color:#8a1f1f;background:#fff3f3;border:1px solid #f1b6b6;border-radius:6px;margin:16px 22px 0;padding:10px 12px}.selecto-explorer__workspace{grid-template-columns:minmax(280px,360px) minmax(0,1fr);min-height:calc(100vh - 72px);display:grid}.selecto-explorer__workspace.is-builder-collapsed{grid-template-columns:58px minmax(0,1fr)}.selecto-explorer__sidebar{background:#fbfcfd;border-right:1px solid #d7dce3;align-content:start;gap:14px;padding:16px;display:grid}.selecto-explorer__sidebar.is-builder-collapsed{width:58px;min-height:54px;box-shadow:none;padding:8px;overflow:hidden}.selecto-builder-tray-header{align-items:center;min-height:36px;display:flex}.selecto-builder-tray-header>span{color:var(--selecto-muted);letter-spacing:.08em;text-transform:uppercase;font-size:.72rem;font-weight:900}.selecto-builder-toggle{border:1px solid var(--selecto-border);width:36px;height:36px;color:var(--selecto-ink);background:var(--selecto-control-bg);cursor:pointer;border-radius:9px;flex:0 0 36px;place-items:center;margin-right:10px;display:grid}.selecto-builder-toggle:hover,.selecto-builder-toggle:focus-visible{border-color:var(--selecto-accent);color:var(--selecto-accent)}.selecto-builder-toggle svg{width:18px}.selecto-explorer__sidebar.is-builder-collapsed .selecto-builder-toggle{margin-right:0}.selecto-builder-run{background:var(--selecto-panel);border:1px solid #d7dce3;border-radius:10px;justify-content:space-between;align-items:center;gap:14px;padding:12px;display:flex}.selecto-builder-run>span{gap:2px;display:grid}.selecto-builder-run strong{font-size:.82rem}.selecto-builder-run small{color:#64748b;font-size:.7rem}.selecto-explorer__main{min-width:0;padding:16px}.selecto-tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;display:grid}.selecto-tab{white-space:nowrap;padding:0 10px}.selecto-tab--active{color:#0f766e;background:#eef7f4;border-color:#0f766e}.selecto-panel,.selecto-results{background:var(--selecto-panel);border:1px solid #d7dce3;border-radius:8px}.selecto-panel__header,.selecto-results__header{border-bottom:1px solid #e2e8f0;justify-content:space-between;align-items:center;gap:12px;padding:12px;display:flex}.selecto-panel h2,.selecto-results h2{font-size:.95rem}.selecto-panel__header span,.selecto-results__header span{color:#64748b;font-size:.8rem}.selecto-panel__header-actions{align-items:center;gap:8px;display:inline-flex}.selecto-field-list,.selecto-filter-list,.selecto-aggregate-list,.selecto-sort-list{gap:4px;max-height:320px;padding:8px;display:grid;overflow:auto}.selecto-field-picker__search{padding:8px 8px 0}.selecto-field-picker__search input{box-sizing:border-box;border:1px solid #cbd5e1;border-radius:6px;width:100%;min-height:36px;padding:0 10px}.selecto-selected-fields{border-bottom:1px solid #e2e8f0;gap:4px;margin:8px;padding-bottom:8px;display:grid}.selecto-selected-field{grid-template-columns:minmax(0,1fr) 34px 34px;align-items:center;gap:5px;display:grid}.selecto-selected-field>span{min-width:0;padding:4px 6px;display:grid}.selecto-selected-field strong,.selecto-selected-field small{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}.selecto-selected-field strong{font-size:.82rem}.selecto-selected-field small{color:#64748b;font-size:.7rem}.selecto-check-row{border-radius:6px;grid-template-columns:18px minmax(0,1fr);align-items:start;gap:8px;padding:8px;display:grid}.selecto-check-row span{gap:2px;min-width:0;display:grid}.selecto-check-row strong{text-overflow:ellipsis;white-space:nowrap;font-size:.88rem;font-weight:700;overflow:hidden}.selecto-check-row small{color:#64748b;text-overflow:ellipsis;white-space:nowrap;font-size:.75rem;overflow:hidden}.selecto-filter-row{grid-template-columns:repeat(2,minmax(0,1fr)) 34px;gap:6px;display:grid}.selecto-filter-group{gap:7px;padding:8px;display:grid}.selecto-filter-group--nested{background:#f8fbfa;border:1px solid #b7ded5;border-left:4px solid #0f766e;border-radius:6px;margin:0 4px}.selecto-filter-group__header{justify-content:space-between;align-items:center;gap:8px;display:flex}.selecto-query-library{gap:10px;padding:10px;display:grid}.selecto-query-library__segments{border:1px solid #e2e8f0;border-radius:6px;margin:0;padding:6px}.selecto-query-library__segments legend{color:#475569;padding:0 5px;font-size:.75rem;font-weight:700}.selecto-query-library__parameters{gap:8px;display:grid}.sr-only{clip:rect(0, 0, 0, 0);white-space:nowrap;border:0;width:1px;height:1px;margin:-1px;padding:0;position:absolute;overflow:hidden}.selecto-filter-row__field{grid-column:1}.selecto-filter-row__operator{grid-column:2}.selecto-filter-row__value,.selecto-filter-row__range,.selecto-filter-row__no-value{grid-column:1/3;min-width:0}.selecto-filter-row>.selecto-icon-button{grid-area:1/3/3}.selecto-filter-row__range{grid-template-columns:1fr 1fr;gap:4px;display:grid}.selecto-filter-row__no-value{color:#64748b;border:1px dashed #cbd5e1;border-radius:6px;place-items:center;min-height:36px;font-size:.78rem;display:grid}.selecto-inline-warning{color:#7c4a03;background:#fff8e7;border:1px solid #f0cf8e;border-radius:6px;padding:8px;font-size:.78rem}.selecto-aggregate-row{grid-template-columns:minmax(120px,1.2fr) 92px minmax(90px,.8fr) 34px;gap:6px;display:grid}.selecto-sort-row{grid-template-columns:minmax(0,1fr) 132px auto;gap:6px;display:grid}.selecto-sort-row__controls{gap:4px;display:flex}.selecto-aggregate-row select,.selecto-aggregate-row input,.selecto-sort-row select{color:#1f2937;background:var(--selecto-panel);border:1px solid #cbd5e1;border-radius:6px;min-width:0;min-height:36px;padding:0 10px}.selecto-artifact-links{background:var(--selecto-panel);border:1px solid #d7dce3;border-radius:8px;gap:6px;padding:12px;display:grid}.selecto-saved-queries{gap:.75rem;padding-top:4px;display:grid}.selecto-saved-query-heading{justify-content:space-between;align-items:baseline;gap:1rem;display:flex}.selecto-saved-queries h2{margin:0;font-size:.9rem}.selecto-saved-query-refresh,.selecto-saved-query-delete{color:var(--selecto-muted,#5b6472);cursor:pointer;font:inherit;background:0 0;border:0;padding:2px;text-decoration:underline}.selecto-saved-query-form{gap:8px;display:grid}.selecto-saved-query-form>p,.selecto-note{color:var(--selecto-muted,#5b6472);margin:0;font-size:.82rem}.selecto-saved-query-list{gap:6px;margin:0;padding:0;list-style:none;display:grid}.selecto-saved-query-list li{justify-content:space-between;align-items:center;gap:8px;display:flex}.selecto-saved-query-list li>div{gap:.35rem;display:flex}.selecto-saved-query-open{color:inherit;cursor:pointer;font:inherit;overflow-wrap:anywhere;text-align:left;background:0 0;border:0;flex:auto;min-width:0;padding:2px 0;text-decoration:underline}.selecto-button--danger{color:#a1261d}.selecto-artifact-links h2{margin:0 0 4px;font-size:.95rem}.selecto-artifact-links a{color:#0f766e;border-radius:5px;justify-content:space-between;align-items:center;gap:8px;padding:7px 8px;text-decoration:none;display:flex}.selecto-artifact-links a:hover{background:#eef7f4}.selecto-artifact-links svg{width:14px;height:14px}.selecto-empty{color:#64748b;text-align:center;padding:12px}.selecto-empty--large{place-items:center;min-height:280px;display:grid}.selecto-table-wrap{overflow:auto}.selecto-table{border-collapse:collapse;width:100%;font-size:.9rem}.selecto-table th,.selecto-table td{text-align:left;vertical-align:top;border-bottom:1px solid #e2e8f0;padding:10px 12px}.selecto-table th{color:#475569;text-transform:uppercase;background:#f8fafc;font-size:.78rem;position:sticky;top:0}.selecto-graph-options{padding:0}.selecto-debug{border-top:1px solid #e2e8f0;padding:10px 12px}.selecto-debug pre{color:#dbeafe;tab-size:2;white-space:pre;background:#111827;border-radius:6px;margin:8px 0 0;padding:10px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.78rem;line-height:1.55;overflow:auto}.selecto-sql-keyword{color:#8bd5ff;font-weight:750}.selecto-sql-identifier{color:#d7b8ff}.selecto-sql-string{color:#b9e4a7}.selecto-sql-number{color:#ffd28a}.selecto-sql-parameter{color:#ffadad;font-weight:700}.selecto-sql-comment{color:#72878b;font-style:italic}.selecto-pagination{background:var(--selecto-panel);border:1px solid #d7dce3;border-radius:8px;justify-content:space-between;align-items:center;gap:14px;margin-top:12px;padding:10px 12px;display:flex}.selecto-pagination__summary{gap:2px;font-size:.82rem;display:grid}.selecto-pagination__summary span{color:#64748b}.selecto-pagination__buttons{gap:7px;display:flex}@media (width<=840px){.selecto-explorer__topbar,.selecto-explorer__actions{flex-direction:column;align-items:stretch}.selecto-control{min-width:0}.selecto-export-options{align-self:stretch}.selecto-explorer__workspace{grid-template-columns:1fr}.selecto-explorer__workspace.is-builder-collapsed{grid-template-columns:58px minmax(0,1fr)}.selecto-explorer__sidebar{border-bottom:1px solid #d7dce3;border-right:0}.selecto-filter-row,.selecto-aggregate-row,.selecto-sort-row{grid-template-columns:1fr}.selecto-filter-group__header{flex-direction:column;align-items:stretch}.selecto-filter-row__range{grid-template-columns:1fr}.selecto-filter-row__field,.selecto-filter-row__operator,.selecto-filter-row__value,.selecto-filter-row__range,.selecto-filter-row__no-value,.selecto-filter-row>.selecto-icon-button{grid-area:auto}.selecto-pagination{flex-direction:column;align-items:stretch}.selecto-icon-button{width:100%}}:root,:host,.selecto-theme-scope{--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark;--selecto-ink:#f4f1e8;--selecto-muted:#9da7aa;--selecto-canvas:#101516;--selecto-panel:#172023;--selecto-panel-2:#1c282b;--selecto-border:#314044;--selecto-brand:#f2b84b;--selecto-on-brand:#1a1509;--selecto-accent-2:#55d6be;--selecto-danger:#ff8f7b;--selecto-control-bg:#0e1517;--selecto-subpanel:#101719;--selecto-chip-bg:#172124;--selecto-badge-bg:#263438;--selecto-item-bg:#142023;--selecto-control-button-bg:#223034;--selecto-control-hover-bg:#213034;--selecto-hint:#7f8c8f;--selecto-hover-border:#65777a;--selecto-table-line:#29363a;--selecto-table-fixed-bg:#11191b;--selecto-table-hover-bg:#1b272a;--selecto-nested-border:#344348;--selecto-success-border:#286c61;--selecto-danger-bg:#351d1b;--selecto-danger-border:#70443d;--selecto-debug-start:#10191b;--selecto-debug-end:#0c1214}:root{color:var(--selecto-ink);background:var(--selecto-canvas)}:root,.selecto-explorer,.selecto-theme-scope{--selecto-accent:var(--selecto-brand)}:root[data-selecto-color-scheme=light],.selecto-explorer[data-selecto-color-scheme=light],.selecto-theme-scope[data-selecto-color-scheme=light]{--lightningcss-light:initial;--lightningcss-dark: ;color-scheme:light;--selecto-ink:#1f2933;--selecto-muted:#5f6b73;--selecto-canvas:#f4f6f8;--selecto-panel:#fff;--selecto-panel-2:#f6f8f9;--selecto-border:#d5dce0;--selecto-accent-2:#0f766e;--selecto-danger:#b42318;--selecto-control-bg:#fff;--selecto-subpanel:#f8fafb;--selecto-chip-bg:#f0f3f5;--selecto-badge-bg:#e3e8eb;--selecto-item-bg:#fff;--selecto-control-button-bg:#edf1f3;--selecto-control-hover-bg:color-mix(in srgb, var(--selecto-brand) 7%, #fff);--selecto-hint:#66737b;--selecto-hover-border:#82919a;--selecto-table-line:#e0e5e8;--selecto-table-fixed-bg:#f1f4f6;--selecto-table-hover-bg:color-mix(in srgb, var(--selecto-brand) 6%, #fff);--selecto-nested-border:#d2d9dd;--selecto-success-border:#84c6a5;--selecto-danger-bg:#fdecec;--selecto-danger-border:#dca3a3;--selecto-debug-start:#fff;--selecto-debug-end:#f4f6f8}.selecto-explorer[data-selecto-color-scheme=light]{color:var(--selecto-ink)}body:has(.selecto-explorer[data-selecto-color-scheme=light]){--lightningcss-light:initial;--lightningcss-dark: ;color-scheme:light;background:#f4f6f8}body{background:var(--selecto-canvas)}.selecto-explorer{width:min(1500px,100% - 32px);color:var(--selecto-ink);background:radial-gradient(circle at 85% 0%, color-mix(in srgb, var(--selecto-brand) 20%, var(--selecto-canvas)) 0, transparent 34rem);margin:0 auto}.selecto-masthead{border-bottom:1px solid var(--selecto-border);justify-content:space-between;align-items:center;min-height:72px;display:flex}.selecto-brand{color:var(--selecto-accent);letter-spacing:.14em;font-weight:900}.selecto-product{color:var(--selecto-muted);margin-left:12px}.selecto-connection{border:1px solid var(--selecto-border);color:var(--selecto-muted);border-radius:999px;padding:6px 10px;font-size:.8rem}.selecto-connection--live{border-color:var(--selecto-success-border);color:var(--selecto-accent-2)}.selecto-explorer__topbar{background:0 0;border:0;align-items:end;padding:34px 0 26px}.selecto-explorer__identity h1{color:var(--selecto-ink);letter-spacing:-.055em;margin:4px 0 12px;font-size:clamp(2rem,4vw,4.2rem);line-height:.95}.selecto-explorer__identity p{max-width:720px;color:var(--selecto-muted)}.selecto-explorer__identity .selecto-eyebrow{color:var(--selecto-accent);letter-spacing:.14em;text-transform:uppercase;font-size:.72rem;font-weight:800}.selecto-contract-badge{border-color:var(--selecto-success-border);color:var(--selecto-accent-2);background:0 0}.selecto-contract-line code{color:var(--selecto-muted)}.selecto-explorer__workspace{--selecto-tray-bleed:max(16px, calc(50vw - 750px));--selecto-tray-width:clamp(540px, calc((min(100vw, 1532px) - 32px) * .46), 720px);grid-template-columns:calc(var(--selecto-tray-bleed) + var(--selecto-tray-width)) minmax(0, 1fr);gap:18px;width:100vw;min-height:540px;margin-left:calc(50% - 50vw);position:relative}.selecto-explorer__sidebar,.selecto-results,.selecto-pagination{border-color:var(--selecto-border);color:var(--selecto-ink);background:color-mix(in srgb, var(--selecto-panel) 94%, transparent)}.selecto-explorer__sidebar{padding:16px 16px 20px var(--selecto-tray-bleed,16px);border:1px solid var(--selecto-border);box-sizing:border-box;z-index:3;background:var(--selecto-panel);border-left:0;border-radius:0 14px 14px 0;gap:18px;width:100%;min-width:0;position:relative;overflow-x:clip;box-shadow:18px 0 36px #00000052}.selecto-explorer__main{z-index:1;padding:0 16px 48px 0;position:relative}.selecto-tabs{border:1px solid var(--selecto-border);background:var(--selecto-control-bg);border-radius:10px;padding:3px}.selecto-builder-tabs{border:1px solid var(--selecto-border);background:var(--selecto-control-bg);border-radius:10px;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;padding:3px;display:grid}.selecto-builder-tab{min-height:40px;color:var(--selecto-muted);cursor:pointer;background:0 0;border:0;border-radius:7px;justify-content:center;align-items:center;gap:7px;font-weight:800;display:flex}.selecto-builder-tab>span{min-width:22px;color:var(--selecto-ink);background:var(--selecto-badge-bg);text-align:center;border-radius:999px;padding:2px 6px;font-size:.68rem}.selecto-builder-tab--active{color:var(--selecto-on-brand);background:var(--selecto-brand)}.selecto-builder-tab--active>span{color:var(--selecto-brand);background:var(--selecto-on-brand)}.selecto-builder-panel{gap:18px;min-width:0;display:grid}.selecto-builder-panel[style*=\"display: none\"]{display:none!important}.selecto-builder-run{z-index:4;border-color:var(--selecto-border);background:color-mix(in srgb, var(--selecto-panel) 96%, transparent);position:sticky;bottom:0;box-shadow:0 -10px 24px #0a0f1080}.selecto-builder-run strong{color:var(--selecto-ink)}.selecto-builder-run small{color:var(--selecto-muted)}.selecto-builder-run .selecto-button{justify-content:center;min-width:132px}.selecto-tab,.selecto-button,.selecto-icon-button{border-color:var(--selecto-border);color:var(--selecto-ink);background:var(--selecto-panel-2)}.selecto-tab{background:0 0;border-color:#0000}.selecto-tab--active,.selecto-button--primary{border-color:var(--selecto-brand);color:var(--selecto-on-brand);background:var(--selecto-brand)}.selecto-icon-button:hover:not(:disabled),.selecto-button:not(.selecto-button--primary):hover{border-color:var(--selecto-accent);color:var(--selecto-accent)}.selecto-panel{color:var(--selecto-ink);background:0 0;border:0}.selecto-panel__header{border:0;padding:0 0 9px}.selecto-panel__header h2{color:var(--selecto-muted);letter-spacing:.08em;text-transform:uppercase;font-size:.8rem}.selecto-panel__header>span,.selecto-picker-heading span:last-child{min-width:22px;color:var(--selecto-ink);background:var(--selecto-badge-bg);text-align:center;border-radius:999px;padding:2px 6px}.selecto-rows-control>label{border:1px solid var(--selecto-border);color:var(--selecto-ink);background:var(--selecto-panel-2);border-radius:10px;grid-template-columns:minmax(0,1fr) 8rem;align-items:center;gap:12px;padding:12px;font-size:.8rem;font-weight:700;display:grid}.selecto-rows-control select{border:1px solid var(--selecto-border);min-height:36px;color:var(--selecto-ink);background:var(--selecto-control-bg);border-radius:8px;padding:0 9px}.selecto-rows-control p{color:var(--selecto-muted);margin-top:7px;font-size:.72rem}.selecto-list-picker{grid-template-columns:minmax(10rem,13rem) minmax(0,1fr);gap:9px;min-width:0;max-width:100%;display:grid}.selecto-picker-pane,.selecto-query-library,.selecto-filter-group--nested{border:1px solid var(--selecto-border);color:var(--selecto-ink);background:var(--selecto-subpanel)}.selecto-picker-pane{border-radius:10px;min-width:0;padding:8px}.selecto-picker-set-pane{background:var(--selecto-panel-2)}.selecto-picker-heading{color:var(--selecto-muted);letter-spacing:.11em;text-transform:uppercase;justify-content:space-between;align-items:center;margin-bottom:7px;font-size:.68rem;font-weight:800;display:flex}.selecto-picker-filter,.selecto-control select,.selecto-control input,.selecto-filter-row select,.selecto-filter-row input,.selecto-aggregate-row select,.selecto-aggregate-row input,.selecto-sort-row select,.selecto-compact-select{border-color:var(--selecto-border);color:var(--selecto-ink);background:var(--selecto-control-bg)}.selecto-picker-filter{border:1px solid var(--selecto-border);border-radius:8px;width:100%;min-height:34px;margin-bottom:7px;padding:7px 9px}.selecto-picker-list{gap:5px;min-height:180px;max-height:265px;display:grid;overflow-y:auto}.selecto-picker-choice,.selecto-picker-set-item{border:1px solid var(--selecto-border);min-width:0;color:var(--selecto-ink);background:var(--selecto-panel);border-radius:8px}.selecto-picker-choice{cursor:pointer;text-align:left;justify-content:space-between;align-items:center;gap:8px;padding:7px 8px;display:flex}.selecto-picker-choice>span{min-width:0;display:grid}.selecto-picker-choice:hover{border-color:var(--selecto-hover-border);background:var(--selecto-control-hover-bg)}.selecto-picker-choice svg{width:15px}.selecto-picker-set-item{background:var(--selecto-item-bg);flex-wrap:wrap;align-items:center;gap:7px;padding:7px;display:flex}.selecto-picker-grip{width:16px;color:var(--selecto-muted);flex:0 0 16px}.selecto-picker-set-label{flex:1;min-width:0;display:grid}.selecto-picker-choice strong,.selecto-picker-set-label strong{text-overflow:ellipsis;white-space:nowrap;font-size:.76rem;overflow:hidden}.selecto-picker-choice small,.selecto-picker-set-label small,.selecto-picker-empty,.selecto-help{color:var(--selecto-hint);font-size:.67rem}.selecto-picker-relationship{border:1px solid color-mix(in srgb, var(--selecto-accent-2) 45%, transparent);width:fit-content;color:var(--selecto-accent-2);letter-spacing:.025em;border-radius:999px;margin-top:4px;padding:2px 6px;font-size:.61rem;font-style:normal;font-weight:750}.selecto-picker-controls{gap:3px;display:flex}.selecto-picker-controls button{border:1px solid var(--selecto-border);width:26px;height:26px;color:var(--selecto-ink);background:var(--selecto-control-button-bg);cursor:pointer;border-radius:6px;place-items:center;display:grid}.selecto-picker-controls button:disabled{opacity:.25}.selecto-picker-controls svg{width:13px}.selecto-picker-hint{color:var(--selecto-hint);margin:-1px 0 7px;font-size:.67rem}.selecto-rollup-control{border:1px solid var(--selecto-border);color:var(--selecto-ink);background:var(--selecto-item-bg);cursor:pointer;border-radius:10px;align-items:flex-start;gap:10px;padding:10px 12px;display:flex}.selecto-rollup-control input{width:16px;height:16px;accent-color:var(--selecto-accent);margin-top:2px}.selecto-rollup-control span{gap:2px;display:grid}.selecto-rollup-control strong{font-size:.78rem}.selecto-row-click-control{border:1px solid var(--selecto-border,var(--selecto-nested-border));color:var(--selecto-ink,#eef6f7);background:var(--selecto-item-bg);border-radius:10px;grid-template-columns:minmax(0,1fr) minmax(220px,300px);align-items:end;gap:10px 16px;padding:12px;display:grid}.selecto-row-click-control h2,.selecto-row-detail-nested h3{margin:0;font-size:.82rem}.selecto-row-click-control p{color:var(--selecto-muted,var(--selecto-hint));margin:3px 0 0;font-size:.7rem}.selecto-row-click-control .selecto-control{min-width:0}.selecto-row-click-control__description{grid-column:1/-1}.selecto-table>tbody>tr.selecto-row-clickable{cursor:pointer}.selecto-table>tbody>tr.selecto-row-clickable:hover>td{background:var(--selecto-table-hover-bg)}.selecto-table>tbody>tr.selecto-row-clickable:focus{outline:none}.selecto-table>tbody>tr.selecto-row-clickable:focus>td{box-shadow:inset 0 2px 0 var(--selecto-accent-2,#55d6be), inset 0 -2px 0 var(--selecto-accent-2,#55d6be)}body.selecto-modal-open{overflow:hidden}.selecto-modal-backdrop{z-index:10000;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);background:#03080ac2;place-items:center;padding:24px;display:grid;position:fixed;inset:0}.selecto-row-modal{border:1px solid var(--selecto-border);width:min(920px,100vw - 48px);max-height:calc(100vh - 48px);color:var(--selecto-ink,#eef6f7);background:linear-gradient(150deg, var(--selecto-panel-2), var(--selecto-subpanel));border-radius:16px;grid-template-rows:auto auto minmax(0,1fr) auto;display:grid;overflow:hidden;box-shadow:0 28px 80px #00000085}.selecto-row-modal--sm{width:min(480px,100vw - 48px)}.selecto-row-modal--md{width:min(680px,100vw - 48px)}.selecto-row-modal--lg{width:min(920px,100vw - 48px)}.selecto-row-modal--xl{width:min(1180px,100vw - 48px)}.selecto-row-modal--third{width:min(33vw,100vw - 48px)}.selecto-row-modal--full{width:calc(100vw - 48px)}.selecto-row-modal--fullscreen{width:calc(100vw - 24px);max-height:calc(100vh - 24px)}.selecto-row-modal__header,.selecto-row-modal__navigation,.selecto-row-modal__footer,.selecto-iframe-toolbar{justify-content:space-between;align-items:center;gap:16px;display:flex}.selecto-row-modal__header{border-bottom:1px solid var(--selecto-nested-border);padding:18px 20px}.selecto-row-modal__header>div{min-width:0}.selecto-row-modal__header span{color:var(--selecto-accent,#f2b84b);letter-spacing:.1em;text-transform:uppercase;font-size:.67rem;font-weight:850}.selecto-row-modal__header h2{margin:4px 0 0;font-size:1.25rem}.selecto-row-modal__header p,.selecto-iframe-toolbar p{color:var(--selecto-muted,var(--selecto-hint));margin:4px 0 0;font-size:.76rem}.selecto-modal-close,.selecto-row-modal__navigation button{border:1px solid var(--selecto-border);color:var(--selecto-ink,#eef6f7);background:var(--selecto-panel-2);cursor:pointer;border-radius:8px;justify-content:center;align-items:center;gap:5px;display:inline-flex}.selecto-modal-close{flex:0 0 36px;width:36px;height:36px}.selecto-modal-close svg,.selecto-row-modal__navigation svg,.selecto-iframe-toolbar svg{width:15px;height:15px}.selecto-row-modal__navigation{border-bottom:1px solid var(--selecto-border);color:var(--selecto-muted,var(--selecto-hint));padding:10px 20px;font-size:.74rem}.selecto-row-modal__navigation button{min-height:32px;padding:0 10px}.selecto-row-modal__navigation button:disabled{opacity:.3;cursor:not-allowed}.selecto-row-modal__body{min-height:0;padding:18px 20px;overflow:auto}.selecto-row-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;display:grid}.selecto-row-detail-field{border:1px solid var(--selecto-border);background:var(--selecto-subpanel);border-radius:10px;min-width:0;padding:11px 12px}.selecto-row-detail-field dt{color:var(--selecto-muted,var(--selecto-hint));letter-spacing:.05em;text-transform:uppercase;font-size:.65rem;font-weight:800}.selecto-row-detail-field dd{overflow-wrap:anywhere;margin:5px 0 0;font-size:.86rem}.selecto-row-detail-nested{grid-column:1/-1;min-width:0;padding-top:8px}.selecto-row-detail-nested h3{color:var(--selecto-accent-2,#55d6be);margin-bottom:7px}.selecto-iframe-toolbar{margin-bottom:10px}.selecto-iframe-toolbar a{color:var(--selecto-accent-2,#55d6be);align-items:center;gap:5px;font-size:.76rem;font-weight:750;display:inline-flex}.selecto-row-modal__iframe{border:1px solid var(--selecto-nested-border);background:var(--selecto-panel);border-radius:10px;width:100%;height:min(70vh,760px)}.selecto-row-modal__footer{border-top:1px solid var(--selecto-nested-border);justify-content:flex-end;padding:12px 20px}.selecto-rollup-control small{color:var(--selecto-muted);font-size:.68rem}.selecto-selection-config{color:var(--selecto-muted);flex-basis:100%;margin-left:23px;font-size:.7rem}details.selecto-selection-config>summary{color:var(--selecto-accent-2);cursor:pointer;font-weight:700}.selecto-selection-config__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding-top:7px;display:grid}.selecto-selection-config label,label.selecto-selection-config{gap:4px;min-width:0;display:grid}.selecto-selection-config input,.selecto-selection-config select{box-sizing:border-box;border:1px solid var(--selecto-border);width:100%;min-width:0;max-width:100%;min-height:34px;color:var(--selecto-ink);background:var(--selecto-control-bg);border-radius:8px;padding:7px 9px}.selecto-selection-config__wide{grid-column:1/-1}.selecto-selection-config label.selecto-selection-config__checkbox{align-items:center;display:flex}.selecto-selection-config input[type=checkbox]{flex:0 0 16px;width:16px;min-height:16px;padding:0}.selecto-order-direction{grid-template-columns:1fr}.selecto-filter-picker .selecto-picker-list{max-height:360px}.selecto-filter-picker .selecto-picker-set-pane{align-content:start}.selecto-filter-picker .selecto-filter-group{min-height:180px}.selecto-filter-group__header{align-items:start}.selecto-filter-group__header .selecto-panel__header-actions{margin-left:auto}.selecto-filter-conjunction,.selecto-filter-group__title{gap:4px;min-width:min(100%,320px);display:grid}.selecto-filter-conjunction label{color:var(--selecto-muted);gap:5px;font-size:.72rem;font-weight:800;display:grid}.selecto-filter-conjunction small,.selecto-filter-group__title small{color:var(--selecto-muted);font-size:.68rem}.selecto-filter-group__title strong{font-size:.78rem}.selecto-filter-group__items{gap:12px;display:grid}.selecto-filter-card{border:1px solid var(--selecto-border);border-left:4px solid var(--selecto-accent-2);background:var(--selecto-subpanel);border-radius:10px;gap:11px;min-width:0;padding:11px;display:grid;box-shadow:0 5px 14px #0000002e}.selecto-filter-card__header{border-bottom:1px solid var(--selecto-border);justify-content:space-between;align-items:start;gap:10px;padding-bottom:8px;display:flex}.selecto-filter-card__header>span{min-width:0;display:grid}.selecto-filter-card__header strong{text-overflow:ellipsis;white-space:nowrap;font-size:.8rem;overflow:hidden}.selecto-filter-card__header small{color:var(--selecto-muted);text-overflow:ellipsis;white-space:nowrap;font-size:.66rem;overflow:hidden}.selecto-filter-card__controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;display:grid}.selecto-filter-card__controls>label,.selecto-filter-card__range label{min-width:0;color:var(--selecto-muted);gap:4px;font-size:.7rem;font-weight:700;display:grid}.selecto-filter-card__controls input:not([type=checkbox]),.selecto-filter-card__controls select{box-sizing:border-box;border:1px solid var(--selecto-border);width:100%;min-width:0;min-height:36px;color:var(--selecto-ink);background:var(--selecto-control-bg);border-radius:8px;padding:7px 9px}.selecto-filter-card__range{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;display:grid}.selecto-filter-card__no-value{border:1px dashed var(--selecto-border);min-height:36px;color:var(--selecto-muted);border-radius:8px;place-items:center;font-size:.72rem;display:grid}.selecto-filter-card__promotion{cursor:pointer;grid-column:1/-1;grid-template-columns:18px minmax(0,1fr);align-items:start;padding-top:2px;color:var(--selecto-accent-2)!important;gap:8px!important;display:grid!important}.selecto-filter-card__promotion input{width:15px;height:15px;accent-color:var(--selecto-accent-2);margin:2px 0 0}.selecto-filter-card__promotion>span{gap:2px;display:grid}.selecto-filter-card__promotion strong{font-size:.72rem}.selecto-filter-card__promotion small{color:var(--selecto-muted);font-size:.66rem;font-weight:500}.selecto-promoted-filters{border:1px solid var(--selecto-border);color:var(--selecto-ink);background:var(--selecto-panel);border-radius:14px;gap:12px;margin-bottom:12px;padding:15px 18px;display:grid}.selecto-promoted-filters__heading{justify-content:space-between;align-items:center;gap:12px;display:flex}.selecto-promoted-filters__heading>div{gap:2px;display:grid}.selecto-promoted-filters__heading small{color:var(--selecto-muted);letter-spacing:.12em;text-transform:uppercase;font-size:.65rem;font-weight:800}.selecto-promoted-filters__heading strong{font-size:.9rem}.selecto-promoted-filters__grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),280px));gap:10px;display:grid}.selecto-filter-card--promoted{box-shadow:none;border-left-width:1px;padding:10px}.selecto-filter-card--promoted .selecto-filter-card__controls,.selecto-filter-card--promoted .selecto-filter-card__range{grid-template-columns:1fr}.selecto-query-library{border-radius:10px}.selecto-query-library__segments,.selecto-filter-group--nested{border-color:var(--selecto-border)}.selecto-check-row:hover{background:var(--selecto-panel-2)}.selecto-results{border-radius:14px;min-height:540px}.selecto-query-loading{place-items:center;display:grid}.selecto-query-loading>div{color:var(--selecto-ink);text-align:center;justify-items:center;gap:10px;display:grid}.selecto-query-loading span{color:var(--selecto-muted);font-size:.82rem}.selecto-query-loading__spinner{width:38px;height:38px;color:var(--selecto-accent);animation:.8s linear infinite selecto-query-spin}@keyframes selecto-query-spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.selecto-query-loading__spinner{animation-duration:1.8s}.selecto-action-grouped-row{animation:none}}@keyframes selecto-action-row-settle{0%{opacity:.58;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}.selecto-results__header,.selecto-pagination{border-color:var(--selecto-border)}.selecto-results__header{padding:18px 20px}.selecto-results h2{color:var(--selecto-ink)}.selecto-results p,.selecto-results__header span,.selecto-empty,.selecto-pagination__summary span{color:var(--selecto-muted)}.selecto-table th,.selecto-table td{border-color:var(--selecto-table-line)}.selecto-table th{color:var(--selecto-muted);background:var(--selecto-table-fixed-bg)}.selecto-nested-result{border:1px solid var(--selecto-nested-border);background:var(--selecto-subpanel);border-radius:8px;min-width:300px;max-width:720px;overflow:auto}.selecto-nested-table{border-collapse:collapse;table-layout:fixed;width:100%;font-size:.78rem}.selecto-nested-table th,.selecto-nested-table td{border-right:1px solid var(--selecto-table-line);border-bottom:1px solid var(--selecto-table-line);white-space:nowrap;background:0 0;padding:6px 8px;position:static}.selecto-nested-table th{color:var(--selecto-muted);background:var(--selecto-chip-bg);font-size:.67rem}.selecto-table th.selecto-numeric,.selecto-table td.selecto-numeric,.selecto-nested-table th.selecto-numeric,.selecto-nested-table td.selecto-numeric{text-align:right;font-variant-numeric:lining-nums tabular-nums}.selecto-table td.selecto-numeric .selecto-drilldown-link{text-align:right;width:100%}.selecto-nested-table tr:last-child td{border-bottom:0}.selecto-nested-empty{color:var(--selecto-muted);padding:10px;font-size:.76rem;font-style:italic}.selecto-nested-result>.selecto-nested-empty{display:block}.selecto-table tbody tr:hover td{background:var(--selecto-table-hover-bg)}.selecto-table .selecto-rollup-row--subtotal td{border-top:1px solid var(--selecto-border);background:var(--selecto-panel-2);font-weight:650}.selecto-table .selecto-rollup-row--total td{border-top:2px solid var(--selecto-accent);background:color-mix(in srgb, var(--selecto-accent) 12%, var(--selecto-table-fixed-bg));font-weight:800}.selecto-drilldown-link{color:var(--selecto-accent-2);font:inherit;font-weight:inherit;cursor:pointer;text-align:left;background:0 0;border:0;padding:0}.selecto-drilldown-link:hover,.selecto-drilldown-link:focus-visible{text-decoration:underline}.selecto-table th:first-child,.selecto-table td:first-child{background:var(--selecto-table-fixed-bg);position:sticky;left:0}.selecto-nested-result .selecto-nested-table th:first-child,.selecto-nested-result .selecto-nested-table td:first-child{background:inherit;position:static}.selecto-nested-result{border-color:var(--selecto-nested-border);background:var(--selecto-subpanel)}.selecto-nested-table th,.selecto-nested-table td{border-color:var(--selecto-table-line)}.selecto-nested-table th{color:var(--selecto-muted);background:var(--selecto-chip-bg)}.selecto-nested-table tbody tr:hover td{background:var(--selecto-table-hover-bg)}.selecto-nested-empty{color:var(--selecto-muted)}.selecto-debug{border:1px solid var(--selecto-nested-border);background:linear-gradient(145deg, var(--selecto-debug-start), var(--selecto-debug-end));border-radius:12px;margin:6px 18px 18px;padding:0;overflow:hidden}.selecto-debug summary{color:var(--selecto-accent);letter-spacing:.08em;text-transform:uppercase;cursor:pointer;padding:13px 16px;font-size:.78rem;font-weight:800}.selecto-debug pre{max-width:100%;max-height:360px;color:var(--selecto-ink);background:var(--selecto-control-bg);border-radius:0;margin:0;padding:14px}.selecto-pagination{border-radius:14px;margin-top:12px}.selecto-alert{border-color:var(--selecto-danger-border);color:var(--selecto-danger);background:var(--selecto-danger-bg)}.selecto-private-mode{border:1px solid var(--selecto-success-border);color:var(--selecto-accent-2);border-radius:999px;padding:8px 12px}@media (width<=880px){.selecto-explorer__topbar{align-items:start}.selecto-explorer__workspace{grid-template-columns:1fr;width:100%;margin-left:0}.selecto-explorer__sidebar{border-left:1px solid var(--selecto-border);width:100%;box-shadow:none;border-radius:14px;padding-left:16px}.selecto-explorer__main{padding-right:0}}.selecto-object-link{color:var(--selecto-accent);text-underline-offset:.18em;text-decoration-thickness:1px}.selecto-vin-suffix{font-variant-numeric:tabular-nums;margin-left:.08em}@media (width<=620px){.selecto-row-click-control,.selecto-row-detail-grid{grid-template-columns:1fr}.selecto-modal-backdrop{padding:8px}.selecto-row-modal,.selecto-row-modal--third,.selecto-row-modal--full,.selecto-row-modal--fullscreen{width:calc(100vw - 16px);max-height:calc(100vh - 16px)}.selecto-row-modal__navigation{flex-wrap:wrap}.selecto-list-picker,.selecto-selection-config__grid{grid-template-columns:1fr}}.selecto-pagination.is-loading{background:color-mix(in srgb, var(--selecto-accent) 6%, var(--selecto-panel))}.selecto-pagination__summary .selecto-pagination__status{color:var(--selecto-accent);white-space:nowrap;font-size:.75rem;font-weight:800}.selecto-pagination__status:empty{display:none}.selecto-pagination button[aria-disabled=true]{cursor:progress}.selecto-pagination button.is-loading{border-color:var(--selecto-accent)}.selecto-pagination button.is-loading:before{border:2px solid color-mix(in srgb, var(--selecto-accent) 25%, var(--selecto-border));border-top-color:var(--selecto-accent);content:\"\";vertical-align:-1px;border-radius:50%;width:10px;height:10px;margin-right:6px;animation:.7s linear infinite selecto-page-spin;display:inline-block}@keyframes selecto-page-spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.selecto-pagination button.is-loading:before{animation:none}}.selecto-picker-list{grid-auto-rows:max-content;align-content:start}.selecto-picker-group{border:1px solid var(--selecto-border);border-radius:8px;min-width:0;overflow:hidden}.selecto-picker-group>summary{color:var(--selecto-ink);background:color-mix(in srgb, var(--selecto-panel-2) 80%, var(--selecto-border));cursor:pointer;align-items:center;gap:6px;padding:7px 8px;font-size:.74rem;font-weight:700;list-style:none;display:flex}.selecto-picker-group>summary::-webkit-details-marker{display:none}.selecto-picker-group>summary:before{content:\"▸\";transition:transform .12s;display:inline-block}.selecto-picker-group[open]>summary:before{transform:rotate(90deg)}.selecto-picker-group>summary small{color:var(--selecto-muted);margin-left:auto;font-size:.65rem}.selecto-picker-group>summary:focus-visible{outline:2px solid var(--selecto-accent-2);outline-offset:-2px}.selecto-picker-group-items{gap:5px;padding:5px;display:grid}.selecto-pick-tone-0{--selecto-pick-accent:#4c9acc}.selecto-pick-tone-1{--selecto-pick-accent:#d89149}.selecto-pick-tone-2{--selecto-pick-accent:#809c46}.selecto-pick-tone-3{--selecto-pick-accent:#a980c5}.selecto-pick-tone-4{--selecto-pick-accent:#d36d86}.selecto-pick-tone-5{--selecto-pick-accent:#47a99f}.selecto-pick-tone-6{--selecto-pick-accent:#c29042}.selecto-pick-tone-7{--selecto-pick-accent:#6990cb}.selecto-picker-choice.selecto-is-picked,.selecto-picker-set-item.selecto-is-picked,.selecto-filter-card.selecto-is-picked{background:color-mix(in srgb, var(--selecto-panel) 82%, var(--selecto-pick-accent));box-shadow:inset 3px 0 var(--selecto-pick-accent)}.selecto-picker-choice.selecto-is-picked:hover{background:color-mix(in srgb, var(--selecto-panel) 72%, var(--selecto-pick-accent))}.selecto-picker-set-item[draggable=true] .selecto-picker-grip{cursor:grab}.selecto-picker-set-item.is-dragging{border-color:var(--selecto-accent);opacity:.55}.selecto-picker-available-toggle,.selecto-picker-available-close{border:1px solid var(--selecto-border);color:var(--selecto-ink);background:var(--selecto-panel);cursor:pointer;letter-spacing:0;text-transform:none;border-radius:6px;padding:5px 8px;font-size:.68rem;font-weight:800;display:none}.selecto-picker-available-toggle:hover,.selecto-picker-available-close:hover{border-color:var(--selecto-accent)}.selecto-picker-available-toggle:focus-visible,.selecto-picker-available-close:focus-visible{outline:2px solid var(--selecto-accent-2);outline-offset:2px}@media (width<=620px){.selecto-list-picker{display:block}.selecto-list-picker>.selecto-picker-available-pane{display:none}.selecto-list-picker>.selecto-picker-set-pane .selecto-picker-set{min-height:0;max-height:none;overflow:visible}.selecto-picker-available-toggle,.selecto-picker-available-close{display:inline-flex}.selecto-list-picker.is-available-open>.selecto-picker-available-pane{z-index:60;box-sizing:border-box;height:100dvh;padding:max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));background:var(--selecto-panel);border:0;border-radius:0;flex-direction:column;margin:0;display:flex;position:fixed;inset:0;overflow:hidden}.selecto-list-picker.is-available-open>.selecto-picker-available-pane .selecto-picker-list{overscroll-behavior:contain;flex:1;min-height:0;max-height:none;overflow-y:auto}body:has(.selecto-picker-available-pane[role=dialog]){overflow:hidden}}.selecto-chart{gap:10px;padding:18px;display:grid;position:relative}.selecto-chart__canvas{position:relative}.selecto-chart__svg{width:100%;height:auto;display:block;overflow:visible}.selecto-chart-legend{color:var(--selecto-ink);flex-wrap:wrap;gap:6px 16px;margin:0;padding:0;font-size:.78rem;list-style:none;display:flex}.selecto-chart-legend li{align-items:center;gap:6px;display:inline-flex}.selecto-chart-legend__swatch{border-radius:3px;width:12px;height:12px}.selecto-chart-legend__swatch--dot{border-radius:999px;width:10px;height:10px}.selecto-chart-legend__swatch--ring{box-sizing:border-box;background:0 0;border:2.2px solid;border-radius:999px;width:11px;height:11px}.selecto-chart-axis text{fill:var(--selecto-muted);font-size:11px}.selecto-chart-axis--category text.is-drillable{cursor:pointer;-webkit-text-decoration:underline #0000;text-decoration:underline #0000}.selecto-chart-axis--category text.is-drillable:hover,.selecto-chart-axis--category text.is-drillable:focus-visible{fill:var(--selecto-accent);outline:none;text-decoration-color:currentColor}.selecto-chart-grid{stroke:var(--selecto-table-line);stroke-width:1px}.selecto-chart-baseline{stroke:var(--selecto-hover-border);stroke-width:1px}.selecto-chart-line{fill:none;stroke-width:2px;stroke-linecap:round;stroke-linejoin:round}.selecto-chart-area{opacity:.12}.selecto-chart-mark{stroke:var(--selecto-panel);stroke-width:2px;paint-order:stroke}.selecto-chart--bar .selecto-chart-mark,.selecto-chart--horizontal_bar .selecto-chart-mark,.selecto-chart--stacked_bar .selecto-chart-mark,.selecto-chart--dumbbell .selecto-chart-mark--start{stroke-width:0}.selecto-chart--dumbbell .selecto-chart-mark--end{fill:var(--selecto-panel);stroke-width:2.2px;paint-order:fill}.selecto-chart-mark.is-drillable{cursor:pointer}.selecto-chart-mark:hover,.selecto-chart-mark:focus-visible{filter:brightness(1.15);stroke:var(--selecto-ink);stroke-width:2px;outline:none}.selecto-chart-tooltip{z-index:3;border:1px solid var(--selecto-border);min-width:120px;max-width:260px;color:var(--selecto-ink);background:var(--selecto-panel-2);pointer-events:none;border-radius:8px;gap:2px;padding:7px 9px;font-size:.75rem;display:grid;position:absolute;transform:translate(-50%,calc(-100% - 10px));box-shadow:0 8px 20px #00000040}.selecto-chart-tooltip span{align-items:center;gap:6px;display:inline-flex}.selecto-chart-tooltip i{border-radius:2px;width:10px;height:10px}.selecto-chart-hint{color:var(--selecto-muted);margin:0;font-size:.72rem}.selecto-graph-table{margin:0 18px 18px}.selecto-picker-grip{cursor:grab;background:0 0;border:0;border-radius:4px;place-items:center;padding:2px;display:inline-grid}.selecto-picker-grip:focus-visible{outline:2px solid var(--selecto-accent-2);outline-offset:1px}.selecto-picker-grip svg{width:14px;height:14px}.selecto-selection-picker,.selecto-filter-picker{container-type:inline-size}@media (width>=621px){@container (width<=500px){.selecto-list-picker{min-height:350px;display:block;position:relative}.selecto-list-picker>.selecto-picker-set-pane{min-height:350px}.selecto-list-picker>.selecto-picker-available-pane{display:none}.selecto-list-picker.is-available-open>.selecto-picker-available-pane{z-index:2;flex-direction:column;display:flex;position:absolute;inset:0}.selecto-list-picker.is-available-open>.selecto-picker-available-pane .selecto-picker-list{flex:1;min-height:0;max-height:none}.selecto-picker-available-toggle,.selecto-picker-available-close{display:inline-flex}}}.selecto-chart-legend__item{color:inherit;cursor:pointer;font:inherit;background:0 0;border:0;border-radius:6px;align-items:center;gap:6px;padding:2px 6px;display:inline-flex}.selecto-chart-legend__item:hover{background:var(--selecto-control-hover-bg)}.selecto-chart-legend__item:focus-visible{outline:2px solid var(--selecto-accent-2);outline-offset:1px}.selecto-chart-legend__item.is-hidden{color:var(--selecto-muted);text-decoration:line-through}.selecto-chart-legend__item.is-hidden .selecto-chart-legend__swatch{opacity:.3}.selecto-chart-axis__title{font-weight:700}.selecto-series-color{gap:4px;font-size:.72rem;display:grid}.selecto-series-color input[type=color]{border:1px solid var(--selecto-border);background:0 0;width:44px;height:28px;padding:0}.selecto-grid-options{border:1px solid var(--selecto-border);border-radius:10px;gap:8px;margin:0;padding:10px 12px;display:grid}.selecto-grid-options legend{color:var(--selecto-muted);letter-spacing:.08em;text-transform:uppercase;padding:0 4px;font-size:.72rem;font-weight:800}.selecto-saved-query-folder{color:var(--selecto-muted);align-self:center;font-size:.7rem}.selecto-saved-query-scope{align-self:center;font-size:.82rem}.selecto-saved-query-list li.is-loaded{box-shadow:inset 3px 0 var(--selecto-accent)}.selecto-saved-query-confirm{align-items:center;gap:8px;font-size:.78rem;display:flex}.selecto-record-editor__form{gap:14px;display:grid}.selecto-record-editor__section h3,.selecto-record-editor__collection h3,.selecto-record-editor__actions h3{color:var(--selecto-muted);letter-spacing:.08em;text-transform:uppercase;margin:0 0 8px;font-size:.74rem;font-weight:800}.selecto-record-editor__fields{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;display:grid}.selecto-record-editor__field{gap:4px;font-size:.8rem;display:grid}.selecto-record-editor__field input:not([type=checkbox]),.selecto-record-editor__field select,.selecto-record-editor__field textarea{border:1px solid var(--selecto-border);min-height:34px;color:var(--selecto-ink);background:var(--selecto-control-bg);font:inherit;border-radius:8px;padding:6px 9px}.selecto-record-editor__field.is-readonly output{color:var(--selecto-muted)}.selecto-record-editor__help{color:var(--selecto-hint)}.selecto-record-editor__error{color:var(--selecto-danger);font-weight:700}.selecto-record-editor__result{border-radius:8px;flex-wrap:wrap;align-items:center;gap:10px;padding:8px 12px;display:flex}.selecto-record-editor__result.is-success{border:1px solid var(--selecto-success-border)}.selecto-record-editor__result.is-error{border:1px solid var(--selecto-danger-border);background:var(--selecto-danger-bg)}.selecto-record-editor__footer,.selecto-record-editor__actions>div,.selecto-row-modal__actions{flex-wrap:wrap;gap:8px;display:flex}.selecto-record-editor__footer{justify-content:flex-end}.selecto-row-modal__actions{padding:0 20px 10px}.selecto-record-editor__actions{border-top:1px solid var(--selecto-border);margin-top:16px;padding-top:12px}.selecto-row-retired td{opacity:.55}.selecto-row-retired-notice td,.selecto-row-retired td[colspan]{opacity:1}.selecto-row-retired-badge{border:1px solid var(--selecto-accent);color:var(--selecto-accent);border-radius:999px;margin-right:10px;padding:2px 8px;font-size:.72rem;font-weight:800;display:inline-block}.selecto-row-retired-identity{margin-right:10px;font-weight:700}.selecto-action-select-all{align-items:center;gap:6px;display:inline-flex}.selecto-action-lookup{gap:4px;display:grid;position:relative}.selecto-action-lookup__results{z-index:5;border:1px solid var(--selecto-border);background:var(--selecto-panel);border-radius:8px;max-height:220px;margin:0;padding:4px;list-style:none;position:absolute;top:38px;left:0;right:0;overflow-y:auto}.selecto-action-lookup__results li{cursor:pointer;border-radius:6px;padding:6px 8px;display:grid}.selecto-action-lookup__results li.is-active,.selecto-action-lookup__results li:hover{background:var(--selecto-control-hover-bg)}.selecto-action-lookup__results small,.selecto-action-lookup__hint{color:var(--selecto-hint);font-size:.7rem}.selecto-debug-stats{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:10px 0;display:grid}.selecto-debug-stat{border:1px solid var(--selecto-border);border-radius:8px;gap:2px;padding:8px;font-size:.72rem;display:grid}.selecto-debug-stat span{color:var(--selecto-muted)}.selecto-debug-params{gap:4px;margin:0;padding-left:0;font-size:.75rem;list-style:none;display:grid}.selecto-debug-params li{gap:8px;display:flex}.selecto-debug-params span,.selecto-debug-no-params{color:var(--selecto-muted)}.selecto-canned-page{width:min(1500px,100% - 32px);color:var(--selecto-ink);background:var(--selecto-canvas);margin:0 auto;padding-bottom:32px}.selecto-canned-header{border-bottom:1px solid var(--selecto-border);padding:28px 0 20px}.selecto-canned-header h1{margin:0;font-size:1.8rem}.selecto-canned-description{color:var(--selecto-muted);margin:6px 0 0}.selecto-canned-workspace{grid-template-columns:clamp(260px,29vw,360px) minmax(0,1fr);align-items:start;gap:20px;margin-top:20px;display:grid}.selecto-canned-controls{border:1px solid var(--selecto-border);background:var(--selecto-panel);border-radius:12px;padding:18px}.selecto-canned-form{gap:16px;display:grid}.selecto-canned-eyebrow{color:var(--selecto-accent);letter-spacing:.1em;text-transform:uppercase;margin:0;font-size:.7rem;font-weight:850}.selecto-canned-field{gap:6px;display:grid}.selecto-canned-field label,.selecto-canned-controls legend{color:var(--selecto-ink);font-size:.85rem;font-weight:700}.selecto-canned-controls fieldset{border:0;border-top:1px solid var(--selecto-border);margin:0;padding:14px 0 0}.selecto-canned-controls input[type=search],.selecto-canned-controls input[type=text],.selecto-canned-controls input[type=number],.selecto-canned-controls input[type=date],.selecto-canned-controls input[type=datetime-local],.selecto-canned-controls select{border:1px solid var(--selecto-border);width:100%;min-height:34px;color:var(--selecto-ink);background:var(--selecto-control-bg);font:inherit;box-sizing:border-box;border-radius:7px;padding:6px 9px}.selecto-canned-facet-search,.selecto-canned-range label{color:var(--selecto-muted);gap:4px;margin:8px 0;font-size:.8rem;display:grid}.selecto-canned-range{grid-template-columns:1fr 1fr;column-gap:10px;display:grid}.selecto-canned-range legend{grid-column:1/-1}.selecto-canned-option{color:var(--selecto-ink);cursor:pointer;align-items:center;gap:8px;margin:8px 0;font-size:.88rem;font-weight:500;display:flex}.selecto-canned-option input[type=checkbox]{width:16px;height:16px;accent-color:var(--selecto-accent)}.selecto-canned-option__count{color:var(--selecto-muted);font-variant-numeric:tabular-nums;margin-left:auto}.selecto-canned-option.is-empty .selecto-canned-option__label{color:var(--selecto-muted)}.selecto-canned-note{color:var(--selecto-hint);margin:6px 0 0;font-size:.8rem}.selecto-canned-note--error{color:var(--selecto-danger)}.selecto-canned-actions{flex-wrap:wrap;gap:8px;display:flex}.selecto-canned-results{border:1px solid var(--selecto-border);background:var(--selecto-panel);border-radius:12px;min-width:0;padding:18px}.selecto-canned-results__meta{flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 16px;display:flex}.selecto-canned-results__meta h2{margin:0;font-size:1.1rem}.selecto-canned-status{color:var(--selecto-muted);margin:0}.selecto-canned-status strong{color:var(--selecto-ink)}.selecto-canned-chip{border:1px solid var(--selecto-accent);background:var(--selecto-chip-bg);border-radius:999px;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 12px;margin-top:12px;padding:8px 12px;display:flex}.selecto-canned-chip__detail{color:var(--selecto-muted)}.selecto-canned-alert{border-color:var(--selecto-danger-border);color:var(--selecto-danger);background:var(--selecto-danger-bg);margin:12px 0 0}.selecto-canned-alert p,.selecto-canned-alert ul{margin:0}.selecto-canned-pagination{color:var(--selecto-muted);flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:12px 0;display:flex}.selecto-canned-pagination__buttons{flex-wrap:wrap;gap:6px;display:flex}.selecto-canned-pagination button[aria-current=page]{border-color:var(--selecto-brand);color:var(--selecto-on-brand);background:var(--selecto-brand)}.selecto-canned-table-wrap{transition:opacity .12s;overflow-x:auto}.selecto-canned-table-wrap.is-loading{opacity:.6}.selecto-canned-empty{color:var(--selecto-muted);margin:16px 0}.selecto-canned-nested{min-width:240px}.selecto-canned-drilldown{text-align:left}.selecto-canned-record-dialog{border:1px solid var(--selecto-border);width:min(660px,100vw - 24px);height:min(540px,100dvh - 24px);color:var(--selecto-ink);background:var(--selecto-panel);border-radius:14px;flex-direction:column;display:flex;overflow:hidden;box-shadow:0 24px 64px #0006}.selecto-canned-record-dialog__header{border-bottom:1px solid var(--selecto-border);justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;display:flex}.selecto-canned-record-dialog__header h2{margin:0;font-size:1.15rem}.selecto-canned-record-dialog__toolbar{padding:6px 16px;font-size:.82rem}.selecto-canned-record-dialog__toolbar a{color:var(--selecto-accent)}.selecto-canned-record-dialog__frame{background:var(--selecto-panel);border:0;flex:1;width:100%}@media (width<=850px){.selecto-canned-workspace{grid-template-columns:1fr}}.selecto-canned-focus-sentinel{clip:rect(0, 0, 0, 0);width:1px;height:1px;position:absolute;overflow:hidden}.selecto-dashboard{width:min(1500px,100% - 32px);color:var(--selecto-ink);background:var(--selecto-canvas);gap:16px;margin:0 auto;padding:20px 0 32px;display:grid}.selecto-dashboard-header h1{margin:2px 0 0;font-size:1.5rem}.selecto-dashboard-filters{border:1px solid var(--selecto-border);background:var(--selecto-panel);border-radius:14px;gap:12px;padding:15px 18px;display:grid}.selecto-dashboard-filters__heading{flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;display:flex}.selecto-dashboard-filters__heading small{color:var(--selecto-muted);letter-spacing:.12em;text-transform:uppercase;font-size:.65rem;font-weight:800}.selecto-dashboard-filters__heading h2{margin:0;font-size:.95rem}.selecto-dashboard-filters__actions{gap:8px;display:flex}.selecto-dashboard-filters__grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),280px));gap:10px;display:grid}.selecto-dashboard-filter{align-content:start;gap:6px;display:grid}.selecto-dashboard-filter__summary{flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px;margin:0;font-size:.8rem;display:flex}.selecto-dashboard-filter__value{color:var(--selecto-ink);background:var(--selecto-chip-bg);border-radius:999px;padding:2px 8px;font-weight:700}.selecto-dashboard-filter__summary small{color:var(--selecto-muted)}.selecto-dashboard-tiles{grid-template-columns:repeat(auto-fill, minmax(min(100%, var(--selecto-dashboard-tile-min,420px)), 1fr));gap:14px;display:grid}.selecto-dashboard-tile{border:1px solid var(--selecto-border);background:var(--selecto-panel);border-radius:14px;grid-template-rows:auto 1fr auto;gap:10px;min-width:0;padding:14px 16px;display:grid}.selecto-dashboard-tile__header h2{margin:0;font-size:1rem}.selecto-dashboard-tile__meta{color:var(--selecto-muted);flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px;font-size:.75rem;display:flex}.selecto-dashboard-badge{border:1px solid var(--selecto-accent);color:var(--selecto-accent);background:var(--selecto-badge-bg);border-radius:999px;padding:1px 8px;font-weight:700}.selecto-dashboard-badge__scope{font-weight:500}.selecto-dashboard-tile__body{align-content:start;gap:8px;min-width:0;display:grid}.selecto-dashboard-tile__status{color:var(--selecto-muted);font-variant-numeric:tabular-nums;margin:0;font-size:.8rem}.selecto-dashboard-tile__status:empty{display:none}.selecto-dashboard-tile__error ul{margin:0;padding-left:1.1rem}.selecto-dashboard-tile .selecto-results__header,.selecto-dashboard-tile .selecto-debug{display:none}.selecto-dashboard-tile .selecto-results{box-shadow:none;background:0 0;border:0;margin:0;padding:0}.selecto-dashboard-tile__footer{justify-content:flex-end;display:flex}.selecto-dashboard-tile__link{color:var(--selecto-accent);font-weight:700}.selecto-dashboard-tile__link:focus-visible{outline:2px solid var(--selecto-accent-2);outline-offset:2px}.selecto-explorer__sidebar,.selecto-builder-panel,.selecto-explorer__sidebar .selecto-panel,.selecto-explorer__sidebar .selecto-control{grid-template-columns:minmax(0,1fr)}.selecto-builder-panel>*,.selecto-explorer__sidebar .selecto-control{min-width:0}.selecto-explorer__sidebar :where(input,select,textarea){box-sizing:border-box;max-width:100%}.selecto-picker-choice small,.selecto-picker-set-label small{text-overflow:ellipsis;white-space:nowrap;display:block;overflow:hidden}.selecto-picker-choice>:first-child{flex:auto;min-width:0}.selecto-picker-choice>:not(:first-child),.selecto-picker-set-item>.selecto-picker-controls{flex:none}.selecto-filter-group,.selecto-filter-group__items{grid-template-columns:minmax(0,1fr);min-width:0}.selecto-filter-group__header{flex-wrap:wrap;min-width:0}.selecto-filter-conjunction,.selecto-filter-group__title{flex:14rem;min-width:0}.selecto-filter-conjunction .selecto-compact-select{width:100%;min-width:0}.selecto-grid-options{background:var(--selecto-subpanel)}.selecto-grid-options>label:not(.selecto-control){color:var(--selecto-ink);cursor:pointer;align-items:center;gap:8px;font-size:.78rem;font-weight:700;display:flex}.selecto-grid-options>label:not(.selecto-control) input{width:16px;height:16px;accent-color:var(--selecto-accent);margin:0}.selecto-picker-choice[aria-disabled=true]{cursor:not-allowed}.selecto-builder-content{display:contents}.selecto-builder-content[hidden],.selecto-builder-panel[hidden]{display:none!important}.selecto-root-mode,.selecto-root-workspace__actions,.selecto-root-run,.selecto-root-pagination,.selecto-root-node__actions{flex-wrap:wrap;align-items:center;gap:.65rem;margin-block:.8rem;display:flex}.selecto-root-workspace__body{grid-template-columns:minmax(19rem,30rem) minmax(0,1fr);gap:1.25rem;display:grid}.selecto-root-workspace fieldset{border:1px solid var(--selecto-border);border-radius:.6rem;margin-block:.8rem;padding:.75rem}.selecto-root-workspace__body main{min-width:0}.selecto-root-node .selecto-root-node{margin-inline-start:.75rem}.selecto-root-selection>label{margin-block:.3rem;display:block}.selecto-root-state textarea{resize:vertical;width:100%;min-height:12rem;color:var(--selecto-ink);background:var(--selecto-control-bg);border:1px solid var(--selecto-border);border-radius:.5rem;padding:.75rem;font-family:ui-monospace,monospace}@media (width<=900px){.selecto-root-workspace__body{grid-template-columns:minmax(0,1fr)}}"];
-function rk() {
+var fk = ["\n:host {\n  display: block;\n  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;\n  font-synthesis: none;\n  text-rendering: optimizeLegibility;\n}\n:host([hidden]) {\n  display: none;\n}\n.selecto-wc-root {\n  display: block;\n  min-width: 0;\n}\n", "[aria-label=Aggregate\\ grid] button[aria-pressed]{border:1px solid var(--selecto-line,#cbd5d8);min-width:2.5rem;min-height:2rem;color:inherit;cursor:pointer;background:0 0;border-radius:.35rem;padding:.35rem .6rem}[aria-label=Aggregate\\ grid] button[aria-pressed=true]{outline-offset:-2px;color:#174a2c;background:#eaf7ef;outline:2px solid #176b55;font-weight:700}[aria-label=Aggregate\\ grid] button:focus-visible{outline-offset:2px;outline:3px solid #2856a6}:root{color:#1f2937;font-synthesis:none;text-rendering:optimizelegibility;background:#f6f7f9;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif}.selecto-action-notice{color:#174a2c;background:#eaf7ef;border:1px solid #8bc7a2;border-radius:8px;margin:0 24px 16px;padding:12px 16px;font-weight:700}.selecto-bulk-action-bar{border:1px solid var(--selecto-line,#cbd5d8);background:var(--selecto-panel-2,#f7faf9);border-radius:10px;align-items:center;gap:10px;margin-bottom:12px;padding:12px 14px;display:flex}.selecto-bulk-action-bar>div{gap:2px;margin-right:auto;display:grid}.selecto-bulk-action-bar>div span{color:var(--selecto-muted,#5c6b6e);font-size:.78rem}.selecto-bulk-action-bar .selecto-button>span{font-variant-numeric:tabular-nums;background:#1420231a;border-radius:999px;place-items:center;min-width:1.5rem;min-height:1.5rem;display:inline-grid}.selecto-button--danger{color:#8f2222!important;background:#fff4f4!important;border-color:#b53d3d!important}.selecto-button--danger.selecto-button--primary{color:#fff!important;background:#a92f2f!important}.selecto-table th.selecto-action-column,.selecto-table td.selecto-action-column{text-align:center;white-space:nowrap;width:1%;min-width:94px}.selecto-action-marker-choices{align-items:center;gap:5px;display:inline-flex}.selecto-action-marker{border:2px solid var(--selecto-marker-color,currentColor);width:28px;height:28px;color:var(--selecto-marker-color,inherit);cursor:pointer;background:0 0;border-radius:999px;place-items:center;padding:0;font-size:.95rem;line-height:1;display:inline-grid}.selecto-action-marker--filled{background:var(--selecto-marker-color,currentColor);color:#07100b;box-shadow:inset 0 0 0 3px #fff}.selecto-action-grouped-row{animation:.18s ease-out selecto-action-row-settle}.selecto-action-target-missing{color:#8a9698}.selecto-action-dialog-backdrop{z-index:1300}.selecto-action-dialog{background:#fff;border:1px solid #aebabc;border-radius:14px;grid-template-rows:auto minmax(0,1fr) auto;width:min(780px,100vw - 36px);max-height:min(860px,100vh - 36px);display:grid;overflow:hidden;box-shadow:0 24px 70px #14202347}.selecto-action-dialog>header,.selecto-action-dialog>footer{border-bottom:1px solid #d9e0e1;align-items:center;gap:12px;padding:18px 20px;display:flex}.selecto-action-dialog>header>div{gap:4px;margin-right:auto;display:grid}.selecto-action-dialog>header h2,.selecto-action-dialog>header p{margin:0}.selecto-action-dialog>footer{background:#f5f8f7;border-top:1px solid #d9e0e1;border-bottom:0;justify-content:flex-end}.selecto-action-dialog__body{overscroll-behavior:contain;gap:16px;padding:20px;display:grid;overflow:auto}.selecto-action-confirmation,.selecto-action-fields,.selecto-action-preview{background:#fbfcfc;border:1px solid #d5ddde;border-radius:10px;gap:12px;padding:14px;display:grid}.selecto-action-confirmation>div:first-child,.selecto-action-group-card>header{align-items:center;gap:10px;display:flex}.selecto-action-confirmation h3,.selecto-action-fields h3,.selecto-action-preview p{margin:0}.selecto-action-confirmation>div:first-child>span,.selecto-action-group-card>header small{color:#5d6b6e;font-variant-numeric:tabular-nums;margin-left:auto}.selecto-action-groups{gap:12px;display:grid}.selecto-action-group-card{background:var(--selecto-panel);border:1px solid #d8dfe0;border-radius:8px;gap:12px;padding:12px;display:grid}.selecto-action-group-card>header{border-bottom:3px solid;padding-bottom:8px}.selecto-action-group-card ul,.selecto-action-selected-rows{gap:6px;margin:0;padding:0;list-style:none;display:grid}.selecto-action-group-card li,.selecto-action-selected-rows li{background:#f3f6f5;border-radius:6px;flex-wrap:wrap;gap:6px 12px;padding:8px 10px;display:flex}.selecto-action-group-card li span,.selecto-action-selected-rows li span{color:#526164}.selecto-action-fields{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}.selecto-action-fields h3{grid-column:1/-1}.selecto-action-field span{justify-content:space-between;gap:12px;display:flex}.selecto-action-field em{color:#8b3d24;text-transform:uppercase;font-size:.7rem;font-style:normal}.selecto-action-field textarea{resize:vertical;min-height:84px}@media (width<=700px){.selecto-bulk-action-bar{flex-direction:column;align-items:stretch}.selecto-action-dialog>footer{flex-direction:column-reverse;align-items:stretch}}body{min-width:320px;margin:0}button,input,select{font:inherit}.selecto-explorer{color:#1f2937;background:#f6f7f9;min-height:100vh}.selecto-explorer__topbar{background:var(--selecto-panel);border-bottom:1px solid #d7dce3;justify-content:space-between;align-items:center;gap:20px;padding:18px 22px;display:flex}.selecto-explorer__identity{align-items:center;gap:12px;min-width:0;display:flex}.selecto-explorer__identity h1,.selecto-results h2,.selecto-panel h2{letter-spacing:0;margin:0;line-height:1.2}.selecto-explorer__identity h1{font-size:1.15rem}.selecto-explorer__identity p,.selecto-results p{color:#64748b;margin:3px 0 0;font-size:.9rem}.selecto-contract-line{flex-wrap:wrap;align-items:center;gap:7px;margin-top:7px;display:flex}.selecto-contract-badge{color:#0f766e;background:#eef7f4;border:1px solid #b7ded5;border-radius:999px;align-items:center;gap:5px;padding:3px 8px;font-size:.72rem;font-weight:700;display:inline-flex}.selecto-contract-badge svg{width:13px;height:13px}.selecto-contract-line code{color:#64748b;font-size:.7rem}.selecto-explorer__icon{color:#0f766e;background:#eef7f4;border:1px solid #d7dce3;border-radius:8px;width:34px;height:34px;padding:7px}.selecto-explorer__actions{align-items:end;gap:12px;display:flex}.selecto-export-options{flex-wrap:wrap;align-self:end;align-items:center;gap:6px;display:flex}.selecto-export-options>span{color:#64748b;text-transform:uppercase;align-items:center;gap:5px;font-size:.72rem;font-weight:800;display:inline-flex}.selecto-export-options>span svg{width:14px;height:14px}.selecto-control{color:#475569;gap:5px;min-width:210px;font-size:.78rem;font-weight:700;display:grid}.selecto-control select,.selecto-control input,.selecto-filter-row select,.selecto-filter-row input,.selecto-compact-select{color:#1f2937;background:var(--selecto-panel);border:1px solid #cbd5e1;border-radius:6px;min-height:36px;padding:0 10px}.selecto-control--wide{min-width:0}.selecto-control small,.selecto-help{color:#64748b;margin:0;font-size:.75rem;font-weight:400}.selecto-private-mode{color:#7c2d12;align-items:center;gap:6px;font-size:.78rem;font-weight:700;display:inline-flex}.selecto-private-mode svg{width:15px;height:15px}.selecto-button,.selecto-icon-button,.selecto-tab{color:#334155;cursor:pointer;background:#fff;border:1px solid #cbd5e1;border-radius:6px;justify-content:center;align-items:center;gap:8px;min-height:36px;display:inline-flex}.selecto-button{padding:0 14px;font-weight:700}a.selecto-button{text-decoration:none}.selecto-button--small{min-height:32px;padding:0 9px;font-size:.75rem}.selecto-button svg,.selecto-icon-button svg,.selecto-tab svg{width:16px;height:16px}.selecto-button--primary{color:#fff;background:#0f766e;border-color:#0f766e}.selecto-button:disabled{cursor:not-allowed;opacity:.6}.selecto-icon-button{width:34px;padding:0}.selecto-canonical-notice{border:1px solid var(--selecto-border,#d8dee8);border-radius:6px;margin:12px 22px 0;padding:8px 12px;font-size:.875rem}.selecto-canonical-notice summary{cursor:pointer}.selecto-canonical-notice ul{margin:8px 0 0;padding-left:20px}.selecto-alert{color:#8a1f1f;background:#fff3f3;border:1px solid #f1b6b6;border-radius:6px;margin:16px 22px 0;padding:10px 12px}.selecto-explorer__workspace{grid-template-columns:minmax(280px,360px) minmax(0,1fr);min-height:calc(100vh - 72px);display:grid}.selecto-explorer__workspace.is-builder-collapsed{grid-template-columns:58px minmax(0,1fr)}.selecto-explorer__sidebar{background:#fbfcfd;border-right:1px solid #d7dce3;align-content:start;gap:14px;padding:16px;display:grid}.selecto-explorer__sidebar.is-builder-collapsed{width:58px;min-height:54px;box-shadow:none;padding:8px;overflow:hidden}.selecto-builder-tray-header{align-items:center;min-height:36px;display:flex}.selecto-builder-tray-header>span{color:var(--selecto-muted);letter-spacing:.08em;text-transform:uppercase;font-size:.72rem;font-weight:900}.selecto-builder-toggle{border:1px solid var(--selecto-border);width:36px;height:36px;color:var(--selecto-ink);background:var(--selecto-control-bg);cursor:pointer;border-radius:9px;flex:0 0 36px;place-items:center;margin-right:10px;display:grid}.selecto-builder-toggle:hover,.selecto-builder-toggle:focus-visible{border-color:var(--selecto-accent);color:var(--selecto-accent)}.selecto-builder-toggle svg{width:18px}.selecto-explorer__sidebar.is-builder-collapsed .selecto-builder-toggle{margin-right:0}.selecto-builder-run{background:var(--selecto-panel);border:1px solid #d7dce3;border-radius:10px;justify-content:space-between;align-items:center;gap:14px;padding:12px;display:flex}.selecto-builder-run>span{gap:2px;display:grid}.selecto-builder-run strong{font-size:.82rem}.selecto-builder-run small{color:#64748b;font-size:.7rem}.selecto-explorer__main{min-width:0;padding:16px}.selecto-tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;display:grid}.selecto-tab{white-space:nowrap;padding:0 10px}.selecto-tab--active{color:#0f766e;background:#eef7f4;border-color:#0f766e}.selecto-panel,.selecto-results{background:var(--selecto-panel);border:1px solid #d7dce3;border-radius:8px}.selecto-panel__header,.selecto-results__header{border-bottom:1px solid #e2e8f0;justify-content:space-between;align-items:center;gap:12px;padding:12px;display:flex}.selecto-panel h2,.selecto-results h2{font-size:.95rem}.selecto-panel__header span,.selecto-results__header span{color:#64748b;font-size:.8rem}.selecto-panel__header-actions{align-items:center;gap:8px;display:inline-flex}.selecto-field-list,.selecto-filter-list,.selecto-aggregate-list,.selecto-sort-list{gap:4px;max-height:320px;padding:8px;display:grid;overflow:auto}.selecto-field-picker__search{padding:8px 8px 0}.selecto-field-picker__search input{box-sizing:border-box;border:1px solid #cbd5e1;border-radius:6px;width:100%;min-height:36px;padding:0 10px}.selecto-selected-fields{border-bottom:1px solid #e2e8f0;gap:4px;margin:8px;padding-bottom:8px;display:grid}.selecto-selected-field{grid-template-columns:minmax(0,1fr) 34px 34px;align-items:center;gap:5px;display:grid}.selecto-selected-field>span{min-width:0;padding:4px 6px;display:grid}.selecto-selected-field strong,.selecto-selected-field small{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}.selecto-selected-field strong{font-size:.82rem}.selecto-selected-field small{color:#64748b;font-size:.7rem}.selecto-check-row{border-radius:6px;grid-template-columns:18px minmax(0,1fr);align-items:start;gap:8px;padding:8px;display:grid}.selecto-check-row span{gap:2px;min-width:0;display:grid}.selecto-check-row strong{text-overflow:ellipsis;white-space:nowrap;font-size:.88rem;font-weight:700;overflow:hidden}.selecto-check-row small{color:#64748b;text-overflow:ellipsis;white-space:nowrap;font-size:.75rem;overflow:hidden}.selecto-filter-row{grid-template-columns:repeat(2,minmax(0,1fr)) 34px;gap:6px;display:grid}.selecto-filter-group{gap:7px;padding:8px;display:grid}.selecto-filter-group--nested{background:#f8fbfa;border:1px solid #b7ded5;border-left:4px solid #0f766e;border-radius:6px;margin:0 4px}.selecto-filter-group__header{justify-content:space-between;align-items:center;gap:8px;display:flex}.selecto-query-library{gap:10px;padding:10px;display:grid}.selecto-query-library__segments{border:1px solid #e2e8f0;border-radius:6px;margin:0;padding:6px}.selecto-query-library__segments legend{color:#475569;padding:0 5px;font-size:.75rem;font-weight:700}.selecto-query-library__parameters{gap:8px;display:grid}.sr-only{clip:rect(0, 0, 0, 0);white-space:nowrap;border:0;width:1px;height:1px;margin:-1px;padding:0;position:absolute;overflow:hidden}.selecto-filter-row__field{grid-column:1}.selecto-filter-row__operator{grid-column:2}.selecto-filter-row__value,.selecto-filter-row__range,.selecto-filter-row__no-value{grid-column:1/3;min-width:0}.selecto-filter-row>.selecto-icon-button{grid-area:1/3/3}.selecto-filter-row__range{grid-template-columns:1fr 1fr;gap:4px;display:grid}.selecto-filter-row__no-value{color:#64748b;border:1px dashed #cbd5e1;border-radius:6px;place-items:center;min-height:36px;font-size:.78rem;display:grid}.selecto-inline-warning{color:#7c4a03;background:#fff8e7;border:1px solid #f0cf8e;border-radius:6px;padding:8px;font-size:.78rem}.selecto-aggregate-row{grid-template-columns:minmax(120px,1.2fr) 92px minmax(90px,.8fr) 34px;gap:6px;display:grid}.selecto-sort-row{grid-template-columns:minmax(0,1fr) 132px auto;gap:6px;display:grid}.selecto-sort-row__controls{gap:4px;display:flex}.selecto-aggregate-row select,.selecto-aggregate-row input,.selecto-sort-row select{color:#1f2937;background:var(--selecto-panel);border:1px solid #cbd5e1;border-radius:6px;min-width:0;min-height:36px;padding:0 10px}.selecto-artifact-links{background:var(--selecto-panel);border:1px solid #d7dce3;border-radius:8px;gap:6px;padding:12px;display:grid}.selecto-saved-queries{gap:.75rem;padding-top:4px;display:grid}.selecto-saved-query-heading{justify-content:space-between;align-items:baseline;gap:1rem;display:flex}.selecto-saved-queries h2{margin:0;font-size:.9rem}.selecto-saved-query-refresh,.selecto-saved-query-delete{color:var(--selecto-muted,#5b6472);cursor:pointer;font:inherit;background:0 0;border:0;padding:2px;text-decoration:underline}.selecto-saved-query-form{gap:8px;display:grid}.selecto-saved-query-form>p,.selecto-note{color:var(--selecto-muted,#5b6472);margin:0;font-size:.82rem}.selecto-saved-query-list{gap:6px;margin:0;padding:0;list-style:none;display:grid}.selecto-saved-query-list li{justify-content:space-between;align-items:center;gap:8px;display:flex}.selecto-saved-query-list li>div{gap:.35rem;display:flex}.selecto-saved-query-open{color:inherit;cursor:pointer;font:inherit;overflow-wrap:anywhere;text-align:left;background:0 0;border:0;flex:auto;min-width:0;padding:2px 0;text-decoration:underline}.selecto-button--danger{color:#a1261d}.selecto-artifact-links h2{margin:0 0 4px;font-size:.95rem}.selecto-artifact-links a{color:#0f766e;border-radius:5px;justify-content:space-between;align-items:center;gap:8px;padding:7px 8px;text-decoration:none;display:flex}.selecto-artifact-links a:hover{background:#eef7f4}.selecto-artifact-links svg{width:14px;height:14px}.selecto-empty{color:#64748b;text-align:center;padding:12px}.selecto-empty--large{place-items:center;min-height:280px;display:grid}.selecto-table-wrap{overflow:auto}.selecto-table{border-collapse:collapse;width:100%;font-size:.9rem}.selecto-table th,.selecto-table td{text-align:left;vertical-align:top;border-bottom:1px solid #e2e8f0;padding:10px 12px}.selecto-table th{color:#475569;text-transform:uppercase;background:#f8fafc;font-size:.78rem;position:sticky;top:0}.selecto-graph-options{padding:0}.selecto-debug{border-top:1px solid #e2e8f0;padding:10px 12px}.selecto-debug pre{color:#dbeafe;tab-size:2;white-space:pre;background:#111827;border-radius:6px;margin:8px 0 0;padding:10px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.78rem;line-height:1.55;overflow:auto}.selecto-sql-keyword{color:#8bd5ff;font-weight:750}.selecto-sql-identifier{color:#d7b8ff}.selecto-sql-string{color:#b9e4a7}.selecto-sql-number{color:#ffd28a}.selecto-sql-parameter{color:#ffadad;font-weight:700}.selecto-sql-comment{color:#72878b;font-style:italic}.selecto-pagination{background:var(--selecto-panel);border:1px solid #d7dce3;border-radius:8px;justify-content:space-between;align-items:center;gap:14px;margin-top:12px;padding:10px 12px;display:flex}.selecto-pagination__summary{gap:2px;font-size:.82rem;display:grid}.selecto-pagination__summary span{color:#64748b}.selecto-pagination__buttons{gap:7px;display:flex}@media (width<=840px){.selecto-explorer__topbar,.selecto-explorer__actions{flex-direction:column;align-items:stretch}.selecto-control{min-width:0}.selecto-export-options{align-self:stretch}.selecto-explorer__workspace{grid-template-columns:1fr}.selecto-explorer__workspace.is-builder-collapsed{grid-template-columns:58px minmax(0,1fr)}.selecto-explorer__sidebar{border-bottom:1px solid #d7dce3;border-right:0}.selecto-filter-row,.selecto-aggregate-row,.selecto-sort-row{grid-template-columns:1fr}.selecto-filter-group__header{flex-direction:column;align-items:stretch}.selecto-filter-row__range{grid-template-columns:1fr}.selecto-filter-row__field,.selecto-filter-row__operator,.selecto-filter-row__value,.selecto-filter-row__range,.selecto-filter-row__no-value,.selecto-filter-row>.selecto-icon-button{grid-area:auto}.selecto-pagination{flex-direction:column;align-items:stretch}.selecto-icon-button{width:100%}}:root,:host,.selecto-theme-scope{--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark;--selecto-ink:#f4f1e8;--selecto-muted:#9da7aa;--selecto-canvas:#101516;--selecto-panel:#172023;--selecto-panel-2:#1c282b;--selecto-border:#314044;--selecto-brand:#f2b84b;--selecto-on-brand:#1a1509;--selecto-accent-2:#55d6be;--selecto-danger:#ff8f7b;--selecto-control-bg:#0e1517;--selecto-subpanel:#101719;--selecto-chip-bg:#172124;--selecto-badge-bg:#263438;--selecto-item-bg:#142023;--selecto-control-button-bg:#223034;--selecto-control-hover-bg:#213034;--selecto-hint:#7f8c8f;--selecto-hover-border:#65777a;--selecto-table-line:#29363a;--selecto-table-fixed-bg:#11191b;--selecto-table-hover-bg:#1b272a;--selecto-nested-border:#344348;--selecto-success-border:#286c61;--selecto-danger-bg:#351d1b;--selecto-danger-border:#70443d;--selecto-debug-start:#10191b;--selecto-debug-end:#0c1214}:root{color:var(--selecto-ink);background:var(--selecto-canvas)}:root,.selecto-explorer,.selecto-theme-scope{--selecto-accent:var(--selecto-brand)}:root[data-selecto-color-scheme=light],.selecto-explorer[data-selecto-color-scheme=light],.selecto-theme-scope[data-selecto-color-scheme=light]{--lightningcss-light:initial;--lightningcss-dark: ;color-scheme:light;--selecto-ink:#1f2933;--selecto-muted:#5f6b73;--selecto-canvas:#f4f6f8;--selecto-panel:#fff;--selecto-panel-2:#f6f8f9;--selecto-border:#d5dce0;--selecto-accent-2:#0f766e;--selecto-danger:#b42318;--selecto-control-bg:#fff;--selecto-subpanel:#f8fafb;--selecto-chip-bg:#f0f3f5;--selecto-badge-bg:#e3e8eb;--selecto-item-bg:#fff;--selecto-control-button-bg:#edf1f3;--selecto-control-hover-bg:color-mix(in srgb, var(--selecto-brand) 7%, #fff);--selecto-hint:#66737b;--selecto-hover-border:#82919a;--selecto-table-line:#e0e5e8;--selecto-table-fixed-bg:#f1f4f6;--selecto-table-hover-bg:color-mix(in srgb, var(--selecto-brand) 6%, #fff);--selecto-nested-border:#d2d9dd;--selecto-success-border:#84c6a5;--selecto-danger-bg:#fdecec;--selecto-danger-border:#dca3a3;--selecto-debug-start:#fff;--selecto-debug-end:#f4f6f8}.selecto-explorer[data-selecto-color-scheme=light]{color:var(--selecto-ink)}body:has(.selecto-explorer[data-selecto-color-scheme=light]){--lightningcss-light:initial;--lightningcss-dark: ;color-scheme:light;background:#f4f6f8}body{background:var(--selecto-canvas)}.selecto-explorer{width:min(1500px,100% - 32px);color:var(--selecto-ink);background:radial-gradient(circle at 85% 0%, color-mix(in srgb, var(--selecto-brand) 20%, var(--selecto-canvas)) 0, transparent 34rem);margin:0 auto}.selecto-masthead{border-bottom:1px solid var(--selecto-border);justify-content:space-between;align-items:center;min-height:72px;display:flex}.selecto-brand{color:var(--selecto-accent);letter-spacing:.14em;font-weight:900}.selecto-product{color:var(--selecto-muted);margin-left:12px}.selecto-connection{border:1px solid var(--selecto-border);color:var(--selecto-muted);border-radius:999px;padding:6px 10px;font-size:.8rem}.selecto-connection--live{border-color:var(--selecto-success-border);color:var(--selecto-accent-2)}.selecto-explorer__topbar{background:0 0;border:0;align-items:end;padding:34px 0 26px}.selecto-explorer__identity h1{color:var(--selecto-ink);letter-spacing:-.055em;margin:4px 0 12px;font-size:clamp(2rem,4vw,4.2rem);line-height:.95}.selecto-explorer__identity p{max-width:720px;color:var(--selecto-muted)}.selecto-explorer__identity .selecto-eyebrow{color:var(--selecto-accent);letter-spacing:.14em;text-transform:uppercase;font-size:.72rem;font-weight:800}.selecto-contract-badge{border-color:var(--selecto-success-border);color:var(--selecto-accent-2);background:0 0}.selecto-contract-line code{color:var(--selecto-muted)}.selecto-explorer__workspace{--selecto-tray-bleed:max(16px, calc(50vw - 750px));--selecto-tray-width:clamp(540px, calc((min(100vw, 1532px) - 32px) * .46), 720px);grid-template-columns:calc(var(--selecto-tray-bleed) + var(--selecto-tray-width)) minmax(0, 1fr);gap:18px;width:100vw;min-height:540px;margin-left:calc(50% - 50vw);position:relative}.selecto-explorer__sidebar,.selecto-results,.selecto-pagination{border-color:var(--selecto-border);color:var(--selecto-ink);background:color-mix(in srgb, var(--selecto-panel) 94%, transparent)}.selecto-explorer__sidebar{padding:16px 16px 20px var(--selecto-tray-bleed,16px);border:1px solid var(--selecto-border);box-sizing:border-box;z-index:3;background:var(--selecto-panel);border-left:0;border-radius:0 14px 14px 0;gap:18px;width:100%;min-width:0;position:relative;overflow-x:clip;box-shadow:18px 0 36px #00000052}.selecto-explorer__main{z-index:1;padding:0 16px 48px 0;position:relative}.selecto-tabs{border:1px solid var(--selecto-border);background:var(--selecto-control-bg);border-radius:10px;padding:3px}.selecto-builder-tabs{border:1px solid var(--selecto-border);background:var(--selecto-control-bg);border-radius:10px;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;padding:3px;display:grid}.selecto-builder-tab{min-height:40px;color:var(--selecto-muted);cursor:pointer;background:0 0;border:0;border-radius:7px;justify-content:center;align-items:center;gap:7px;font-weight:800;display:flex}.selecto-builder-tab>span{min-width:22px;color:var(--selecto-ink);background:var(--selecto-badge-bg);text-align:center;border-radius:999px;padding:2px 6px;font-size:.68rem}.selecto-builder-tab--active{color:var(--selecto-on-brand);background:var(--selecto-brand)}.selecto-builder-tab--active>span{color:var(--selecto-brand);background:var(--selecto-on-brand)}.selecto-builder-panel{gap:18px;min-width:0;display:grid}.selecto-builder-panel[style*=\"display: none\"]{display:none!important}.selecto-builder-run{z-index:4;border-color:var(--selecto-border);background:color-mix(in srgb, var(--selecto-panel) 96%, transparent);position:sticky;bottom:0;box-shadow:0 -10px 24px #0a0f1080}.selecto-builder-run strong{color:var(--selecto-ink)}.selecto-builder-run small{color:var(--selecto-muted)}.selecto-builder-run .selecto-button{justify-content:center;min-width:132px}.selecto-tab,.selecto-button,.selecto-icon-button{border-color:var(--selecto-border);color:var(--selecto-ink);background:var(--selecto-panel-2)}.selecto-tab{background:0 0;border-color:#0000}.selecto-tab--active,.selecto-button--primary{border-color:var(--selecto-brand);color:var(--selecto-on-brand);background:var(--selecto-brand)}.selecto-icon-button:hover:not(:disabled),.selecto-button:not(.selecto-button--primary):hover{border-color:var(--selecto-accent);color:var(--selecto-accent)}.selecto-panel{color:var(--selecto-ink);background:0 0;border:0}.selecto-panel__header{border:0;padding:0 0 9px}.selecto-panel__header h2{color:var(--selecto-muted);letter-spacing:.08em;text-transform:uppercase;font-size:.8rem}.selecto-panel__header>span,.selecto-picker-heading span:last-child{min-width:22px;color:var(--selecto-ink);background:var(--selecto-badge-bg);text-align:center;border-radius:999px;padding:2px 6px}.selecto-rows-control>label{border:1px solid var(--selecto-border);color:var(--selecto-ink);background:var(--selecto-panel-2);border-radius:10px;grid-template-columns:minmax(0,1fr) 8rem;align-items:center;gap:12px;padding:12px;font-size:.8rem;font-weight:700;display:grid}.selecto-rows-control select{border:1px solid var(--selecto-border);min-height:36px;color:var(--selecto-ink);background:var(--selecto-control-bg);border-radius:8px;padding:0 9px}.selecto-rows-control p{color:var(--selecto-muted);margin-top:7px;font-size:.72rem}.selecto-list-picker{grid-template-columns:minmax(10rem,13rem) minmax(0,1fr);gap:9px;min-width:0;max-width:100%;display:grid}.selecto-picker-pane,.selecto-query-library,.selecto-filter-group--nested{border:1px solid var(--selecto-border);color:var(--selecto-ink);background:var(--selecto-subpanel)}.selecto-picker-pane{border-radius:10px;min-width:0;padding:8px}.selecto-picker-set-pane{background:var(--selecto-panel-2)}.selecto-picker-heading{color:var(--selecto-muted);letter-spacing:.11em;text-transform:uppercase;justify-content:space-between;align-items:center;margin-bottom:7px;font-size:.68rem;font-weight:800;display:flex}.selecto-picker-filter,.selecto-control select,.selecto-control input,.selecto-filter-row select,.selecto-filter-row input,.selecto-aggregate-row select,.selecto-aggregate-row input,.selecto-sort-row select,.selecto-compact-select{border-color:var(--selecto-border);color:var(--selecto-ink);background:var(--selecto-control-bg)}.selecto-picker-filter{border:1px solid var(--selecto-border);border-radius:8px;width:100%;min-height:34px;margin-bottom:7px;padding:7px 9px}.selecto-picker-list{gap:5px;min-height:180px;max-height:265px;display:grid;overflow-y:auto}.selecto-picker-choice,.selecto-picker-set-item{border:1px solid var(--selecto-border);min-width:0;color:var(--selecto-ink);background:var(--selecto-panel);border-radius:8px}.selecto-picker-choice{cursor:pointer;text-align:left;justify-content:space-between;align-items:center;gap:8px;padding:7px 8px;display:flex}.selecto-picker-choice>span{min-width:0;display:grid}.selecto-picker-choice:hover{border-color:var(--selecto-hover-border);background:var(--selecto-control-hover-bg)}.selecto-picker-choice svg{width:15px}.selecto-picker-set-item{background:var(--selecto-item-bg);flex-wrap:wrap;align-items:center;gap:7px;padding:7px;display:flex}.selecto-picker-grip{width:16px;color:var(--selecto-muted);flex:0 0 16px}.selecto-picker-set-label{flex:1;min-width:0;display:grid}.selecto-picker-choice strong,.selecto-picker-set-label strong{text-overflow:ellipsis;white-space:nowrap;font-size:.76rem;overflow:hidden}.selecto-picker-choice small,.selecto-picker-set-label small,.selecto-picker-empty,.selecto-help{color:var(--selecto-hint);font-size:.67rem}.selecto-picker-relationship{border:1px solid color-mix(in srgb, var(--selecto-accent-2) 45%, transparent);width:fit-content;color:var(--selecto-accent-2);letter-spacing:.025em;border-radius:999px;margin-top:4px;padding:2px 6px;font-size:.61rem;font-style:normal;font-weight:750}.selecto-picker-controls{gap:3px;display:flex}.selecto-picker-controls button{border:1px solid var(--selecto-border);width:26px;height:26px;color:var(--selecto-ink);background:var(--selecto-control-button-bg);cursor:pointer;border-radius:6px;place-items:center;display:grid}.selecto-picker-controls button:disabled{opacity:.25}.selecto-picker-controls svg{width:13px}.selecto-picker-hint{color:var(--selecto-hint);margin:-1px 0 7px;font-size:.67rem}.selecto-rollup-control{border:1px solid var(--selecto-border);color:var(--selecto-ink);background:var(--selecto-item-bg);cursor:pointer;border-radius:10px;align-items:flex-start;gap:10px;padding:10px 12px;display:flex}.selecto-rollup-control input{width:16px;height:16px;accent-color:var(--selecto-accent);margin-top:2px}.selecto-rollup-control span{gap:2px;display:grid}.selecto-rollup-control strong{font-size:.78rem}.selecto-row-click-control{border:1px solid var(--selecto-border,var(--selecto-nested-border));color:var(--selecto-ink,#eef6f7);background:var(--selecto-item-bg);border-radius:10px;grid-template-columns:minmax(0,1fr) minmax(220px,300px);align-items:end;gap:10px 16px;padding:12px;display:grid}.selecto-row-click-control h2,.selecto-row-detail-nested h3{margin:0;font-size:.82rem}.selecto-row-click-control p{color:var(--selecto-muted,var(--selecto-hint));margin:3px 0 0;font-size:.7rem}.selecto-row-click-control .selecto-control{min-width:0}.selecto-row-click-control__description{grid-column:1/-1}.selecto-table>tbody>tr.selecto-row-clickable{cursor:pointer}.selecto-table>tbody>tr.selecto-row-clickable:hover>td{background:var(--selecto-table-hover-bg)}.selecto-table>tbody>tr.selecto-row-clickable:focus{outline:none}.selecto-table>tbody>tr.selecto-row-clickable:focus>td{box-shadow:inset 0 2px 0 var(--selecto-accent-2,#55d6be), inset 0 -2px 0 var(--selecto-accent-2,#55d6be)}body.selecto-modal-open{overflow:hidden}.selecto-modal-backdrop{z-index:10000;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);background:#03080ac2;place-items:center;padding:24px;display:grid;position:fixed;inset:0}.selecto-row-modal{border:1px solid var(--selecto-border);width:min(920px,100vw - 48px);max-height:calc(100vh - 48px);color:var(--selecto-ink,#eef6f7);background:linear-gradient(150deg, var(--selecto-panel-2), var(--selecto-subpanel));border-radius:16px;grid-template-rows:auto auto minmax(0,1fr) auto;display:grid;overflow:hidden;box-shadow:0 28px 80px #00000085}.selecto-row-modal--sm{width:min(480px,100vw - 48px)}.selecto-row-modal--md{width:min(680px,100vw - 48px)}.selecto-row-modal--lg{width:min(920px,100vw - 48px)}.selecto-row-modal--xl{width:min(1180px,100vw - 48px)}.selecto-row-modal--third{width:min(33vw,100vw - 48px)}.selecto-row-modal--full{width:calc(100vw - 48px)}.selecto-row-modal--fullscreen{width:calc(100vw - 24px);max-height:calc(100vh - 24px)}.selecto-row-modal__header,.selecto-row-modal__navigation,.selecto-row-modal__footer,.selecto-iframe-toolbar{justify-content:space-between;align-items:center;gap:16px;display:flex}.selecto-row-modal__header{border-bottom:1px solid var(--selecto-nested-border);padding:18px 20px}.selecto-row-modal__header>div{min-width:0}.selecto-row-modal__header span{color:var(--selecto-accent,#f2b84b);letter-spacing:.1em;text-transform:uppercase;font-size:.67rem;font-weight:850}.selecto-row-modal__header h2{margin:4px 0 0;font-size:1.25rem}.selecto-row-modal__header p,.selecto-iframe-toolbar p{color:var(--selecto-muted,var(--selecto-hint));margin:4px 0 0;font-size:.76rem}.selecto-modal-close,.selecto-row-modal__navigation button{border:1px solid var(--selecto-border);color:var(--selecto-ink,#eef6f7);background:var(--selecto-panel-2);cursor:pointer;border-radius:8px;justify-content:center;align-items:center;gap:5px;display:inline-flex}.selecto-modal-close{flex:0 0 36px;width:36px;height:36px}.selecto-modal-close svg,.selecto-row-modal__navigation svg,.selecto-iframe-toolbar svg{width:15px;height:15px}.selecto-row-modal__navigation{border-bottom:1px solid var(--selecto-border);color:var(--selecto-muted,var(--selecto-hint));padding:10px 20px;font-size:.74rem}.selecto-row-modal__navigation button{min-height:32px;padding:0 10px}.selecto-row-modal__navigation button:disabled{opacity:.3;cursor:not-allowed}.selecto-row-modal__body{min-height:0;padding:18px 20px;overflow:auto}.selecto-row-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;display:grid}.selecto-row-detail-field{border:1px solid var(--selecto-border);background:var(--selecto-subpanel);border-radius:10px;min-width:0;padding:11px 12px}.selecto-row-detail-field dt{color:var(--selecto-muted,var(--selecto-hint));letter-spacing:.05em;text-transform:uppercase;font-size:.65rem;font-weight:800}.selecto-row-detail-field dd{overflow-wrap:anywhere;margin:5px 0 0;font-size:.86rem}.selecto-row-detail-nested{grid-column:1/-1;min-width:0;padding-top:8px}.selecto-row-detail-nested h3{color:var(--selecto-accent-2,#55d6be);margin-bottom:7px}.selecto-iframe-toolbar{margin-bottom:10px}.selecto-iframe-toolbar a{color:var(--selecto-accent-2,#55d6be);align-items:center;gap:5px;font-size:.76rem;font-weight:750;display:inline-flex}.selecto-row-modal__iframe{border:1px solid var(--selecto-nested-border);background:var(--selecto-panel);border-radius:10px;width:100%;height:min(70vh,760px)}.selecto-row-modal__footer{border-top:1px solid var(--selecto-nested-border);justify-content:flex-end;padding:12px 20px}.selecto-rollup-control small{color:var(--selecto-muted);font-size:.68rem}.selecto-selection-config{color:var(--selecto-muted);flex-basis:100%;margin-left:23px;font-size:.7rem}details.selecto-selection-config>summary{color:var(--selecto-accent-2);cursor:pointer;font-weight:700}.selecto-selection-config__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding-top:7px;display:grid}.selecto-selection-config label,label.selecto-selection-config{gap:4px;min-width:0;display:grid}.selecto-selection-config input,.selecto-selection-config select{box-sizing:border-box;border:1px solid var(--selecto-border);width:100%;min-width:0;max-width:100%;min-height:34px;color:var(--selecto-ink);background:var(--selecto-control-bg);border-radius:8px;padding:7px 9px}.selecto-selection-config__wide{grid-column:1/-1}.selecto-selection-config label.selecto-selection-config__checkbox{align-items:center;display:flex}.selecto-selection-config input[type=checkbox]{flex:0 0 16px;width:16px;min-height:16px;padding:0}.selecto-order-direction{grid-template-columns:1fr}.selecto-filter-picker .selecto-picker-list{max-height:360px}.selecto-filter-picker .selecto-picker-set-pane{align-content:start}.selecto-filter-picker .selecto-filter-group{min-height:180px}.selecto-filter-group__header{align-items:start}.selecto-filter-group__header .selecto-panel__header-actions{margin-left:auto}.selecto-filter-conjunction,.selecto-filter-group__title{gap:4px;min-width:min(100%,320px);display:grid}.selecto-filter-conjunction label{color:var(--selecto-muted);gap:5px;font-size:.72rem;font-weight:800;display:grid}.selecto-filter-conjunction small,.selecto-filter-group__title small{color:var(--selecto-muted);font-size:.68rem}.selecto-filter-group__title strong{font-size:.78rem}.selecto-filter-group__items{gap:12px;display:grid}.selecto-filter-card{border:1px solid var(--selecto-border);border-left:4px solid var(--selecto-accent-2);background:var(--selecto-subpanel);border-radius:10px;gap:11px;min-width:0;padding:11px;display:grid;box-shadow:0 5px 14px #0000002e}.selecto-filter-card__header{border-bottom:1px solid var(--selecto-border);justify-content:space-between;align-items:start;gap:10px;padding-bottom:8px;display:flex}.selecto-filter-card__header>span{min-width:0;display:grid}.selecto-filter-card__header strong{text-overflow:ellipsis;white-space:nowrap;font-size:.8rem;overflow:hidden}.selecto-filter-card__header small{color:var(--selecto-muted);text-overflow:ellipsis;white-space:nowrap;font-size:.66rem;overflow:hidden}.selecto-filter-card__controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;display:grid}.selecto-filter-card__controls>label,.selecto-filter-card__range label{min-width:0;color:var(--selecto-muted);gap:4px;font-size:.7rem;font-weight:700;display:grid}.selecto-filter-card__controls input:not([type=checkbox]),.selecto-filter-card__controls select{box-sizing:border-box;border:1px solid var(--selecto-border);width:100%;min-width:0;min-height:36px;color:var(--selecto-ink);background:var(--selecto-control-bg);border-radius:8px;padding:7px 9px}.selecto-filter-card__range{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;display:grid}.selecto-filter-card__no-value{border:1px dashed var(--selecto-border);min-height:36px;color:var(--selecto-muted);border-radius:8px;place-items:center;font-size:.72rem;display:grid}.selecto-filter-card__promotion{cursor:pointer;grid-column:1/-1;grid-template-columns:18px minmax(0,1fr);align-items:start;padding-top:2px;color:var(--selecto-accent-2)!important;gap:8px!important;display:grid!important}.selecto-filter-card__promotion input{width:15px;height:15px;accent-color:var(--selecto-accent-2);margin:2px 0 0}.selecto-filter-card__promotion>span{gap:2px;display:grid}.selecto-filter-card__promotion strong{font-size:.72rem}.selecto-filter-card__promotion small{color:var(--selecto-muted);font-size:.66rem;font-weight:500}.selecto-promoted-filters{border:1px solid var(--selecto-border);color:var(--selecto-ink);background:var(--selecto-panel);border-radius:14px;gap:12px;margin-bottom:12px;padding:15px 18px;display:grid}.selecto-promoted-filters__heading{justify-content:space-between;align-items:center;gap:12px;display:flex}.selecto-promoted-filters__heading>div{gap:2px;display:grid}.selecto-promoted-filters__heading small{color:var(--selecto-muted);letter-spacing:.12em;text-transform:uppercase;font-size:.65rem;font-weight:800}.selecto-promoted-filters__heading strong{font-size:.9rem}.selecto-promoted-filters__grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),280px));gap:10px;display:grid}.selecto-filter-card--promoted{box-shadow:none;border-left-width:1px;padding:10px}.selecto-filter-card--promoted .selecto-filter-card__controls,.selecto-filter-card--promoted .selecto-filter-card__range{grid-template-columns:1fr}.selecto-query-library{border-radius:10px}.selecto-query-library__segments,.selecto-filter-group--nested{border-color:var(--selecto-border)}.selecto-check-row:hover{background:var(--selecto-panel-2)}.selecto-results{border-radius:14px;min-height:540px}.selecto-query-loading{place-items:center;display:grid}.selecto-query-loading>div{color:var(--selecto-ink);text-align:center;justify-items:center;gap:10px;display:grid}.selecto-query-loading span{color:var(--selecto-muted);font-size:.82rem}.selecto-query-loading__spinner{width:38px;height:38px;color:var(--selecto-accent);animation:.8s linear infinite selecto-query-spin}@keyframes selecto-query-spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.selecto-query-loading__spinner{animation-duration:1.8s}.selecto-action-grouped-row{animation:none}}@keyframes selecto-action-row-settle{0%{opacity:.58;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}.selecto-results__header,.selecto-pagination{border-color:var(--selecto-border)}.selecto-results__header{padding:18px 20px}.selecto-results h2{color:var(--selecto-ink)}.selecto-results p,.selecto-results__header span,.selecto-empty,.selecto-pagination__summary span{color:var(--selecto-muted)}.selecto-table th,.selecto-table td{border-color:var(--selecto-table-line)}.selecto-table th{color:var(--selecto-muted);background:var(--selecto-table-fixed-bg)}.selecto-nested-result{border:1px solid var(--selecto-nested-border);background:var(--selecto-subpanel);border-radius:8px;min-width:300px;max-width:720px;overflow:auto}.selecto-nested-table{border-collapse:collapse;table-layout:fixed;width:100%;font-size:.78rem}.selecto-nested-table th,.selecto-nested-table td{border-right:1px solid var(--selecto-table-line);border-bottom:1px solid var(--selecto-table-line);white-space:nowrap;background:0 0;padding:6px 8px;position:static}.selecto-nested-table th{color:var(--selecto-muted);background:var(--selecto-chip-bg);font-size:.67rem}.selecto-table th.selecto-numeric,.selecto-table td.selecto-numeric,.selecto-nested-table th.selecto-numeric,.selecto-nested-table td.selecto-numeric{text-align:right;font-variant-numeric:lining-nums tabular-nums}.selecto-table td.selecto-numeric .selecto-drilldown-link{text-align:right;width:100%}.selecto-nested-table tr:last-child td{border-bottom:0}.selecto-nested-empty{color:var(--selecto-muted);padding:10px;font-size:.76rem;font-style:italic}.selecto-nested-result>.selecto-nested-empty{display:block}.selecto-table tbody tr:hover td{background:var(--selecto-table-hover-bg)}.selecto-table .selecto-rollup-row--subtotal td{border-top:1px solid var(--selecto-border);background:var(--selecto-panel-2);font-weight:650}.selecto-table .selecto-rollup-row--total td{border-top:2px solid var(--selecto-accent);background:color-mix(in srgb, var(--selecto-accent) 12%, var(--selecto-table-fixed-bg));font-weight:800}.selecto-drilldown-link{color:var(--selecto-accent-2);font:inherit;font-weight:inherit;cursor:pointer;text-align:left;background:0 0;border:0;padding:0}.selecto-drilldown-link:hover,.selecto-drilldown-link:focus-visible{text-decoration:underline}.selecto-table th:first-child,.selecto-table td:first-child{background:var(--selecto-table-fixed-bg);position:sticky;left:0}.selecto-nested-result .selecto-nested-table th:first-child,.selecto-nested-result .selecto-nested-table td:first-child{background:inherit;position:static}.selecto-nested-result{border-color:var(--selecto-nested-border);background:var(--selecto-subpanel)}.selecto-nested-table th,.selecto-nested-table td{border-color:var(--selecto-table-line)}.selecto-nested-table th{color:var(--selecto-muted);background:var(--selecto-chip-bg)}.selecto-nested-table tbody tr:hover td{background:var(--selecto-table-hover-bg)}.selecto-nested-empty{color:var(--selecto-muted)}.selecto-debug{border:1px solid var(--selecto-nested-border);background:linear-gradient(145deg, var(--selecto-debug-start), var(--selecto-debug-end));border-radius:12px;margin:6px 18px 18px;padding:0;overflow:hidden}.selecto-debug summary{color:var(--selecto-accent);letter-spacing:.08em;text-transform:uppercase;cursor:pointer;padding:13px 16px;font-size:.78rem;font-weight:800}.selecto-debug pre{max-width:100%;max-height:360px;color:var(--selecto-ink);background:var(--selecto-control-bg);border-radius:0;margin:0;padding:14px}.selecto-pagination{border-radius:14px;margin-top:12px}.selecto-alert{border-color:var(--selecto-danger-border);color:var(--selecto-danger);background:var(--selecto-danger-bg)}.selecto-private-mode{border:1px solid var(--selecto-success-border);color:var(--selecto-accent-2);border-radius:999px;padding:8px 12px}@media (width<=880px){.selecto-explorer__topbar{align-items:start}.selecto-explorer__workspace{grid-template-columns:1fr;width:100%;margin-left:0}.selecto-explorer__sidebar{border-left:1px solid var(--selecto-border);width:100%;box-shadow:none;border-radius:14px;padding-left:16px}.selecto-explorer__main{padding-right:0}}.selecto-object-link{color:var(--selecto-accent);text-underline-offset:.18em;text-decoration-thickness:1px}.selecto-vin-suffix{font-variant-numeric:tabular-nums;margin-left:.08em}@media (width<=620px){.selecto-row-click-control,.selecto-row-detail-grid{grid-template-columns:1fr}.selecto-modal-backdrop{padding:8px}.selecto-row-modal,.selecto-row-modal--third,.selecto-row-modal--full,.selecto-row-modal--fullscreen{width:calc(100vw - 16px);max-height:calc(100vh - 16px)}.selecto-row-modal__navigation{flex-wrap:wrap}.selecto-list-picker,.selecto-selection-config__grid{grid-template-columns:1fr}}.selecto-pagination.is-loading{background:color-mix(in srgb, var(--selecto-accent) 6%, var(--selecto-panel))}.selecto-pagination__summary .selecto-pagination__status{color:var(--selecto-accent);white-space:nowrap;font-size:.75rem;font-weight:800}.selecto-pagination__status:empty{display:none}.selecto-pagination button[aria-disabled=true]{cursor:progress}.selecto-pagination button.is-loading{border-color:var(--selecto-accent)}.selecto-pagination button.is-loading:before{border:2px solid color-mix(in srgb, var(--selecto-accent) 25%, var(--selecto-border));border-top-color:var(--selecto-accent);content:\"\";vertical-align:-1px;border-radius:50%;width:10px;height:10px;margin-right:6px;animation:.7s linear infinite selecto-page-spin;display:inline-block}@keyframes selecto-page-spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.selecto-pagination button.is-loading:before{animation:none}}.selecto-picker-list{grid-auto-rows:max-content;align-content:start}.selecto-picker-group{border:1px solid var(--selecto-border);border-radius:8px;min-width:0;overflow:hidden}.selecto-picker-group>summary{color:var(--selecto-ink);background:color-mix(in srgb, var(--selecto-panel-2) 80%, var(--selecto-border));cursor:pointer;align-items:center;gap:6px;padding:7px 8px;font-size:.74rem;font-weight:700;list-style:none;display:flex}.selecto-picker-group>summary::-webkit-details-marker{display:none}.selecto-picker-group>summary:before{content:\"▸\";transition:transform .12s;display:inline-block}.selecto-picker-group[open]>summary:before{transform:rotate(90deg)}.selecto-picker-group>summary small{color:var(--selecto-muted);margin-left:auto;font-size:.65rem}.selecto-picker-group>summary:focus-visible{outline:2px solid var(--selecto-accent-2);outline-offset:-2px}.selecto-picker-group-items{gap:5px;padding:5px;display:grid}.selecto-pick-tone-0{--selecto-pick-accent:#4c9acc}.selecto-pick-tone-1{--selecto-pick-accent:#d89149}.selecto-pick-tone-2{--selecto-pick-accent:#809c46}.selecto-pick-tone-3{--selecto-pick-accent:#a980c5}.selecto-pick-tone-4{--selecto-pick-accent:#d36d86}.selecto-pick-tone-5{--selecto-pick-accent:#47a99f}.selecto-pick-tone-6{--selecto-pick-accent:#c29042}.selecto-pick-tone-7{--selecto-pick-accent:#6990cb}.selecto-picker-choice.selecto-is-picked,.selecto-picker-set-item.selecto-is-picked,.selecto-filter-card.selecto-is-picked{background:color-mix(in srgb, var(--selecto-panel) 82%, var(--selecto-pick-accent));box-shadow:inset 3px 0 var(--selecto-pick-accent)}.selecto-picker-choice.selecto-is-picked:hover{background:color-mix(in srgb, var(--selecto-panel) 72%, var(--selecto-pick-accent))}.selecto-picker-set-item[draggable=true] .selecto-picker-grip{cursor:grab}.selecto-picker-set-item.is-dragging{border-color:var(--selecto-accent);opacity:.55}.selecto-picker-available-toggle,.selecto-picker-available-close{border:1px solid var(--selecto-border);color:var(--selecto-ink);background:var(--selecto-panel);cursor:pointer;letter-spacing:0;text-transform:none;border-radius:6px;padding:5px 8px;font-size:.68rem;font-weight:800;display:none}.selecto-picker-available-toggle:hover,.selecto-picker-available-close:hover{border-color:var(--selecto-accent)}.selecto-picker-available-toggle:focus-visible,.selecto-picker-available-close:focus-visible{outline:2px solid var(--selecto-accent-2);outline-offset:2px}@media (width<=620px){.selecto-list-picker{display:block}.selecto-list-picker>.selecto-picker-available-pane{display:none}.selecto-list-picker>.selecto-picker-set-pane .selecto-picker-set{min-height:0;max-height:none;overflow:visible}.selecto-picker-available-toggle,.selecto-picker-available-close{display:inline-flex}.selecto-list-picker.is-available-open>.selecto-picker-available-pane{z-index:60;box-sizing:border-box;height:100dvh;padding:max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));background:var(--selecto-panel);border:0;border-radius:0;flex-direction:column;margin:0;display:flex;position:fixed;inset:0;overflow:hidden}.selecto-list-picker.is-available-open>.selecto-picker-available-pane .selecto-picker-list{overscroll-behavior:contain;flex:1;min-height:0;max-height:none;overflow-y:auto}body:has(.selecto-picker-available-pane[role=dialog]){overflow:hidden}}.selecto-chart{gap:10px;padding:18px;display:grid;position:relative}.selecto-chart__canvas{position:relative}.selecto-chart__svg{width:100%;height:auto;display:block;overflow:visible}.selecto-chart-legend{color:var(--selecto-ink);flex-wrap:wrap;gap:6px 16px;margin:0;padding:0;font-size:.78rem;list-style:none;display:flex}.selecto-chart-legend li{align-items:center;gap:6px;display:inline-flex}.selecto-chart-legend__swatch{border-radius:3px;width:12px;height:12px}.selecto-chart-legend__swatch--dot{border-radius:999px;width:10px;height:10px}.selecto-chart-legend__swatch--ring{box-sizing:border-box;background:0 0;border:2.2px solid;border-radius:999px;width:11px;height:11px}.selecto-chart-axis text{fill:var(--selecto-muted);font-size:11px}.selecto-chart-axis--category text.is-drillable{cursor:pointer;-webkit-text-decoration:underline #0000;text-decoration:underline #0000}.selecto-chart-axis--category text.is-drillable:hover,.selecto-chart-axis--category text.is-drillable:focus-visible{fill:var(--selecto-accent);outline:none;text-decoration-color:currentColor}.selecto-chart-grid{stroke:var(--selecto-table-line);stroke-width:1px}.selecto-chart-baseline{stroke:var(--selecto-hover-border);stroke-width:1px}.selecto-chart-line{fill:none;stroke-width:2px;stroke-linecap:round;stroke-linejoin:round}.selecto-chart-area{opacity:.12}.selecto-chart-mark{stroke:var(--selecto-panel);stroke-width:2px;paint-order:stroke}.selecto-chart--bar .selecto-chart-mark,.selecto-chart--horizontal_bar .selecto-chart-mark,.selecto-chart--stacked_bar .selecto-chart-mark,.selecto-chart--dumbbell .selecto-chart-mark--start{stroke-width:0}.selecto-chart--dumbbell .selecto-chart-mark--end{fill:var(--selecto-panel);stroke-width:2.2px;paint-order:fill}.selecto-chart-mark.is-drillable{cursor:pointer}.selecto-chart-mark:hover,.selecto-chart-mark:focus-visible{filter:brightness(1.15);stroke:var(--selecto-ink);stroke-width:2px;outline:none}.selecto-chart-tooltip{z-index:3;border:1px solid var(--selecto-border);min-width:120px;max-width:260px;color:var(--selecto-ink);background:var(--selecto-panel-2);pointer-events:none;border-radius:8px;gap:2px;padding:7px 9px;font-size:.75rem;display:grid;position:absolute;transform:translate(-50%,calc(-100% - 10px));box-shadow:0 8px 20px #00000040}.selecto-chart-tooltip span{align-items:center;gap:6px;display:inline-flex}.selecto-chart-tooltip i{border-radius:2px;width:10px;height:10px}.selecto-chart-hint{color:var(--selecto-muted);margin:0;font-size:.72rem}.selecto-graph-table{margin:0 18px 18px}.selecto-picker-grip{cursor:grab;background:0 0;border:0;border-radius:4px;place-items:center;padding:2px;display:inline-grid}.selecto-picker-grip:focus-visible{outline:2px solid var(--selecto-accent-2);outline-offset:1px}.selecto-picker-grip svg{width:14px;height:14px}.selecto-selection-picker,.selecto-filter-picker{container-type:inline-size}@media (width>=621px){@container (width<=500px){.selecto-list-picker{min-height:350px;display:block;position:relative}.selecto-list-picker>.selecto-picker-set-pane{min-height:350px}.selecto-list-picker>.selecto-picker-available-pane{display:none}.selecto-list-picker.is-available-open>.selecto-picker-available-pane{z-index:2;flex-direction:column;display:flex;position:absolute;inset:0}.selecto-list-picker.is-available-open>.selecto-picker-available-pane .selecto-picker-list{flex:1;min-height:0;max-height:none}.selecto-picker-available-toggle,.selecto-picker-available-close{display:inline-flex}}}.selecto-chart-legend__item{color:inherit;cursor:pointer;font:inherit;background:0 0;border:0;border-radius:6px;align-items:center;gap:6px;padding:2px 6px;display:inline-flex}.selecto-chart-legend__item:hover{background:var(--selecto-control-hover-bg)}.selecto-chart-legend__item:focus-visible{outline:2px solid var(--selecto-accent-2);outline-offset:1px}.selecto-chart-legend__item.is-hidden{color:var(--selecto-muted);text-decoration:line-through}.selecto-chart-legend__item.is-hidden .selecto-chart-legend__swatch{opacity:.3}.selecto-chart-axis__title{font-weight:700}.selecto-series-color{gap:4px;font-size:.72rem;display:grid}.selecto-series-color input[type=color]{border:1px solid var(--selecto-border);background:0 0;width:44px;height:28px;padding:0}.selecto-grid-options{border:1px solid var(--selecto-border);border-radius:10px;gap:8px;margin:0;padding:10px 12px;display:grid}.selecto-grid-options legend{color:var(--selecto-muted);letter-spacing:.08em;text-transform:uppercase;padding:0 4px;font-size:.72rem;font-weight:800}.selecto-saved-query-folder{color:var(--selecto-muted);align-self:center;font-size:.7rem}.selecto-saved-query-scope{align-self:center;font-size:.82rem}.selecto-saved-query-list li.is-loaded{box-shadow:inset 3px 0 var(--selecto-accent)}.selecto-saved-query-confirm{align-items:center;gap:8px;font-size:.78rem;display:flex}.selecto-record-editor__form{gap:14px;display:grid}.selecto-record-editor__section h3,.selecto-record-editor__collection h3,.selecto-record-editor__actions h3{color:var(--selecto-muted);letter-spacing:.08em;text-transform:uppercase;margin:0 0 8px;font-size:.74rem;font-weight:800}.selecto-record-editor__fields{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;display:grid}.selecto-record-editor__field{gap:4px;font-size:.8rem;display:grid}.selecto-record-editor__field input:not([type=checkbox]),.selecto-record-editor__field select,.selecto-record-editor__field textarea{border:1px solid var(--selecto-border);min-height:34px;color:var(--selecto-ink);background:var(--selecto-control-bg);font:inherit;border-radius:8px;padding:6px 9px}.selecto-record-editor__field.is-readonly output{color:var(--selecto-muted)}.selecto-record-editor__help{color:var(--selecto-hint)}.selecto-record-editor__error{color:var(--selecto-danger);font-weight:700}.selecto-record-editor__result{border-radius:8px;flex-wrap:wrap;align-items:center;gap:10px;padding:8px 12px;display:flex}.selecto-record-editor__result.is-success{border:1px solid var(--selecto-success-border)}.selecto-record-editor__result.is-error{border:1px solid var(--selecto-danger-border);background:var(--selecto-danger-bg)}.selecto-record-editor__footer,.selecto-record-editor__actions>div,.selecto-row-modal__actions{flex-wrap:wrap;gap:8px;display:flex}.selecto-record-editor__footer{justify-content:flex-end}.selecto-row-modal__actions{padding:0 20px 10px}.selecto-record-editor__actions{border-top:1px solid var(--selecto-border);margin-top:16px;padding-top:12px}.selecto-row-retired td{opacity:.55}.selecto-row-retired-notice td,.selecto-row-retired td[colspan]{opacity:1}.selecto-row-retired-badge{border:1px solid var(--selecto-accent);color:var(--selecto-accent);border-radius:999px;margin-right:10px;padding:2px 8px;font-size:.72rem;font-weight:800;display:inline-block}.selecto-row-retired-identity{margin-right:10px;font-weight:700}.selecto-action-select-all{align-items:center;gap:6px;display:inline-flex}.selecto-action-lookup{gap:4px;display:grid;position:relative}.selecto-action-lookup__results{z-index:5;border:1px solid var(--selecto-border);background:var(--selecto-panel);border-radius:8px;max-height:220px;margin:0;padding:4px;list-style:none;position:absolute;top:38px;left:0;right:0;overflow-y:auto}.selecto-action-lookup__results li{cursor:pointer;border-radius:6px;padding:6px 8px;display:grid}.selecto-action-lookup__results li.is-active,.selecto-action-lookup__results li:hover{background:var(--selecto-control-hover-bg)}.selecto-action-lookup__results small,.selecto-action-lookup__hint{color:var(--selecto-hint);font-size:.7rem}.selecto-debug-stats{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:10px 0;display:grid}.selecto-debug-stat{border:1px solid var(--selecto-border);border-radius:8px;gap:2px;padding:8px;font-size:.72rem;display:grid}.selecto-debug-stat span{color:var(--selecto-muted)}.selecto-debug-params{gap:4px;margin:0;padding-left:0;font-size:.75rem;list-style:none;display:grid}.selecto-debug-params li{gap:8px;display:flex}.selecto-debug-params span,.selecto-debug-no-params{color:var(--selecto-muted)}.selecto-canned-page{width:min(1500px,100% - 32px);color:var(--selecto-ink);background:var(--selecto-canvas);margin:0 auto;padding-bottom:32px}.selecto-canned-header{border-bottom:1px solid var(--selecto-border);padding:28px 0 20px}.selecto-canned-header h1{margin:0;font-size:1.8rem}.selecto-canned-description{color:var(--selecto-muted);margin:6px 0 0}.selecto-canned-workspace{grid-template-columns:clamp(260px,29vw,360px) minmax(0,1fr);align-items:start;gap:20px;margin-top:20px;display:grid}.selecto-canned-controls{border:1px solid var(--selecto-border);background:var(--selecto-panel);border-radius:12px;padding:18px}.selecto-canned-form{gap:16px;display:grid}.selecto-canned-eyebrow{color:var(--selecto-accent);letter-spacing:.1em;text-transform:uppercase;margin:0;font-size:.7rem;font-weight:850}.selecto-canned-field{gap:6px;display:grid}.selecto-canned-field label,.selecto-canned-controls legend{color:var(--selecto-ink);font-size:.85rem;font-weight:700}.selecto-canned-controls fieldset{border:0;border-top:1px solid var(--selecto-border);margin:0;padding:14px 0 0}.selecto-canned-controls input[type=search],.selecto-canned-controls input[type=text],.selecto-canned-controls input[type=number],.selecto-canned-controls input[type=date],.selecto-canned-controls input[type=datetime-local],.selecto-canned-controls select{border:1px solid var(--selecto-border);width:100%;min-height:34px;color:var(--selecto-ink);background:var(--selecto-control-bg);font:inherit;box-sizing:border-box;border-radius:7px;padding:6px 9px}.selecto-canned-facet-search,.selecto-canned-range label{color:var(--selecto-muted);gap:4px;margin:8px 0;font-size:.8rem;display:grid}.selecto-canned-range{grid-template-columns:1fr 1fr;column-gap:10px;display:grid}.selecto-canned-range legend{grid-column:1/-1}.selecto-canned-option{color:var(--selecto-ink);cursor:pointer;align-items:center;gap:8px;margin:8px 0;font-size:.88rem;font-weight:500;display:flex}.selecto-canned-option input[type=checkbox]{width:16px;height:16px;accent-color:var(--selecto-accent)}.selecto-canned-option__count{color:var(--selecto-muted);font-variant-numeric:tabular-nums;margin-left:auto}.selecto-canned-option.is-empty .selecto-canned-option__label{color:var(--selecto-muted)}.selecto-canned-note{color:var(--selecto-hint);margin:6px 0 0;font-size:.8rem}.selecto-canned-note--error{color:var(--selecto-danger)}.selecto-canned-actions{flex-wrap:wrap;gap:8px;display:flex}.selecto-canned-results{border:1px solid var(--selecto-border);background:var(--selecto-panel);border-radius:12px;min-width:0;padding:18px}.selecto-canned-results__meta{flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 16px;display:flex}.selecto-canned-results__meta h2{margin:0;font-size:1.1rem}.selecto-canned-status{color:var(--selecto-muted);margin:0}.selecto-canned-status strong{color:var(--selecto-ink)}.selecto-canned-chip{border:1px solid var(--selecto-accent);background:var(--selecto-chip-bg);border-radius:999px;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 12px;margin-top:12px;padding:8px 12px;display:flex}.selecto-canned-chip__detail{color:var(--selecto-muted)}.selecto-canned-alert{border-color:var(--selecto-danger-border);color:var(--selecto-danger);background:var(--selecto-danger-bg);margin:12px 0 0}.selecto-canned-alert p,.selecto-canned-alert ul{margin:0}.selecto-canned-pagination{color:var(--selecto-muted);flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:12px 0;display:flex}.selecto-canned-pagination__buttons{flex-wrap:wrap;gap:6px;display:flex}.selecto-canned-pagination button[aria-current=page]{border-color:var(--selecto-brand);color:var(--selecto-on-brand);background:var(--selecto-brand)}.selecto-canned-table-wrap{transition:opacity .12s;overflow-x:auto}.selecto-canned-table-wrap.is-loading{opacity:.6}.selecto-canned-empty{color:var(--selecto-muted);margin:16px 0}.selecto-canned-nested{min-width:240px}.selecto-canned-drilldown{text-align:left}.selecto-canned-record-dialog{border:1px solid var(--selecto-border);width:min(660px,100vw - 24px);height:min(540px,100dvh - 24px);color:var(--selecto-ink);background:var(--selecto-panel);border-radius:14px;flex-direction:column;display:flex;overflow:hidden;box-shadow:0 24px 64px #0006}.selecto-canned-record-dialog__header{border-bottom:1px solid var(--selecto-border);justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;display:flex}.selecto-canned-record-dialog__header h2{margin:0;font-size:1.15rem}.selecto-canned-record-dialog__toolbar{padding:6px 16px;font-size:.82rem}.selecto-canned-record-dialog__toolbar a{color:var(--selecto-accent)}.selecto-canned-record-dialog__frame{background:var(--selecto-panel);border:0;flex:1;width:100%}@media (width<=850px){.selecto-canned-workspace{grid-template-columns:1fr}}.selecto-canned-focus-sentinel{clip:rect(0, 0, 0, 0);width:1px;height:1px;position:absolute;overflow:hidden}.selecto-dashboard{width:min(1500px,100% - 32px);color:var(--selecto-ink);background:var(--selecto-canvas);gap:16px;margin:0 auto;padding:20px 0 32px;display:grid}.selecto-dashboard-header h1{margin:2px 0 0;font-size:1.5rem}.selecto-dashboard-filters{border:1px solid var(--selecto-border);background:var(--selecto-panel);border-radius:14px;gap:12px;padding:15px 18px;display:grid}.selecto-dashboard-filters__heading{flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;display:flex}.selecto-dashboard-filters__heading small{color:var(--selecto-muted);letter-spacing:.12em;text-transform:uppercase;font-size:.65rem;font-weight:800}.selecto-dashboard-filters__heading h2{margin:0;font-size:.95rem}.selecto-dashboard-filters__actions{gap:8px;display:flex}.selecto-dashboard-filters__grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),280px));gap:10px;display:grid}.selecto-dashboard-filter{align-content:start;gap:6px;display:grid}.selecto-dashboard-filter__summary{flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px;margin:0;font-size:.8rem;display:flex}.selecto-dashboard-filter__value{color:var(--selecto-ink);background:var(--selecto-chip-bg);border-radius:999px;padding:2px 8px;font-weight:700}.selecto-dashboard-filter__summary small{color:var(--selecto-muted)}.selecto-dashboard-tiles{grid-template-columns:repeat(auto-fill, minmax(min(100%, var(--selecto-dashboard-tile-min,420px)), 1fr));gap:14px;display:grid}.selecto-dashboard-tile{border:1px solid var(--selecto-border);background:var(--selecto-panel);border-radius:14px;grid-template-rows:auto 1fr auto;gap:10px;min-width:0;padding:14px 16px;display:grid}.selecto-dashboard-tile__header h2{margin:0;font-size:1rem}.selecto-dashboard-tile__meta{color:var(--selecto-muted);flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px;font-size:.75rem;display:flex}.selecto-dashboard-badge{border:1px solid var(--selecto-accent);color:var(--selecto-accent);background:var(--selecto-badge-bg);border-radius:999px;padding:1px 8px;font-weight:700}.selecto-dashboard-badge__scope{font-weight:500}.selecto-dashboard-tile__body{align-content:start;gap:8px;min-width:0;display:grid}.selecto-dashboard-tile__status{color:var(--selecto-muted);font-variant-numeric:tabular-nums;margin:0;font-size:.8rem}.selecto-dashboard-tile__status:empty{display:none}.selecto-dashboard-tile__error ul{margin:0;padding-left:1.1rem}.selecto-dashboard-tile .selecto-results__header,.selecto-dashboard-tile .selecto-debug{display:none}.selecto-dashboard-tile .selecto-results{box-shadow:none;background:0 0;border:0;margin:0;padding:0}.selecto-dashboard-tile__footer{justify-content:flex-end;display:flex}.selecto-dashboard-tile__link{color:var(--selecto-accent);font-weight:700}.selecto-dashboard-tile__link:focus-visible{outline:2px solid var(--selecto-accent-2);outline-offset:2px}.selecto-explorer__sidebar,.selecto-builder-panel,.selecto-explorer__sidebar .selecto-panel,.selecto-explorer__sidebar .selecto-control{grid-template-columns:minmax(0,1fr)}.selecto-builder-panel>*,.selecto-explorer__sidebar .selecto-control{min-width:0}.selecto-explorer__sidebar :where(input,select,textarea){box-sizing:border-box;max-width:100%}.selecto-picker-choice small,.selecto-picker-set-label small{text-overflow:ellipsis;white-space:nowrap;display:block;overflow:hidden}.selecto-picker-choice>:first-child{flex:auto;min-width:0}.selecto-picker-choice>:not(:first-child),.selecto-picker-set-item>.selecto-picker-controls{flex:none}.selecto-filter-group,.selecto-filter-group__items{grid-template-columns:minmax(0,1fr);min-width:0}.selecto-filter-group__header{flex-wrap:wrap;min-width:0}.selecto-filter-conjunction,.selecto-filter-group__title{flex:14rem;min-width:0}.selecto-filter-conjunction .selecto-compact-select{width:100%;min-width:0}.selecto-grid-options{background:var(--selecto-subpanel)}.selecto-grid-options>label:not(.selecto-control){color:var(--selecto-ink);cursor:pointer;align-items:center;gap:8px;font-size:.78rem;font-weight:700;display:flex}.selecto-grid-options>label:not(.selecto-control) input{width:16px;height:16px;accent-color:var(--selecto-accent);margin:0}.selecto-picker-choice[aria-disabled=true]{cursor:not-allowed}.selecto-builder-content{display:contents}.selecto-builder-content[hidden],.selecto-builder-panel[hidden]{display:none!important}.selecto-root-mode,.selecto-root-workspace__actions,.selecto-root-run,.selecto-root-pagination,.selecto-root-node__actions{flex-wrap:wrap;align-items:center;gap:.65rem;margin-block:.8rem;display:flex}.selecto-root-workspace__body{grid-template-columns:minmax(19rem,30rem) minmax(0,1fr);gap:1.25rem;display:grid}.selecto-root-workspace fieldset{border:1px solid var(--selecto-border);border-radius:.6rem;margin-block:.8rem;padding:.75rem}.selecto-root-workspace__body main{min-width:0}.selecto-root-node .selecto-root-node{margin-inline-start:.75rem}.selecto-root-selection>label{margin-block:.3rem;display:block}.selecto-root-state textarea{resize:vertical;width:100%;min-height:12rem;color:var(--selecto-ink);background:var(--selecto-control-bg);border:1px solid var(--selecto-border);border-radius:.5rem;padding:.75rem;font-family:ui-monospace,monospace}@media (width<=900px){.selecto-root-workspace__body{grid-template-columns:minmax(0,1fr)}}"];
+function pk() {
 	if (typeof document > "u") return {};
 	let e = document.querySelector("meta[name=\"csrf-token\"]")?.content;
 	return e ? { "X-CSRF-Token": e } : {};
 }
-function ik(e) {
+function mk(e) {
 	if (e == null || e === "") return;
 	let t = typeof e == "number" ? e : Number(e);
 	return Number.isInteger(t) && t > 0 ? t : void 0;
 }
-function ak(e) {
+function hk(e) {
 	if (e == null || e === "") return;
 	if (Array.isArray(e)) return e.filter((e) => typeof e == "string" && e.length > 0);
 	let t = e.split(",").map((e) => e.trim()).filter(Boolean);
 	return t.length > 0 ? t : void 0;
 }
-function ok(e, t, n, r) {
+function gk(e, t, n, r) {
 	let i;
 	if (typeof e == "string") {
 		let t = e.trim();
@@ -18883,19 +18971,19 @@ function ok(e, t, n, r) {
 		...r ? { onPrimary: r } : {}
 	}), i;
 }
-function sk(e, t, n) {
+function _k(e, t, n) {
 	e && e.dispatchEvent(new CustomEvent(t, {
 		detail: n,
 		bubbles: !0,
 		composed: !0
 	}));
 }
-function ck(e, t) {
+function vk(e, t) {
 	let n = Ro(), r = /* @__PURE__ */ I(e.adapter ?? null), i = /* @__PURE__ */ I(null), a = /* @__PURE__ */ I(!e.adapter), o = 0;
 	async function s() {
 		let s = ++o;
 		if (e.adapter) {
-			r.value = e.adapter, i.value = null, a.value = !1, sk(n, "selecto-ready", { mode: "adapter" });
+			r.value = e.adapter, i.value = null, a.value = !1, _k(n, "selecto-ready", { mode: "adapter" });
 			return;
 		}
 		a.value = !0, i.value = null;
@@ -18910,10 +18998,10 @@ function ck(e, t) {
 			}, c = i.baseUrl || i.canonicalBaseUrl ? {
 				mode: "spa",
 				...i
-			} : await tk({ injected: i });
+			} : await dk({ injected: i });
 			if (s !== o) return;
 			if (!c.baseUrl && !c.canonicalBaseUrl) throw Error("Missing 'base-url' attribute or SELECTO_SPA_CONFIG.");
-			let l = () => typeof e.headers == "function" ? e.headers() : e.headers && typeof e.headers == "object" ? e.headers : rk(), u = await Yy({
+			let l = () => typeof e.headers == "function" ? e.headers() : e.headers && typeof e.headers == "object" ? e.headers : pk(), u = await Xy({
 				...c,
 				baseUrl: c.baseUrl ?? c.canonicalBaseUrl,
 				headers: l,
@@ -18921,11 +19009,11 @@ function ck(e, t) {
 				locale: e.locale || void 0
 			});
 			if (s !== o) return;
-			r.value = u, a.value = !1, sk(n, "selecto-ready", { baseUrl: c.baseUrl ?? c.canonicalBaseUrl });
+			r.value = u, a.value = !1, _k(n, "selecto-ready", { baseUrl: c.baseUrl ?? c.canonicalBaseUrl });
 		} catch (e) {
 			if (s !== o) return;
 			let t = e instanceof Error ? e.message : String(e);
-			i.value = t, r.value = null, a.value = !1, sk(n, "selecto-error", {
+			i.value = t, r.value = null, a.value = !1, _k(n, "selecto-error", {
 				message: t,
 				error: e
 			});
@@ -18949,7 +19037,7 @@ function ck(e, t) {
 		connecting: a
 	};
 }
-var lk = {
+var yk = {
 	adapter: {
 		type: Object,
 		default: void 0
@@ -19002,10 +19090,21 @@ var lk = {
 		type: [Object, Function],
 		default: void 0
 	}
-}, uk = /* @__PURE__ */ Fo({
-	styles: nk,
+};
+function bk(e, t) {
+	if (e != null && e !== "") {
+		if (typeof e == "string") try {
+			return JSON.parse(e);
+		} catch {
+			throw TypeError(`Invalid Selecto ${t} JSON.`);
+		}
+		return e;
+	}
+}
+var xk = /* @__PURE__ */ Fo({
+	styles: fk,
 	props: {
-		...lk,
+		...yk,
 		domain: {
 			type: String,
 			default: void 0
@@ -19021,12 +19120,24 @@ var lk = {
 		messages: {
 			type: Object,
 			default: void 0
+		},
+		initialState: {
+			type: [String, Object],
+			default: void 0
+		},
+		headerLinks: {
+			type: [String, Array],
+			default: void 0
+		},
+		apiConsoleUrl: {
+			type: String,
+			default: void 0
 		}
 	},
 	setup(e) {
 		let t = /* @__PURE__ */ I(null);
 		fc(q(() => t.value ?? "body"));
-		let { host: n, resolvedAdapter: r, connectionError: i, connecting: a } = ck(e, { supersede: "domain" }), o = q(() => ok(e.theme, e.primary, e.secondary, e.onPrimary)), s = q(() => ik(e.pageSize));
+		let { host: n, resolvedAdapter: r, connectionError: i, connecting: a } = vk(e, { supersede: "domain" }), o = q(() => gk(e.theme, e.primary, e.secondary, e.onPrimary)), s = q(() => mk(e.pageSize)), c = q(() => bk(e.initialState, "initial-state")), l = q(() => bk(e.headerLinks, "header-links"));
 		return () => Wa("div", {
 			class: "selecto-wc-root",
 			part: "root"
@@ -19038,7 +19149,7 @@ var lk = {
 			}, `Selecto host unavailable: ${i.value}`) : a.value || !r.value ? Wa("p", {
 				class: "selecto-note",
 				role: "status"
-			}, "Connecting to Selecto…") : Wa(QO, {
+			}, "Connecting to Selecto…") : Wa(ck, {
 				adapter: r.value,
 				domainId: e.domain,
 				pageSize: s.value,
@@ -19046,7 +19157,10 @@ var lk = {
 				urlState: e.urlState || "shareable",
 				theme: o.value,
 				messages: e.messages,
-				onTitlechange: (e) => sk(n, "selecto-title-change", { title: e })
+				initialState: c.value,
+				headerLinks: l.value,
+				apiConsoleUrl: e.apiConsoleUrl,
+				onTitlechange: (e) => _k(n, "selecto-title-change", { title: e })
 			}),
 			Wa("slot"),
 			Wa("div", {
@@ -19055,10 +19169,10 @@ var lk = {
 			})
 		]);
 	}
-}), dk = /* @__PURE__ */ Fo({
-	styles: nk,
+}), Sk = /* @__PURE__ */ Fo({
+	styles: fk,
 	props: {
-		...lk,
+		...yk,
 		domain: {
 			type: String,
 			default: ""
@@ -19083,7 +19197,7 @@ var lk = {
 	setup(e) {
 		let t = /* @__PURE__ */ I(null);
 		fc(q(() => t.value ?? "body"));
-		let { resolvedAdapter: n, connectionError: r, connecting: i } = ck(e, { supersede: !1 }), a = q(() => ok(e.theme, e.primary, e.secondary, e.onPrimary)), o = q(() => ik(e.rowLimit)), s = q(() => ik(e.graphLimit)), c = q(() => ak(e.savedViewIds));
+		let { resolvedAdapter: n, connectionError: r, connecting: i } = vk(e, { supersede: !1 }), a = q(() => gk(e.theme, e.primary, e.secondary, e.onPrimary)), o = q(() => mk(e.rowLimit)), s = q(() => mk(e.graphLimit)), c = q(() => hk(e.savedViewIds));
 		return () => Wa("div", {
 			class: "selecto-wc-root",
 			part: "root"
@@ -19095,7 +19209,7 @@ var lk = {
 			}, `Selecto host unavailable: ${r.value}`) : e.domain ? i.value || !n.value ? Wa("p", {
 				class: "selecto-note",
 				role: "status"
-			}, "Connecting to Selecto…") : Wa(Gv, {
+			}, "Connecting to Selecto…") : Wa(Kv, {
 				adapter: n.value,
 				domainId: e.domain,
 				savedViewIds: c.value,
@@ -19115,10 +19229,10 @@ var lk = {
 			})
 		]);
 	}
-}), fk = /* @__PURE__ */ Fo({
-	styles: nk,
+}), Ck = /* @__PURE__ */ Fo({
+	styles: fk,
 	props: {
-		...lk,
+		...yk,
 		pageId: {
 			type: String,
 			default: ""
@@ -19127,7 +19241,7 @@ var lk = {
 	setup(e) {
 		let t = /* @__PURE__ */ I(null);
 		fc(q(() => t.value ?? "body"));
-		let { resolvedAdapter: n, connectionError: r, connecting: i } = ck(e, { supersede: "domain" }), a = q(() => ok(e.theme, e.primary, e.secondary, e.onPrimary));
+		let { resolvedAdapter: n, connectionError: r, connecting: i } = vk(e, { supersede: "domain" }), a = q(() => gk(e.theme, e.primary, e.secondary, e.onPrimary));
 		return () => Wa("div", {
 			class: "selecto-wc-root",
 			part: "root"
@@ -19156,29 +19270,29 @@ var lk = {
 		]);
 	}
 });
-function pk(e = {}) {
+function wk(e = {}) {
 	if (typeof customElements > "u") return;
 	let t = e.prefix ?? "selecto", n = [
-		[`${t}-explorer`, uk],
-		[`${t}-dashboard`, dk],
-		[`${t}-canned-page`, fk]
+		[`${t}-explorer`, xk],
+		[`${t}-dashboard`, Sk],
+		[`${t}-canned-page`, Ck]
 	];
 	for (let [e, t] of n) customElements.get(e) || customElements.define(e, t);
 }
 //#endregion
 //#region src/elements-standalone.ts
-pk();
-var mk = {
-	registerElements: pk,
-	registerCell: ah,
-	unregisterCell: oh,
-	registerFilter: sh,
-	unregisterFilter: ch,
-	clearRenderers: dh,
-	SelectoExplorerElement: uk,
-	SelectoDashboardElement: dk,
-	SelectoCannedPageElement: fk
+wk();
+var Tk = {
+	registerElements: wk,
+	registerCell: oh,
+	unregisterCell: sh,
+	registerFilter: ch,
+	unregisterFilter: lh,
+	clearRenderers: fh,
+	SelectoExplorerElement: xk,
+	SelectoDashboardElement: Sk,
+	SelectoCannedPageElement: Ck
 };
-typeof window < "u" && (window.SelectoElements = mk);
+typeof window < "u" && (window.SelectoElements = Tk);
 //#endregion
-export { fk as SelectoCannedPageElement, dk as SelectoDashboardElement, uk as SelectoExplorerElement, dh as clearSelectoCustomRenderers, mk as default, ah as registerSelectoCellRenderer, pk as registerSelectoElements, sh as registerSelectoFilterRenderer, oh as unregisterSelectoCellRenderer, ch as unregisterSelectoFilterRenderer };
+export { Ck as SelectoCannedPageElement, Sk as SelectoDashboardElement, xk as SelectoExplorerElement, fh as clearSelectoCustomRenderers, Tk as default, oh as registerSelectoCellRenderer, wk as registerSelectoElements, ch as registerSelectoFilterRenderer, sh as unregisterSelectoCellRenderer, lh as unregisterSelectoFilterRenderer };

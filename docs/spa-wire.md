@@ -60,13 +60,81 @@ VITE_SELECTO_API_PROXY_TARGET=http://127.0.0.1:4273 \
 ## Host integration
 
 Create a service with `secret => $random_secret` (at least 32 bytes), then call
-`$service->api(domains => [...])`. Each domain entry takes the core's descriptor,
-domain and request engine factory, plus its native Components `config`.
-`$service->mount($app, $api, context => sub {...}, cors_origins => [...])` installs
-thin Mojolicious routes. Trusted context must include `actor_id`, `tenant_id` and
-any host engine-factory context. The mount adds `controller` for existing native
-callbacks. Supply authentication and CSRF protection in the context callback;
-never derive trusted actor or tenant from a JSON request.
+`$service->api(domains => [...])`. Each domain entry can supply a static
+`{descriptor, domain, engine, config}`, a per-request governed resolver
+`{id, resolve => sub ($ctx, $spa) { ... }, config => $config}`, an engine
+factory whose returned engine's domain is taken per request, or simply
+`{config => $config}` (which resolves the governed engine per request, derives
+the descriptor via `Selecto::Components::Spa->descriptor($config, $domain, $c)`,
+and derives request limits from `Config`).
+
+`$service->mount($app, $api, csrf => 'mojolicious', authorize => sub ($c, $domain_id, $op) { ... }, context => sub ($c) { ... }, cors_origins => [...])`
+installs thin Mojolicious routes:
+
+- **`csrf => 'mojolicious'`** checks the `X-CSRF-Token` request header via
+  Mojolicious's `$c->validation->input({csrf_token => $token})->csrf_protect`
+  on every non-GET/HEAD/OPTIONS request before `context` runs. On Mojolicious
+  9.49+, `$c->csrf_token` returns a freshly masked token on every call, so
+  never compare `$c->req->headers->header('X-CSRF-Token')` directly against
+  `$c->csrf_token` with `secure_compare`.
+- **`authorize => sub ($c, $domain_id, $operation)`** runs after the domain is
+  known and before any engine is built. `$operation` is one of `read`, `export`,
+  `saved_view_write`, `action`, `record_edit`, or `page`. `GET /domains` lists
+  only domains allowed for `read`; refusals return `403 forbidden` with no
+  domain details. Native `Config` hooks (`export_authorizer`,
+  `action_authorizer`, saved-query store rules) still apply on top.
+- **Trusted `context`** must include `actor_id`, `tenant_id`, and any host
+  engine-factory context. Never derive trusted actor or tenant from a JSON
+  request body.
+
+### Native URLs, saved views, and link builders (including `selecto-perl-mcp`)
+
+`Selecto::Components::Spa::UrlState` translates strictly in both directions
+between native Explorer query-string URLs and SPA query state (`native_to_spa`
+and `spa_to_native`), refusing any unsupported field or parameter rather than
+dropping it silently:
+
+- Native URL-format saved-view sources in `SavedQueryStore::Domains` are
+  automatically presented read-only to `<selecto-explorer>` through
+  `native_to_spa`; writes remain in each source's own format.
+- `Selecto::Components::Spa->elements_page(config => $config, controller => $c, ...)`
+  automatically detects native Explorer query parameters on `$c` (or an explicit
+  `native_url => $url`), translates them to `initial-state`, and applies
+  `theme_resolver`, `page_shell_resolver`, `header_links_resolver`, and
+  `api_console_resolver`.
+- `Selecto::Components::Spa->native_url($config, $domain, $spa_state)` returns
+  the matching native Explorer URL for a component state.
+- Link builders that emit native Explorer URLs (such as `selecto-perl-mcp`'s
+  `build_explorer_url`) can point directly at a route rendered with
+  `elements_page(config => $config, controller => $c, ...)` without changing
+  their URL generator: the page helper translates incoming native parameters
+  into `<selecto-explorer initial-state="...">` on the server before rendering.
+
+### Prefixed asset serving
+
+When a reverse proxy forwards only specific path prefixes to your app, call
+`Selecto::Components::Spa->install_assets($app, prefix => '/my-app')` and pass
+the same `prefix => '/my-app'` to `elements_script_tag` / `elements_page`. This
+registers scoped routes for `/my-app/selecto-elements/selecto-elements.js` and
+`manifest.json` without exposing the rest of `public/` at the root.
+
+### Multi-worker deployment, receipt stores, and signing secrets
+
+Action preview tokens and record-editor original-snapshot tokens are HMAC-signed
+with `secret`. In multi-worker or multi-process deployments:
+
+1. **Shared persistent secret:** Load `secret` (at least 32 random bytes) from
+   your host's secret manager or environment variable so every worker verifies
+   tokens issued by any other worker and across restarts. Pass
+   `require_persistent_secret => 1` (with `secret_source => 'random'` when a
+   fallback dev secret is generated) to refuse startup if an ephemeral random
+   secret would be used.
+2. **Secret rotation:** Rotate during a maintenance window or accept that
+   in-flight preview/editor tokens (which expire after `token_max_age`, default
+   1 hour) must be re-previewed after workers switch to the new key.
+3. **Shared receipt store:** Pass `receipt_store => Selecto::Components::Spa::ReceiptStore::Engine->new(engine => sub { $receipts_engine }, fields => { ... })`
+   backed by a host-supplied table and `Selecto::Domain` (the store never runs
+   DDL) so action idempotency receipts are coordinated across all workers.
 
 Core descriptors advertise thirteen implemented increments; the bridge adds
 localization, pages and, when configured, saved-view v2, action presentation,

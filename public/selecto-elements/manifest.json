@@ -1,8 +1,8 @@
 {
    "assets": {
       "selecto-elements.js": {
-         "bytes": 743456,
-         "sha256": "c0c2bc0567cfa922df236cc3ae15fc41a4a156e2df1bcfd7a8dd5839f07a2ba2"
+         "bytes": 747736,
+         "sha256": "08e6430782f48efb9e4a3d81d7aee67219117875707c35457167df65c27f42f3"
       }
    },
    "format": "selecto.elements.assets.v1",
