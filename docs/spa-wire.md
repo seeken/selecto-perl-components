@@ -148,7 +148,11 @@ When a reverse proxy forwards only specific path prefixes to your app, call
 `Selecto::Components::Spa->install_assets($app, prefix => '/my-app')` and pass
 the same `prefix => '/my-app'` to `elements_script_tag` / `elements_page`. This
 registers scoped routes for `/my-app/selecto-elements/selecto-elements.js` and
-`manifest.json` without exposing the rest of `public/` at the root.
+`manifest.json` without exposing the rest of `public/` at the root. Both the
+root and prefixed asset handlers serve the pre-compressed
+`selecto-elements.js.gz` sidecar with `Content-Encoding: gzip` and
+`Vary: Accept-Encoding` whenever the client accepts `gzip` (and fall back to
+uncompressed `selecto-elements.js` otherwise).
 
 ### Multi-worker deployment, receipt stores, and signing secrets
 

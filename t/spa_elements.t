@@ -4,6 +4,9 @@ use warnings;
 
 use Test::More;
 use Digest::SHA qw(sha256_hex);
+use File::Temp qw(tempdir);
+use IO::Compress::Gzip qw(gzip);
+use IO::Uncompress::Gunzip qw(gunzip $GunzipError);
 use Mojo::File qw(path);
 use Mojo::DOM ();
 use Mojo::JSON qw(from_json);
@@ -145,5 +148,93 @@ is sha256_hex($body), $manifest->{assets}{'selecto-elements.js'}{sha256},
     'served bundle SHA-256 matches manifest';
 like $body, qr{selecto-explorer}, 'bundle registers selecto-explorer custom element';
 like $body, qr{SelectoElements}, 'bundle exposes window.SelectoElements customization API';
+
+my $raw_js_bytes = path($asset_path, 'selecto-elements', 'selecto-elements.js')->slurp;
+my $raw_gz_path  = path($asset_path, 'selecto-elements', 'selecto-elements.js.gz');
+ok -f $raw_gz_path, 'packaged pre-gzipped selecto-elements.js.gz exists';
+my $raw_gz_bytes = $raw_gz_path->slurp;
+cmp_ok length($raw_gz_bytes), '<', length($raw_js_bytes),
+    'pre-gzipped bundle is significantly smaller than uncompressed JS';
+
+sub raw_get {
+    my ($client, $url, %headers) = @_;
+    my $orig_compressed = $client->ua->transactor->compressed;
+    $client->ua->transactor->compressed(0);
+    my $tx = $client->ua->build_tx(GET => $url => \%headers);
+    $client->ua->transactor->compressed($orig_compressed);
+    $tx->res->content->auto_decompress(0);
+    return $client->ua->start($tx);
+}
+
+my $prefixed_app = Mojolicious->new;
+Selecto::Components::Spa->install_assets($prefixed_app, prefix => '/app');
+my $tp = Test::Mojo->new($prefixed_app);
+
+for my $case (
+    [ 'root install_assets',     $t,  '/selecto-elements/selecto-elements.js' ],
+    [ 'prefixed install_assets', $tp, '/app/selecto-elements/selecto-elements.js' ],
+) {
+    my ($label, $client, $url) = @$case;
+    subtest "$label: pre-gzipped content negotiation" => sub {
+        for my $ae ('gzip', 'br, gzip;q=0.8', 'deflate, GZIP') {
+            my $tx = raw_get($client, "$url?v=$revision", 'Accept-Encoding' => $ae);
+            is $tx->res->code, 200, "$ae: 200 OK";
+            is $tx->res->headers->content_encoding, 'gzip', "$ae: Content-Encoding is gzip";
+            like $tx->res->headers->vary // '', qr/\bAccept-Encoding\b/i, "$ae: Vary includes Accept-Encoding";
+            is $tx->res->headers->content_type, 'application/javascript; charset=utf-8',
+                "$ae: Content-Type is application/javascript; charset=utf-8";
+            is $tx->res->headers->cache_control, 'public, max-age=31536000, immutable',
+                "$ae: immutable Cache-Control set for matching revision";
+            my $wire = $tx->res->content->asset->slurp;
+            is length($wire), length($raw_gz_bytes), "$ae: wire byte length matches .js.gz";
+            my $inflated;
+            ok gunzip(\$wire => \$inflated), "$ae: response decompresses cleanly"
+                or diag("gunzip error: $GunzipError");
+            is $inflated, $raw_js_bytes, "$ae: decompressed bytes are byte-for-byte identical to selecto-elements.js";
+        }
+
+        for my $ae ('gzip;q=0', 'gzip; q=0.000, deflate', 'deflate, br', 'identity', '') {
+            my $tx = raw_get($client, $url, 'Accept-Encoding' => $ae);
+            is $tx->res->code, 200, "non-gzip ($ae): 200 OK";
+            is $tx->res->headers->content_encoding, undef, "non-gzip ($ae): no Content-Encoding header";
+            like $tx->res->headers->vary // '', qr/\bAccept-Encoding\b/i, "non-gzip ($ae): Vary includes Accept-Encoding";
+            is $tx->res->headers->content_type, 'application/javascript; charset=utf-8',
+                "non-gzip ($ae): Content-Type is application/javascript; charset=utf-8";
+            my $wire = $tx->res->content->asset->slurp;
+            is $wire, $raw_js_bytes, "non-gzip ($ae): serves uncompressed selecto-elements.js verbatim";
+        }
+    };
+}
+
+subtest 'stale or missing .js.gz falls back cleanly to uncompressed JS' => sub {
+    my $dir = tempdir(CLEANUP => 1);
+    my $js  = path($dir, 'selecto-elements.js');
+    my $gz  = path($dir, 'selecto-elements.js.gz');
+    my $fresh_js = "console.log('fresh');\n";
+    my $old_js   = "console.log('stale');\n";
+    $js->spew($fresh_js);
+    gzip(\$old_js => $gz->to_string, Level => 9) or die "gzip failed";
+    my $now = time;
+    utime($now - 120, $now - 120, $gz->to_string);
+    utime($now, $now, $js->to_string);
+
+    my $stale_app = Mojolicious->new;
+    $stale_app->routes->get('/stale.js' => sub {
+        my ($c) = @_;
+        return Selecto::Components::Spa::_serve_elements_bundle($c, $js, $revision);
+    });
+    my $ts = Test::Mojo->new($stale_app);
+    my $tx = raw_get($ts, '/stale.js', 'Accept-Encoding' => 'gzip');
+    is $tx->res->code, 200, 'stale .gz fallback returns 200';
+    is $tx->res->headers->content_encoding, undef, 'stale .gz is not served with Content-Encoding: gzip';
+    like $tx->res->headers->vary // '', qr/\bAccept-Encoding\b/i, 'stale .gz fallback sets Vary: Accept-Encoding';
+    is $tx->res->content->asset->slurp, $fresh_js, 'stale .gz fallback serves fresh uncompressed JS';
+
+    unlink $gz->to_string;
+    my $tx2 = raw_get($ts, '/stale.js', 'Accept-Encoding' => 'gzip');
+    is $tx2->res->code, 200, 'missing .gz fallback returns 200';
+    is $tx2->res->headers->content_encoding, undef, 'missing .gz has no Content-Encoding';
+    is $tx2->res->content->asset->slurp, $fresh_js, 'missing .gz serves uncompressed JS';
+};
 
 done_testing;

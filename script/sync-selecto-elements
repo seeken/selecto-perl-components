@@ -10,6 +10,8 @@ use File::Copy qw(copy);
 use File::Path qw(make_path);
 use File::Spec;
 use FindBin qw($Bin);
+use IO::Compress::Gzip qw(gzip $GzipError);
+use IO::Uncompress::Gunzip qw(gunzip $GunzipError);
 use JSON::PP ();
 
 my $check = @ARGV == 1 && $ARGV[0] eq '--check';
@@ -63,7 +65,10 @@ my $manifest_content = $json->encode({
 my $target = File::Spec->catdir($repo, 'public', 'selecto-elements');
 make_path($target) unless $check;
 
-_sync_or_check_file($bundle_src, File::Spec->catfile($target, 'selecto-elements.js'), $check);
+my $js_dest = File::Spec->catfile($target, 'selecto-elements.js');
+my $gz_dest = File::Spec->catfile($target, 'selecto-elements.js.gz');
+_sync_or_check_file($bundle_src, $js_dest, $check);
+_sync_or_check_gzip($bundle_bytes, $js_dest, $gz_dest, $check);
 _sync_or_check_bytes($manifest_content, File::Spec->catfile($target, 'manifest.json'), $check);
 
 my $license_src = File::Spec->catfile($pkg_root, 'LICENSE');
@@ -95,4 +100,24 @@ sub _sync_or_check_bytes {
     open my $fh, '>:raw', $destination or die "Cannot write $destination: $!\n";
     print {$fh} $content or die "Cannot write $destination: $!\n";
     close $fh or die "Cannot close $destination: $!\n";
+}
+
+sub _sync_or_check_gzip {
+    my ($plain_bytes, $js_destination, $gz_destination, $is_check) = @_;
+    if ($is_check) {
+        die "Missing Selecto Elements asset: $gz_destination\n" unless -f $gz_destination;
+        my $js_mtime = (stat($js_destination))[9];
+        my $gz_mtime = (stat($gz_destination))[9];
+        die "Stale Selecto Elements gzip asset (older than JS): $gz_destination\n"
+            unless defined($js_mtime) && defined($gz_mtime) && $gz_mtime >= $js_mtime;
+        my $decoded;
+        gunzip($gz_destination => \$decoded)
+            or die "Invalid Selecto Elements gzip asset $gz_destination: $GunzipError\n";
+        die "Stale Selecto Elements gzip asset (content mismatch): $gz_destination\n"
+            unless defined($decoded) && $decoded eq $plain_bytes;
+        return;
+    }
+    my $in = $plain_bytes;
+    gzip(\$in => $gz_destination, Level => 9, Minimal => 1)
+        or die "Cannot write $gz_destination: $GzipError\n";
 }

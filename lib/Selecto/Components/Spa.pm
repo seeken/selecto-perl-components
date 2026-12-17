@@ -909,20 +909,17 @@ sub install_assets ($class_or_self, $app, %options) {
     my ($public_path) = grep { -f $_->child('selecto-elements', 'selecto-elements.js') } @candidates;
     die "Selecto Elements packaged browser assets were not found\n" unless $public_path;
 
+    my $bundle_file = $public_path->child('selecto-elements', 'selecto-elements.js');
+    my $rev = elements_revision();
+
     if (defined($options{prefix}) && "$options{prefix}" ne '') {
         my $prefix = _asset_prefix($options{prefix});
-        my $bundle_file   = $public_path->child('selecto-elements', 'selecto-elements.js');
         my $manifest_file = $public_path->child('selecto-elements', 'manifest.json');
-        my $rev = elements_revision();
         my $bundle_path   = "$prefix/selecto-elements/selecto-elements.js";
         my $manifest_path = "$prefix/selecto-elements/manifest.json";
         unless ($app->routes->lookup("selecto_elements_bundle_$prefix")) {
             $app->routes->get($bundle_path => sub ($c) {
-                $c->res->headers->content_type('application/javascript; charset=utf-8');
-                if (($c->param('v') // '') eq $rev) {
-                    $c->res->headers->cache_control('public, max-age=31536000, immutable');
-                }
-                return $c->reply->file($bundle_file->to_string);
+                return _serve_elements_bundle($c, $bundle_file, $rev);
             })->name("selecto_elements_bundle_$prefix");
             $app->routes->get($manifest_path => sub ($c) {
                 $c->res->headers->content_type('application/json; charset=utf-8');
@@ -935,7 +932,61 @@ sub install_assets ($class_or_self, $app, %options) {
     my $resolved = $public_path->to_string;
     unshift @{$app->static->paths}, $resolved
         unless grep { $_ eq $resolved } @{$app->static->paths};
+    if ($app->can('hook') && !$app->{_selecto_elements_gzip_hook}) {
+        $app->{_selecto_elements_gzip_hook} = 1;
+        $app->hook(before_dispatch => sub ($c) {
+            my $method = $c->req->method // '';
+            return unless $method eq 'GET' || $method eq 'HEAD';
+            return unless $c->req->url->path->to_string eq '/selecto-elements/selecto-elements.js';
+            _serve_elements_bundle($c, $bundle_file, $rev);
+        });
+    }
     return $resolved;
+}
+
+sub _accepts_gzip ($header) {
+    return 0 unless defined($header) && length($header);
+    my $gzip_q;
+    for my $part (split /,/, $header) {
+        $part =~ s/\A\s+|\s+\z//g;
+        next unless length $part;
+        my ($coding, @params) = split /\s*;\s*/, $part;
+        next unless defined($coding) && lc($coding) eq 'gzip';
+        my $q = 1;
+        for my $param (@params) {
+            if ($param =~ /\Aq\s*=\s*(.*)\z/i) {
+                my $raw_q = $1;
+                $q = ($raw_q =~ /\A(?:0(?:\.[0-9]{1,3})?|1(?:\.0{1,3})?)\z/) ? (0 + $raw_q) : 0;
+                last;
+            }
+        }
+        $gzip_q = $q if !defined($gzip_q) || $q > $gzip_q;
+    }
+    return defined($gzip_q) && $gzip_q > 0 ? 1 : 0;
+}
+
+sub _serve_elements_bundle ($c, $bundle_file, $rev) {
+    my $headers = $c->res->headers;
+    $headers->content_type('application/javascript; charset=utf-8');
+    my $vary = $headers->vary;
+    if (!defined($vary) || $vary eq '') {
+        $headers->vary('Accept-Encoding');
+    } elsif (!grep { lc($_) eq 'accept-encoding' } map { s/\A\s+|\s+\z//gr } split /,/, $vary) {
+        $headers->vary("$vary, Accept-Encoding");
+    }
+    if (($c->param('v') // '') eq $rev) {
+        $headers->cache_control('public, max-age=31536000, immutable');
+    }
+    my $js_path = $bundle_file->to_string;
+    my $gz_path = "$js_path.gz";
+    my $js_mtime = (stat($js_path))[9];
+    my $gz_mtime = -f $gz_path ? (stat($gz_path))[9] : undef;
+    if (_accepts_gzip($c->req->headers->accept_encoding)
+        && defined($gz_mtime) && defined($js_mtime) && $gz_mtime >= $js_mtime) {
+        $headers->content_encoding('gzip');
+        return $c->reply->file($gz_path);
+    }
+    return $c->reply->file($js_path);
 }
 
 sub native_url ($class_or_self, $config, $domain, $spa_state, %options) {
@@ -1297,7 +1348,9 @@ Node.js or bundler tooling.
 
 Adds the packaged C<public/> directory to C<< $app->static->paths >>
 idempotently so C</selecto-elements/selecto-elements.js> is served directly by
-Mojolicious.
+Mojolicious, negotiating the pre-compressed C<selecto-elements.js.gz> sidecar
+with C<Content-Encoding: gzip> and C<Vary: Accept-Encoding> when the client
+accepts gzip (both at the root and with an explicit C<prefix>).
 
 =item C<< elements_script_url(%options) >> / C<< elements_script_tag(%options) >>
 

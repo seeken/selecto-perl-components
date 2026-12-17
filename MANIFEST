@@ -69,6 +69,7 @@ public/selecto-api-console/selecto-importer.js
 public/selecto-elements/LICENSE
 public/selecto-elements/manifest.json
 public/selecto-elements/selecto-elements.js
+public/selecto-elements/selecto-elements.js.gz
 public/selecto-components/canned-page.css
 public/selecto-components/canned-page.js
 public/selecto-components/chart.umd.min.js
