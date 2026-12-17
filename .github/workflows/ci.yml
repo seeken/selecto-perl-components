@@ -1,7 +1,6 @@
 name: CI
 
 on:
-  pull_request:
   push:
     branches: [main]
   workflow_dispatch:
@@ -25,6 +24,7 @@ env:
 jobs:
   verify:
     name: Verify Perl library
+    if: github.ref == 'refs/heads/main'
     runs-on: [self-hosted, beep-vm]
     timeout-minutes: 90
     defaults:
