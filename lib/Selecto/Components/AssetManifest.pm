@@ -9,7 +9,7 @@ my $ASSET_REVISION = '0.1.1-702fe91d5294';
 
 sub asset_revision { return $ASSET_REVISION; }
 sub api_console_revision { return '0.5.0-c9578410f713'; }
-sub elements_revision { return '0.1.0-2f7b1947fa43'; }
+sub elements_revision { return '0.1.0-5985c14ba5a1'; }
 
 1;
 
