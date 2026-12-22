@@ -55,27 +55,34 @@ sub _text_order ($left, $right) {
         || fc("$left") cmp fc("$right") || "$left" cmp "$right";
 }
 
-# A dimension chooser reads the lookup relation, including unused keys. Keep
-# its authored target predicates and pinned tenant/scope pairs. Core owns SQL
-# compilation, typed binding, execution budgets and inline-value relations.
+# A dimension chooser and the headings of chosen values read the rows the
+# engine's own read reaches: keys in use inside its tenant and required
+# predicate. A host may list a dimension whole instead, unused keys included
+# (whole_table, from dimension_filter_choices). That reads the lookup relation
+# on its own, so it is done only where the authored target predicates and the
+# declared tenant/scope pairs carry the engine's entire read scope there. Core
+# owns SQL compilation, typed binding, execution budgets and inline-value
+# relations.
 sub dimension_rows ($class, $engine, $dimension, %options) {
-    my $resolved = $engine->domain->resolve_association($dimension->{association});
-    my $association = $resolved->{association};
-    # Source-dependent joins without a pinned scope must use reachable rows.
-    return $class->_reachable_rows($engine, $dimension, %options)
-        if $association->through || @{$association->conditions // []};
-    my $contract = $engine->domain->contract;
-    my $source = defined($association->queryable)
-        ? $contract->{schemas}{$association->queryable} : undef;
-    my $lookup_domain;
-    if ($source) {
-        $lookup_domain = Selecto::Domain->parse({schema_version => 1, name => 'Column values',
-            source => $source, schemas => $contract->{schemas} // {}, joins => {}}, strict => 1);
-    } else {
-        return $class->_reachable_rows($engine, $dimension, %options) if $association->values;
-        $lookup_domain = Selecto::Domain->new(name => 'Column values', table => $association->table,
-            fields => $association->fields, primary_key => $association->related_key);
-    }
+    my $lookup = delete($options{whole_table}) ? $class->_lookup_engine($engine, $dimension) : undef;
+    return $class->_reachable_rows($engine, $dimension, %options) unless $lookup;
+    my $association = $engine->domain->resolve_association($dimension->{association})->{association};
+    return _rows($lookup, $association->related_key, $association->display_field, %options);
+}
+
+# An engine over the lookup relation under the caller's whole read scope, or
+# undef when that scope cannot be stated there.
+sub _lookup_engine ($class, $engine, $dimension) {
+    my $association = $engine->domain->resolve_association($dimension->{association})->{association};
+    # Source-dependent joins have no scope of their own.
+    return undef if $association->through || @{$association->conditions // []} || $association->values;
+    my @pairs;
+    push @pairs, [$association->source_tenant_field, $association->target_tenant_field]
+        if defined($association->target_tenant_field);
+    push @pairs, [$association->source_scope_key, $association->target_scope_key]
+        if defined($association->target_scope_key);
+    my $pins = _scope_pins($engine) // return undef;
+
     my @conditions;
     my $where = $association->where;
     for my $field (sort keys %$where) {
@@ -86,38 +93,67 @@ sub dimension_rows ($class, $engine, $dimension, %options) {
                 : Selecto::Expression->eq($field, $value);
     }
     my $parent = $dimension->{association} =~ s/\.?[^.]+\z//r;
-    my @pairs;
-    push @pairs, [$association->source_tenant_field, $association->target_tenant_field]
-        if defined($association->target_tenant_field);
-    push @pairs, [$association->source_scope_key, $association->target_scope_key]
-        if defined($association->target_scope_key);
-    my %pins;
-    _pins($engine->read_domain->required_predicate, \%pins);
-    return $class->_reachable_rows($engine, $dimension, %options) if delete $pins{__conflicting};
+    my %carried;
     for my $pair (@pairs) {
-        my $source = $pair->[0];
-        my $pin = defined($source) ? $pins{length($parent) ? "$parent.$source" : $source} : $engine->scope->{tenant} // $engine->tenant_context->{tenant_id};
-        return $class->_reachable_rows($engine, $dimension, %options) unless defined($pin);
-        push @conditions, Selecto::Expression->eq($pair->[1], $pin);
+        my ($source, $target) = @$pair;
+        return undef unless defined($source);
+        my $path = length($parent) ? "$parent.$source" : $source;
+        return undef unless defined($pins->{$path});
+        $carried{$path} = 1;
+        push @conditions, Selecto::Expression->eq($target, $pins->{$path});
+    }
+    # A condition no pair carries, such as an owner or a site, would be lost.
+    return undef if grep { !$carried{$_} } keys %$pins;
+
+    my $contract = $engine->domain->contract;
+    my $source = defined($association->queryable)
+        ? $contract->{schemas}{$association->queryable} : undef;
+    my $lookup_domain;
+    if ($source) {
+        # A tenant relation whose tenant the association does not name.
+        my $tenant = $source->{tenant_field};
+        return undef if defined($tenant) && !grep { $_->[1] eq $tenant } @pairs;
+        $lookup_domain = Selecto::Domain->parse({schema_version => 1, name => 'Column values',
+            source => $source, schemas => $contract->{schemas} // {}, joins => {}}, strict => 1);
+    } else {
+        $lookup_domain = Selecto::Domain->new(name => 'Column values', table => $association->table,
+            fields => $association->fields, primary_key => $association->related_key);
     }
     $lookup_domain = $lookup_domain->with_required_predicate(Selecto::Expression->all(\@conditions)) if @conditions;
     my $lookup = Selecto::Engine->new(domain => $lookup_domain, adapter => $engine->adapter, limits => $engine->limits);
     my $context = $engine->tenant_context;
-    $lookup = $lookup->with_read_context({prefix => $context->{prefix}}) if defined($context->{prefix});
-    return _rows($lookup, $association->related_key, $association->display_field, %options);
+    return defined($context->{prefix}) ? $lookup->with_read_context({prefix => $context->{prefix}}) : $lookup;
 }
 
-sub _pins ($predicate, $pins) {
-    return unless $predicate;
-    if ($predicate->kind eq 'and') { _pins($_, $pins) for @{$predicate->arguments->[0]} }
-    elsif ($predicate->kind eq 'eq') {
+# {field => value} when the engine's read scope is nothing but fields equal to
+# values; undef for any other condition, or for two values of one field.
+sub _scope_pins ($engine) {
+    my %pins;
+    my $pin = sub ($field, $value) {
+        return 0 if ref($field) || !defined($value) || ref($value);
+        return 0 if defined($pins{$field}) && "$pins{$field}" ne "$value";
+        $pins{$field} = $value;
+        return 1;
+    };
+    my $read = $engine->read_domain;
+    my @open = grep { defined } $read->required_predicate;
+    while (my $predicate = shift @open) {
+        if ($predicate->kind eq 'and') { push @open, @{$predicate->arguments->[0]}; next }
+        return undef unless $predicate->kind eq 'eq';
         my ($field, $value) = @{$predicate->arguments};
         $value = $value->arguments->[0] if ref($value) && $value->kind eq 'literal';
-        return unless ref($field) && $field->kind eq 'field' && defined($value) && !ref($value);
-        my $name = $field->arguments->[0];
-        $pins->{__conflicting} = 1 if defined($pins->{$name}) && "$pins->{$name}" ne "$value";
-        $pins->{$name} = $value;
+        return undef unless ref($field) && $field->kind eq 'field' && $pin->($field->arguments->[0], $value);
     }
+    # A tenant the engine holds without having made it a condition.
+    my $context = $engine->tenant_context;
+    my $tenant = $engine->scope->{tenant};
+    return undef if defined($tenant)
+        && !(defined($read->tenant_field) && $pin->($read->tenant_field, $tenant));
+    return undef if defined($context->{tenant_id}) && !$pin->($context->{tenant_field}, $context->{tenant_id});
+    for my $filter (@{$context->{required_filters} // []}) {
+        return undef unless $pin->(@$filter);
+    }
+    return \%pins;
 }
 
 sub _reachable_rows ($class, $engine, $dimension, %options) {

@@ -307,11 +307,12 @@ sub build ($class, $config, $domain, $controller = undef, %options) {
     $descriptor->{queryLibrary} = $query_library
         if $query_library && (@{$query_library->{segments}} || @{$query_library->{views}} || @{$query_library->{segmentPickerGroups} // []});
     $descriptor->{queryOptions} = $query_options if @$query_options;
-    if ($req->as_of_control || defined($req->default_as_of) || defined($req->default_timezone)) {
+    if ($req->as_of_control || defined($req->default_as_of) || defined($req->default_timezone) || $req->timezone_locked) {
         $descriptor->{asOf} = {
             enabled => $req->as_of_control ? JSON::PP::true : JSON::PP::false,
             (defined($req->default_as_of)    ? (defaultAsOf     => $req->default_as_of)    : ()),
             (defined($req->default_timezone) ? (defaultTimezone => $req->default_timezone) : ()),
+            ($req->timezone_locked           ? (timezoneLocked  => JSON::PP::true)         : ()),
         };
     }
     if (defined $req->graph_palettes) {

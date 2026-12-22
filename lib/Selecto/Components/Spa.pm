@@ -627,6 +627,11 @@ sub _action ($self, $spa, $entry, $id, $phase, $body, $context) {
     my $req = Selecto::Components::Actions->request($config, $found->{action}, $body->{selectedIds}, $body->{inputs} // {},
         {group_payload => $JSON->encode(\@native_groups)});
     $WIRE->refuse(422, 'invalid_action_request', 'Bulk action request is invalid.') unless $req->{valid};
+    # Discovery authorized the rows alone. Decide again on the whole request.
+    my $decision = Selecto::Components::Actions->authorize($config, $controller, $found->{action},
+        $phase eq 'apply' ? 'execute' : 'preview',
+        {ids => $req->{selected_ids}, inputs => $req->{inputs}, groups => $req->{groups}});
+    $WIRE->refuse(403, 'action_not_authorized', 'This action is not available.') unless $decision->{status} eq 'enabled';
     my $admitted = eval { Selecto::Components::Actions->admit_target(
         $config, $controller, $found->{action}, $req->{selected_ids}, $phase, $engine); 1 };
     unless ($admitted) {

@@ -1635,6 +1635,10 @@ unless the group excludes them. Without Other, the selection is a Group By
 filter applied before totals and retained in Detail drilldowns. Configure
 provides a searchable chooser using the filter catalog and dimension labels.
 
+The chooser offers a star dimension's keys that rows in the engine's scope
+use, and a chosen key outside them is headed by the key itself. Name the
+association in C<dimension_filter_choices> to offer unused keys as well.
+
 =cut
 
 =head2 Top pivot columns

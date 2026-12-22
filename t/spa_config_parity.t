@@ -1666,4 +1666,60 @@ END_ID_JS
     like $id_out, qr/OK id-format bundle check/, 'bundle id-format validation succeeded';
 };
 
+subtest '16: timezone_locked config publishes asOf.timezoneLocked and enforces 422 timezone_locked' => sub {
+    my $locked_config = Selecto::Components::Config->new(
+        id               => 'orders',
+        title            => 'Orders',
+        path             => '/explore/orders',
+        default_fields   => [qw(id status_code total_cents)],
+        as_of_control    => 1,
+        default_timezone => 'America/Denver',
+        timezone_locked  => 1,
+        engine_factory   => sub ($c) {
+            Selecto::Engine->new(domain => $admin_domain, adapter => $adapter, scope => { tenant => 7 });
+        },
+    );
+
+    my $service = Selecto::Components::Spa->new(secret => $secret);
+    my $spa = $service->api(domains => [{ config => $locked_config }]);
+    my $app = Mojolicious->new;
+    $service->mount($app, $spa, context => sub ($c) { +{ actor_id => 'alice', tenant_id => 7 } });
+    my $t = Test::Mojo->new($app);
+
+    $t->get_ok('/api/selecto/domains/orders')->status_is(200);
+    is_deeply $t->tx->res->json->{asOf}, {
+        enabled         => JSON::PP::true,
+        defaultTimezone => 'America/Denver',
+        timezoneLocked  => JSON::PP::true,
+    }, 'descriptor publishes asOf.timezoneLocked when config timezone_locked is true';
+
+    $t->post_ok('/api/selecto/query' => json => {
+        schema       => 'selecto.spa.query-request/v1',
+        domainId     => 'orders',
+        view         => 'detail',
+        state        => { selected => [qw(source.id source.status_code)] },
+        page         => { number => 1, size => 10 },
+    })->status_is(200);
+
+    $t->post_ok('/api/selecto/query' => json => {
+        schema       => 'selecto.spa.query-request/v1',
+        domainId     => 'orders',
+        view         => 'detail',
+        state        => { selected => [qw(source.id source.status_code)] },
+        presentation => { timezone => 'America/Denver' },
+        page         => { number => 1, size => 10 },
+    })->status_is(200);
+
+    $t->post_ok('/api/selecto/query' => json => {
+        schema       => 'selecto.spa.query-request/v1',
+        domainId     => 'orders',
+        view         => 'detail',
+        state        => { selected => [qw(source.id source.status_code)] },
+        presentation => { timezone => 'UTC' },
+        page         => { number => 1, size => 10 },
+    })->status_is(422)
+      ->json_is('/error/code' => 'timezone_locked')
+      ->json_is('/error/details/timezone' => 'America/Denver');
+};
+
 done_testing;

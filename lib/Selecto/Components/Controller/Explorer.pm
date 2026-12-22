@@ -29,7 +29,8 @@ sub column_values ($controller, $explorer) {
         if (@{$filter->{filter_choices} // []}) {
             $choices = [grep { index(lc($_->{label}), lc($term)) >= 0 } @{$filter->{filter_choices}}];
         } elsif ($dimension) {
-            my $rows = Selecto::Components::PivotValues->dimension_rows($engine, $dimension, as_of => $as_of, term => $term);
+            my $rows = Selecto::Components::PivotValues->dimension_rows($engine, $dimension, as_of => $as_of, term => $term,
+                whole_table => $config->lists_dimension_whole($dimension->{association}));
             $choices = [map { {value => $_->[0], label => $_->[1]} } @$rows];
         } else {
             my $query = Selecto::Query->new->select(Selecto::Expression->field($field)->as('value'))

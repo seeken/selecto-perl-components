@@ -1093,8 +1093,8 @@ sub _resolve_formatted_pivot_values ($config, $engine, $state) {
     $gc->{pivot_value_matches} = \%matches;
 }
 
-# Values are always keys. Fetch empty dimension headings from the lookup
-# relation too; never infer identity from a display label.
+# Values are always keys; never infer identity from a display label. A key no
+# row in scope uses has a label only if the host lists its dimension whole.
 sub _resolve_pivot_labels ($config, $engine, $state) {
     my $field = $state->pivot_column // return;
     my $gc = $state->group_configs->{$field} // return;
@@ -1104,7 +1104,8 @@ sub _resolve_pivot_labels ($config, $engine, $state) {
     my $dimension = $config->field_map($engine->domain, $state->retarget)->{$source}{dimension};
     if ($dimension) {
         my @keys = grep { !defined($gc->{pivot_null_value}) || $_ ne $gc->{pivot_null_value} } @{$gc->{pivot_values}};
-        my $rows = @keys ? Selecto::Components::PivotValues->dimension_rows($engine, $dimension, as_of => $state->as_of, values => \@keys, limit => scalar(@keys)) : [];
+        my $rows = @keys ? Selecto::Components::PivotValues->dimension_rows($engine, $dimension, as_of => $state->as_of, values => \@keys, limit => scalar(@keys),
+            whole_table => $config->lists_dimension_whole($dimension->{association})) : [];
         %labels = ();
         $labels{"$_->[0]"} = $_->[1] for @$rows;
     } else {

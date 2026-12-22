@@ -21,6 +21,7 @@ has views         => sub { return [qw(detail aggregate graph)] };
 has default_view  => 'detail';
 has 'default_as_of';
 has 'default_timezone';
+has timezone_locked => 0;
 has 'clock';
 has query_options => sub { [] };
 has 'results_note_resolver';
@@ -55,8 +56,9 @@ has choice_sources  => sub { return {} };
 has filter_fields   => sub { return [] };
 # Star dimensions (association paths) whose lookup tables may be listed whole: a filter on
 # the dimension's key or display field then offers the table's rows as a multi-select,
-# read per request from the tenant's own table (dimension_filter_choices). Only for
-# reference tables that hold nothing private, e.g. ['order_states'].
+# read per request from the tenant's own table (dimension_filter_choices), and the pivot
+# column chooser offers keys no row uses. Only for reference tables that hold nothing
+# private, e.g. ['order_states'].
 has dimension_filter_choices => sub { return [] };
 has lookup_sources  => sub { return {} };
 has co_domain_engines => sub { return {} };
@@ -118,6 +120,10 @@ sub new ($class, @args) {
         require DateTime::TimeZone;
         die "default_timezone must be a valid IANA timezone name\n"
           if ref($self->default_timezone) || !DateTime::TimeZone->is_valid_name($self->default_timezone);
+    }
+    if (ref($self->timezone_locked)) {
+        require JSON::PP;
+        die "timezone_locked must be a boolean\n" unless JSON::PP::is_bool($self->timezone_locked);
     }
     Selecto::AsOf->validate($self->clock) if defined($self->clock) && ref($self->clock) ne 'CODE';
 
@@ -1115,6 +1121,10 @@ sub _root_filter_catalog ($self, $domain) {
     return \@catalog;
 }
 
+sub lists_dimension_whole ($self, $path) {
+    return defined($path) && (grep { $_ eq $path } @{$self->dimension_filter_choices}) ? 1 : 0;
+}
+
 use constant MAX_DIMENSION_CHOICES => 200;
 
 # Filters on an opted-in star dimension (dimension_filter_choices) choose from its table:
@@ -1159,7 +1169,8 @@ sub _dimension_choice_rows ($self, $domain, $controller, $path) {
             unless blessed($association) && ($association->join_mode // '') eq 'star_dimension';
         # A filtered or tenant-scoped relation is not a plain lookup table.
         die "conditional dimension\n" if keys %{$association->where}
-            || defined($association->target_tenant_field) || $association->through;
+            || defined($association->target_tenant_field) || defined($association->target_scope_key)
+            || @{$association->conditions // []} || $association->through;
         my $request = $self->{_request_config} ? $self : $self->for_request($controller);
         my $dbh = $request->engine($controller)->adapter->dbh;
         my ($table, $key, $display) = ($association->table, $association->related_key, $association->display_field);
@@ -1724,10 +1735,22 @@ callback C<($controller, $config)> returning such an integer. The callback
 runs with validated options in the stash. C<export_row_limit> returns the
 resolved value; a request copy remembers it for rendering and streaming.
 
+=item dimension_filter_choices
+
+Star dimensions, by association path, whose lookup tables may be listed
+whole: C<['order_states']>. Default none. Filters on a listed dimension offer
+its rows as choices. The pivot column chooser and chosen column headings then
+include keys that no row uses, provided the association's declared tenant and
+scope pairs carry the engine's whole read scope to the lookup table. In every
+other case both read only keys that the engine's own read reaches. List only
+reference tables that hold nothing private.
+
 =item action_authorizer
 
 Required for any action that declares a C<capability>. Without it, such
-actions stay hidden.
+actions stay hidden. On the page and on the SPA bridge it is asked again with
+the validated target, inputs and groups before a request is previewed (SPA)
+or run.
 
 =back
 

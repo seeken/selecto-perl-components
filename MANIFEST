@@ -214,3 +214,5 @@ t/receive_budget.t
 t/export_transfer.t
 t/action_transport.t
 t/lib/ActionTransportFixture.pm
+t/pivot_dimension_scope.t
+t/spa_action_authorization.t

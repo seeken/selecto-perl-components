@@ -46,7 +46,7 @@ for my $backend (qw(sqlite postgresql)) {
         my $app=Mojolicious->new;
         $app->secrets(['pivot-values']);$app->log->level('fatal');
         $app->plugin('Selecto::Components'=>{websocket_mode=>'public',explorers=>{
-            orders=>{path=>'/orders',default_fields=>[qw(id state_code billto_party_id)],max_grid_columns=>5,
+            orders=>{path=>'/orders',dimension_filter_choices=>['billto'],default_fields=>[qw(id state_code billto_party_id)],max_grid_columns=>5,
                 engine_factory=>sub { Selecto::Engine->new(domain=>$domain,adapter=>$adapter) },
                 measures=>[{id=>'quoted_amount',label=>'Quoted Amount',aggregate=>'sum',field=>'quoted_amount'},{id=>'orders',label=>'Orders',aggregate=>'count'}]}}});
         my $t=Test::Mojo->new($app);
