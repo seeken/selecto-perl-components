@@ -171,6 +171,13 @@ sub save ($class, $controller, $explorer) {
                 message => 'This record changed after you opened it. Reload the row and review the newer values.',
             });
         }
+        if (my $code = Selecto::Components::RecordEditor->refusal($caught)) {
+            $controller->app->log->warn("Selecto record editor save refused: $caught");
+            return Selecto::Components::_action_response($controller, $return_to, {
+                ok => 0, status => 422, code => $code,
+                message => 'This change is not allowed. The record was not changed.',
+            });
+        }
         $controller->app->log->error("Selecto record editor save failed: $caught");
         return Selecto::Components::_action_response($controller, $return_to, {
             ok => 0, status => 500,

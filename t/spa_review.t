@@ -37,6 +37,18 @@ subtest '1 record save invokes configured handler' => sub {
         originalToken => $denied->{json}{originalToken}, values => {'source.name' => 'Denied'}};
     is call('POST', '/records/2/editor', $save)->{status}, 403, 'host policy can veto the save';
     is $f->{dbh}->selectrow_array('SELECT name FROM spa_products WHERE id=2'), 'Aurora Floor Lamp', 'veto leaves native row unchanged';
+    for my $case (
+        ['query_rule_violation', 422, 'query_rule_violation'], ['database_unique_violation', 422, 'database_unique_violation'],
+        ['missing_tenant_scope', 403, 'missing_tenant_scope'], ['cardinality_mismatch', 409, 'record_changed'],
+        ['adapter_failure', 500, 'execution_error'],
+      )
+    {
+        my ($code, $status, $public) = @$case;
+        $config->record_editor_handler(sub { Selecto::Error->throw($code, 'private words') });
+        my $refused = call('POST', '/records/2/editor', $save);
+        is_deeply [$refused->{status}, $refused->{json}{error}{code}], [$status, $public], "$code: $status $public";
+        unlike $refused->{json}{error}{message}, qr/private words/, "$code: the message is the public one";
+    }
     $config->record_editor_handler(sub { [] });
     is call('POST', '/records/2/editor', $save)->{status}, 500, 'invalid host handler result refused';
     $config->record_editor_handler(undef);

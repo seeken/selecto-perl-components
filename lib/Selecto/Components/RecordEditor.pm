@@ -168,6 +168,21 @@ sub save ($class, $engine, $target, $original, $assignments) {
     });
 }
 
+# The public code of a write that the core or its database refused, for an
+# answer of 422. Undef for a fault: that stays an answer of 500, without its code.
+my $REFUSED = qr/\A(?:
+    data_rule_failed | required_data_rule_pending | ownership_storage_not_evaluable
+  | missing_tenant_scope | host_bound_field | field_not_public | unknown_field
+  | ungoverned_write | invalid_(?:api_)?write\w*
+  | (?:action|query_rule|row_revision|tenant|unsupported|write)_\w+
+  | database_(?:check|data|foreign_key|not_null|unique)_violation
+)\z/x;
+
+sub refusal ($class, $error) {
+    return undef unless blessed($error) && $error->isa('Selecto::Error');
+    return $error->code =~ $REFUSED ? $error->code : undef;
+}
+
 sub _control_for_type ($type) {
     return 'checkbox' if $type eq 'boolean';
     return 'number' if $type =~ /\A(?:integer|bigint|smallint|decimal|number|float|double|numeric)\z/;
@@ -237,7 +252,10 @@ field names, then validates each
 value against its domain type and control. It updates only the changed
 fields with C<< expected_count => 1 >>, using the original values as an
 optimistic-concurrency predicate. A competing edit therefore returns HTTP 409
-instead of being overwritten. After a save, the browser fetches the row again
+instead of being overwritten. A write that the core or the database refuses
+returns HTTP 422 with the public C<code> of the refusal, such as
+C<missing_tenant_scope>, C<query_rule_violation> or
+C<database_unique_violation>. After a save, the browser fetches the row again
 through the explorer's query. A row that no longer matches stays visible as a
 disabled placeholder. A row the user may no longer see is reduced to its
 identity.

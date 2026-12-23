@@ -760,10 +760,17 @@ sub _record ($self, $spa, $entry, $record_id, $method, $body, $params, $context)
         my $assignments = Selecto::Components::RecordEditor->changed($editor, $original, $normalized->{values});
         my $default_save = sub { Selecto::Components::RecordEditor->save($engine, $record_id, $original, $assignments) };
         my $handler = $config->record_editor_handler;
-        my $result = $handler ? $handler->(_controller($context), {
+        my $result = eval { $handler ? $handler->(_controller($context), {
             engine => $engine, domain => $engine->domain, editor => $editor, target_id => $record_id,
             original => {%$original}, assignments => {%$assignments}, default_save => $default_save,
-        }) : $default_save->();
+        }) : $default_save->() };
+        if (my $error = $@) {
+            # A refusal that the wire has no answer for would be a fault (500).
+            my $code = Selecto::Components::RecordEditor->refusal($error);
+            $WIRE->refuse(422, $code, 'This change is not allowed. The record was not changed.')
+                if $code && $WIRE->failure($self, $error)->{status} == 500;
+            die $error;
+        }
         die "record editor handler returned an invalid result\n" unless ref($result) eq 'HASH';
         my @changed = map { _id($entry, $_) } sort keys %$assignments;
         my $fresh = eval { Selecto::Components::RecordEditor->load($engine, $editor, $record_id) };

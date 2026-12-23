@@ -396,6 +396,28 @@ $t->post_ok('/explore/products/records/101/edit?editor=product_profile' =>
     ->json_is('/ok' => 0)
     ->json_is('/code' => 'record_changed')
     ->json_like('/message' => qr/changed after you opened it/);
+
+# A refused write is the client's to correct; a fault is not, and says nothing.
+for my $case (
+    [missing_tenant_scope => 422], [tenant_mismatch => 422], [query_rule_violation => 422],
+    [required_data_rule_pending => 422], [database_unique_violation => 422], [write_capability_missing => 422],
+    [adapter_failure => 500], [database_deadlock_detected => 500],
+  )
+{
+    my ($code, $status) = @$case;
+    $TestSelectoComponents::Adapter::WRITE_ERROR = Selecto::Error->new(code => $code, message => 'private words');
+    $t->post_ok('/explore/products/records/101/edit?editor=product_profile' =>
+        {Accept => 'application/json'} => form => {
+            %record_editor_hidden,
+            editor_field_product_name => 'Refused Widget',
+            editor_field_unit_price => '12.5',
+            editor_field_created_on => '2026-09-15',
+        })
+        ->status_is($status, "$code: $status")
+        ->json_is('/ok' => 0)
+        ->json_is('/code' => $status == 422 ? $code : undef)
+        ->content_unlike(qr/private words/);
+}
 $TestSelectoComponents::Adapter::WRITE_ERROR = undef;
 
 $t->post_ok('/explore/products/records/101/edit?editor=product_profile' =>

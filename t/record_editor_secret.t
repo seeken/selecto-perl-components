@@ -76,13 +76,20 @@ $t->post_ok($editor_url => {Accept => 'application/json'} => form => {
 my $bound_app = Mojolicious->new;
 $bound_app->secrets(['a-host-chosen-secret']);
 my $bound_config = TestSelectoComponents::config();
+# The engine has a tenant, so its writes need the column of the tenant.
+my $tenant_contract = TestSelectoComponents::domain()->contract;
+push @{$tenant_contract->{source}{fields}}, 'tenant_id';
+$tenant_contract->{source}{columns}{tenant_id} = {type => 'integer', internal => 1};
+$tenant_contract->{source}{tenant_field} = 'tenant_id';
+$tenant_contract->{writes}{scope}{tenant} = {field => 'tenant_id'};
+my $tenant_domain = Selecto::Domain->parse($tenant_contract, strict => 1);
 $bound_app->plugin('Selecto::Components' => {websocket_mode => 'public',explorers => {products => {
     %$bound_config,
     record_editor_max_age => 60,
     engine_factory => sub {
         my ($c) = @_;
         return Selecto::Engine->new(
-            domain => TestSelectoComponents::domain(),
+            domain => $tenant_domain,
             adapter => TestSelectoComponents::Adapter->new(dbh => bless({}, 'TestSelectoComponents::DBH')),
             scope => {tenant => $c->req->headers->header('X-Tenant') // 10},
         );

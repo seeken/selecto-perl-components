@@ -1,6 +1,11 @@
 Revision history for Selecto-Components
 
 0.6.0  Unreleased
+    - The record editor answers a write that the core or the database refuses
+      with 422 and the public code of the refusal, such as
+      missing_tenant_scope, query_rule_violation or database_unique_violation.
+      It answered 500 without a code. The SPA record editor does the same; its
+      answers of 403 and 409 are as before.
     - Security: the pivot column chooser and the headings of chosen columns
       read only the star dimension keys that rows in the engine's scope use.
       They listed the lookup table whole, across tenants where the association
