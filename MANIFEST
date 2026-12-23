@@ -217,3 +217,4 @@ t/action_transport.t
 t/lib/ActionTransportFixture.pm
 t/pivot_dimension_scope.t
 t/spa_action_authorization.t
+t/spa_compound_key_fields.t

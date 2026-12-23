@@ -1,6 +1,9 @@
 Revision history for Selecto-Components
 
 0.6.0  Unreleased
+    - The SPA shows every column of a related table's compound key as an
+      identifier, without digit grouping.
+
     - timezone_locked holds in the SPA host. A query, count, export or row
       refresh with another presentation.timezone than the locked one was
       answered in that zone; it is refused with 422 timezone_locked. Explorers

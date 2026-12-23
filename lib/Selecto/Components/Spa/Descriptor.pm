@@ -374,7 +374,7 @@ sub _identifier_paths ($domain) {
             }
             for my $rel_key (grep { defined && !ref && length } (
                 $assoc->related_key,
-                $assoc->target_primary_key,
+                (map { ref($_) eq 'ARRAY' ? @$_ : $_ } $assoc->target_primary_key),
                 $assoc->target_scope_key,
             )) {
                 $ids{"$assoc_path.$rel_key"} = 1;
