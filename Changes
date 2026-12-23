@@ -6,6 +6,10 @@ Revision history for Selecto-Components
       answered in that zone; it is refused with 422 timezone_locked. Explorers
       without the option, and requests that name no zone or the locked one, are
       answered as before.
+    - An action whose lookup names a co-domain that the request's domain does
+      not declare is not available: its routes answer 404, as for an unknown
+      action, and the log has a warning. They answered 500, and the page
+      offered none of the domain's actions.
     - The record editor answers a write that the core or the database refuses
       with 422 and the public code of the refusal, such as
       missing_tenant_scope, query_rule_violation or database_unique_violation.

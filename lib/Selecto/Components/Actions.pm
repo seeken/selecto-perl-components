@@ -327,10 +327,23 @@ sub submitted_inputs ($class, $controller) {
     return \%inputs;
 }
 
+# An action with a lookup on a co-domain that this domain does not declare is
+# not available (undef). A host narrows the domain per user, and an action the
+# user cannot fill in must answer like one that was never declared.
+sub _normalize_action ($class, $id, $spec, $config, $controller, $domain, $defer_choices = 0) {
+    my $action = eval { $class->_action_form($id, $spec, $config, $controller, $domain, $defer_choices) };
+    if (my $error = $@) {
+        die $error unless blessed($error) && $error->isa('Selecto::Error') && $error->code eq 'unknown_co_domain';
+        $controller->app->log->warn("Selecto action $id is not available: $error")
+            if $controller && $controller->can('app');
+    }
+    return $action;
+}
+
 # $defer_choices: leave the choices a choice_source resolves for when the
 # action's dialog opens (form_on_open, its form route); an action whose inputs
 # show without a dialog resolves them anyway.
-sub _normalize_action ($class, $id, $spec, $config, $controller, $domain, $defer_choices = 0) {
+sub _action_form ($class, $id, $spec, $config, $controller, $domain, $defer_choices = 0) {
     return undef unless ref($spec) eq 'HASH';
     my $action = dclone($spec);
     $action->{id} = "$id";
@@ -1009,7 +1022,8 @@ library:
 For a co-domain, the explorer supplies C<co_domain_engines> (the target
 domain's engine for the request) and, optionally, C<co_domain_scopes>
 (a narrowing predicate). The target engine's required predicate always
-applies. The lookup route is
+applies. An action that names a co-domain the request's domain does not
+declare is not available, like an unknown action. The lookup route is
 C<GET E<lt>pathE<gt>/actions/:action_id/lookups/:input_id>. It reuses action
 authorization (the C<lookup> phase) and passes the active selection's row
 IDs. The submitted value, not its label, reaches the handler, and the handler
