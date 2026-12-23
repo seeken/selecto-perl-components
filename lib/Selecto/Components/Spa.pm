@@ -183,6 +183,7 @@ sub prepare_query_context ($self, $spa, $raw_entry, $body, $context) {
     return $context unless ref($raw_entry) eq 'HASH';
     my $config = $raw_entry->{spec}{config};
     return $context unless blessed($config) && $config->isa('Selecto::Components::Config');
+    _hold_timezone($spa, $config, $body);
     my $declared = $config->query_options // [];
     my $raw_opts = ref($body) eq 'HASH' && ref($body->{state}) eq 'HASH' && exists($body->{state}{queryOptions})
         ? $body->{state}{queryOptions} : undef;
@@ -194,6 +195,19 @@ sub prepare_query_context ($self, $spa, $raw_entry, $body, $context) {
     }
     return $context unless @$declared;
     return $self->_apply_query_options($config, $raw_opts // {}, $context);
+}
+
+# timezone_locked: a query, count, export or row refresh may name the locked zone
+# or none. Without a default_timezone the zone is the host's, which a request
+# cannot name.
+sub _hold_timezone ($spa, $config, $body) {
+    return unless $config->timezone_locked && ref($body) eq 'HASH' && ref($body->{presentation}) eq 'HASH';
+    my $asked = $body->{presentation}{timezone};
+    return if !defined($asked) || ref($asked);
+    my $zone = $config->default_timezone // $spa->default_timezone;
+    return if defined($zone) && $asked eq $zone;
+    $WIRE->refuse(422, 'timezone_locked', 'The time zone of this explorer is fixed' . (defined($zone) ? " to $zone." : '.'),
+        defined($zone) ? {timezone => $zone} : ());
 }
 
 sub prepare_descriptor_context ($self, $spa, $raw_entry, $params, $context) {

@@ -852,6 +852,14 @@ C<default_timezone> and C<today> for library callers too. Canonical Explorer
 options may override these through C<canonical_explorer.default_timezone> and
 C<canonical_explorer.clock>. Successful API envelopes echo C<meta.timezone>.
 
+=item timezone_locked
+
+A true value fixes the zone of the SPA host to C<default_timezone>, or to the
+host's own where the Explorer names none. The browser component shows it
+read-only, and a query, count, export or row refresh that names another zone is
+answered with 422 C<timezone_locked>. The native Explorer takes no zone from a
+request. The canonical API still does.
+
 =item default_as_of, as_of_control
 
 An Explorer may set C<default_as_of =E<gt> '2026-03-15'> to seed a new

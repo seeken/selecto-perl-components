@@ -98,7 +98,9 @@ installs thin Mojolicious routes:
   matching domain invalidation arrives.
 - **Native `Config` parity settings** automatically derived into the descriptor
   and enforced by the wire host include `as_of_control` / `default_as_of` /
-  `default_timezone` (`asOf`), `graph_palettes` (`graphPalettes` +
+  `default_timezone` (`asOf`), `timezone_locked` (`asOf.timezoneLocked`,
+  refusing another `presentation.timezone` with `422 timezone_locked` in a
+  query, count, export and row refresh), `graph_palettes` (`graphPalettes` +
   `state.graph.palette`), `defer_count` (`defer_count` feature +
   `POST <base>/query/count`), and `max_grid_cells` / `max_grid_columns` /
   `max_grid_result_cells` (`gridLimits`, refusing overflows with `422 grid_limit_exceeded`).

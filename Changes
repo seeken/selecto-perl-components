@@ -1,6 +1,11 @@
 Revision history for Selecto-Components
 
 0.6.0  Unreleased
+    - timezone_locked holds in the SPA host. A query, count, export or row
+      refresh with another presentation.timezone than the locked one was
+      answered in that zone; it is refused with 422 timezone_locked. Explorers
+      without the option, and requests that name no zone or the locked one, are
+      answered as before.
     - The record editor answers a write that the core or the database refuses
       with 422 and the public code of the refusal, such as
       missing_tenant_scope, query_rule_violation or database_unique_violation.

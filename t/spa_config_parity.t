@@ -1720,6 +1720,33 @@ subtest '16: timezone_locked config publishes asOf.timezoneLocked and enforces 4
     })->status_is(422)
       ->json_is('/error/code' => 'timezone_locked')
       ->json_is('/error/details/timezone' => 'America/Denver');
+
+    # Every read of the host holds the zone, not only the first page.
+    my %query = (schema => 'selecto.spa.query-request/v1', domainId => 'orders', view => 'detail',
+        state => { selected => [qw(source.id source.status_code)] }, page => { number => 1, size => 10 });
+    my $in = sub ($zone) { +{ %query, (defined $zone ? (presentation => { timezone => $zone }) : ()) } };
+    my %read = (
+        'query/count'  => sub ($zone) { $in->($zone) },
+        'exports/csv'  => sub ($zone) { $in->($zone) },
+        'rows/refresh' => sub ($zone) { +{ schema => 'selecto.spa.row-refresh-request/v1', query => $in->($zone), rowIds => [101] } },
+    );
+    for my $path (sort keys %read) {
+        $t->post_ok("/api/selecto/$path" => json => $read{$path}->('UTC'))->status_is(422)
+          ->json_is('/error/code' => 'timezone_locked');
+        $t->post_ok("/api/selecto/$path" => json => $read{$path}->($_))->status_is(200) for undef, 'America/Denver';
+    }
+
+    # Without a default_timezone the zone is that of the host.
+    my $status = sub ($zone, $config, %host) {
+        my $api = $service->api(domains => [{ config => Selecto::Components::Config->new(%$locked_config, default_timezone => undef, %$config) }], %host);
+        my $r = $api->request({ method => 'POST', path => '/api/selecto/query', body => $in->($zone), context => { actor_id => 'alice', tenant_id => 7 } });
+        return $r->{status} == 200 ? 200 : [$r->{status}, @{$r->{json}{error}}{qw(code details)}];
+    };
+    is $status->(undef, {}), 200, 'no default: a query without a zone';
+    is_deeply $status->('UTC', {}), [422, 'timezone_locked', undef], 'no default: a query cannot name one';
+    is $status->('America/Denver', {}, default_timezone => 'America/Denver'), 200, 'the default of the host is the locked zone';
+    is_deeply $status->('UTC', {}, default_timezone => 'America/Denver'), [422, 'timezone_locked', { timezone => 'America/Denver' }], 'and no other';
+    is $status->('UTC', { timezone_locked => 0, default_timezone => 'America/Denver' }), 200, 'an open zone is taken as before';
 };
 
 done_testing;
