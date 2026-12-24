@@ -11,7 +11,7 @@
   "sources": [
     {
       "repository": "seeken/selecto-perl",
-      "commit": "7cff8280964123deed7aa777e3b1c12501df6b99",
+      "commit": "2c0edca41cdd75d2b5820dfee8baa1bbb1c19e1a",
       "access": "public"
     },
     {
@@ -21,7 +21,7 @@
     },
     {
       "repository": "seeken/selecto-perl-mcp",
-      "commit": "90b4a638022023e91b8f2bfd60b573358292b0cb",
+      "commit": "8c16841c8ea2bbccab823ef150e0b466724fcfd8",
       "access": "private"
     }
   ],
