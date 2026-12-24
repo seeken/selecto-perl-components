@@ -25,7 +25,7 @@ sub load ($class, $engine, $editor, $target) {
     # One row, and has_more (from one extra fetched row) refuses an ambiguous
     # primary key.
     my $result = Selecto::API::EngineHandler->new(
-        max_limit => 1, default_limit => 1,
+        max_limit => 1, default_limit => 1, _host_fields => 1,
     )->query($engine, {
         select => \@fields,
         filters => [{field => $primary_key, op => 'eq', value => "$target"}],
@@ -39,7 +39,7 @@ sub load ($class, $engine, $editor, $target) {
         my @select = map { $_->{field} } @{$collection->{fields}};
         my $collection_result = Selecto::API::EngineHandler->new(
             max_fields => scalar(@select) + 5,
-            max_limit => 100, default_limit => $collection->{limit},
+            max_limit => 100, default_limit => $collection->{limit}, _host_fields => 1,
         )->query($engine, {
             select => \@select,
             filters => [{field => $primary_key, op => 'eq', value => "$target"}],
@@ -159,7 +159,7 @@ sub save ($class, $engine, $target, $original, $assignments) {
             : {field => $field, op => 'is_null'};
     }
     return Selecto::API::EngineHandler->new(
-        max_filters => scalar(keys(%$original)) + 1,
+        max_filters => scalar(keys(%$original)) + 1, _host_fields => 1,
     )->write($engine, {
         operation => 'update',
         assignments => $assignments,

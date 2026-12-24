@@ -415,7 +415,7 @@ sub prepare ($self, $controller, $input = undef) {
         $config, $engine->domain, $state, {paginate => 1},
     );
     $model->{prepared} = $built;
-    $model->{statement} = $engine->compile($built->{query});
+    $model->{statement} = $engine->assert_tenant_boundary(access => 'read')->compile($built->{query});
     return $model;
 }
 
@@ -435,7 +435,7 @@ sub _matched_rows ($controller, $engine, $built, $prepared, $config, $options) {
         ? $prepared->{query}->count_query($built->{count_selections})
         : $prepared->{query}->count_query;
     my $compile_started = time;
-    $stats{statement} = _count_statement($engine->compile($count_query));
+    $stats{statement} = _count_statement($engine->assert_tenant_boundary(access => 'read')->compile($count_query));
     $stats{compile_ms} = _elapsed_ms($compile_started);
     my $count_key = defined($cache_namespace) ? __PACKAGE__->result_cache_key(
         $stats{statement}, $cache_namespace, $engine->domain->fingerprint . Selecto::Components::QueryOptions->fingerprint($config)) : undef;

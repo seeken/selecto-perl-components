@@ -192,7 +192,7 @@ sub _parse ($class, $config, $context, $value) {
         }
         if ($state->valid) {
             my $built = Selecto::Components::QueryBuilder->build($config, $domain, $state, {paginate => 1});
-            $engine->compile($built->{query});
+            $engine->assert_tenant_boundary(access => 'read')->compile($built->{query});
         }
         $url = Selecto::Components::Explorer->new(config => $config)->canonical_url($state->with_page(1), $domain);
         1;

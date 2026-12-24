@@ -1,6 +1,11 @@
 Revision history for Selecto-Components
 
 0.6.0  Unreleased
+    - Security, BREAKING: a page, count, export or saved view of a domain
+      without a tenant field that reaches a table with one needs a tenant on the
+      engine. It showed the rows of every tenant; it is refused with
+      missing_tenant_scope now. Give the engine of the request its tenant.
+
     - The SPA shows every column of a related table's compound key as an
       identifier, without digit grouping.
 

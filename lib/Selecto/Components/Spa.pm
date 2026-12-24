@@ -622,7 +622,7 @@ sub _targets ($self, $spa, $entry, $ids, $context) {
     my %seen;
     $WIRE->refuse(422, 'invalid_action_request', 'Select valid rows.') if grep { !defined($_) || ref($_) || length("$_") > 200 || $seen{"$_"}++ } @$ids;
     my $engine = $WIRE->engine($entry, $context);
-    my $result = Selecto::API::EngineHandler->new(max_limit => 1000, max_filter_values => 1000)->query($engine, {
+    my $result = Selecto::API::EngineHandler->new(max_limit => 1000, max_filter_values => 1000, _host_fields => 1)->query($engine, {
         select => [$entry->{fields}{$pk}{selector}], filters => [{field => $entry->{fields}{$pk}{selector}, op => 'in', value => $ids}], limit => 1000});
     $WIRE->refuse(403, 'action_not_authorized', 'This action is not available.') unless @{$result->{rows}} == @$ids;
     return $engine;
