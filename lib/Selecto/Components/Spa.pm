@@ -675,6 +675,8 @@ sub _action ($self, $spa, $entry, $id, $phase, $body, $context) {
         my $receipt = $reservation->{receipt};
         $WIRE->refuse(409, 'action_idempotency_conflict', 'This action request conflicts with an earlier request.') unless ($receipt->{digest} // '') eq $digest;
         $WIRE->refuse(409, 'action_in_progress', 'This action has already been accepted. Reload before retrying.') unless $receipt->{result};
+        Selecto::Error->throw('transaction_outcome_unknown', 'the outcome of this action is unknown')
+            if ($receipt->{result}{status} // '') eq 'unknown';
         return dclone($receipt->{result});
     }
     $WIRE->refuse(503, 'action_capacity', 'Action capacity reached. Retry later.') if $reservation->{status} eq 'capacity';
@@ -687,7 +689,14 @@ sub _action ($self, $spa, $entry, $id, $phase, $body, $context) {
         return $done;
     }) };
     if (my $error = $@) {
-        eval { $store->release($receipt_key) };
+        # A write that may have been saved keeps its key: the same request gets the
+        # same answer and never runs the action again. If the store cannot take the
+        # outcome, the reservation stays and a repeat is refused as in progress.
+        if (blessed($error) && $error->isa('Selecto::Error') && $error->code eq 'transaction_outcome_unknown') {
+            eval { $store->complete($receipt_key, $digest, {status => 'unknown'}, $self->token_max_age) };
+        } else {
+            eval { $store->release($receipt_key) };
+        }
         die $error;
     }
     my $response = {schema => 'selecto.spa.action-result/v1', actionId => $id, status => 'applied',
@@ -1401,7 +1410,9 @@ with optional C<csrf_token>, C<title>, C<page_shell>, C<prefix>, and C<nonce>.
 =head1 DEPLOYMENT
 
 Idempotency receipts are bounded, expiring and local to this service instance.
-Only successful transactions retain a result. This is a single-process host
+Successful transactions retain their result, and a transaction whose C<COMMIT>
+got no answer retains that outcome: a repeat gets C<transaction_outcome_unknown>
+again and does not run the action. Other failures release the key. This is a single-process host
 contract: multi-worker deployments require a shared durable coordinator before
 exposing action apply. Tokens alone do not provide cross-worker idempotency.
 

@@ -207,7 +207,7 @@ sub complete ($self, $key, $digest, $result, $ttl) {
             relation    => $eng->domain->table,
             assignments => {
                 $f->{digest}     => $digest,
-                $f->{status}     => 'applied',
+                $f->{status}     => ($result->{status} // '') eq 'unknown' ? 'unknown' : 'applied',
                 $f->{result}     => $JSON->encode($result),
                 $f->{expires_at} => $now + $ttl,
             },
@@ -264,7 +264,9 @@ Selecto::Components::Spa::ReceiptStore - Pluggable action idempotency receipt st
 
 Provides the pluggable idempotency receipt contract (C<reserve>, C<complete>,
 C<release>, C<lookup>) used by L<Selecto::Components::Spa> for bulk action
-execution. The C<Engine> implementation operates strictly through a
+execution. C<complete> also stores the outcome of an action whose C<COMMIT> got no
+answer, as C<< {status => 'unknown'} >>; the status column then holds C<unknown>
+instead of C<applied>. The C<Engine> implementation operates strictly through a
 host-supplied L<Selecto::Engine> and L<Selecto::Domain> and never executes DDL.
 
 =head1 AUTHOR

@@ -205,7 +205,10 @@ inputs, groups, actor and tenant. Existing native handlers must retain their
 governed engine write path. Handlers execute inside an engine transaction;
 invalid results roll back. Idempotency receipts are process-local, bounded to
 1,000 entries and retained for token lifetime. Failed transactions release their
-reservation so the same key can retry; successful results replay their receipt. Use one service instance per single-process host;
+reservation so the same key can retry; successful results replay their receipt.
+An action whose `COMMIT` got no answer may have been saved: it keeps its key, and
+the same request answers 500 `transaction_outcome_unknown` again without running
+the action. Use one service instance per single-process host;
 a multi-worker host needs shared durable idempotency coordination before exposing
 these action routes across workers. Tokens default to one hour (60–86,400 seconds).
 

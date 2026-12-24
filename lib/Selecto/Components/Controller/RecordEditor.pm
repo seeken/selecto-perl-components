@@ -179,7 +179,7 @@ sub save ($class, $controller, $explorer) {
             });
         }
         $controller->app->log->error("Selecto record editor save failed: $caught");
-        return Selecto::Components::_action_response($controller, $return_to, {
+        return Selecto::Components::_action_response($controller, $return_to, Selecto::Components::_unknown_outcome($caught) // {
             ok => 0, status => 500,
             message => 'The record could not be saved. No row replacement was made.',
         });

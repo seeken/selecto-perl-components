@@ -1,6 +1,18 @@
 Revision history for Selecto-Components
 
 0.6.0  Unreleased
+    - BREAKING: a write whose COMMIT got no answer may have been saved, and the
+      SPA and the pages say so. SPA actions, record saves and saved views answer
+      500 transaction_outcome_unknown, with {"transaction_state": "unknown"};
+      they answered 500 execution_error. The pages say "It may have been saved"
+      instead of "could not be saved". Needs Selecto 0.6.0.
+      . A SPA action with that outcome keeps its idempotency key: the same
+        request gets the same answer. Before, it ran the action again.
+      . A receipt store stores the outcome with complete(), as
+        {status => 'unknown'}; the Engine store writes unknown to its status
+        column. A table that allows only pending and applied there refuses it,
+        and a repeat then answers 409 action_in_progress.
+
     - Security, BREAKING: a page, count, export or saved view of a domain
       without a tenant field that reaches a table with one needs a tenant on the
       engine. It showed the rows of every tenant; it is refused with

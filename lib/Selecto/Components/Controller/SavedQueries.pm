@@ -122,6 +122,7 @@ sub _save_query ($controller, $explorer) {
         1;
     };
     unless ($save_ok) {
+        my $unknown = Selecto::Components::_unknown_outcome($@);
         my $error = "$@";
         if ($error =~ /\ASAVED_QUERY_(?:CONFLICT|STALE|FORBIDDEN|UNSUPPORTED):\s*(.+)/) {
             my $message = $1;
@@ -131,7 +132,7 @@ sub _save_query ($controller, $explorer) {
             });
         }
         $controller->app->log->error("Selecto saved query save failed: $error");
-        return _saved_query_response($controller, $return_to, {
+        return _saved_query_response($controller, $return_to, $unknown // {
             ok => 0, status => 500, message => 'The query could not be saved.',
         });
     }

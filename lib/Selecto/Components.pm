@@ -445,6 +445,17 @@ sub _action_response ($controller, $return_to, $result) {
     return $controller->redirect_to($return_to);
 }
 
+# What a page answers when the COMMIT of a write got no answer; undef for any
+# other error. It must not read as "not saved".
+sub _unknown_outcome ($error) {
+    return undef unless blessed($error) && $error->isa('Selecto::Error')
+        && $error->code eq 'transaction_outcome_unknown';
+    return {
+        ok => 0, status => 500, code => $error->code,
+        message => 'The connection was lost while the write was being saved. It may have been saved.',
+    };
+}
+
 sub _csrf_token ($controller) {
     return $controller->csrf_token;
 }
