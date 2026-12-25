@@ -6,6 +6,7 @@ use File::Temp qw(tempdir);
 use Test::Mojo;
 use lib 't/lib';
 use ActionTransportFixture ();
+use Selecto::API::Spa::Wire ();
 use Selecto::Components::Spa::ReceiptStore ();
 require './examples/spa-wire.pl';
 
@@ -141,6 +142,27 @@ subtest 'the pages do not say "not saved"' => sub {
     my %fields = map { $_->attr('name') => $_->attr('value') // '' } $form->find('input[name]')->each;
     $t->post_ok($form->attr('action') => {Accept => 'application/json'} => form => {%fields, editor_field_label => 'New label'})
         ->status_is(500)->json_is('/code' => 'transaction_outcome_unknown')->json_is('/message' => $MESSAGE);
+};
+
+subtest 'an action that a person has to confirm' => sub {
+    my %answer = (
+        action_needs_confirmation => [422, 'A person has to confirm this action.'],
+        action_confirmation_outdated =>
+            [409, 'This action or one of its rows is not what was confirmed. Nothing was changed. Review it again.'],
+    );
+    for my $code (sort keys %answer) {
+        my ($status, $message) = @{$answer{$code}};
+        my $refuse = sub { Selecto::Error->throw($code, 'text for the host', {action => 'review'}) };
+        my ($app) = ActionTransportFixture::app();
+        $app->build_controller->selecto_components_explorer('items')->config->{action_handlers}{review} = $refuse;
+        my $t = Test::Mojo->new($app);
+        my $csrf = $t->get_ok('/csrf')->tx->res->text;
+        $t->post_ok('/items/actions/review' => {Accept => 'application/json'} => form => {selected_id => [1], csrf_token => $csrf})
+            ->status_is($status, $code)->json_is('/code' => $code)->json_is('/message' => $message);
+        my $spa = Selecto::API::Spa::Wire->failure(undef, eval { $refuse->(); 1 } ? undef : $@);
+        is($spa->{status}, $status, "$code in the SPA");
+        is_deeply([@{$spa->{json}{error}}{qw(code message)}], [$code, $message], 'with the same text');
+    }
 };
 
 done_testing;

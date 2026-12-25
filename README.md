@@ -445,7 +445,9 @@ Submissions need the session CSRF token that the rendered form carries. The
 same explorer can also define `choice_sources`, `lookup_sources`,
 co-domain lookups (`co_domain_engines` and `co_domain_scopes`),
 `action_eligibility_resolvers`, `action_form_resolvers` and a
-`record_editor_handler`. Row-click actions (`detail_actions`) and record
+`record_editor_handler`. The explorer has no dialog yet for an action whose
+domain requires a person's confirmation: such a handler has to show the
+engine's review itself and pass `confirmed`, or the action is refused. Row-click actions (`detail_actions`) and record
 editors (`editors`) are declared in the domain. See
 `Selecto::Components::Actions`, `Selecto::Components::RowActions` and
 `Selecto::Components::RecordEditor`.

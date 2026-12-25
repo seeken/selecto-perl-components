@@ -116,7 +116,8 @@ sub _run_action ($controller, $explorer) {
     unless ($execute_ok) {
         my $error = $@;
         $controller->app->log->error("Selecto action $action_id failed: $error");
-        return Selecto::Components::_action_response($controller, $return_to, Selecto::Components::_unknown_outcome($error) // {
+        return Selecto::Components::_action_response($controller, $return_to, Selecto::Components::_unknown_outcome($error)
+            // Selecto::Components::_refused_confirmation($error) // {
             ok => 0, status => 500, message => 'The action could not be completed.',
         });
     }

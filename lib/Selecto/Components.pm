@@ -456,6 +456,19 @@ sub _unknown_outcome ($error) {
     };
 }
 
+# What a page answers when an action that a person has to confirm was refused
+# before it changed anything; undef for any other error.
+sub _refused_confirmation ($error) {
+    return undef unless blessed($error) && $error->isa('Selecto::Error');
+    return {ok => 0, status => 422, code => $error->code, message => 'A person has to confirm this action.'}
+        if $error->code eq 'action_needs_confirmation';
+    return {
+        ok => 0, status => 409, code => $error->code,
+        message => 'This action or one of its rows is not what was confirmed. Nothing was changed. Review it again.',
+    } if $error->code eq 'action_confirmation_outdated';
+    return undef;
+}
+
 sub _csrf_token ($controller) {
     return $controller->csrf_token;
 }
