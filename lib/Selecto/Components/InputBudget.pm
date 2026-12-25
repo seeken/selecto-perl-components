@@ -1,6 +1,7 @@
 package Selecto::Components::InputBudget;
 use Mojo::Base -base, -signatures;
 use Encode qw(encode);
+use JSON::PP ();
 use Scalar::Util qw(blessed reftype refaddr);
 use Selecto::Limits ();
 
@@ -59,6 +60,8 @@ sub query ($class, $limits, $query) {
     my $parameter = sub ($value) {
         $limits->check_count('max_generated_parameters', ++$parameters, 'invalid_query', 'Query parameters');
         return unless defined $value;
+        # A condition of a named view may be a JSON true or false.
+        $value = $value ? 1 : 0 if JSON::PP::is_bool($value);
         die "Query parameter must be scalar.\n" if ref $value;
         $limits->check_bytes('max_value_bytes', $value, 'invalid_query', 'Query parameter');
         $parameter_bytes += length(encode('UTF-8', "$value"));

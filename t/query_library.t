@@ -6,10 +6,13 @@ use lib 't/lib';
 use TestSelectoComponents;
 use Selecto::Components::Config;
 use Selecto::Components::Explorer;
+use Selecto::Components::InputBudget;
+use Selecto::Components::QueryBuilder;
 use Selecto::Components::QueryLibrary;
 use Selecto::Components::Renderer::Builder;
 use Selecto::Components::State;
 use Selecto::Domain;
+use JSON::PP ();
 
 my $domain = TestSelectoComponents::domain();
 
@@ -154,5 +157,16 @@ my $duplicate_choice = Selecto::Components::State->from_input(
     {q => 1, field => 'product_name', query_library_segment_choice_stock => [qw(stock_yes stock_no)]},
 );
 ok !$duplicate_choice->valid, 'forged multiple values for one radio group are rejected';
+
+my $flag_contract = $domain->contract;
+$flag_contract->{query_library}{segments}{flagged} = {filters => [['eq', 'id', JSON::PP::false()], ['in', 'id', [JSON::PP::true()]]]};
+$flag_contract->{query_library}{views}{flagged} = {segments => ['flagged']};
+my $flag_domain = Selecto::Domain->parse($flag_contract, strict => 1);
+my $flag_state  = Selecto::Components::State->from_input($config, $flag_domain, {q => 1, field => 'product_name', query_library_view => 'flagged'});
+ok $flag_state->valid, 'a named view with a true or false condition is accepted';
+ok eval { Selecto::Components::QueryBuilder->build($config, $flag_domain, $flag_state); 1 },
+    'and its query is built' or diag $@;
+eval { Selecto::Components::InputBudget->query($config->limits, Selecto::Query->new->where(Selecto::Expression->literal({}))) };
+like $@, qr/Query parameter must be scalar/, 'any other object is still refused';
 
 done_testing;
