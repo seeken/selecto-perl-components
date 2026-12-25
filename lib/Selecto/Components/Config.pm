@@ -81,6 +81,7 @@ has max_concurrent_exports => 4;
 has max_actor_exports => 2;
 has export_lock_dir => sub { File::Spec->catdir(File::Spec->tmpdir, 'selecto-export-' . $<) };
 has 'export_actor';
+has 'choice_membership_resolver';
 has 'record_editor_handler';
 has 'record_editor_context';
 has record_editor_max_age => 3600;
@@ -244,6 +245,9 @@ sub new ($class, @args) {
         unless ref($self->max_export_rows) eq 'CODE' || _valid_export_rows($self->max_export_rows);
     die "record_editor_context must be a coderef\n"
         if defined($self->record_editor_context) && ref($self->record_editor_context) ne 'CODE';
+    die "choice_membership_resolver must be a coderef\n"
+        if defined($self->choice_membership_resolver)
+            && ref($self->choice_membership_resolver) ne 'CODE';
     die "record_editor_handler must be a coderef\n"
         if defined($self->record_editor_handler)
             && ref($self->record_editor_handler) ne 'CODE';

@@ -149,7 +149,7 @@ sub changed ($class, $editor, $original, $values) {
     return \%changed;
 }
 
-sub save ($class, $engine, $target, $original, $assignments) {
+sub save ($class, $engine, $target, $original, $assignments, %options) {
     return {operation => 'update', affected_rows => 0} unless keys %$assignments;
     my $primary_key = $engine->domain->primary_key;
     my @filters = ({field => $primary_key, op => 'eq', value => "$target"});
@@ -159,6 +159,7 @@ sub save ($class, $engine, $target, $original, $assignments) {
             : {field => $field, op => 'is_null'};
     }
     return Selecto::API::EngineHandler->new(
+        choice_membership_resolver => $options{choice_membership_resolver},
         max_filters => scalar(keys(%$original)) + 1, _host_fields => 1,
     )->write($engine, {
         operation => 'update',
@@ -299,7 +300,14 @@ Returns the record, or C<undef> unless exactly one row matches.
 
 =head2 save
 
-    my $result = Selecto::Components::RecordEditor->save($engine, $target_id, $original, $assignments);
+    my $result = Selecto::Components::RecordEditor->save(
+        $engine, $target_id, $original, $assignments,
+        choice_membership_resolver => $check_choice,
+    );
+
+The optional callback goes directly to L<Selecto::API::EngineHandler>.
+A field with a C<choice_source> requires it. The core checks membership
+in the record's tenant and refuses a missing or invalid choice check.
 
 Performs the guarded update. A C<Selecto::Error> with code
 C<cardinality_mismatch> means the record changed in the meantime.

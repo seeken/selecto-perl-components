@@ -287,6 +287,13 @@ sub _mutate ($self, $source, $context, $config, $request, $operation, $key = und
                             _fail('FORBIDDEN', 'Destination requires trusted host context.')
                                 unless defined($trusted) && !ref($trusted) && defined($value) && !ref($value)
                                     && "$trusted" eq "$value";
+                        } elsif (defined(my $context_key = _context_key($engine->domain->writes, $field))) {
+                            # The host context gives this foreign key too, and
+                            # Core fills it. A top-level destination has no parent.
+                            my $trusted = $engine->write_context->{$context_key};
+                            _fail('FORBIDDEN', 'Destination requires trusted host context.')
+                                if ref($trusted) || ref($value) || defined($trusted) != defined($value)
+                                    || defined($value) && "$trusted" ne "$value";
                         } else { $values{$field} = $value }
                     }
                 } else {
@@ -311,6 +318,16 @@ sub _mutate ($self, $source, $context, $config, $request, $operation, $key = und
     };
     _rethrow($@) unless $ok;
     return $result;
+}
+
+# The key of the write context that a foreign key takes its value from, if any.
+sub _context_key ($writes, $field) {
+    my $constraints = $writes->{constraints};
+    my $spec = ref($constraints) eq 'HASH' ? ($constraints->{foreign_keys} // {})->{$field} : undef;
+    my $source = ref($spec) eq 'HASH' ? $spec->{source} : undef;
+    return $source->[1] if ref($source) eq 'ARRAY' && ($source->[0] // '') eq 'context';
+    return $source->{key} if ref($source) eq 'HASH' && ($source->{kind} // '') eq 'context';
+    return;
 }
 
 sub _fail ($code, $message) { die "SAVED_QUERY_$code: $message\n" }

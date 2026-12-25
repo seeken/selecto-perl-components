@@ -144,20 +144,20 @@ sub save ($class, $controller, $explorer) {
     my $result;
     my $saved = eval {
         my $handler = $context->{config}->record_editor_handler;
+        my $default_save = sub {
+            return Selecto::Components::RecordEditor->save(
+                $context->{engine}, $context->{target}, $original, $assignments,
+                choice_membership_resolver => $context->{config}->choice_membership_resolver,
+            );
+        };
         $result = $handler
             ? $handler->($controller, {
                 engine => $context->{engine}, domain => $context->{domain},
                 editor => $context->{editor}, target_id => $context->{target},
                 original => {%$original}, assignments => {%$assignments},
-                default_save => sub {
-                    return Selecto::Components::RecordEditor->save(
-                        $context->{engine}, $context->{target}, $original, $assignments,
-                    );
-                },
+                default_save => $default_save,
             })
-            : Selecto::Components::RecordEditor->save(
-                $context->{engine}, $context->{target}, $original, $assignments,
-            );
+            : $default_save->();
         die "record editor handler returned an invalid result\n"
             unless ref($result) eq 'HASH';
         1;

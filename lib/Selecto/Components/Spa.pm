@@ -781,7 +781,12 @@ sub _record ($self, $spa, $entry, $record_id, $method, $body, $params, $context)
         my $normalized = Selecto::Components::RecordEditor->normalize($engine->domain, $editor, \%merged, $original);
         $WIRE->refuse(422, 'invalid_record_values', 'Correct the record values and try again.') unless $normalized->{valid};
         my $assignments = Selecto::Components::RecordEditor->changed($editor, $original, $normalized->{values});
-        my $default_save = sub { Selecto::Components::RecordEditor->save($engine, $record_id, $original, $assignments) };
+        my $default_save = sub {
+            return Selecto::Components::RecordEditor->save(
+                $engine, $record_id, $original, $assignments,
+                choice_membership_resolver => $config->choice_membership_resolver,
+            );
+        };
         my $handler = $config->record_editor_handler;
         my $result = eval { $handler ? $handler->(_controller($context), {
             engine => $engine, domain => $engine->domain, editor => $editor, target_id => $record_id,

@@ -5,6 +5,11 @@ Revision history for Selecto-Components
       has no confirmation, is answered with 422 action_needs_confirmation; one
       whose rows changed since with 409 action_confirmation_outdated. It was a
       plain 500, and 403 in the SPA. Needs Selecto 0.6.0.
+    - Fixed: a saved view is stored in a destination whose folder is a foreign key
+      that the host context gives (source => ['context', ...]). Selecto 0.6.0
+      refused it as not writable. The destination must agree with the context.
+    - Record editors accept a host choice_membership_resolver for form
+      and SPA saves. Display choices do not authorize writes.
     - BREAKING: a write whose COMMIT got no answer may have been saved, and the
       SPA and the pages say so. SPA actions, record saves and saved views answer
       500 transaction_outcome_unknown, with {"transaction_state": "unknown"};

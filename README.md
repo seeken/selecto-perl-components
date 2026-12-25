@@ -452,6 +452,17 @@ editors (`editors`) are declared in the domain. See
 `Selecto::Components::Actions`, `Selecto::Components::RowActions` and
 `Selecto::Components::RecordEditor`.
 
+For fields with a `choice_source`, add
+`choice_membership_resolver => \&check_choice` to the explorer settings.
+Both the form and the SPA pass this callback to the default save, including
+when a custom handler calls `default_save`. The callback receives the core
+request. Check its `field` and `value` against the `choice_source` for its
+`tenant` and return `Selecto::Domain::Choices->valid('found')` or
+`Selecto::Domain::Choices->invalid('not_found')`.
+Display lists in `choice_sources` cannot grant a write. The core refuses
+the change with `choice_membership_resolver_required` without a callback
+or `choice_membership_invalid` for a rejected choice.
+
 ### Private URL mode
 
 By default the URL query string holds the query-builder state, so pages can be
