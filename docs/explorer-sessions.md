@@ -13,7 +13,7 @@ Concurrent submissions use full forms. An unknown or stale revision receives
 original complete form. Reconnecting does not rerun a query on its own. The next
 submission restores state, and canonical URLs remain usable after a restart.
 Invalid submissions display validation errors without advancing the revision.
-Older clients may continue submitting complete forms.
+Clients can submit complete forms.
 
 Every query still obtains a request-scoped engine, validates the current domain,
 and compiles its governed SQL. Only then may execution reuse a result keyed by

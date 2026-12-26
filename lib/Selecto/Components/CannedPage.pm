@@ -759,7 +759,8 @@ over HTTP and WebSocket.
 With query parameters enabled (the default), form state lives in the URL and
 accepted WebSocket updates refresh the shareable URL. When the domain sets
 C<< components => {query_params => 0} >>, the form posts instead, GET query
-strings redirect to the bare path, and responses are C<Cache-Control: no-store>.
+strings redirect to the bare path, and responses are
+C<Cache-Control: private, no-store>.
 Every path works without JavaScript.
 
 C<query_options> accepts the same host-declared choices as

@@ -649,6 +649,7 @@ Selecto::Components - Browser exploration UI for Selecto domains, as a Mojolicio
     app->secrets(['a long random secret']);
 
     plugin 'Selecto::Components' => {
+        websocket_enabled => 0,
         explorers => {
             products => {
                 title          => 'Products',
@@ -783,8 +784,8 @@ controller. The context contains C<query_options> and a deep copy of C<input>
 (see below). It is
 called for every request, WebSocket message, export, action and lookup. This
 is where the host decides the domain, database handle and trusted scope, for
-example by returning an engine over
-C<< $domain->with_required_predicate(...) >> for the current tenant.
+example with C<< scope => {tenant => $tenant_id} >> on an engine whose domain
+names C<source.tenant_field>.
 
 =item path
 
@@ -1331,6 +1332,7 @@ For an explorer at C<path>, the plugin registers:
     POST path                                           private URL mode fallback
     WS   path/ws                                        htmx 4 incremental updates
     POST path/controls                                  lazy view controls
+    GET  path/count                                     deferred total
     POST path/column-values                             pivot value chooser
     GET  path/actions/:selecto_action_id/form           row-dependent action form
     POST path/actions/:selecto_action_id                run a selected-row action
@@ -1445,7 +1447,7 @@ Set C<< components => {query_params => 0} >> in the domain contract for
 domains whose filter values are sensitive. Generated URLs then stay at the
 bare path, inbound query strings redirect to it, and permalinks, export links
 and saved queries are not offered. Responses are marked
-C<Cache-Control: no-store>, and the no-JavaScript fallback form uses POST.
+C<Cache-Control: private, no-store>, and the no-JavaScript fallback form uses POST.
 State travels only in WebSocket and POST bodies. Hosts should still use TLS
 and avoid logging request bodies.
 

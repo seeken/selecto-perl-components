@@ -118,12 +118,6 @@ revocation after logout. It uses the initialized owned database above and
 refuses to reuse an existing HTTP server. Choose another
 `SELECTO_PERL_STACK_HTTP_PORT` if necessary.
 
-This sibling workspace also provides `mise run perl-stack:verify` from its
-root. With the initialized stack URL exported, it runs the focused core
-checks, builds Vue, runs native HTTP checks and runs the five browser journeys.
-It also runs the three packaged API Console browser journeys.
-It does not create or stop PostgreSQL; its operator owns the database lifecycle.
-
 From `selecto_spa_vue`, with the same `SELECTO_PERL_STACK_POSTGRES_URL`, run:
 
 ```sh
@@ -138,9 +132,9 @@ HTTP paging with JavaScript disabled. Reports, traces and screenshots are in
 `test-results`. These integration checks complement each repository's full
 verification task and distribution checks.
 
-## Current boundary and remaining work
+## Limits of the reader
 
-The first JSON reader supports explicit root scalar selections, aliases,
+The JSON reader supports explicit root scalar selections, aliases,
 array/object rows, integer/decimal/string/boolean/date codecs, eight flat
 comparison/null operators, ordering and positive bounded offset pages.
 Nonunique caller sorts retain their order and append the public primary key
@@ -153,42 +147,6 @@ intent, temporal formats and mandatory extra output/grouping/order policies.
 It also requires a public root primary key. Export, editor, saved-query and
 action services are not advertised by this example. Extending these needs
 matching protocol semantics, metadata and executable UI/API coverage.
-
-This is executable development evidence, not formal profile admission. The
-central runner now includes its real specification-2.33 observers. From the
-sibling workspace root, `mise run perl-stack:certify` runs unchanged native
-query/collection cases with Go/PostgreSQL and canonical/tenant cases with
-Elixir/PostgreSQL as independent peers. Configure three separately owned,
-disposable databases through `SELECTO_CERT_PERL_POSTGRESQL_URL`,
-`SELECTO_CERT_GO_POSTGRESQL_URL` and `SELECTO_CERT_POSTGRESQL_URL`. Reports go to
-a fresh directory, or a nonexisting `SELECTO_PERL_STACK_CERT_OUTPUT` directory.
-Use a coherent compiler/SDK pair for Go's native dependencies; these remain
-operator tool settings.
-
-Those four native API profiles are separate from certifying the actual
-authenticated HTTP reader, HTMX or Vue. This session-based host still needs
-matching formal transport/browser enrollment and evidence; the existing
-central HTTP observer currently handles Bearer or anonymous authentication.
-The wider workspace's formal missing obligations and runtime evidence gates
-remain open. No release or publication is implied by the initial journeys.
-
-## Elixir/PostgreSQL Vue peer
-
-The workspace `postgres-stack:differential` task now uses the same built Vue
-files against this Perl host and the standalone native Elixir/PostgreSQL fixture
-in `selecto_backend_certification/examples/elixir_postgresql_vue`. Initialize
-separate disposable databases, set both `SELECTO_PERL_STACK_POSTGRES_URL` and
-`SELECTO_ELIXIR_STACK_POSTGRES_URL`, and reserve separate HTTP ports. Eight
-HTTP/browser checks pass for the controlled flat detail subset.
-
-The current `perl-stack:certify` task uses **Elixir/PostgreSQL for all four
-selected native API profiles**. After reconciliation with the current core and
-adapters, the controlled pair passes all 52 target checks and 26 differential
-comparisons. The task still exits nonzero if any required case fails. Earlier
-Go certificates and failed collection attempts remain historical evidence.
-The current peer is Elixir. These native certificates and eight HTTP/Vue checks
-remain separate from formal transport/SPA qualification. See workspace
-`STATUS.md` for the current gaps and exact reports.
 
 ## Explorer queries
 

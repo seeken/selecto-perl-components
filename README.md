@@ -150,6 +150,8 @@ Each explorer registers these routes under its `path` (the default path is
 | `GET <path>` | Full page. Query state lives in the URL; add `?format=csv\|tsv\|json\|xlsx` to export |
 | `POST <path>` | No-JavaScript fallback for private URL mode |
 | `WS <path>/ws` | htmx 4 WebSocket for incremental updates |
+| `GET <path>/count` | The total, when it is fetched later |
+| `POST <path>/column-values` | Values to choose pivot columns from |
 | `POST <path>/controls` | Lazily loaded view controls (`lazy_view_controls`) |
 | `GET/POST <path>/actions/:id…` | Selected-row action forms, submissions and lookups |
 | `GET/POST <path>/records/:id/edit` | Record editor |
@@ -164,6 +166,7 @@ lowercase ID, plus some options that apply to the whole plugin:
 plugin 'Selecto::Components' => {
     explorers => \%explorers,                  # query builders, see below
     pages     => \%pages,                      # canned search pages
+    websocket_enabled => 0,                    # HTTP only; otherwise set websocket_context
     route_bridge => {routes => $reports, prefix => '/reports'},
     origin_check => \&Selecto::Components::WebSocketPolicy::same_origin,  # the default
     websocket_inactivity_timeout => 3600,      # 30..86400 seconds
@@ -188,6 +191,7 @@ options are:
 | `views`, `default_view` | all three, `detail` | Any of `detail`, `aggregate`, `graph` |
 | `default_fields`, `default_group` | first fields | Initial Detail columns and Aggregate groups |
 | `measures` | row count | Curated presets such as `{id, label, aggregate, field}` |
+| `query_timeout_seconds` | 15 | Whole seconds from 1 to 600 |
 | `default_limit`, `max_limit` | 25, 100 | Page size and its upper bound |
 | `export_authorizer`, `max_export_rows` | allow, 10,000 | Who may export, and the finite row cap (integer or per-request callback) |
 | `theme_resolver`, `page_shell_resolver` | none | Per-request colors, and host navigation markup |
@@ -270,6 +274,7 @@ my $reports = app->routes->under('/reports')->to(cb => sub ($c) {
 });
 
 plugin 'Selecto::Components' => {
+    websocket_enabled => 0,
     route_bridge => {routes => $reports, prefix => '/reports'},
     explorers => {
         orders => {
@@ -286,24 +291,24 @@ Each explorer `path` must start with the bridge `prefix`.
 ### Per-request engines and tenant scope
 
 `engine_factory` receives the controller and the optional context described above.
-Build the tenant or row-level scope
-from trusted server-side state, never from request parameters. A required
-predicate is combined with every data, count, export and drilldown query the
-user can build:
+Name the tenant column in the domain's `source.tenant_field`, and in the
+`tenant_field` of every joined table that has one. Give the engine the tenant from
+trusted server-side state, never from request parameters. It then limits every
+data, count, export and drilldown query, and the joined tables too:
 
 ```perl
-sub orders_engine ($c) {
+sub orders_engine ($c, $context = {}) {
     # Trusted, server-side tenant: never read it from the request.
     my $tenant_id = $c->session('tenant_id');
-    my $domain = $orders_domain->with_required_predicate(
-        Selecto::Expression->eq('tenant_id', $tenant_id),
-    );
-    return Selecto::Engine->new(domain => $domain, adapter => $adapter);
+    die "Missing tenant\n" unless defined $tenant_id && length $tenant_id;
+    return Selecto::Engine->new(domain => $orders_domain, adapter => $adapter,
+        scope => {tenant => $tenant_id});
 }
 ```
 
-Mark the scoping column `internal => 1` in the domain. It stays usable in
-predicates but is never offered as a column or filter.
+Mark the tenant column `internal => 1` in the domain, so that it is never offered
+as a column or filter. For other limits on rows, build the engine over
+`$orders_domain->with_required_predicate(...)`.
 
 A WebSocket stays open far longer than one HTTP request. `websocket_context`
 (set for the plugin or per explorer) runs for every message. Return `undef` to close the socket, or return a string
@@ -373,6 +378,7 @@ to it:
 
 ```perl
 plugin 'Selecto::Components' => {
+    websocket_enabled => 0,
     pages => {
         product_search => {
             path => '/products', title => 'Product Search',
@@ -479,7 +485,7 @@ my $patients = Selecto::Domain->new(
 
 In private URL mode, state travels only in WebSocket and POST bodies.
 Generated URLs stay path-only, and inbound query strings redirect to the bare
-path. Responses are sent with `Cache-Control: no-store`. Permalinks, query
+path. Pages are sent with `Cache-Control: private, no-store`. Permalinks, query
 string exports and the Saved queries tab are unavailable.
 
 ### Saved queries, dashboards and the API Console
@@ -585,7 +591,7 @@ distribution's bundle, so the add-on needs no assets of its own.
   `Selecto::Domain`, and internal fields, are rejected on every request,
   including forged URLs and WebSocket frames.
 - **Scope comes from the host.** Tenant and row scope come from
-  `engine_factory` (a required predicate or `Selecto::Engine` scope) and from
+  `engine_factory` (`Selecto::Engine` scope, or a required predicate) and from
   `scope_factory` on canned pages. Authorization comes from your route
   bridge, `action_authorizer`, `export_authorizer` and `websocket_context`.
 - **Actions** must be declared by the domain *and* registered by the host.
@@ -772,7 +778,7 @@ not arbitrary database execution-plan memory.
 The guarded ordinary-result profile requires PostgreSQL 12+ or SQLite 3.35+
 for materialized query projections. Older servers fail closed.
 
-Ordinary Explorer and canned-page queries now require an adapter with bounded
+Ordinary Explorer and canned-page queries require an adapter with bounded
 streaming, database deadlines, and a server-side result transfer guard. Native
 PostgreSQL (12+) and SQLite (3.35+) implement scalar result transfer guards. Nested UI
 collections currently require PostgreSQL with a declared child primary key:
@@ -791,8 +797,7 @@ execution has a database deadline as well. These controls bound transfer and
 application materialization; they do not assert a universal database query-plan
 memory limit.
 
-Cross-request result caches now need a trusted namespace and use a new key
-version. Old statement-only entries are never reused. Configure a callback:
+Cross-request result caches need a trusted namespace. Configure a callback:
 
 ```perl
 result_cache_namespace => sub ($c, $config) {
@@ -816,7 +821,7 @@ deadline timer releases leases and files even when a client stops reading;
 driver-side deadlines remain responsible for synchronous database work.
 
 `show_sql` remains off by default and is a trusted host debug choice. Normal UI
-responses do not include generated SQL. Debug copy now emits JSON
+responses do not include generated SQL. Debug copy emits JSON
 with parameterized `sql` and a separate `parameters` array; it never synthesizes
 an executable statement from user values. Treat the debug panel and its copied
 diagnostics as sensitive because bound values may contain tenant or filter data.

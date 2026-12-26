@@ -78,7 +78,7 @@ my $store = Selecto::Components::SavedQueryStore::Domains->new(sources => [
         engine_factory => sub ($c, $config, $source) {
             # A separate SQLite engine, with the user's read scope and
             # write_context. Its domain declares writes.row_revision,
-            # host_bound_fields and unique_keys from selecto-perl stage 1.
+            # host_bound_fields and unique_keys.
             return personal_views_engine($c);
         },
         fields => {key => 'id', name => 'name', url => 'url'},
@@ -257,14 +257,13 @@ entries. The store never issues child deletes. For concurrent child creation,
 the host's parent reference must use `RESTRICT`/`NO ACTION`; a cascading host
 schema is unsuitable for writable folders. Parent and child visibility must
 share the host scope. The fixture uses restrictive foreign keys on both
-SQLite and PostgreSQL. This stage does not claim a generic atomic tree lock or
-change host tables.
+SQLite and PostgreSQL. There is no generic atomic tree lock.
 
-## Stage 3 integration
+## Use from other code
 
-Reuse the public check before an agent's mutation handler and explain for the
-new tool. Do not rely on menu listing as the agent's domain listing: published
-domains include other pages and menu entries. Preserve native `row_revision`
+Check access with the public check before a mutation. The menu is not the list
+of domains a caller may use: published domains include other pages and menu
+entries. Preserve native `row_revision`
 from core reads; `revision` is only the existing UI transport envelope.
 The invented four-source fixture is in `t/lib/SavedViewsFixture.pm`. MCP builder
 round trips use the optional sibling `Selecto::MCP::ExplorerURLBuilder` and do

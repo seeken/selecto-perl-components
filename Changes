@@ -1,6 +1,11 @@
 Revision history for Selecto-Components
 
 0.6.0  Unreleased
+    - The README and the POD show how to give the engine the tenant of a request
+      (source.tenant_field and scope), which limits joined tables too. Building
+      the tenant into a required predicate limits the first table only. The
+      examples set websocket_enabled => 0: without it, a plugin with no
+      websocket_context does not start. Behaviour does not change.
     - The Explorer, the SPA descriptor and default_fields offer the columns of
       a table that is joined through another one, such as
       subscription.plan.name, if the domain declares that join in the joins of

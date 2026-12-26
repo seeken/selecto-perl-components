@@ -252,11 +252,8 @@ aligned). Run the documented synthetic fixture checks to verify your selected ho
 `perl-workflows.spec.ts` is copied into a private Vue clone's `e2e/` directory
 for the browser lane. Use Playwright's bundled Chromium.
 
-The reference corpus's fake moving average fills missing points, while both
-current native analytical pipelines preserve nulls. The native test documents
-that discrepancy and compares every other graph member, excluding opaque ids.
-The older Vue saved-view test also assumes view ids equal names; native saved
-stores use stable opaque ids, which the current client accepts.
+A moving average keeps missing points as null. A saved view has a stable opaque
+id, which is not its name.
 
 Exports use native bounded query consumption, dialect transfer guards and a
 100,000 materialized scalar-cell budget (including nested cells), in addition to
