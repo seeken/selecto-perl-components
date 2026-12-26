@@ -117,20 +117,16 @@ sub _field_terms ($domain, $contract, $add) {
         $add->("fields.$field.description", $column->{description})
             if ref($column) eq 'HASH' && defined($column->{description});
     }
-    for my $association_name (sort keys %{$domain->associations}) {
-        my $association = $domain->associations->{$association_name};
-        $add->("associations.$association_name.label", humanize($association_name));
-        my $association_spec = ref($source->{associations}) eq 'HASH'
-            ? $source->{associations}{$association_name} : undef;
-        my $queryable = ref($association_spec) eq 'HASH' ? $association_spec->{queryable} : undef;
-        my $schema = defined($queryable) && ref($contract->{schemas}) eq 'HASH'
-            ? $contract->{schemas}{$queryable} : undef;
+    for my $table (@{Selecto::Components::Contract::joined_tables($domain, $contract)}) {
+        my ($association_name, $association, $schema) = @$table;
+        $add->("associations.$association_name.label", humanize($association_name))
+            unless $association_name =~ /\./;
         for my $field (sort keys %{$association->fields}) {
             my $path = "$association_name.$field";
-            my $column = ref($schema) eq 'HASH' && ref($schema->{columns}) eq 'HASH'
+            my $column = ref($schema->{columns}) eq 'HASH'
                 ? $schema->{columns}{$field} : undef;
             my $default = $by_display->{$path}
-                // humanize($association_name) . ' - ' . _column_label($column, humanize($field));
+                // join ' - ', (map { humanize($_) } split /\./, $association_name), _column_label($column, humanize($field));
             $add->("fields.$path.label", $default);
             _boolean_terms($column, "fields.$path", $add);
             $add->("fields.$path.description", $column->{description})

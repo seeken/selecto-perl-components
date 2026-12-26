@@ -22,6 +22,7 @@ lib/Selecto/Components/Canonical.pm
 examples/canonical-stack.pl
 examples/lib/CanonicalStack.pm
 t/canonical_explorer.t
+t/nested_joins.t
 t/aggregate_api_link.t
 t/aggregate_api_coverage.t
 xt/canonical_stack_postgresql.t

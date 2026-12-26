@@ -779,40 +779,31 @@ sub field_catalog ($self, $domain, $options = undef) {
             ($dimension ? (dimension => {%$dimension}) : ()),
         };
     }
-    my $associations = $domain->associations;
-    for my $association_name (sort keys %$associations) {
-        my $association = $associations->{$association_name};
+    for my $table (@{Selecto::Components::Contract::joined_tables($domain, $contract)}) {
+        my ($association_name, $association, $schema) = @$table;
         my $association_fields = $association->fields;
-        my $association_spec = ref($source->{associations}) eq 'HASH'
-            ? $source->{associations}{$association_name} : undef;
         my $group_label = _picker_group_label($self, $domain, $contract, $association_name);
-        my $queryable = ref($association_spec) eq 'HASH'
-            ? $association_spec->{queryable} : undef;
-        my $schema = defined($queryable) && ref($contract) eq 'HASH'
-            && ref($contract->{schemas}) eq 'HASH'
-            ? $contract->{schemas}{$queryable} : undef;
-        $schema = {} unless ref($schema) eq 'HASH';
         for my $field (sort keys %$association_fields) {
             my $path = "$association_name.$field";
             next if !$include_internal && !$domain->field_is_public($path);
             my $link = _field_link(
                 $domain,
                 $path,
-                ref($schema) eq 'HASH' ? $schema->{columns}{$field} : undef,
+                $schema->{columns}{$field},
             );
             my $html_format = _field_html_format(
                 $path,
-                ref($schema) eq 'HASH' ? $schema->{columns}{$field} : undef,
+                $schema->{columns}{$field},
             );
             my $dimension = $dimensions_by_key->{$path}
                 // $dimensions_by_display->{$path};
             my $field_label = _field_label(
                 $path,
-                ref($schema) eq 'HASH' ? $schema->{columns}{$field} : undef,
+                $schema->{columns}{$field},
                 _humanize($field),
             );
             my $label = $dimension ? $dimension->{label}
-                : _humanize($association_name) . ' - ' . $field_label;
+                : join ' - ', (map { _humanize($_) } split /\./, $association_name), $field_label;
             $label = $self->localize(
                 $domain, "fields.$path.label", $label,
                 {kind => 'field', path => $path, attribute => 'label'},
@@ -995,7 +986,7 @@ sub _field_link ($domain, $path, $column) {
     die "link id field for $path must be a relative field name\n"
         unless defined($id_field) && !ref($id_field)
             && "$id_field" =~ /\A[A-Za-z_][A-Za-z0-9_]*\z/;
-    my ($association) = "$path" =~ /\A([^.]+)\./;
+    my ($association) = "$path" =~ /\A(.+)\.[^.]+\z/;
     my $resolved_id_field = defined($association) ? "$association.$id_field" : "$id_field";
     my $resolved = eval { $domain->resolve($resolved_id_field) };
     die "link id field $resolved_id_field for $path is not queryable\n" unless $resolved;

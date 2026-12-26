@@ -1498,6 +1498,12 @@ in the View and Filters tabs. See L<Selecto::Components::QueryLibrary>.
 Groups on the dimension key while displaying its name. Drilldowns use the
 key.
 
+=item C<joins> in a join
+
+The columns of a table that is joined through another one are offered too, such
+as C<subscription.plan.name>, if every step leads to one row. A nested
+C<star_dimension> offers its display field alone.
+
 =item C<extensions.i18n>
 
 The localization namespace and terms. See L<Selecto::Components::I18N>.

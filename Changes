@@ -1,6 +1,13 @@
 Revision history for Selecto-Components
 
 0.6.0  Unreleased
+    - The Explorer, the SPA descriptor and default_fields offer the columns of
+      a table that is joined through another one, such as
+      subscription.plan.name, if the domain declares that join in the joins of
+      the first and every step leads to one row. Only a nested star dimension
+      was offered, by its display field; that has not changed. A column that
+      must not appear there needs hidden on the joined table or that path in the
+      domain, because the picker shows it now.
     - An action handler that runs an action which a person has to confirm, and
       has no confirmation, is answered with 422 action_needs_confirmation; one
       whose rows changed since with 409 action_confirmation_outdated. It was a
