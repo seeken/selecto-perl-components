@@ -46,8 +46,8 @@ is(Selecto::Components::QueryLibrary->input_type('decimal'), 'number',
 is(Selecto::Components::QueryLibrary->input_type('application/status'), 'text',
     'application-specific types fall back to text controls');
 
-my $hidden_contract = $domain->contract;
-$hidden_contract->{query_library}{segments}{low_stock}{picker_hidden} = 1;
+my $hidden_contract = $domain->as_document;
+$hidden_contract->{annotations}{query_library}{segments}{low_stock}{picker_hidden} = JSON::PP::true;
 my $hidden_domain = Selecto::Domain->parse($hidden_contract, strict => 1);
 my $config = Selecto::Components::Config->new(
     %{TestSelectoComponents::config()}, id => 'hidden-segment-test',
@@ -71,7 +71,7 @@ my $selected_picker = Selecto::Components::Renderer::Builder
 like $selected_picker, qr/name="query_library_segment" value="low_stock"[^>]*checked/,
     'selected compatibility segments remain visible and removable';
 
-my $group_contract = $domain->contract;
+my $group_contract = $domain->as_document;
 $group_contract->{query_library}{segments}{stock_yes} = {
     label => 'Stock: yes', filters => [['not_null', 'id']],
 };
@@ -158,8 +158,8 @@ my $duplicate_choice = Selecto::Components::State->from_input(
 );
 ok !$duplicate_choice->valid, 'forged multiple values for one radio group are rejected';
 
-my $flag_contract = $domain->contract;
-$flag_contract->{query_library}{segments}{flagged} = {filters => [['eq', 'id', JSON::PP::false()], ['in', 'id', [JSON::PP::true()]]]};
+my $flag_contract = $domain->as_document;
+$flag_contract->{query_library}{segments}{flagged} = {filters => [['eq', 'discontinued', JSON::PP::false()], ['in', 'discontinued', [JSON::PP::true()]]]};
 $flag_contract->{query_library}{views}{flagged} = {segments => ['flagged']};
 my $flag_domain = Selecto::Domain->parse($flag_contract, strict => 1);
 my $flag_state  = Selecto::Components::State->from_input($config, $flag_domain, {q => 1, field => 'product_name', query_library_view => 'flagged'});

@@ -14,9 +14,9 @@ use Selecto::Components::Renderer;
 
 sub relation {
     my ($table, $types, %extra) = @_;
-    return {source_table => $table, primary_key => 'id', fields => [sort keys %$types],
+    return {source_table => $table, primary_key => 'id', rows => {tenant => 'tenant_id'},
         columns => {map { ($_ => {type => $types->{$_},
-            ($table eq 'coverage_notes' && $_ eq 'stage' ? (value_order => ['open', 'done']) : ())}) } keys %$types}, associations => {}, %extra};
+            ($table eq 'coverage_notes' && $_ eq 'stage' ? (value_order => ['open', 'done']) : ())}) } keys %$types}, %extra};
 }
 
 for my $backend ('sqlite', ($ENV{SELECTO_PERL_TEST_POSTGRES_URL} ? ('postgresql') : ())) {
@@ -40,13 +40,13 @@ for my $backend ('sqlite', ($ENV{SELECTO_PERL_TEST_POSTGRES_URL} ? ('postgresql'
             [12, 1, 2, 'mark', 'done', 7], [13, 1, 3, 'memo', 'done', 8],
             [14, 1, 3, 'mark', undef, 3],
             [10, 2, 1, 'private', 'private', 999];
-        my $domain = Selecto::Domain->parse({schema_version => 1, name => 'Coverage items',
+        my $domain = Selecto::Domain->parse({schema_version => 3, name => 'coverage_items', label => 'Coverage items',
             source => relation('coverage_items', {id => 'integer', tenant_id => 'integer', area => 'string',
-                stage => 'string', points => 'integer', day => 'date'}, tenant_field => 'tenant_id',
-                associations => {notes => {queryable => 'note', owner_key => 'id', related_key => 'item_id'}}),
+                stage => 'string', points => 'integer', day => 'date'},
+                associations => {notes => {to => 'note', on => {id => 'item_id'}, join => 'left', cardinality => 'many'}}),
             schemas => {note => relation('coverage_notes', {id => 'integer', tenant_id => 'integer', item_id => 'integer',
-                kind => 'string', stage => 'string', weight => 'integer'}, tenant_field => 'tenant_id')},
-            joins => {}, retarget => {targets => {notes => {label => 'Notes'}}},
+                kind => 'string', stage => 'string', weight => 'integer'})},
+            retarget => {targets => {notes => {label => 'Notes'}}},
             query_library => {segments => {area_a => {filters => [['eq', 'area', 'A']]}}}}, strict => 1);
         my $engine = Selecto::Engine->new(domain => $domain, adapter => Selecto->adapter($backend => dbh => $dbh), scope => {tenant => 1});
         my $app = Mojolicious->new;

@@ -1,14 +1,23 @@
 package Selecto::Components::QueryLibrary;
 
 use Mojo::Base -base, -signatures;
+use Selecto::Components::Contract ();
 use Selecto::Components::Util qw(humanize);
 use Selecto::QueryLibrary ();
 
 sub entries ($class, $domain, $registry, $config = undef) {
     my $definitions = Selecto::QueryLibrary->definitions($domain, $registry);
+    my $contract = Selecto::Components::Contract::view($domain);
+    my $ann_reg = ref($contract->{annotations}) eq 'HASH'
+        && ref($contract->{annotations}{query_library}) eq 'HASH'
+        && ref($contract->{annotations}{query_library}{$registry}) eq 'HASH'
+        ? $contract->{annotations}{query_library}{$registry}
+        : {};
     my @entries = map {
         my $id = "$_";
         my $spec = $definitions->{$_};
+        my $ann = ref($ann_reg->{$id}) eq 'HASH' ? $ann_reg->{$id} : {};
+        my $picker_hidden = $spec->{picker_hidden} || $ann->{picker_hidden};
         {
             id => $id,
             label => _localized(
@@ -22,7 +31,7 @@ sub entries ($class, $domain, $registry, $config = undef) {
                 {kind => 'query_library', registry => $registry, id => $id, attribute => 'description'},
             ),
             capability => _text($spec->{capability}),
-            ($spec->{picker_hidden} ? (picker_hidden => 1) : ()),
+            ($picker_hidden ? (picker_hidden => 1) : ()),
         }
     } grep { ref($definitions->{$_}) eq 'HASH' } keys %$definitions;
     return [sort {

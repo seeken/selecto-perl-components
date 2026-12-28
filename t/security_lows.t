@@ -15,13 +15,14 @@ subtest 'findings 5 and 9: SQL and host target admission precede all row data ca
     my $dbh = DBI->connect('dbi:SQLite:dbname=:memory:', '', '', {RaiseError=>1,PrintError=>0});
     $dbh->do('CREATE TABLE items (id integer primary key, label text, ready integer)');
     $dbh->do(q{INSERT INTO items VALUES (1,'Ready',1),(2,'Not ready',0)});
-    my $domain = Selecto::Domain->parse({schema_version=>1,name=>'Items',
-        source=>{source_table=>'items',primary_key=>'id',fields=>[qw(id label ready)],
-            columns=>{id=>{type=>'integer'},label=>{type=>'string'},ready=>{type=>'boolean',internal=>1}},associations=>{}},
-        schemas=>{},joins=>{},actions=>{review=>{label=>'Review',type=>'bulk_action',scope=>'bulk',
-            selection=>{mode=>'rows',min_rows=>1,max_rows=>1,eligibility_field=>'ready'},
-            inputs=>{kind=>{type=>'select',choice_source=>'kinds'}, owner=>{type=>'lookup',lookup_source=>'owners'}},
-            execution=>{kind=>'host',operation=>'review'}}}},strict=>1);
+    my $domain = Selecto::Domain->parse({schema_version=>3,name=>'Items',
+        source=>{source_table=>'items',primary_key=>'id',rows=>'shared',
+            columns=>{id=>{type=>'integer'},label=>{type=>'string'},ready=>{type=>'boolean',picker_hidden=>JSON::PP::true}}},
+        actions=>{review=>{label=>'Review',targets=>{min=>1,max=>1},
+            form=>{offer_if=>'ready'},
+            inputs=>{kind=>{type=>'string',control=>'select'}, owner=>{type=>'string',lookup_source=>'owners'}},
+            host=>{command=>'review'}}},
+        annotations=>{action_choice_sources=>{review=>{kind=>'kinds'}}}},strict=>1);
     my ($forms,$choices,$lookups,$executed,$deny,$revoke) = (0,0,0,0,0,0);
     my $app = Mojolicious->new; $app->secrets(['synthetic-low-targets']); csrf($app);
     $app->plugin('Selecto::Components'=>{websocket_enabled=>0,explorers=>{items=>{

@@ -9,7 +9,7 @@ sub build {
  my ($dbh,$backend)=@_;
  $dbh->do('CREATE TEMP TABLE orders(id INTEGER,region TEXT,state_code TEXT,quoted_amount INTEGER,piece_count INTEGER)');
  $dbh->do(q{INSERT INTO orders VALUES(1,'East','OP',100,1),(2,'East','OP',100,9),(3,'East','PL',300,2),(4,'West','OP',120,2),(5,'West','PL',80,0)});
- my $d=Selecto::Domain->parse({schema_version=>1,name=>'Orders',source=>{source_table=>'orders',primary_key=>'id',fields=>[qw(id region state_code quoted_amount piece_count)],columns=>{id=>{type=>'integer'},region=>{type=>'string'},state_code=>{type=>'string'},quoted_amount=>{type=>'integer',unit=>{kind=>'currency',code=>'USD'}},piece_count=>{type=>'integer',unit=>{kind=>'count'}}},associations=>{}},schemas=>{},joins=>{},ratio_measures=>{
+ my $d=Selecto::Domain->parse({schema_version=>3,name=>'orders',label=>'Orders',source=>{source_table=>'orders',primary_key=>'id',rows=>'shared',columns=>{id=>{type=>'integer'},region=>{type=>'string'},state_code=>{type=>'string'},quoted_amount=>{type=>'integer',unit=>{kind=>'currency',code=>'USD'}},piece_count=>{type=>'integer',unit=>{kind=>'count'}}}},ratio_measures=>{
  amount_per_piece=>{label=>'Quoted amount per piece',numerator=>{field=>'quoted_amount',function=>'sum'},denominator=>{field=>'piece_count',function=>'sum'},unit=>{kind=>'currency',code=>'USD'}},
  derived_amount_per_piece=>{label=>'Derived quoted amount per piece',numerator=>{field=>'quoted_amount',function=>'sum'},denominator=>{field=>'piece_count',function=>'sum'}},
  }},strict=>1);

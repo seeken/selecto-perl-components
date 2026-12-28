@@ -25,13 +25,12 @@ sub app {
         [4, '2026-03-08', 'West'], [5, '2026-02-15', 'East'];
     my ($today) = $dbh->selectrow_array('SELECT CURRENT_DATE');
     $dbh->do('INSERT INTO asof_events VALUES (6, ?, ?)', undef, $today, 'Now');
-    my $domain = Selecto::Domain->parse({schema_version => 1, name => 'As of events',
-        source => {source_table => 'asof_events', primary_key => 'id', fields => [qw(id day region)],
-            columns => {id => {type => 'integer'}, day => {type => 'date'}, region => {type => 'string'}}, associations => {}},
-        schemas => {}, joins => {},
+    my $domain = Selecto::Domain->parse({schema_version => 3, name => 'as_of_events', label => 'As of events',
+        source => {source_table => 'asof_events', primary_key => 'id', rows => 'shared',
+            columns => {id => {type => 'integer'}, day => {type => 'date'}, region => {type => 'string'}}},
         query_library => {segments => {today => {filters => [['eq', 'region', 'East']]}},
             views => {today => {segments => ['today']}}},
-        extensions => {i18n => {namespace => 'asof'}}}, strict => 1);
+        annotations => {i18n => {namespace => 'asof'}}}, strict => 1);
     my $adapter = Selecto->adapter($backend => (dbh => $dbh));
     my %settings = (%host_options, default_fields => [qw(id day region)], default_group => ['region'],
         engine_factory => sub { Selecto::Engine->new(domain => $domain, adapter => $adapter) },

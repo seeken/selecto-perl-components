@@ -18,8 +18,8 @@ plan skip_all => 'DBD::SQLite is not installed' unless eval { require DBD::SQLit
 my $dbh = DBI->connect('dbi:SQLite:dbname=:memory:', undef, undef, {RaiseError => 1, PrintError => 0, AutoCommit => 1});
 $dbh->do('CREATE TABLE sales (id integer primary key, region text, amount integer)');
 $dbh->do(q{INSERT INTO sales VALUES (1,'east',10), (2,'north',20), (3,'west',30)});
-my $domain = Selecto::Domain->parse({name => 'Sales', source => {
-    source_table => 'sales', primary_key => 'id', fields => [qw(id region amount)], associations => {},
+my $domain = Selecto::Domain->parse({schema_version => 3, name => 'Sales', source => {
+    source_table => 'sales', primary_key => 'id', rows => 'shared',
     columns => {id => {type => 'integer'}, region => {type => 'string'},
         amount => {type => 'integer', unit => {kind => 'count'}, behavior => 'flow'}},
 }});

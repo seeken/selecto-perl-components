@@ -64,7 +64,7 @@ for my $backend (qw(sqlite postgresql)) {
         push @cleanup, $dbh if $backend eq 'postgresql';
         $dbh->do("INSERT INTO $table VALUES (1,'MI','OH',7,100,80), (2,'MI','OH',15,200,150), (3,'MI','TX',8,50,40),
             (4,'MI','TX',30,300,250), (5,'OH','TX',12,70,60), (6,'MI','OH',6,10,5)");
-        my $domain = Selecto::Domain->new(name => 'Orders', table => $table,
+        my $domain = Selecto::Domain->new(name => 'Orders', table => $table, rows => 'shared',
             fields => {id => 'integer', origin => 'string', destination => 'string', days => 'integer',
                 quoted_amount => 'integer', haul_cost => 'integer'});
         my $adapter = Selecto->adapter($backend => (dbh => $dbh));

@@ -215,11 +215,11 @@ sub _detail ($class, $config, $domain, $state, $options) {
     my %action_eligibility_fields;
     my $action_specs = $domain->actions;
     for my $action_id (@action_ids) {
-        my $selection = ref($action_specs) eq 'HASH'
-            && ref($action_specs->{$action_id}) eq 'HASH'
-            ? $action_specs->{$action_id}{selection} : undef;
-        next unless ref($selection) eq 'HASH';
-        my $field = $selection->{eligibility_field};
+        my $spec = ref($action_specs) eq 'HASH' && ref($action_specs->{$action_id}) eq 'HASH'
+            ? $action_specs->{$action_id} : undef;
+        my $form = ref($spec) eq 'HASH' && ref($spec->{form}) eq 'HASH' ? $spec->{form} : undef;
+        next unless ref($form) eq 'HASH';
+        my $field = $form->{offer_if};
         next unless defined($field) && !ref($field) && length("$field");
         if ("$field" =~ /\A__/) {
             $action_eligibility_fields{$action_id} = "$field";
@@ -246,12 +246,13 @@ sub _detail ($class, $config, $domain, $state, $options) {
     }
     my %action_row_details;
     for my $action_id (@action_ids) {
-        my $selection = ref($action_specs) eq 'HASH' && ref($action_specs->{$action_id}) eq 'HASH'
-            ? $action_specs->{$action_id}{selection} : undef;
-        next unless ref($selection) eq 'HASH' && ($selection->{mode} // '') eq 'groups'
-            && ref($selection->{row_details}) eq 'ARRAY';
+        my $spec = ref($action_specs) eq 'HASH' && ref($action_specs->{$action_id}) eq 'HASH'
+            ? $action_specs->{$action_id} : undef;
+        my $form = ref($spec) eq 'HASH' && ref($spec->{form}) eq 'HASH' ? $spec->{form} : undef;
+        next unless ref($spec) eq 'HASH' && ref($spec->{groups}) eq 'HASH'
+            && ref($form) eq 'HASH' && ref($form->{row_details}) eq 'ARRAY';
         my (@details, %seen_detail);
-        for my $detail (@{$selection->{row_details}}) {
+        for my $detail (@{$form->{row_details}}) {
             next unless ref($detail) eq 'HASH';
             my $id = defined($detail->{id}) && !ref($detail->{id}) ? "$detail->{id}" : '';
             my $field = defined($detail->{field}) && !ref($detail->{field}) ? "$detail->{field}" : '';
@@ -881,7 +882,7 @@ sub _declared_value_order ($domain, $field) {
     return () unless defined $values;
     die "value_order must contain at most 500 scalar values of at most 1000 characters\n"
         unless ref($values) eq 'ARRAY' && @$values <= 500
-            && !grep { !defined($_) || ref($_) || length($_) > 1000 } @$values;
+            && !grep { !defined($_) || (ref($_) && !JSON::PP::is_bool($_)) || (!ref($_) && length($_) > 1000) } @$values;
     my $boolean = ($domain->field_metadata($field)->{type} // '') =~ /\A(?:bool|boolean)\z/i;
     my @values = $boolean ? map {
         my $key = Selecto::Components::GroupValue->boolean_key($_);

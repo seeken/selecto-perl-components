@@ -21,7 +21,7 @@ my $app = sub {
     my $factory = $spec->{engine_factory};
     $spec->{engine_factory} = sub {
         my $engine = $factory->(@_);
-        my $contract = dclone($engine->domain->as_contract);
+        my $contract = dclone($engine->domain->as_document);
         $edit->($contract);
         return Selecto::Engine->new(domain => Selecto::Domain->parse($contract), adapter => $engine->adapter);
     };
@@ -44,9 +44,9 @@ my @declared = $offered->($app->(sub { }));
 ok scalar(grep { $_ eq 'consolidate' } @declared), 'the action is offered where its co-domain is declared';
 ok @declared > 1, 'among others';
 
-my ($narrowed, $spec) = $app->(sub { delete $_[0]{co_domains}{carriers} });
-is_deeply [$offered->($narrowed, $spec)], [grep { $_ ne 'consolidate' } @declared], 'without the co-domain only that action is gone';
-ok scalar(grep { /\Awarn .*consolidate is not available: .*unknown co-domain carriers/ } @log), 'the log says why';
+my ($narrowed, $spec) = $app->(sub { delete $_[0]{schemas}{carriers}{lookup} });
+is_deeply [$offered->($narrowed, $spec)], [grep { $_ ne 'consolidate' } @declared], 'without lookup declaration only that action is gone';
+ok scalar(grep { /\Awarn .*consolidate is not available: .*unknown lookup target carriers/ } @log), 'the log says why';
 
 my $t = Test::Mojo->new($narrowed);
 my $answer = sub {
@@ -64,7 +64,7 @@ for my $request (['the lookup', 'get', $lookup], ['the action', 'post', '', form
 }
 
 # Other faults of an action stay errors.
-my ($broken) = $app->(sub { $_[0]{actions}{consolidate}{inputs} = {carrier_party_id => {type => 'lookup'}} });
+my ($broken) = $app->(sub { $_[0]{actions}{consolidate}{inputs} = {carrier_party_id => {type => 'integer', lookup_source => 'unconfigured_source'}} });
 Test::Mojo->new($broken)->get_ok("/explore/products/actions/consolidate$lookup")->status_is(500);
 
 done_testing;

@@ -7,6 +7,7 @@ use warnings;
 use Mojo::Base -base, -signatures;
 use Scalar::Util qw(blessed looks_like_number);
 use Selecto::API::EngineHandler ();
+use Selecto::Components::Contract ();
 
 sub find ($class, $domain, $id) {
     return undef unless defined($id) && !ref($id)
@@ -57,6 +58,28 @@ sub load ($class, $engine, $editor, $target) {
     return $record;
 }
 
+sub field_choices ($class, $domain, $spec) {
+    my $field = $spec->{field};
+    my $choices = $spec->{choices} // $domain->field_metadata($field)->{choices};
+    return $choices if ref($choices) eq 'ARRAY' && @$choices;
+    my $vfk = $domain->values_foreign_keys->{$field};
+    return undef unless ref($vfk) eq 'HASH' && defined($vfk->{association});
+    my $assoc = $domain->associations->{$vfk->{association}};
+    return undef unless $assoc && ref($assoc->values) eq 'ARRAY' && @{$assoc->values};
+    my $key_col = $vfk->{value_field};
+    my $contract = Selecto::Components::Contract::view($domain);
+    my $schema = ref($contract->{schemas}) eq 'HASH' && defined($assoc->queryable)
+        ? $contract->{schemas}{$assoc->queryable} : undef;
+    my $label_col = ref($schema) eq 'HASH' && defined($schema->{label_field}) && !ref($schema->{label_field})
+        ? $schema->{label_field} : $key_col;
+    return [map {
+        +{
+            value => $_->{$key_col},
+            label => defined($_->{$label_col}) ? "$_->{$label_col}" : "$_->{$key_col}",
+        }
+    } grep { ref($_) eq 'HASH' && defined($_->{$key_col}) } @{$assoc->values}];
+}
+
 sub normalize ($class, $domain, $editor, $params, $original = undef) {
     my (%values, %errors);
     for my $spec (@{$editor->{fields} // []}) {
@@ -64,8 +87,7 @@ sub normalize ($class, $domain, $editor, $params, $original = undef) {
         my $field = $spec->{field};
         my $definition = $domain->resolve($field);
         my $type = lc($definition->{type} // 'string');
-        my $options = $spec->{options}
-            // $domain->field_metadata($field)->{options};
+        my $options = $class->field_choices($domain, $spec);
         my $control = $spec->{control}
             // (ref($options) eq 'ARRAY' && @$options
                 ? 'select' : _control_for_type($type));

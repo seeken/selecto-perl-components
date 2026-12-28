@@ -76,11 +76,10 @@ $dbh->do(q{INSERT INTO products VALUES
 # The Selecto domain is the allowlist: only these tables, columns and joins
 # can ever be queried from the browser.
 my $domain = Selecto::Domain->parse({
-    schema_version => 1,
+    schema_version => 3,
     name => 'Products',
     source => {
-        source_table => 'products', primary_key => 'id',
-        fields => [qw(id product_name category_id unit_price units_in_stock)],
+        source_table => 'products', primary_key => 'id', rows => 'shared',
         columns => {
             id => {type => 'integer'},
             product_name => {type => 'string', label => 'Product'},
@@ -89,19 +88,20 @@ my $domain = Selecto::Domain->parse({
             units_in_stock => {type => 'integer', label => 'In stock'},
         },
         associations => {
-            category => {queryable => 'categories',
-                owner_key => 'category_id', related_key => 'id'},
+            category => {
+                to => 'categories',
+                on => {category_id => 'id'},
+                join => 'inner',
+                cardinality => 'one',
+            },
         },
     },
     schemas => {
         categories => {
-            source_table => 'categories', primary_key => 'id',
-            fields => [qw(id category_name)],
+            source_table => 'categories', primary_key => 'id', rows => 'shared',
             columns => {id => {type => 'integer'}, category_name => {type => 'string'}},
-            associations => {},
         },
     },
-    joins => {category => {type => 'inner'}},
 }, strict => 1);
 
 my $adapter = Selecto->adapter(sqlite => (dbh => $dbh));

@@ -3,6 +3,7 @@ package TestSelectoComponents;
 use 5.034;
 use strict;
 use warnings;
+use JSON::PP ();
 use Mojolicious;
 use Selecto;
 use Selecto::Adapter ();
@@ -28,16 +29,21 @@ sub domain {
 }
 
 sub private_domain {
-    return _domain({ query_params => 0 });
+    return _domain({ query_params => JSON::PP::false });
 }
 
 sub carrier_domain {
     return Selecto::Domain->parse({
-        schema_version => 1,
+        schema_version => 3,
         name => 'Carriers',
         source => {
-            source_table => 'parties', primary_key => 'id',
-            fields => [qw(id party_name site_code city region active)],
+            source_table => 'parties', primary_key => 'id', rows => 'shared',
+            label_field => 'party_name',
+            lookup => {
+                search => [qw(party_name site_code city region)],
+                show => [qw(id site_code city region)],
+                order_by => [['party_name', 'asc'], ['id', 'asc']],
+            },
             columns => {
                 id => {type => 'integer', label => 'Party ID'},
                 party_name => {type => 'string', label => 'Company'},
@@ -46,9 +52,7 @@ sub carrier_domain {
                 region => {type => 'string', label => 'Region'},
                 active => {type => 'string'},
             },
-            associations => {},
         },
-        schemas => {}, joins => {},
         query_library => {
             segments => {
                 carriers => {filters => [['eq', 'active', 'yes']]},
@@ -72,20 +76,18 @@ sub carrier_domain {
 sub _domain {
     my ($components) = @_;
     return Selecto::Domain->parse({
-        schema_version => 1,
+        schema_version => 3,
         domain_version => '1.0.0',
         name => 'Products',
         source => {
             source_table => 'products',
             primary_key => 'id',
-            fields => [qw(
-                id product_name category_id unit_price units_in_stock created_on discontinued
-                consolidate_ready
-            )],
+            rows => 'shared',
             columns => {
                 id => { type => 'integer' },
                 product_name => {
                     type => 'string',
+                    write => ['update'],
                     link => {
                         url_template => '/products/view?id={{id}}',
                         id_field => 'id',
@@ -94,15 +96,16 @@ sub _domain {
                 category_id => { type => 'integer' },
                 unit_price => {
                     type => 'decimal',
+                    write => ['update'],
                     unit => {kind => 'currency', code => 'USD'},
                     behavior => 'flow',
                 },
                 units_in_stock => { type => 'integer' },
-                created_on => { type => 'date' },
-                discontinued => { type => 'boolean' },
+                created_on => { type => 'date', write => ['update'] },
+                discontinued => { type => 'boolean', write => ['update'] },
                 consolidate_ready => {
                     type => 'boolean',
-                    internal => 1,
+                    picker_hidden => JSON::PP::true,
                     computed => {
                         kind => 'predicate',
                         expression => ['gt', 'units_in_stock', 0],
@@ -111,9 +114,10 @@ sub _domain {
             },
             associations => {
                 category => {
-                    queryable => 'categories',
-                    owner_key => 'category_id',
-                    related_key => 'id',
+                    to => 'categories',
+                    on => { category_id => 'id' },
+                    join => 'inner',
+                    cardinality => 'one',
                 },
             },
         },
@@ -121,39 +125,34 @@ sub _domain {
             categories => {
                 source_table => 'categories',
                 primary_key => 'id',
-                fields => [qw(id category_name)],
+                rows => 'shared',
                 columns => {
                     id => { type => 'integer' },
                     category_name => { type => 'string' },
                 },
-                associations => {},
+            },
+            carriers => {
+                source_table => 'parties',
+                primary_key => 'id',
+                rows => 'shared',
+                label_field => 'party_name',
+                lookup => {
+                    search => [qw(party_name site_code city region)],
+                    show => [qw(id site_code city region)],
+                    order_by => [['party_name', 'asc'], ['id', 'asc']],
+                },
+                columns => {
+                    id => {type => 'integer', label => 'Party ID'},
+                    party_name => {type => 'string', label => 'Company'},
+                    site_code => {type => 'string', label => 'Site code'},
+                    city => {type => 'string', label => 'City'},
+                    region => {type => 'string', label => 'Region'},
+                    active => {type => 'string'},
+                },
             },
         },
-        joins => { category => { type => 'inner' } },
         writes => {
-            operations => {update => {enabled => 1}},
-            fields => {
-                product_name => {updatable => 1},
-                unit_price => {updatable => 1},
-                created_on => {updatable => 1},
-                discontinued => {updatable => 1},
-            },
-        },
-        editors => {
-            product_profile => {
-                label => 'Edit product', submit_label => 'Save product',
-                fields => [
-                    {field => 'id', label => 'Product ID', readonly => 1,
-                        section => 'Identity'},
-                    {field => 'product_name', required => 1, section => 'Profile'},
-                    {field => 'unit_price', control => 'number', nullable => 1,
-                        section => 'Profile', help => 'Selling price per unit.'},
-                    {field => 'created_on', control => 'date', nullable => 1,
-                        section => 'Profile'},
-                    {field => 'discontinued', required => 1, section => 'Profile'},
-                ],
-                actions => ['edit_one_product'],
-            },
+            update => {},
         },
         query_library => {
             segments => {
@@ -163,16 +162,15 @@ sub _domain {
                     filters => [['lt', 'units_in_stock', ['param', 'threshold']]],
                     parameters => {
                         threshold => {
-                            type => 'integer', required => 1, label => 'Stock threshold',
+                            type => 'integer', required => JSON::PP::true, label => 'Stock threshold',
                         },
                     },
                 },
                 premium => {
                     label => 'Premium products',
-                    capability => 'products.read',
                     filters => [['gte', 'unit_price', ['param', 'minimum_price']]],
                     parameters => {
-                        minimum_price => {type => 'decimal', required => 1},
+                        minimum_price => {type => 'decimal', required => JSON::PP::true},
                     },
                 },
             },
@@ -195,137 +193,144 @@ sub _domain {
                 },
             },
         },
-        co_domains => {
-            carriers => {
-                domain => 'parties', view => 'carrier_lookup',
-                search => {
-                    fields => [qw(id party_name site_code city region)],
-                    mode => 'prefix', rank => 1,
-                },
-                result => {
-                    value_field => 'id', label_field => 'party_name',
-                    description_fields => [qw(id site_code city region)],
-                },
-            },
-        },
-        detail_actions => {
-            open_product => {
-                name => 'Open product maintenance',
-                description => 'Open this product in maintenance.',
-                type => 'iframe_modal',
-                required_fields => [qw(id product_name)],
-                payload => {
-                    url_template => '/products/maint?id={{id}}&name={{product_name}}',
-                    title => 'Product {{product_name}}',
-                    size => 'fullscreen',
-                    referrer_policy => 'same-origin',
-                    navigation_enabled => 1,
-                },
-            },
-            open_product_page => {
-                name => 'Open product page',
-                description => 'Leave the explorer and open product maintenance.',
-                type => 'external_link',
-                required_fields => ['id'],
-                payload => {
-                    url_template => '/products/maint?id={{id}}',
-                    target => '_self',
-                },
-            },
-            edit_product => {
-                name => 'Edit product', type => 'record_editor',
-                required_fields => [qw(id product_name)],
-                payload => {
-                    editor => 'product_profile', target_field => 'id',
-                    title => 'Edit {{product_name}}', size => 'lg',
-                    navigation_enabled => 1,
-                },
-            },
-        },
         actions => {
             add_product_note => {
                 label => 'Add Product Note',
                 description => 'Add a note to selected products.',
-                type => 'bulk_action',
-                scope => 'bulk',
+                targets => { min => 1, max => 1000 },
                 inputs => {
                     note_type => {
-                        label => 'Note type', type => 'select',
-                        choice_source => 'product_note_types', required => 1,
+                        label => 'Note type', type => 'string', control => 'select',
+                        required => JSON::PP::true,
                     },
                     comment => {
-                        label => 'Comment', type => 'textarea',
-                        required => 1, min_length => 1, max_length => 255,
+                        label => 'Comment', type => 'string', control => 'textarea',
+                        required => JSON::PP::true,
+                        rules => [{ length => { min => 1, max => 255 } }],
                     },
                 },
-                execution => {kind => 'host', operation => 'add_product_note'},
+                host => { command => 'add_product_note' },
             },
             mark_for_review => {
                 label => 'Mark for Review',
                 description => 'Mark selected products for review.',
-                type => 'bulk_action',
-                scope => 'bulk',
+                targets => { min => 1, max => 1000 },
                 inputs => {
                     reason => {
-                        label => 'Reason', type => 'textarea',
-                        required => 1, min_length => 1, max_length => 120,
+                        label => 'Reason', type => 'string', control => 'textarea',
+                        required => JSON::PP::true,
+                        rules => [{ length => { min => 1, max => 120 } }],
                     },
                 },
-                execution => {kind => 'host', operation => 'mark_for_review'},
+                host => { command => 'mark_for_review' },
             },
             edit_one_product => {
                 label => 'Edit One Product',
                 description => 'Edit one product through a row dialog.',
-                type => 'bulk_action', scope => 'row', bulk => {enabled => 1},
-                selection => {
-                    mode => 'rows', min_rows => 1, max_rows => 1,
-                    presentation => 'row_dialog',
-                },
+                targets => { min => 1, max => 1 },
+                form => { place => 'row_dialog' },
                 inputs => {note => {
-                    label => 'Note', type => 'string', required => 1,
-                    min_length => 1, max_length => 80,
+                    label => 'Note', type => 'string', required => JSON::PP::true,
+                    rules => [{ length => { min => 1, max => 80 } }],
                 }},
-                execution => {kind => 'host', operation => 'edit_one_product'},
+                host => { command => 'edit_one_product' },
             },
             set_reorder_level => {
                 label => 'Set Reorder Level',
                 description => 'Set a compact value directly in the result row.',
-                type => 'bulk_action', scope => 'row', bulk => {enabled => 1},
-                selection => {
-                    mode => 'rows', min_rows => 1, max_rows => 1,
-                    presentation => 'row_inline',
-                },
+                targets => { min => 1, max => 1 },
+                form => { place => 'row_inline' },
                 inputs => {level => {
-                    label => 'Level', type => 'number', required => 1, minimum => 0,
+                    label => 'Level', type => 'decimal', required => JSON::PP::true,
+                    rules => [{ gte => 0 }],
                 }},
-                execution => {kind => 'host', operation => 'set_reorder_level'},
+                host => { command => 'set_reorder_level' },
             },
             consolidate => {
                 label => 'Consolidate',
                 description => 'Consolidate selected products into orders.',
-                type => 'bulk_action',
-                scope => 'bulk',
-                selection => {
-                    mode => 'groups',
+                targets => { min => 1, max => 1000 },
+                form => {
+                    submit_label => 'Consolidate',
                     palette => 'lucky_charms',
-                    max_groups => 6,
-                    eligibility_field => 'consolidate_ready',
+                    offer_if => 'consolidate_ready',
                     row_details => [{
                         id => 'stock', label => 'Stock', field => 'units_in_stock',
                     }],
-                    group_inputs => [{
-                        id => 'carrier_party_id', label => 'Carrier', type => 'lookup',
-                        co_domain => 'carriers', value_type => 'integer',
-                        direct_entry => 1, minimum_query_length => 2,
-                        placeholder => 'Carrier name, site code, ID, city, or region',
-                        required => 1, minimum => 1,
-                    }],
                 },
-                submit_label => 'Consolidate',
-                execution => {kind => 'host', operation => 'consolidate'},
+                groups => {
+                    max => 6,
+                    inputs => {
+                        carrier_party_id => {
+                            label => 'Carrier', type => 'integer',
+                            refers_to => { schema => 'carriers', where => [['eq', 'active', 'yes']] },
+                            direct_entry => JSON::PP::true, minimum_query_length => 2,
+                            placeholder => 'Carrier name, site code, ID, city, or region',
+                            required => JSON::PP::true, rules => [{ gte => 1 }],
+                        },
+                    },
+                },
+                host => { command => 'consolidate' },
             },
         },
-        (defined($components) ? (components => $components) : ()),
+        annotations => {
+            action_choice_sources => {
+                add_product_note => { note_type => 'product_note_types' },
+            },
+            explorer => {
+                editors => {
+                    product_profile => {
+                        label => 'Edit product', submit_label => 'Save product',
+                        fields => [
+                            {field => 'id', label => 'Product ID', readonly => JSON::PP::true,
+                                section => 'Identity'},
+                            {field => 'product_name', required => JSON::PP::true, section => 'Profile'},
+                            {field => 'unit_price', control => 'number', nullable => JSON::PP::true,
+                                section => 'Profile', help => 'Selling price per unit.'},
+                            {field => 'created_on', control => 'date', nullable => JSON::PP::true,
+                                section => 'Profile'},
+                            {field => 'discontinued', required => JSON::PP::true, section => 'Profile'},
+                        ],
+                        actions => ['edit_one_product'],
+                    },
+                },
+                detail_actions => {
+                    open_product => {
+                        name => 'Open product maintenance',
+                        description => 'Open this product in maintenance.',
+                        type => 'iframe_modal',
+                        required_fields => [qw(id product_name)],
+                        payload => {
+                            url_template => '/products/maint?id={{id}}&name={{product_name}}',
+                            title => 'Product {{product_name}}',
+                            size => 'fullscreen',
+                            referrer_policy => 'same-origin',
+                            navigation_enabled => JSON::PP::true,
+                        },
+                    },
+                    open_product_page => {
+                        name => 'Open product page',
+                        description => 'Leave the explorer and open product maintenance.',
+                        type => 'external_link',
+                        required_fields => ['id'],
+                        payload => {
+                            url_template => '/products/maint?id={{id}}',
+                            target => '_self',
+                        },
+                    },
+                    edit_product => {
+                        name => 'Edit product', type => 'record_editor',
+                        required_fields => [qw(id product_name)],
+                        payload => {
+                            editor => 'product_profile', target_field => 'id',
+                            title => 'Edit {{product_name}}', size => 'lg',
+                            navigation_enabled => JSON::PP::true,
+                        },
+                    },
+                },
+                (defined($components) ? (components => $components) : ()),
+            },
+        },
     }, strict => 1);
 }
 
@@ -375,23 +380,6 @@ sub config {
                         description => 'ID 777 · Chicago, IL',
                     },
                 ];
-            },
-        },
-        co_domain_engines => {
-            parties => sub {
-                return Selecto::Engine->new(
-                    domain => carrier_domain(),
-                    adapter => TestSelectoComponents::CarrierAdapter->new(
-                        dbh => bless({}, 'TestSelectoComponents::DBH'),
-                    ),
-                );
-            },
-        },
-        co_domain_scopes => {
-            carriers => sub {
-                my ($controller, $request) = @_;
-                push @LOOKUP_REQUESTS, {%$request};
-                return Selecto::Expression->in('id', [501, 777]);
             },
         },
         action_handlers => {
@@ -525,6 +513,18 @@ our $PAGE_ROWS = 2;
 our $CAPPED_ROWS = 42;
 
 sub name { return 'test'; }
+sub placeholder ($self, $n) { return '?' }
+sub _sql_name ($self, $name) { (my $q = "$name") =~ s/"/""/g; return qq{"$q"} }
+sub _relation_sql ($self, $domain, $table) { return $self->_sql_name($table) }
+sub _qualified ($self, $alias, $col) { return $self->_sql_name($alias) . '.' . $self->_sql_name($col) }
+sub _like_sql ($self, $col_sql, $ph, $ci = 0) { return $ci ? "LOWER($col_sql) LIKE $ph ESCAPE '!'" : "$col_sql LIKE $ph ESCAPE '!'" }
+sub _in_list_sql ($self, $col_sql, $markers) { return "$col_sql IN (" . join(', ', @$markers) . ')' }
+sub _compile_expression ($self, $domain, $expr, $params) {
+    require Selecto::SQLite;
+    my $sqlite = Selecto::SQLite->new(dbh => $self->dbh);
+    local $sqlite->{_v3_local_alias} = $self->{_v3_local_alias};
+    return $sqlite->_compile_expression($domain, $expr, $params);
+}
 sub read_clock ($self, %options) {
     my $zone = $options{timezone} // $options{default_timezone} // 'UTC';
     return {timezone => $zone, today => Selecto::AsOf->date($options{today} // Selecto::AsOf->_now, $zone)};
@@ -764,6 +764,11 @@ sub close { 1 }
 
 package TestSelectoComponents::DBH;
 sub selectrow_array { return ('UTC', '2026-03-15') }
+sub selectall_arrayref {
+    my ($self, $sql, $attr, @params) = @_;
+    push @TestSelectoComponents::LOOKUP_REQUESTS, { sql => $sql, params => [@params] };
+    return [[501, 'North Yard Carrier', 'NORTH', 'Detroit', 'MI']];
+}
 package TestSelectoComponents::CompileDBH;
 our @ISA = ('TestSelectoComponents::DBH');
 1;

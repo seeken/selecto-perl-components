@@ -15,7 +15,7 @@ use Selecto::Domain ();
 use Selecto::Query ();
 
 my $domain = Selecto::Domain->new(
-    name => 'Rows', table => 'rows', fields => {id => 'integer', name => 'string'},
+    name => 'Rows', table => 'rows', rows => 'shared', fields => {id => 'integer', name => 'string'},
 );
 my $page = Selecto::CannedPage->new(
     id => 'rows', domain => $domain,
@@ -179,17 +179,16 @@ like $plain_html, qr{class="sc-workspace selecto-canned-no-controls"},
     'results take the full width without a filter panel';
 
 sub relation ($table, %columns) {
-    return {source_table => $table, primary_key => 'id', fields => [sort keys %columns],
-        columns => {map { $_ => {type => $columns{$_}} } keys %columns},
-        associations => {}};
+    return {source_table => $table, primary_key => 'id', rows => 'shared',
+        columns => {map { $_ => {type => $columns{$_}} } keys %columns}};
 }
 my $orders = Selecto::Domain->parse({
-    schema_version => 1, name => 'Orders',
+    schema_version => 3, name => 'Orders',
     source => {
         %{relation('orders', id => 'integer', city => 'string', region => 'string',
             picked_up_at => 'utc_datetime')},
         associations => {map {
-            $_ => {queryable => $_, owner_key => 'id', related_key => 'order_id',
+            $_ => {to => $_, on => {id => 'order_id'}, join => 'left',
                 cardinality => 'many'}
         } qw(order_lines order_charges)},
     },
@@ -198,7 +197,6 @@ my $orders = Selecto::Domain->parse({
             updated_at => 'utc_datetime'),
         order_charges => relation('order_charges', id => 'integer', order_id => 'integer'),
     },
-    joins => {},
 });
 my @layout = (
     {row_number => 1, label => '#'},

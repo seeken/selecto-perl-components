@@ -19,10 +19,8 @@ plan skip_all => 'DBD::SQLite is not installed' unless eval { require DBD::SQLit
 sub relation {
     my ($table, $columns, %extra) = @_;
     return {
-        source_table => $table, primary_key => 'id',
-        fields => [sort keys %$columns],
+        source_table => $table, primary_key => 'id', rows => 'shared',
         columns => {map { ($_ => {type => $columns->{$_}}) } keys %$columns},
-        associations => {},
         %extra,
     };
 }
@@ -30,11 +28,11 @@ sub relation {
 sub contract {
     my (%extra) = @_;
     return {
-        schema_version => 1, name => 'Customers',
+        schema_version => 3, name => 'Customers',
         source => relation('customers', {id => 'integer', name => 'string', region => 'string'},
             associations => {
-                orders => {queryable => 'order', owner_key => 'id', related_key => 'customer_id'},
-                notes => {queryable => 'note', owner_key => 'id', related_key => 'customer_id'},
+                orders => {to => 'order', on => {id => 'customer_id'}, join => 'left', cardinality => 'many'},
+                notes => {to => 'note', on => {id => 'customer_id'}, join => 'left', cardinality => 'many'},
             },
         ),
         schemas => {
@@ -42,13 +40,12 @@ sub contract {
                 {id => 'integer', customer_id => 'integer', product_id => 'integer',
                     total => 'decimal', status => 'string'},
                 associations => {
-                    product => {queryable => 'product', owner_key => 'product_id', related_key => 'id'},
+                    product => {to => 'product', on => {product_id => 'id'}, join => 'left', cardinality => 'one'},
                 },
             ),
             product => relation('products', {id => 'integer', name => 'string'}),
             note => relation('notes', {id => 'integer', customer_id => 'integer', body => 'string'}),
         },
-        joins => {},
         %extra,
     };
 }

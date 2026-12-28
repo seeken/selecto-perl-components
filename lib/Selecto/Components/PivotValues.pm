@@ -2,6 +2,7 @@ package Selecto::Components::PivotValues;
 
 use Mojo::Base -base, -signatures;
 use Selecto::BoundedQuery ();
+use Selecto::Components::Contract ();
 use Selecto::Domain ();
 use Selecto::Engine ();
 use Selecto::Expression ();
@@ -67,7 +68,11 @@ sub dimension_rows ($class, $engine, $dimension, %options) {
     my $lookup = delete($options{whole_table}) ? $class->_lookup_engine($engine, $dimension) : undef;
     return $class->_reachable_rows($engine, $dimension, %options) unless $lookup;
     my $association = $engine->domain->resolve_association($dimension->{association})->{association};
-    return _rows($lookup, $association->related_key, $association->display_field, %options);
+    my $contract = Selecto::Components::Contract::view($engine->domain);
+    my $dim = Selecto::Components::Contract::dimension_spec($contract, $dimension->{association}, $association);
+    my $display = $dim ? $dim->{display_column}
+        : ($dimension->{display_field} =~ s/\A\Q$dimension->{association}\E\.//r);
+    return _rows($lookup, $association->related_key, $display, %options);
 }
 
 # An engine over the lookup relation under the caller's whole read scope, or
@@ -76,21 +81,21 @@ sub _lookup_engine ($class, $engine, $dimension) {
     my $association = $engine->domain->resolve_association($dimension->{association})->{association};
     # Source-dependent joins have no scope of their own.
     return undef if $association->through || @{$association->conditions // []} || $association->values;
-    my @pairs;
-    push @pairs, [$association->source_tenant_field, $association->target_tenant_field]
-        if defined($association->target_tenant_field);
-    push @pairs, [$association->source_scope_key, $association->target_scope_key]
-        if defined($association->target_scope_key);
+    return undef if @{$association->unbound_target_scopes // []};
+    my @pairs = map { [$_->[0], $_->[1]] } @{$association->scope_pairs // []};
+    if (!@pairs) {
+        push @pairs, [$association->source_tenant_field, $association->target_tenant_field]
+            if defined($association->target_tenant_field);
+        push @pairs, [$association->source_scope_key, $association->target_scope_key]
+            if defined($association->target_scope_key);
+    }
     my $pins = _scope_pins($engine) // return undef;
 
     my @conditions;
-    my $where = $association->where;
-    for my $field (sort keys %$where) {
-        my $value = $where->{$field};
-        push @conditions, !defined($value) ? Selecto::Expression->is_null($field)
-            : ref($value) eq 'ARRAY'
-                ? Selecto::Expression->can($value->[0])->('Selecto::Expression', $field, Selecto::Expression->field($value->[1][1]))
-                : Selecto::Expression->eq($field, $value);
+    for my $ast (@{$association->v3_where // []}) {
+        my $expr = eval { Selecto::Expression->from_filter_ast($ast) };
+        return undef unless $expr;
+        push @conditions, $expr;
     }
     my $parent = $dimension->{association} =~ s/\.?[^.]+\z//r;
     my %carried;
@@ -105,19 +110,39 @@ sub _lookup_engine ($class, $engine, $dimension) {
     # A condition no pair carries, such as an owner or a site, would be lost.
     return undef if grep { !$carried{$_} } keys %$pins;
 
-    my $contract = $engine->domain->contract;
-    my $source = defined($association->queryable)
-        ? $contract->{schemas}{$association->queryable} : undef;
+    my $doc = $engine->domain->as_document;
+    my $schema = defined($association->queryable) && ref($doc) eq 'HASH' && ref($doc->{schemas}) eq 'HASH'
+        ? $doc->{schemas}{$association->queryable} : undef;
     my $lookup_domain;
-    if ($source) {
-        # A tenant relation whose tenant the association does not name.
-        my $tenant = $source->{tenant_field};
-        return undef if defined($tenant) && !grep { $_->[1] eq $tenant } @pairs;
-        $lookup_domain = Selecto::Domain->parse({schema_version => 1, name => 'Column values',
-            source => $source, schemas => $contract->{schemas} // {}, joins => {}}, strict => 1);
+    if (ref($schema) eq 'HASH') {
+        my $rows = $schema->{rows};
+        return undef if !ref($rows) && defined($rows) && $rows eq 'owned';
+        if (ref($rows) eq 'HASH') {
+            for my $sc_col (values %$rows) {
+                return undef unless grep { $_->[1] eq $sc_col } @pairs;
+            }
+        }
+        my %source_copy = (
+            source_table => $schema->{source_table},
+            primary_key  => $schema->{primary_key},
+            rows         => 'shared',
+            columns      => $schema->{columns},
+            (defined($schema->{source_kind}) ? (source_kind => $schema->{source_kind}) : ()),
+            (defined($schema->{label_field}) ? (label_field => $schema->{label_field}) : ()),
+        );
+        $lookup_domain = Selecto::Domain->parse({
+            schema_version => 3,
+            name           => 'column_values',
+            source         => \%source_copy,
+        }, strict => 1);
     } else {
-        $lookup_domain = Selecto::Domain->new(name => 'Column values', table => $association->table,
-            fields => $association->fields, primary_key => $association->related_key);
+        $lookup_domain = Selecto::Domain->new(
+            name        => 'column_values',
+            table       => $association->table,
+            rows        => 'shared',
+            fields      => $association->fields,
+            primary_key => $association->related_key,
+        );
     }
     $lookup_domain = $lookup_domain->with_required_predicate(Selecto::Expression->all(\@conditions)) if @conditions;
     my $lookup = Selecto::Engine->new(domain => $lookup_domain, adapter => $engine->adapter, limits => $engine->limits);
@@ -144,11 +169,16 @@ sub _scope_pins ($engine) {
         $value = $value->arguments->[0] if ref($value) && $value->kind eq 'literal';
         return undef unless ref($field) && $field->kind eq 'field' && $pin->($field->arguments->[0], $value);
     }
-    # A tenant the engine holds without having made it a condition.
+    # Any scope the engine holds without having made it a condition.
     my $context = $engine->tenant_context;
-    my $tenant = $engine->scope->{tenant};
-    return undef if defined($tenant)
-        && !(defined($read->tenant_field) && $pin->($read->tenant_field, $tenant));
+    my $scopes = $read->scopes // {};
+    my $eng_scope = $engine->scope // {};
+    for my $sname (sort keys %$eng_scope) {
+        my $val = $eng_scope->{$sname};
+        next unless defined $val;
+        my $col = $scopes->{$sname};
+        return undef unless defined($col) && $pin->($col, $val);
+    }
     return undef if defined($context->{tenant_id}) && !$pin->($context->{tenant_field}, $context->{tenant_id});
     for my $filter (@{$context->{required_filters} // []}) {
         return undef unless $pin->(@$filter);

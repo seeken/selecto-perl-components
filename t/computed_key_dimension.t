@@ -15,24 +15,19 @@ use Selecto::Components;
 # different origin/destination and duplicate display names. No physical key
 # column exists for current_party_id.
 sub contract {
-    return {schema_version => 1, name => 'Orders',
-        source => {source_table => 'orders', primary_key => 'id',
-            fields => [qw(id state_code hold_code origin_party_id destination_party_id current_party_id)],
+    return {schema_version => 3, name => 'Orders',
+        source => {source_table => 'orders', primary_key => 'id', rows => 'shared',
             columns => {id => {type => 'integer'}, state_code => {type => 'string'}, hold_code => {type => 'string'},
                 origin_party_id => {type => 'integer'}, destination_party_id => {type => 'integer'},
                 current_party_id => {type => 'integer', computed => {kind => 'expression', expression => [
                     'case',
-                    [['and', ['eq', 'hold_code', 'H'], ['eq', 'state_code', 'DL']], ['field', 'destination_party_id']],
-                    [['and', ['eq', 'hold_code', 'H'], ['not', ['in', 'state_code', ['OP', 'DL', 'CX']]]], ['field', 'origin_party_id']],
+                    [['and', [['eq', 'hold_code', 'H'], ['eq', 'state_code', 'DL']]], ['field', 'destination_party_id']],
+                    [['and', [['eq', 'hold_code', 'H'], ['not', ['in', 'state_code', ['OP', 'DL', 'CX']]]]], ['field', 'origin_party_id']],
                 ]}}},
-            associations => {current_party => {queryable => 'parties',
-                owner_key => 'current_party_id', related_key => 'id'}}},
-        schemas => {parties => {source_table => 'parties', primary_key => 'id',
-            fields => [qw(id party_name city region)],
-            columns => {id => {type => 'integer'}, map { $_ => {type => 'string'} } qw(party_name city region)},
-            associations => {}}},
-        joins => {current_party => {type => 'star_dimension', name => 'Current Party',
-            display_field => 'party_name', dimension_key => 'current_party_id'}}};
+            associations => {current_party => {to => 'parties',
+                on => {current_party_id => 'id'}, join => 'left', cardinality => 'one', label => 'Current Party'}}},
+        schemas => {parties => {source_table => 'parties', primary_key => 'id', rows => 'shared', label_field => 'party_name',
+            columns => {id => {type => 'integer'}, map { $_ => {type => 'string'} } qw(party_name city region)}}}};
 }
 sub setup {
     my ($dbh) = @_;

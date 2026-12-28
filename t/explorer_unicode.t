@@ -24,11 +24,11 @@ $insert->execute(@$_) for [1, 'Espresso', 'Café'], [2, 'Watch', 'Zürich'],
     [3, 'Balloon', "Party \x{1F389}"], [4, 'Sign', 'Cafe'];
 
 my $domain = Selecto::Domain->new(
-    name => 'Places', table => 'places',
+    name => 'Places', table => 'places', rows => 'shared',
     fields => {id => 'integer', name => 'string', city => 'string'},
-    components => {filter_choices => {name => {label => 'Name', choices => [
+    annotations => {explorer => {components => {filter_choices => {name => {label => 'Name', choices => [
         {value => 'Watch', label => 'Zürich watch'}, {value => 'Balloon', label => "Party \x{1F389}"},
-    ]}}},
+    ]}}}}},
 );
 my $app = Mojolicious->new;
 $app->secrets(['explorer-unicode-test']);

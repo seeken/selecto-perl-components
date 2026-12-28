@@ -14,11 +14,9 @@ use Selecto::Engine ();
 # (dimension_filter_choices): a filter on the dimension's key or display field then
 # chooses from the table's rows, read per request.
 
-my $contract = TestSelectoComponents::domain()->contract;
-$contract->{joins}{category} = {
-    type => 'star_dimension', name => 'Category',
-    display_field => 'category_name', dimension_key => 'category_id',
-};
+my $contract = TestSelectoComponents::domain()->as_document;
+$contract->{schemas}{categories}{label_field} = 'category_name';
+$contract->{source}{associations}{category}{label} = 'Category';
 my $domain = Selecto::Domain->parse($contract, strict => 1);
 
 # A stand-in database handle: the lookup table's rows, and the SQL asked for.

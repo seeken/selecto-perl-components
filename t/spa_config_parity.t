@@ -62,48 +62,45 @@ sub build_orders_domain {
     my $hide_cost = $opts{hide_cost} ? 1 : 0;
     my $table     = $opts{table} // 'orders';
     my $spec = {
-        name       => 'Orders',
-        extensions => { i18n => { namespace => 'orders' } },
-        source     => {
+        schema_version => 3,
+        name           => 'Orders',
+        source         => {
             source_table => $table,
             primary_key  => 'id',
-            tenant_field => 'tenant_id',
-            fields       => [qw(id tenant_id customer_id status_code total_cents cost_cents created_at epoch_ts urgent)],
+            rows         => { tenant => 'tenant_id' },
             columns      => {
                 id          => { type => 'integer', label => 'Order ID', description => 'Primary order number', link => { url_template => '/orders/{{id}}', id_field => 'id' } },
-                tenant_id   => { type => 'integer', internal => 1 },
+                tenant_id   => { type => 'integer', hidden => JSON::PP::true },
                 customer_id => { type => 'integer' },
-                status_code => { type => 'string', label => 'Status Code' },
-                total_cents => { type => 'integer', label => 'Total', unit => { kind => 'currency', code => 'USD' }, aggregate_functions => [qw(sum avg max)] },
-                cost_cents  => { type => 'integer', label => 'Cost', ($hide_cost ? (internal => 1) : ()) },
+                status_code => { type => 'string', label => 'Status Code', write => ['update'] },
+                total_cents => { type => 'integer', label => 'Total', unit => { kind => 'currency', code => 'USD' }, aggregate_functions => [qw(sum avg max)], write => ['update'] },
+                cost_cents  => { type => 'integer', label => 'Cost', ($hide_cost ? (hidden => JSON::PP::true) : ()) },
                 created_at  => { type => 'utc_datetime', label => 'Created At' },
                 epoch_ts    => { type => 'epoch_datetime', label => 'Epoch Time' },
-                urgent      => { type => 'boolean', label => 'Urgent', sortable => JSON::PP::false },
+                urgent      => { type => 'boolean', label => 'Urgent', sortable => JSON::PP::false, write => ['update'] },
             },
             associations => {
-                customer     => { queryable => 'customers', owner_key => 'customer_id', related_key => 'id', cardinality => 'one', source_scope_key => 'tenant_id', target_scope_key => 'tenant_id' },
-                lines        => { queryable => 'order_lines', owner_key => 'id', related_key => 'order_id', cardinality => 'many' },
-                order_status => { queryable => 'order_statuses', owner_key => 'status_code', related_key => 'code', cardinality => 'one' },
+                customer     => { to => 'customers', on => { customer_id => 'id' }, join => 'left', cardinality => 'one', label => 'Customer' },
+                lines        => { to => 'order_lines', on => { id => 'order_id' }, join => 'left', cardinality => 'many', label => 'Order Lines' },
+                order_status => { to => 'order_statuses', on => { status_code => 'code' }, join => 'left', cardinality => 'one', label => 'Order Status' },
             },
         },
         schemas => {
             customers => {
                 source_table => 'customers',
                 primary_key  => 'id',
-                tenant_field => 'tenant_id',
-                fields       => [qw(id tenant_id name tier)],
+                rows         => { tenant => 'tenant_id' },
                 columns      => {
-                    id        => { type => 'integer', ($opts{public_customer_id} ? () : (internal => 1)), ($opts{redact_customer_id} ? (redacted => 1) : ()) },
-                    tenant_id => { type => 'integer', internal => 1 },
+                    id        => { type => 'integer', ($opts{redact_customer_id} ? (hidden => JSON::PP::true) : ()) },
+                    tenant_id => { type => 'integer', hidden => JSON::PP::true },
                     name      => { type => 'string', label => 'Name', comparators => [qw(eq text_contains_ci)], link => { url_template => '/customers/{{id}}', id_field => 'id' } },
                     tier      => { type => 'string', label => 'Tier' },
                 },
-                associations => {},
             },
             order_lines => {
                 source_table => 'order_lines',
                 primary_key  => 'id',
-                fields       => [qw(id order_id sku qty line_cents)],
+                rows         => 'shared',
                 columns      => {
                     id         => { type => 'integer' },
                     order_id   => { type => 'integer' },
@@ -111,23 +108,17 @@ sub build_orders_domain {
                     qty        => { type => 'integer', label => 'Qty' },
                     line_cents => { type => 'integer', label => 'Line Total' },
                 },
-                associations => {},
             },
             order_statuses => {
                 source_table => 'order_statuses',
                 primary_key  => 'code',
-                fields       => [qw(code label)],
+                rows         => 'shared',
+                label_field  => 'label',
                 columns      => {
                     code  => { type => 'string' },
                     label => { type => 'string' },
                 },
-                associations => {},
             },
-        },
-        joins => {
-            customer     => { type => 'left', name => 'Customer' },
-            lines        => { type => 'left', name => 'Order Lines' },
-            order_status => { type => 'star_dimension', name => 'Order Status', dimension_key => 'status_code', display_field => 'label' },
         },
         query_library => {
             segments => {
@@ -154,48 +145,49 @@ sub build_orders_domain {
                 open_summary => { label => 'Open Summary', segments => ['open_only'], projection => 'summary_cols', ordering => 'biggest_first' },
             },
         },
-        detail_actions => {
-            open_order => {
-                name            => 'Open order page',
-                type            => 'external_link',
-                required_fields => ['id'],
-                payload         => { url_template => '/orders/{{id}}', target => '_self' },
-            },
-            unsafe_ext => {
-                name            => 'External evil',
-                type            => 'external_link',
-                required_fields => ['id'],
-                payload         => { url_template => 'https://outside.example/orders/{{id}}', target => '_blank' },
-            },
-            edit_order => {
-                name            => 'Edit order',
-                type            => 'record_editor',
-                required_fields => ['id'],
-                payload         => { editor => 'order_edit', target_field => 'id', title => 'Edit Order {{id}}' },
-            },
-        },
         writes => {
-            operations => { update => { enabled => 1, bulk => 1 } },
-            fields     => { status_code => { updatable => 1 }, total_cents => { updatable => 1 }, urgent => { updatable => 1 } },
-            scope      => { tenant => { field => 'tenant_id' } },
-        },
-        editors => {
-            order_edit => {
-                label  => 'Edit Order',
-                fields => [
-                    { field => 'id', readonly => 1 },
-                    { field => 'status_code', required => 1 },
-                ],
-            },
+            update => {},
         },
         actions => {
             mark_shipped => {
-                label     => 'Mark shipped',
-                scope     => 'bulk',
-                type      => 'update',
-                selection => { mode => 'rows', min_rows => 1, max_rows => 100 },
-                inputs    => {},
-                execution => { kind => 'updato', operation => 'update', set => { urgent => 0 } },
+                label   => 'Mark shipped',
+                targets => { min => 1, max => 100 },
+                inputs  => {},
+                update  => { urgent => JSON::PP::false },
+            },
+        },
+        annotations => {
+            i18n => { namespace => 'orders' },
+            explorer => {
+                detail_actions => {
+                    open_order => {
+                        name            => 'Open order page',
+                        type            => 'external_link',
+                        required_fields => ['id'],
+                        payload         => { url_template => '/orders/{{id}}', target => '_self' },
+                    },
+                    unsafe_ext => {
+                        name            => 'External evil',
+                        type            => 'external_link',
+                        required_fields => ['id'],
+                        payload         => { url_template => 'https://outside.example/orders/{{id}}', target => '_blank' },
+                    },
+                    edit_order => {
+                        name            => 'Edit order',
+                        type            => 'record_editor',
+                        required_fields => ['id'],
+                        payload         => { editor => 'order_edit', target_field => 'id', title => 'Edit Order {{id}}' },
+                    },
+                },
+                editors => {
+                    order_edit => {
+                        label  => 'Edit Order',
+                        fields => [
+                            { field => 'id', readonly => JSON::PP::true },
+                            { field => 'status_code', required => JSON::PP::true },
+                        ],
+                    },
+                },
             },
         },
     };
@@ -207,51 +199,47 @@ my $viewer_domain   = build_orders_domain(hide_cost => 1);
 my $snapshot_domain = build_orders_domain(hide_cost => 0, table => 'orders_snapshot');
 
 my $native_saved_domain = Selecto::Domain->parse({
-    name => 'SavedViewsNative',
-    source => {
+    schema_version => 3,
+    name           => 'SavedViewsNative',
+    source         => {
         source_table => 'saved_views_native',
         primary_key  => 'id',
-        tenant_field => 'tenant_id',
-        fields       => [qw(id tenant_id actor_id name url)],
-        columns      => { id => { type => 'integer' }, tenant_id => { type => 'integer' }, actor_id => { type => 'string' }, name => { type => 'string' }, url => { type => 'string' } },
-        associations => {},
+        rows         => { tenant => 'tenant_id' },
+        row_revision => { columns => [qw(id tenant_id actor_id name url)], required => JSON::PP::true },
+        columns      => {
+            id        => { type => 'integer' },
+            tenant_id => { type => 'integer' },
+            actor_id  => { type => 'string' },
+            name      => { type => 'string', write => [qw(insert update)] },
+            url       => { type => 'string', write => [qw(insert update)] },
+        },
     },
     writes => {
-        operations   => { insert => { enabled => 1 }, update => { enabled => 1 }, delete => { enabled => 1 } },
-        fields       => { name => { insertable => 1, updatable => 1 }, url => { insertable => 1, updatable => 1 } },
-        scope        => { tenant => { field => 'tenant_id' } },
-        row_revision => { columns => [qw(id tenant_id actor_id name url)], required => JSON::PP::true },
+        insert => {},
+        update => {},
+        delete => {},
     },
 });
 
 my $receipts_domain = Selecto::Domain->parse({
-    name => 'SpaReceipts',
-    source => {
+    schema_version => 3,
+    name           => 'SpaReceipts',
+    source         => {
         source_table => 'spa_receipts',
         primary_key  => 'receipt_key',
-        fields       => [qw(receipt_key digest status result_json expires_at)],
+        rows         => 'shared',
         columns      => {
-            receipt_key => { type => 'string' },
-            digest      => { type => 'string' },
-            status      => { type => 'string' },
-            result_json => { type => 'string' },
-            expires_at  => { type => 'integer' },
+            receipt_key => { type => 'string', write => ['insert'] },
+            digest      => { type => 'string', write => [qw(insert update)] },
+            status      => { type => 'string', write => [qw(insert update)] },
+            result_json => { type => 'string', write => [qw(insert update)] },
+            expires_at  => { type => 'integer', write => [qw(insert update)] },
         },
-        associations => {},
     },
     writes => {
-        operations => {
-            insert => { enabled => 1 },
-            update => { enabled => 1 },
-            delete => { enabled => 1 },
-        },
-        fields => {
-            receipt_key => { insertable => 1 },
-            digest      => { insertable => 1, updatable => 1 },
-            status      => { insertable => 1, updatable => 1 },
-            result_json => { insertable => 1, updatable => 1 },
-            expires_at  => { insertable => 1, updatable => 1 },
-        },
+        insert => {},
+        update => {},
+        delete => {},
     },
 });
 
@@ -363,14 +351,13 @@ my $orders_config = Selecto::Components::Config->new(
 
 # Second domain with default export cap (10,000 rows) to verify per-domain export cap isolation (Item 7)
 my $customers_domain = Selecto::Domain->parse({
-    name => 'Customers',
-    source => {
+    schema_version => 3,
+    name           => 'Customers',
+    source         => {
         source_table => 'customers',
         primary_key  => 'id',
-        tenant_field => 'tenant_id',
-        fields       => [qw(id tenant_id name tier)],
-        columns      => { id => { type => 'integer' }, tenant_id => { type => 'integer', internal => 1 }, name => { type => 'string' }, tier => { type => 'string' } },
-        associations => {},
+        rows         => { tenant => 'tenant_id' },
+        columns      => { id => { type => 'integer' }, tenant_id => { type => 'integer', hidden => JSON::PP::true }, name => { type => 'string' }, tier => { type => 'string' } },
     },
 });
 my $customers_config = Selecto::Components::Config->new(
@@ -1115,24 +1102,34 @@ subtest '11: joined links to internal ids, to-many unsortable, and bundle valida
     $service->mount($app, $spa, context => sub ($c) { +{ actor_id => 'alice', tenant_id => 7 } });
     my $t = Test::Mojo->new($app);
 
-    # 11a. Joined customer.name links through internal customer.id (not public in descriptor)
+    # 11a. Joined customer.name links through picker-hidden customer.id
     $t->get_ok('/api/selecto/domains/orders' => { 'X-Role' => 'admin' })->status_is(200);
     my $orders_desc = $t->tx->res->json;
     my %by_id = map { $_->{id} => $_ } @{$orders_desc->{fields}};
-    ok !$by_id{'customer.id'}, 'internal customer.id is not exposed as a public descriptor field';
+    ok $by_id{'customer.id'} && $by_id{'customer.id'}{pickerHidden},
+        'related customer.id is pickerHidden in descriptor while remaining fetchable for links';
     is_deeply $by_id{'customer.name'}{link}, {
         urlTemplate => '/customers/{{id}}',
         targetField => 'customer.id',
-    }, 'customer.name publishes link targeting internal customer.id';
+    }, 'customer.name publishes link targeting customer.id';
 
-    # Direct user selection of internal customer.id is still refused with 403 hidden_field
-    $t->post_ok('/api/selecto/query' => { 'X-Role' => 'admin' } => json => {
-        schema   => 'selecto.spa.query-request/v1',
-        domainId => 'orders',
-        view     => 'detail',
-        state    => { selected => ['customer.id'] },
-        page     => { number => 1, size => 10 },
-    })->status_is(403)->json_is('/error/code' => 'hidden_field');
+    # Direct user selection of hidden customer.id (on redacted domain) is refused with 403 hidden_field
+    my $hidden_cust_spa = Selecto::API::Spa->new(domains => [{
+        descriptor => Selecto::Components::Spa->descriptor($orders_config, $redacted_cust_domain),
+        engine     => Selecto::Engine->new(domain => $redacted_cust_domain, adapter => $adapter, scope => { tenant => 7 }),
+    }]);
+    my $hidden_cust_res = $hidden_cust_spa->request({
+        method => 'POST', path => '/api/selecto/query',
+        body   => {
+            schema   => 'selecto.spa.query-request/v1',
+            domainId => 'orders',
+            view     => 'detail',
+            state    => { selected => ['customer.id'] },
+            page     => { number => 1, size => 10 },
+        },
+    });
+    is $hidden_cust_res->{status}, 403, 'direct selection of hidden customer.id refused with 403';
+    is $hidden_cust_res->{json}{error}{code}, 'hidden_field', 'direct selection of hidden customer.id returns hidden_field';
 
     # Selecting customer.name succeeds and returns hidden customer.id values to build /customers/{{id}}
     $t->post_ok('/api/selecto/query' => { 'X-Role' => 'admin' } => json => {
@@ -1152,7 +1149,7 @@ subtest '11: joined links to internal ids, to-many unsortable, and bundle valida
         urlTemplate => '/customers/{{id}}',
         targetField => 'customer.id',
     }, 'result column carries link metadata';
-    ok $col_by_id{'customer.id'}{hidden}, 'internal link target column is returned as hidden';
+    ok $col_by_id{'customer.id'}{hidden}, 'unselected link target column is returned as hidden';
     is $link_res->{rows}[0]{'customer.name'}, 'Acme Corp', 'first row has customer name';
     is $link_res->{rows}[0]{'customer.id'}, 1, 'first row carries customer.id for /customers/{{id}}';
     is $link_res->{rows}[1]{'customer.name'}, 'Beta LLC', 'second row has customer name';
@@ -1429,21 +1426,27 @@ subtest 'Identifier plain display format on orders fixture and native Explorer p
     ok !exists($by_id{'lines.qty'}{format}),          'quantity lines.qty keeps default number grouping';
     ok !exists($by_id{'source.status_code'}{format}), 'string join key status_code does not get plain number format';
 
-    # Metadata opt-in (format => 'plain' and identifier => 1) and opt-out (format => 'number' and identifier => 0)
+    # Metadata opt-in (format => 'plain' and annotations.display identifier) and opt-out (format => 'number' and identifier => false)
     my $meta_domain = Selecto::Domain->parse({
-        name   => 'RefNumbers',
-        source => {
+        schema_version => 3,
+        name           => 'RefNumbers',
+        source         => {
             source_table => 'orders',
             primary_key  => 'id',
-            fields       => [qw(id customer_id total_cents cost_cents epoch_ts)],
+            rows         => 'shared',
             columns      => {
                 id          => { type => 'integer', format => 'number' },
-                customer_id => { type => 'integer', identifier => 0 },
+                customer_id => { type => 'integer' },
                 total_cents => { type => 'integer', format => 'plain' },
-                cost_cents  => { type => 'integer', identifier => 1 },
+                cost_cents  => { type => 'integer' },
                 epoch_ts    => { type => 'integer' },
             },
-            associations => {},
+        },
+        annotations => {
+            display => {
+                customer_id => { identifier => JSON::PP::false },
+                cost_cents  => { identifier => JSON::PP::true },
+            },
         },
     });
     my $meta_cfg = Selecto::Components::Config->new(

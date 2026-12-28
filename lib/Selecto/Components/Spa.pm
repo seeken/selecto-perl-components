@@ -23,7 +23,7 @@ use Selecto::Components::Spa::ReceiptStore ();
 use Selecto::Components::Spa::UrlState ();
 use Selecto::Components::Util qw(html_escape);
 use Selecto::Components::WebSocketPolicy ();
-use Selecto::CoDomain ();
+use Selecto::Lookup ();
 use Selecto::Expression ();
 use Mojo::URL ();
 use POSIX qw(strftime);
@@ -441,9 +441,9 @@ sub _input_wire ($input) {
 }
 sub _action_wire ($self, $entry, $action) {
     my $s = $action->{selection};
-    my $declared = $entry->{domain}->actions->{$action->{id}}{selection} // {};
-    my $row_details = $s->{row_details} // $declared->{row_details} // [];
-    my $eligibility = $s->{eligibility_field} // $declared->{eligibility_field};
+    my $declared_form = $entry->{domain}->actions->{$action->{id}}{form} // {};
+    my $row_details = $s->{row_details} // $declared_form->{row_details} // [];
+    my $eligibility = $s->{eligibility_field} // $declared_form->{offer_if};
     return {id => $action->{id}, label => $action->{label}, description => $action->{description},
         destructive => $action->{destructive} ? JSON::PP::true : JSON::PP::false,
         previewRequired => JSON::PP::true, submitLabel => $action->{submit_label},
@@ -463,10 +463,11 @@ sub _editor_wire ($self, $entry, $id) {
         my $field_id = _id($entry, $spec->{field});
         $WIRE->refuse(403, 'hidden_field', 'Field is not exposed.') unless $field_id;
         my $f = $entry->{fields}{$field_id};
-        my $control = $spec->{control} // ($f->{type} eq 'boolean' ? 'checkbox' : $f->{type} =~ /\A(?:integer|decimal|float)\z/ ? 'number' : $f->{type} eq 'date' ? 'date' : 'text');
+        my $choices = Selecto::Components::RecordEditor->field_choices($entry->{domain}, $spec);
+        my $control = $spec->{control} // (ref($choices) eq 'ARRAY' && @$choices ? 'select' : $f->{type} eq 'boolean' ? 'checkbox' : $f->{type} =~ /\A(?:integer|decimal|float)\z/ ? 'number' : $f->{type} eq 'date' ? 'date' : 'text');
         push @fields, {field => $field_id, type => $f->{type}, label => $spec->{label} // $f->{label},
             control => $control, map { ($_ => $spec->{$_} ? JSON::PP::true : JSON::PP::false) } qw(readonly nullable required)};
-        $fields[-1]{$_} = dclone($spec->{$_}) for grep { ref($spec->{$_}) } qw(options);
+        $fields[-1]{options} = dclone($choices) if ref($choices) eq 'ARRAY' && @$choices;
         $fields[-1]{help} = $spec->{help} if defined($spec->{help});
     }
     my @collections;
@@ -722,15 +723,19 @@ sub _lookup ($self, $spa, $entry, $action_id, $input_id, $params, $context) {
     my $raw = [];
     if (length($q) >= ($input->{minimum_query_length} // 2)) {
         my $lookup = {query => $q, limit => $input->{result_limit} // 20, action => $found->{action}, input => $input, selected_ids => $ids};
-        if ($input->{co_domain}) {
-            my $definition = Selecto::CoDomain->definition($entry->{domain}, $input->{co_domain});
-            my $engine = $config->co_domain_engine($definition->{domain}, _controller($context), $lookup);
-            my %args = (source_domain => $entry->{domain}, co_domain => $input->{co_domain}, engine => $engine, query => $q, limit => $lookup->{limit});
-            if (my $scope = $config->co_domain_scope($input->{co_domain})) {
-                my $s = $scope->(_controller($context), $lookup, $engine);
-                if (ref($s) eq 'HASH') { $args{$_} = $s->{$_} for grep { exists($s->{$_}) } qw(predicate parameters) } elsif (defined($s)) { $args{predicate} = $s }
-            }
-            $raw = Selecto::CoDomain->lookup(%args);
+        if ($input->{refers_to}) {
+            my $for = $input->{group_input}
+                ? { action => $action_id, group_input => $input_id }
+                : { action => $action_id, input => $input_id };
+            my $res = Selecto::Lookup->execute($engine, {
+                format         => 'selecto.lookup',
+                format_version => 1,
+                for            => $for,
+                search         => $q,
+                limit          => 0 + $lookup->{limit},
+            }, (defined($found->{action}{capability}) ? (capabilities => [$found->{action}{capability}]) : ()));
+            require Selecto::Components::Controller::Lookups;
+            $raw = Selecto::Components::Controller::Lookups::_format_v3_lookup($res);
         } else {
             my $source = $config->lookup_source($input->{lookup_source}) or die 'Lookup source is not configured';
             $raw = $source->(_controller($context), $lookup);

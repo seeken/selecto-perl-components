@@ -29,11 +29,10 @@ sub app {
             }
         }
     }
-    my $domain = Selecto::Domain->parse({schema_version => 1, name => 'Seasonality',
-        source => {source_table => 'same_field_groups', primary_key => 'id', fields => [qw(id created_on title days)],
-            columns => {id => {type => 'integer'}, created_on => {type => 'datetime', label => 'Created'},
-                title => {type => 'string'}, days => {type => 'integer'}}, associations => {}},
-        schemas => {}, joins => {}}, strict => 1);
+    my $domain = Selecto::Domain->parse({schema_version => 3, name => 'seasonality', label => 'Seasonality',
+        source => {source_table => 'same_field_groups', primary_key => 'id', rows => 'shared',
+            columns => {id => {type => 'integer'}, created_on => {type => 'naive_datetime', label => 'Created'},
+                title => {type => 'string'}, days => {type => 'integer'}}}}, strict => 1);
     my $adapter = Selecto->adapter($backend => (dbh => $dbh));
     my $app = Mojolicious->new;
     $app->secrets(['same-field-groups-synthetic-fixture']);

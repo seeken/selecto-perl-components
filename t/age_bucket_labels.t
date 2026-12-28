@@ -19,7 +19,7 @@ $dbh->do('CREATE TABLE orders (id integer primary key, origin text, received_on 
 $dbh->do(q{INSERT INTO orders VALUES
     (1, 'MI', date('now'), 10), (2, 'MI', date('now', '-1 day'), 20),
     (3, 'OH', date('now', '-12 days'), 30), (4, 'OH', date('now', '-400 days'), 40)});
-my $domain = Selecto::Domain->new(name => 'Orders', table => 'orders',
+my $domain = Selecto::Domain->new(name => 'Orders', table => 'orders', rows => 'shared',
     fields => {id => 'integer', origin => 'string', received_on => 'date', quoted_amount => 'integer'});
 my $adapter = Selecto->adapter(sqlite => (dbh => $dbh));
 my $app = Mojolicious->new;

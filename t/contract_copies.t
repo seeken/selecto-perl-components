@@ -21,11 +21,10 @@ sub library_base {
     my ($count, $i18n) = @_;
     my @generated = map { sprintf 'note_%03d', $_ } 1 .. $count;
     return {
-        schema_version => 1,
+        schema_version => 3,
         name => 'Library',
         source => {
-            source_table => 'books', primary_key => 'id',
-            fields => [qw(id title shelf_id author_id), @generated],
+            source_table => 'books', primary_key => 'id', rows => 'shared',
             columns => {
                 id => {type => 'integer'},
                 title => {type => 'string', label => 'Title'},
@@ -33,20 +32,14 @@ sub library_base {
                 author_id => {type => 'integer'},
                 map { ($_ => {type => 'string', label => "Note $_"}) } @generated,
             },
-            associations => {},
         },
         schemas => {
-            shelves => {source_table => 'shelves', primary_key => 'id',
-                fields => [qw(id shelf_name)],
-                columns => {id => {type => 'integer'}, shelf_name => {type => 'string'}},
-                associations => {}},
-            authors => {source_table => 'authors', primary_key => 'id',
-                fields => [qw(id author_name)],
-                columns => {id => {type => 'integer'}, author_name => {type => 'string'}},
-                associations => {}},
+            shelves => {source_table => 'shelves', primary_key => 'id', rows => 'shared',
+                columns => {id => {type => 'integer'}, shelf_name => {type => 'string'}}},
+            authors => {source_table => 'authors', primary_key => 'id', rows => 'shared',
+                columns => {id => {type => 'integer'}, author_name => {type => 'string'}}},
         },
-        joins => {},
-        (defined($i18n) ? (extensions => {i18n => $i18n}) : ()),
+        (defined($i18n) ? (annotations => {i18n => $i18n}) : ()),
     };
 }
 
@@ -60,11 +53,10 @@ sub library_domain {
     my $base = Selecto::Domain->parse(library_base($count, \%I18N), strict => 1);
     my $overlay = {
         source => {associations => {
-            shelf => {queryable => 'shelves', owner_key => 'shelf_id', related_key => 'id'},
-            author => {queryable => 'authors', owner_key => 'author_id', related_key => 'id'},
+            shelf => {to => 'shelves', on => {shelf_id => 'id'}, join => 'left', cardinality => 'one'},
+            author => {to => 'authors', on => {author_id => 'id'}, join => 'left', cardinality => 'one'},
         }},
-        joins => {shelf => {type => 'left'}, author => {type => 'left'}},
-        extensions => {i18n => {namespace => 'library.composed',
+        annotations => {i18n => {namespace => 'library.composed',
             terms => {'domain.title' => {default => 'Composed catalogue'}}}},
     };
     return ($base, scalar Selecto::Domain->compose($base, $overlay));
@@ -146,12 +138,12 @@ for my $case (
 # The shared view is read-only; public copies stay detached and editable.
 my $view = Selecto::Components::Contract::view($composed);
 is(refaddr($view), refaddr(Selecto::Components::Contract::view($composed)), 'the view is shared, not copied');
-ok(!eval { $view->{extensions}{i18n}{namespace} = 'changed'; 1 }, 'editing the view refuses');
+ok(!eval { $view->{annotations}{i18n}{namespace} = 'changed'; 1 }, 'editing the view refuses');
 ok(blessed($@) && $@->code eq 'immutable_domain', 'with immutable_domain');
 my $copy = $composed->contract;
-$copy->{extensions}{i18n}{namespace} = 'changed';
+$copy->{annotations}{i18n}{namespace} = 'changed';
 is(Selecto::Components::I18N->term($composed, 'domain.title', 'Library')->{key},
     'library.composed.domain.title', 'editing a public contract copy never reaches the loaded domain');
-is($composed->contract->{extensions}{i18n}{namespace}, 'library.composed', 'a second public copy is unaffected');
+is($composed->contract->{annotations}{i18n}{namespace}, 'library.composed', 'a second public copy is unaffected');
 
 done_testing;

@@ -8,7 +8,7 @@ use OpsMeasuresFixture;
 use Selecto::Components;
 my $dbh=DBI->connect('dbi:SQLite:dbname=:memory:','','',{RaiseError=>1});
 my $engine=OpsMeasuresFixture::build($dbh,'sqlite');
-my $contract=$engine->domain->contract;
+my $contract=$engine->domain->as_document;
 $contract->{query_library}={segments=>{standalone_orders=>{label=>'Standalone orders',filters=>[['eq','state_code','OP']]},group_members=>{label=>'Group members',filters=>[['eq','state_code','PL']]}},segment_picker_groups=>{count_as=>{label=>'Count as',default=>'standalone_orders',default_views=>[qw(aggregate graph)],choices=>[{segment=>'standalone_orders',label=>'Standalone orders'},{segment=>'group_members',label=>'Group members'}]}}};
 $engine=Selecto::Engine->new(domain=>Selecto::Domain->parse($contract,strict=>1),adapter=>$engine->adapter);
 my $app=Mojolicious->new;$app->secrets(['ops-browser']);

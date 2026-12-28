@@ -42,21 +42,37 @@ sub new ($class, $backend = 'sqlite', $url = undef) {
             },
             engine_factory => sub ($ctx, $config = undef, $source = undef, $destination = undef) {
                 my $roles = $name eq 'role_link' && $ctx->{role_destinations};
-                my $domain = Selecto::Domain->parse({name => 'SavedPanels',
-                    source => {source_table => $table, primary_key => 'id', ($roles ? (tenant_field => 'tenant_id') : ()), fields => [sort keys %types],
-                        columns => {map { $_ => {type => $types{$_}} } keys %types}, associations => {}},
-                    writes => {operations => {map { $_ => {enabled => 1, returning => 'all'} } qw(insert update delete)},
-                        fields => {map { $_ => {insertable => 1, updatable => 1} } qw(name url folder parent_id kind)},
+                my %cols = map { $_ => {type => $types{$_}} } keys %types;
+                for my $wf (qw(name url folder kind)) {
+                    $cols{$wf}{write} = [qw(insert update)];
+                }
+                if ($roles) {
+                    $cols{parent_id}{refers_to} = 'source';
+                    $cols{parent_id}{value_from} = {context => 'writable_parent', on => ['insert']};
+                } else {
+                    $cols{parent_id}{write} = [qw(insert update)];
+                }
+                $cols{owner_id}{value_from} = {context => 'owner', on => ['insert']};
+                $cols{created_by}{value_from} = {context => 'actor', on => ['insert']};
+                $cols{modified_by}{value_from} = {context => 'actor', on => ['insert', 'update']};
+                my $domain = Selecto::Domain->parse({
+                    schema_version => 3,
+                    name => 'saved_panels',
+                    label => 'SavedPanels',
+                    source => {
+                        source_table => $table,
+                        primary_key => 'id',
+                        rows => ($roles ? {tenant => 'tenant_id'} : 'shared'),
+                        columns => \%cols,
                         row_revision => $ctx->{column_revision}
-                            ? {column => 'official', required => JSON::PP::true}
+                            ? {columns => ['official'], required => JSON::PP::true}
                             : {columns => [sort keys %types], required => JSON::PP::true},
-                        host_bound_fields => {owner_id => {mode => 'owner', source => ['context', 'owner']},
-                            created_by => {mode => 'created_by', source => ['context', 'actor']},
-                            modified_by => {mode => 'modified_by', source => ['context', 'actor']}},
-                        ($roles ? (scope => {tenant => {field => 'tenant_id'}},
-                            constraints => {foreign_keys => {parent_id => {source => ['context', 'writable_parent'],
-                                references => {relation => $table, field => 'id', tenant_field => 'tenant_id'}}}}) : ()),
-                        unique_keys => {owner_name => [qw(owner_id name)]}}});
+                        unique_keys => {owner_name => [qw(owner_id name)]},
+                    },
+                    writes => {
+                        map { $_ => {returning => 'all'} } qw(insert update delete),
+                    },
+                });
                 $domain = $domain->with_required_predicate($roles
                     ? Selecto::Expression->in('owner_id', [11, 22])
                     : Selecto::Expression->eq('owner_id', $ctx->{owner} // 11));
@@ -74,11 +90,11 @@ sub new ($class, $backend = 'sqlite', $url = undef) {
     my $config = Selecto::Components::Config->new(id => 'orders', title => 'Orders', path => '/explore/orders',
         default_fields => ['order_ref'], default_group => ['order_ref'],
         engine_factory => sub ($ctx) {
-            my $domain = Selecto::Domain->parse({name => 'Orders', source => {source_table => 'orders', primary_key => 'id',
-                fields => [qw(id order_ref piece_count contact_email received_on)], associations => {}, columns => {
-                    id => {type => 'integer'}, order_ref => {type => 'string', name => 'Order reference'},
+            my $domain = Selecto::Domain->parse({schema_version => 3, name => 'orders', label => 'Orders', source => {source_table => 'orders', primary_key => 'id',
+                rows => 'shared', columns => {
+                    id => {type => 'integer'}, order_ref => {type => 'string', label => 'Order reference'},
                     piece_count => {type => 'integer'}, received_on => {type => 'date'},
-                    contact_email => {type => 'string', ($ctx->{private} ? (internal => 1) : ())}}}});
+                    contact_email => {type => 'string', ($ctx->{private} ? (hidden => JSON::PP::true) : ())}}}});
             Selecto::Engine->new(domain => $domain, adapter => Selecto->adapter(sqlite => (dbh => $explorer_dbh)));
         });
     my $store = Selecto::Components::SavedQueryStore::Domains->new(sources => \@sources);

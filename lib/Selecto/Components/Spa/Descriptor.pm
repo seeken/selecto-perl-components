@@ -9,6 +9,7 @@ use JSON::PP ();
 use List::Util qw(max);
 use Scalar::Util qw(blessed);
 use Storable qw(dclone);
+use Selecto::Components::Contract ();
 use Selecto::Components::Graph::Colors ();
 use Selecto::Components::QueryLibrary ();
 use Selecto::Components::QueryOptions ();
@@ -132,6 +133,10 @@ sub build ($class, $config, $domain, $controller = undef, %options) {
     my $catalog = $req->field_catalog($domain);
     my $filter_map = $req->filter_map($domain);
     my $identifier_paths = _identifier_paths($domain);
+    my $contract = Selecto::Components::Contract::view($domain);
+    my $display_ann = ref($contract->{annotations}) eq 'HASH'
+        && ref($contract->{annotations}{display}) eq 'HASH'
+        ? $contract->{annotations}{display} : {};
 
     my (@fields, %field_by_selector, %field_by_id);
     for my $entry (@$catalog) {
@@ -140,7 +145,10 @@ sub build ($class, $config, $domain, $controller = undef, %options) {
         my $id = $class->wire_field_id($path);
         my $wire_type = $class->wire_type($entry->{type});
         my $meta = $domain->field_metadata($path);
-        my $display_format = _field_display_format($wire_type, $meta, $identifier_paths->{$path} ? 1 : 0);
+        my $display_format = _field_display_format(
+            $wire_type, $meta, $identifier_paths->{$path} ? 1 : 0,
+            ref($display_ann->{$path}) eq 'HASH' ? $display_ann->{$path} : undef,
+        );
 
         my $is_many = $entry->{denormalizing} ? 1 : 0;
         if (!$is_many && index($path, '.') >= 0) {
@@ -358,35 +366,29 @@ sub _identifier_paths ($domain) {
     for my $pk (@{$domain->primary_keys // []}) {
         $ids{$pk} = 1 if defined($pk) && !ref($pk) && length($pk);
     }
-    my $walk;
-    $walk = sub ($associations, $prefix) {
-        return unless ref($associations) eq 'HASH';
-        for my $name (keys %$associations) {
-            my $assoc = $associations->{$name};
-            next unless blessed($assoc);
-            my $assoc_path = length($prefix) ? "$prefix.$name" : $name;
-            for my $owner_key (grep { defined && !ref && length } (
-                $assoc->owner_key,
-                $assoc->dimension_key,
-                $assoc->source_scope_key,
-            )) {
-                $ids{length($prefix) ? "$prefix.$owner_key" : $owner_key} = 1;
-            }
-            for my $rel_key (grep { defined && !ref && length } (
-                $assoc->related_key,
-                (map { ref($_) eq 'ARRAY' ? @$_ : $_ } $assoc->target_primary_key),
-                $assoc->target_scope_key,
-            )) {
-                $ids{"$assoc_path.$rel_key"} = 1;
-            }
-            $walk->($assoc->associations, $assoc_path);
+    my $contract = Selecto::Components::Contract::view($domain);
+    for my $table (@{Selecto::Components::Contract::joined_tables($domain, $contract)}) {
+        my ($assoc_path, $assoc) = @$table;
+        next unless blessed($assoc);
+        my $parent = $assoc_path =~ s/\.?[^.]+\z//r;
+        for my $owner_key (grep { defined && !ref && length } (
+            @{$assoc->owner_keys // []},
+            $assoc->source_scope_key,
+        )) {
+            $ids{length($parent) ? "$parent.$owner_key" : $owner_key} = 1;
         }
-    };
-    $walk->($domain->associations, '');
+        for my $rel_key (grep { defined && !ref && length } (
+            @{$assoc->related_keys // []},
+            (map { ref($_) eq 'ARRAY' ? @$_ : $_ } $assoc->target_primary_key),
+            $assoc->target_scope_key,
+        )) {
+            $ids{"$assoc_path.$rel_key"} = 1;
+        }
+    }
     return \%ids;
 }
 
-sub _field_display_format ($wire_type, $meta, $is_identifier) {
+sub _field_display_format ($wire_type, $meta, $is_identifier, $display = undef) {
     my $allowed = $DISPLAY_FORMATS_BY_TYPE{$wire_type};
     if (ref($meta) eq 'HASH' && defined($meta->{format}) && !ref($meta->{format})) {
         return "$meta->{format}" if $allowed && $allowed->{$meta->{format}};
@@ -394,6 +396,9 @@ sub _field_display_format ($wire_type, $meta, $is_identifier) {
     if ($wire_type eq 'integer' || $wire_type eq 'decimal' || $wire_type eq 'float') {
         if (ref($meta) eq 'HASH' && exists($meta->{identifier})) {
             return $meta->{identifier} ? 'plain' : undef;
+        }
+        if (ref($display) eq 'HASH' && exists($display->{identifier})) {
+            return $display->{identifier} ? 'plain' : undef;
         }
         return 'plain' if $is_identifier;
     }
@@ -460,22 +465,10 @@ sub _field_choices ($config, $catalog_entry, $filter_entry, $meta, $controller) 
             +{ value => $_->{value}, label => $_->{label} // "$_->{value}" }
         } @{$filter_entry->{filter_choices}}];
     }
-    if (ref($meta) eq 'HASH' && defined($meta->{choice_source}) && !ref($meta->{choice_source})) {
-        my $resolver = $config->choice_source($meta->{choice_source});
-        if ($resolver) {
-            my $raw = $resolver->($controller, $config, $catalog_entry->{path});
-            if (ref($raw) eq 'ARRAY' && @$raw) {
-                my @out;
-                for my $item (@$raw) {
-                    if (ref($item) eq 'HASH' && defined($item->{value})) {
-                        push @out, { value => $item->{value}, label => $item->{label} // "$item->{value}" };
-                    } elsif (ref($item) eq 'ARRAY' && @$item >= 2 && defined($item->[0])) {
-                        push @out, { value => $item->[0], label => "$item->[1]" };
-                    }
-                }
-                return \@out if @out;
-            }
-        }
+    if (ref($meta) eq 'HASH' && ref($meta->{choices}) eq 'ARRAY' && @{$meta->{choices}}) {
+        return [map {
+            +{ value => $_->{value}, label => $_->{label} // "$_->{value}" }
+        } grep { ref($_) eq 'HASH' && defined($_->{value}) } @{$meta->{choices}}];
     }
     return undef;
 }

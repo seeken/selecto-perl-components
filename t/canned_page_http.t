@@ -25,10 +25,10 @@ $dbh->do(q{INSERT INTO canned_products VALUES
 sub page_spec {
     my ($private) = @_;
     my $domain = Selecto::Domain->new(
-        name => 'Canned products', table => 'canned_products',
+        name => 'canned_products', label => 'Canned products', table => 'canned_products', rows => 'shared',
         fields => {id => 'integer', name => 'string', brand => 'string',
             category => 'string', price => 'integer', visible => 'integer'},
-        components => {query_params => $private ? 0 : 1},
+        annotations => {explorer => {components => {query_params => $private ? JSON::PP::false : JSON::PP::true}}},
     );
     my $engine = Selecto::Engine->new(domain => $domain,
         adapter => Selecto->adapter(sqlite => (dbh => $dbh)));

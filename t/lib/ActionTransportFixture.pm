@@ -11,18 +11,45 @@ sub app {
     my $dbh = DBI->connect('dbi:SQLite:dbname=:memory:', '', '', {RaiseError => 1, PrintError => 0});
     $dbh->do('CREATE TABLE items (id integer primary key, label text, ready integer)');
     $dbh->do("INSERT INTO items VALUES (?, 'Synthetic item', 1)", undef, $_) for 1..1000;
-    my $domain = Selecto::Domain->parse({schema_version => 1, name => 'Synthetic items',
-        source => {source_table => 'items', primary_key => 'id', fields => [qw(id label ready)],
-            columns => {id => {type => 'integer'}, label => {type => 'string'}, ready => {type => 'boolean'}}, associations => {}},
-        schemas => {}, joins => {},
-        writes => {operations => {update => {enabled => 1}}, fields => {label => {updatable => 1}}},
-        editors => {item => {label => 'Edit item', fields => [{field => 'label', required => 1}], actions => ['review']}},
-        detail_actions => {edit_item => {name => 'Edit item', type => 'record_editor', required_fields => ['id'],
-            payload => {editor => 'item', target_field => 'id', title => 'Edit item'}}},
-        actions => {review => {label => 'Review', type => 'bulk_action', scope => 'bulk',
-            selection => {mode => 'rows', min_rows => 1, eligibility_field => 'ready'},
-            inputs => {note => {type => 'string', label => 'Note'}},
-            execution => {kind => 'host', operation => 'review'}}}}, strict => 1);
+    my $domain = Selecto::Domain->parse({
+        schema_version => 3, name => 'synthetic_items', label => 'Synthetic items',
+        source => {
+            source_table => 'items', primary_key => 'id', rows => 'shared',
+            columns => {
+                id => {type => 'integer'},
+                label => {type => 'string', write => ['update']},
+                ready => {type => 'boolean'},
+            },
+        },
+        writes => {update => {}},
+        actions => {
+            review => {
+                label => 'Review',
+                targets => {min => 1, max => 1000},
+                form => {offer_if => 'ready'},
+                inputs => {note => {type => 'string', label => 'Note'}},
+                host => {command => 'review'},
+            },
+        },
+        annotations => {
+            explorer => {
+                editors => {
+                    item => {
+                        label => 'Edit item',
+                        fields => [{field => 'label', required => JSON::PP::true}],
+                        actions => ['review'],
+                    },
+                },
+                detail_actions => {
+                    edit_item => {
+                        name => 'Edit item', type => 'record_editor',
+                        required_fields => ['id'],
+                        payload => {editor => 'item', target_field => 'id', title => 'Edit item'},
+                    },
+                },
+            },
+        },
+    }, strict => 1);
     my $app = Mojolicious->new;
     $app->secrets(['synthetic-action-transport-only']);
     $app->log->level('error');

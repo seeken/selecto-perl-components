@@ -238,8 +238,7 @@ sub _form ($controller, $context, $record, $snapshot, $signature, $signed_at) {
         my $field = $spec->{field};
         my $label = $spec->{label} // $field_map->{$field}{label} // $field;
         my $type = lc($context->{domain}->resolve($field)->{type} // 'string');
-        my $options = $spec->{options}
-            // $context->{domain}->field_metadata($field)->{options};
+        my $options = Selecto::Components::RecordEditor->field_choices($context->{domain}, $spec);
         my $control = $spec->{control}
             // (ref($options) eq 'ARRAY' && @$options
                 ? 'select'

@@ -1,17 +1,24 @@
 package Selecto::Components::GroupValue;
 
 use Mojo::Base -base, -signatures;
+use JSON::PP ();
+use Selecto::Components::Contract ();
 
 # Presentation only. Result records and selection/drilldown identities stay raw.
 sub boolean_key ($class, $value) {
-    return undef unless defined($value) && !ref($value);
+    return undef unless defined $value;
+    return $$value ? 'true' : 'false' if JSON::PP::is_bool($value);
+    return undef if ref($value);
     return 'true' if "$value" =~ /\A(?:1|true|t)\z/i;
     return 'false' if "$value" =~ /\A(?:0|false|f|)\z/i;
     return undef;
 }
 
 sub labels ($class, $config, $domain, $field) {
-    my $display = $domain->field_metadata($field)->{display};
+    my $contract = Selecto::Components::Contract::view($domain);
+    my $display = ref($contract) eq 'HASH' && ref($contract->{annotations}) eq 'HASH'
+        && ref($contract->{annotations}{display}) eq 'HASH'
+        ? $contract->{annotations}{display}{$field} : undef;
     $display = {} unless ref($display) eq 'HASH';
     return {map {
         my $key = $_;

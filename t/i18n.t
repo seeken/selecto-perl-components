@@ -13,17 +13,14 @@ use Selecto::Components::QueryLibrary ();
 use Selecto::Components::State ();
 use Selecto::Domain ();
 
-my $contract = dclone(TestSelectoComponents::domain()->contract);
-$contract->{extensions} = {
-    i18n => {
-        namespace => 'selecto.products',
-        terms => {
-            'domain.title' => {default => 'Product Explorer'},
-            'measures.count.label' => {default => 'Product count'},
-        },
+my $contract = dclone(TestSelectoComponents::domain()->as_document);
+$contract->{annotations}{i18n} = {
+    namespace => 'selecto.products',
+    terms => {
+        'domain.title' => {default => 'Product Explorer'},
+        'measures.count.label' => {default => 'Product count'},
     },
 };
-delete $contract->{domain_fingerprint};
 my $domain = Selecto::Domain->parse($contract, strict => 1);
 my $fingerprint = $domain->fingerprint;
 

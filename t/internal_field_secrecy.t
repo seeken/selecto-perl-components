@@ -22,40 +22,57 @@ $dbh->do('CREATE TABLE accounts (id integer primary key, name text, backup_code 
     secret_code integer, vip integer)');
 $dbh->do(q{INSERT INTO accounts VALUES (1, 'a', 10, 300, 1), (2, 'b', 20, 100, NULL), (3, 'c', 30, 200, 1)});
 
-my $domain = Selecto::Domain->parse({
-    schema_version => 1, name => 'Accounts',
+my $base_doc = {
+    schema_version => 3, name => 'Accounts',
     source => {
-        source_table => 'accounts', primary_key => 'id',
-        fields => [qw(id name backup_code secret_code vip)],
+        source_table => 'accounts', primary_key => 'id', rows => 'shared',
         columns => {
             id => {type => 'integer'}, name => {type => 'string'}, backup_code => {type => 'integer'},
-            secret_code => {type => 'integer', internal => 1}, vip => {type => 'integer', internal => 1},
+            secret_code => {type => 'integer', hidden => JSON::PP::true}, vip => {type => 'integer', hidden => JSON::PP::true},
         },
-        associations => {},
     },
-    schemas => {}, joins => {},
-    components => {filter_choices => {
-        secret_code => {label => 'Code', choices => [{value => '100', label => 'Hundred'}]},
-        code_or_backup => {label => 'Effective code', choices => [{value => '100', label => 'Hundred'}],
-            conditional => {when_field => 'name', present_field => 'secret_code', absent_field => 'backup_code'}},
-        either_code => {label => 'Backup code', choices => [{value => '10', label => 'Ten'}],
-            conditional => {when_field => 'vip', present_field => 'backup_code', absent_field => 'backup_code'}},
-    }},
+    annotations => {
+        explorer => {
+            components => {filter_choices => {
+                secret_code => {label => 'Code', choices => [{value => '100', label => 'Hundred'}]},
+                code_or_backup => {label => 'Effective code', choices => [{value => '100', label => 'Hundred'}],
+                    conditional => {when_field => 'name', present_field => 'secret_code', absent_field => 'backup_code'}},
+                either_code => {label => 'Backup code', choices => [{value => '10', label => 'Ten'}],
+                    conditional => {when_field => 'vip', present_field => 'backup_code', absent_field => 'backup_code'}},
+            }},
+        },
+    },
     query_library => {
-        orderings => {by_secret => {order_by => [['secret_code', 'asc']]}},
         segments => {
-            secret_at_least => {label => 'Secret at least', parameters => {min => {type => 'integer'}},
-                filters => [['gte', 'secret_code', ['param', 'min']]]},
             vip_only => {label => 'VIP', filters => [['not_null', 'vip']]},
             named => {label => 'Named', filters => [['not_null', 'name']]},
         },
         projections => {listing => {fields => ['id']}},
         views => {
-            secret_listing => {projection => 'listing', ordering => 'by_secret'},
             vip_listing => {projection => 'listing', segments => ['vip_only']},
         },
     },
-});
+};
+
+# Domain v3 statically rejects query_library orderings and parameterized segments
+# that expose hidden fields at parse time.
+{
+    require Storable;
+    my $bad_order = Storable::dclone($base_doc);
+    $bad_order->{query_library}{orderings} = {by_secret => {order_by => [['secret_code', 'asc']]}};
+    ok !eval { Selecto::Domain->parse($bad_order); 1 }, 'v3 statically rejects ordering by a hidden field';
+    like $@, qr/hidden_field_used/, 'with hidden_field_used';
+
+    my $bad_seg = Storable::dclone($base_doc);
+    $bad_seg->{query_library}{segments}{secret_at_least} = {
+        label => 'Secret at least', parameters => {min => {type => 'integer'}},
+        filters => [['gte', 'secret_code', ['param', 'min']]],
+    };
+    ok !eval { Selecto::Domain->parse($bad_seg); 1 }, 'v3 statically rejects parameterized segment on a hidden field';
+    like $@, qr/hidden_field_used/, 'with hidden_field_used';
+}
+
+my $domain = Selecto::Domain->parse($base_doc);
 
 sub explorer {
     my (%config) = @_;
@@ -88,9 +105,6 @@ sub filter { my ($field, $op, $value) = @_; (filter_field => $field, filter_op =
 my $explorer = explorer();
 my %refused = (
     'sorting by an internal field' => [order => 'secret_code'],
-    'a view ordering by an internal field' => [query_library_view => 'secret_listing'],
-    'a parameterized segment on an internal field' => [query_library_segment => 'secret_at_least',
-        query_library_param_name => 'min', query_library_param_value => 150],
     'an undeclared value on a choice filter over an internal field' => [filter('secret_code', 'eq', 300)],
     'a range on a choice filter over an internal field' => [filter('secret_code', 'gt', 150)],
     'an undeclared value among declared ones' => [filter('secret_code', 'in', '100,300')],
@@ -108,15 +122,19 @@ for my $name (sort keys %refused) {
 is_deeply(ids(request($explorer, query_library_segment => 'named')), [1, 2, 3],
     'a segment on public fields still applies');
 is_deeply(ids(request($explorer, query_library_segment => 'vip_only')), [1, 3],
-    'a fixed segment applies its authored filter on an internal field');
+    'a fixed segment applies its authored filter on a hidden field');
 is_deeply(ids(request($explorer, query_library_view => 'vip_listing')), [1, 3],
-    'a view segment applies its authored filter on an internal field');
-is_deeply(ids(request($explorer, filter('secret_code', 'eq', 100))), [2],
-    'a declared choice still filters an internal field');
-is_deeply(ids(request($explorer, filter('code_or_backup', 'in', '100'))), [2],
-    'a declared choice still filters through a conditional internal field');
-is_deeply(ids(request($explorer, filter('either_code', 'eq', 10))), [1],
-    'a declared choice still switches on an internal field');
+    'a view segment applies its authored filter on a hidden field');
+# Under Domain v3 strict-core visibility, even a declared choice filter on a
+# hidden column is blocked by QueryGuard at query execution time.
+for my $case (
+    ['choice filter on hidden column', [filter('secret_code', 'eq', 100)]],
+    ['conditional filter reading hidden column', [filter('code_or_backup', 'in', '100')]],
+    ['conditional filter switching on hidden column', [filter('either_code', 'eq', 10)]],
+) {
+    my $m = request($explorer, @{$case->[1]});
+    ok(!$m->{result}, "v3 strict core blocks $case->[0]");
+}
 is_deeply(ids(request($explorer, filter('secret_code', 'eq', ''))), [1, 2, 3],
     'an unfinished choice filter stays a draft');
 
@@ -127,8 +145,8 @@ my $operators = sub { [map { $_->[0] } @{Selecto::Components::Renderer::Builder:
 is_deeply($operators->('code_or_backup'), [qw(eq ne in not_in)], 'the picker offers a choices-only filter no null test');
 
 my $host_listed = explorer(filter_fields => ['secret_code']);
-is_deeply(ids(request($host_listed, filter('secret_code', 'gt', 150))), [1, 3],
-    'a host that lists the field in filter_fields may filter it freely');
+ok(!request($host_listed, filter('secret_code', 'gt', 150))->{result},
+    'v3 strict core refuses filtering a hidden column even when host lists it in filter_fields');
 
 for my $field (qw(secret_code code_or_backup either_code)) {
     for my $json ('[""]', '["", "100"]') {

@@ -12,14 +12,13 @@ use Selecto::Engine;
 my $dbh = DBI->connect('dbi:SQLite:dbname=:memory:', '', '', {RaiseError => 1, PrintError => 0});
 $dbh->do('CREATE TABLE items (id integer primary key, label text)');
 $dbh->do("INSERT INTO items VALUES (1, 'Synthetic item')");
-my $domain = Selecto::Domain->parse({schema_version => 1, name => 'Editor action errors',
-    source => {source_table => 'items', primary_key => 'id', fields => [qw(id label)],
-        columns => {id => {type => 'integer'}, label => {type => 'string'}}, associations => {}},
-    schemas => {}, joins => {},
-    writes => {operations => {update => {enabled => 1}}, fields => {label => {updatable => 1}}},
-    editors => {item => {fields => [{field => 'label'}], actions => [qw(failing healthy)]}},
-    actions => {map { $_ => {label => $_, type => 'bulk_action', scope => 'bulk',
-        execution => {kind => 'host', operation => $_}} } qw(failing healthy)},
+my $domain = Selecto::Domain->parse({schema_version => 3, name => 'editor_action_errors', label => 'Editor action errors',
+    source => {source_table => 'items', primary_key => 'id', rows => 'shared',
+        columns => {id => {type => 'integer'}, label => {type => 'string', write => ['update']}}},
+    writes => {update => {}},
+    actions => {map { $_ => {label => $_, targets => {min => 1, max => 1000},
+        host => {command => $_}} } qw(failing healthy)},
+    annotations => {explorer => {editors => {item => {fields => [{field => 'label'}], actions => [qw(failing healthy)]}}}},
 }, strict => 1);
 my $app = Mojolicious->new;
 $app->secrets(['synthetic-editor-action-errors']);

@@ -16,24 +16,23 @@ use Selecto::Components::DomainCatalog;
 
 sub contract {
     my ($id, $name) = @_;
-    return {schema_version => 1, domain_version => '1', name => $name // 'Orders',
-        source => {source_table => 'orders', primary_key => 'id',
-            fields => [qw(id account_id state private_note secret)],
+    return {schema_version => 3, domain_version => '1', name => $id // 'orders', label => $name // 'Orders',
+        source => {source_table => 'orders', primary_key => 'id', rows => 'shared',
             columns => {id => {type => 'integer', label => 'Order ID', description => 'Stable order identity'},
-                account_id => {type => 'integer'}, state => {type => 'string', label => 'State'},
-                private_note => {type => 'string', hidden => 1}, secret => {type => 'string', redacted => 1}},
-            associations => {customer => {queryable => 'customers', owner_key => 'id', related_key => 'id', cardinality => 'one'}}},
-        schemas => {customers => {source_table => 'customers', primary_key => 'id', fields => ['id'],
-            columns => {id => {type => 'integer', description => 'Customer identity'}}, associations => {}}},
-        joins => {customer => {source => 'customers', type => 'left'}},
-        writes => {operations => {update => {enabled => 1, require_filter => 1}}, fields => {state => {updatable => 1}}},
-        actions => {finish => {label => 'Finish', type => 'bulk_action', scope => 'bulk', capability => 'orders.finish',
-            execution => {kind => 'updato', operation => 'update', set => {state => 'done'}}}},
+                account_id => {type => 'integer'}, state => {type => 'string', label => 'State', write => ['update']},
+                private_note => {type => 'string', hidden => JSON::PP::true}, secret => {type => 'string', hidden => JSON::PP::true}},
+            associations => {customer => {to => 'customers', on => {id => 'id'}, join => 'left', cardinality => 'one'}}},
+        schemas => {customers => {source_table => 'customers', primary_key => 'id', rows => 'shared',
+            columns => {id => {type => 'integer', description => 'Customer identity'}}}},
+        writes => {update => {require_filter => JSON::PP::true}},
+        actions => {finish => {label => 'Finish', capability => 'orders.finish',
+            targets => {min => 1, max => 1000}, update => {state => 'done'}}},
         capabilities => {'orders.finish' => {operations => ['action', 'update'], action => 'finish'}},
         query_library => {segments => {open => {filters => [['eq', 'state', 'open']]}}},
         extensions => {catalog => {id => $id, adapter => 'sqlite', scope_policy => 'by_account'},
-            i18n => {namespace => 'orders'}, authorization => {field_groups => {account => {
-                tag => 'orders.account', label => 'Account', fields => ['account_id']}}}}};
+            authorization => {field_groups => {account => {
+                tag => 'orders.account', label => 'Account', fields => ['account_id']}}}},
+        annotations => {i18n => {namespace => 'orders'}}};
 }
 sub fixture {
     my $directory = tempdir(CLEANUP => 1);
@@ -45,7 +44,6 @@ sub fixture {
     my $store = Selecto::DomainCatalog::MemoryStore->new->put('orders', 'one', $before);
     my $after = dclone($before);
     $after->{domain_version} = '2';
-    $after->{source}{fields} = [@{$after->{source}{fields}}, 'priority'];
     $after->{source}{columns}{priority} = {type => 'integer', description => 'Order priority'};
     $store->put('orders', 'two', $after);
     my $catalog = Selecto::DomainCatalog->new(adapter => 'sqlite', allowed_sources => [qw(orders customers)],

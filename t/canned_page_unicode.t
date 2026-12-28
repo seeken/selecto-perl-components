@@ -26,9 +26,9 @@ $insert->execute(@$_) for
 sub page_spec {
     my ($private) = @_;
     my $domain = Selecto::Domain->new(
-        name => 'Unicode products', table => 'unicode_products',
+        name => 'unicode_products', label => 'Unicode products', table => 'unicode_products', rows => 'shared',
         fields => {id => 'integer', name => 'string', category => 'string'},
-        components => {query_params => $private ? 0 : 1},
+        annotations => {explorer => {components => {query_params => $private ? JSON::PP::false : JSON::PP::true}}},
     );
     my $engine = Selecto::Engine->new(domain => $domain,
         adapter => Selecto->adapter(sqlite => (dbh => $dbh)));

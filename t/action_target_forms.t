@@ -8,17 +8,17 @@ use lib 't/lib';
 use TestSelectoComponents;
 use Selecto::Components::Actions;
 
-my $raw = TestSelectoComponents::domain()->contract;
-delete $raw->{domain_fingerprint};
+my $raw = TestSelectoComponents::domain()->as_document;
 $raw->{actions}{edit_one_product}{inputs} = {operation => {
-    type => 'select', required => 1, options => [
+    type => 'string', control => 'select', required => JSON::PP::true, choices => [
         {value => 'hold', label => 'Place on hold'}, {value => 'release', label => 'Release hold'},
     ],
 }};
-$raw->{actions}{edit_one_product}{variants} = [
-    {id => 'hold', when => {operation => 'hold'}, inputs => {reason => {type => 'string', required => 1}}},
-    {id => 'release', when => {operation => 'release'}, inputs => {comment => {type => 'string'}}},
+$raw->{actions}{edit_one_product}{cases} = [
+    {id => 'hold', when => {operation => 'hold'}, inputs => {reason => {type => 'string', required => JSON::PP::true}}, host => {command => 'edit_one_product'}},
+    {id => 'release', when => {operation => 'release'}, inputs => {comment => {type => 'string'}}, host => {command => 'edit_one_product'}},
 ];
+delete $raw->{actions}{edit_one_product}{host};
 my $domain = Selecto::Domain->parse($raw, strict => 1);
 my $options = TestSelectoComponents::config();
 $options->{action_eligibility_resolvers} = {};

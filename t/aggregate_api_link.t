@@ -28,12 +28,12 @@ for my $backend ('sqlite', ($ENV{SELECTO_PERL_TEST_POSTGRES_URL} ? ('postgresql'
             [1, 'East', 'Direct', 10, '2026-03-01'], [2, 'East', 'Direct', 20, '2026-03-02'],
             [3, 'East', 'Online', 30, '2026-04-01'], [4, 'West', 'Direct', 40, '2026-04-02'],
             [5, 'West', 'Online', undef, '2026-04-03'];
-        my $domain = Selecto::Domain->parse({schema_version => 1, name => 'Orders',
-            source => {source_table => 'api_link_orders', primary_key => 'id', fields => [qw(id region channel amount day)],
-                columns => {id => {type => 'integer'}, region => {type => 'string', nullable => 0},
-                    channel => {type => 'string', nullable => 0}, amount => {type => 'integer'}, day => {type => 'date'}}, associations => {}},
-            schemas => {}, joins => {}, query_library => {segments => {
-                at_least => {parameters => {minimum => {type => 'integer', required => 1}},
+        my $domain = Selecto::Domain->parse({schema_version => 3, name => 'Orders',
+            source => {source_table => 'api_link_orders', primary_key => 'id', rows => 'shared',
+                columns => {id => {type => 'integer'}, region => {type => 'string', nullable => JSON::PP::false},
+                    channel => {type => 'string', nullable => JSON::PP::false}, amount => {type => 'integer'}, day => {type => 'date'}}},
+            query_library => {segments => {
+                at_least => {parameters => {minimum => {type => 'integer', required => JSON::PP::true}},
                     filters => [['gte', 'id', ['param', 'minimum']]]},
             }}}, strict => 1);
         my $adapter = Selecto->adapter($backend => dbh => $dbh);

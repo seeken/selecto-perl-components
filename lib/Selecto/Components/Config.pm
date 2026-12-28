@@ -61,8 +61,6 @@ has filter_fields   => sub { return [] };
 # private, e.g. ['order_states'].
 has dimension_filter_choices => sub { return [] };
 has lookup_sources  => sub { return {} };
-has co_domain_engines => sub { return {} };
-has co_domain_scopes  => sub { return {} };
 has action_eligibility_resolvers => sub { return {} };
 has action_form_resolvers => sub { return {} };
 has 'action_authorizer';
@@ -185,10 +183,6 @@ sub new ($class, @args) {
             && !grep { !defined($_) || ref($_) || $_ !~ /\A[a-z][a-z0-9_.]*\z/ }
                 @{$self->filter_fields};
     die "lookup_sources must be an object\n" unless ref($self->lookup_sources) eq 'HASH';
-    die "co_domain_engines must be an object\n"
-        unless ref($self->co_domain_engines) eq 'HASH';
-    die "co_domain_scopes must be an object\n"
-        unless ref($self->co_domain_scopes) eq 'HASH';
     die "action_eligibility_resolvers must be an object\n"
         unless ref($self->action_eligibility_resolvers) eq 'HASH';
     die "action_form_resolvers must be an object\n"
@@ -278,18 +272,6 @@ sub new ($class, @args) {
             unless $id =~ /\A[a-z][a-z0-9_-]*\z/;
         die "lookup source $id must be a coderef\n"
             unless ref($self->lookup_sources->{$id}) eq 'CODE';
-    }
-    for my $id (keys %{$self->co_domain_engines}) {
-        die "co-domain engine id must be a lowercase identifier\n"
-            unless $id =~ /\A[a-z][a-z0-9_]*\z/;
-        die "co-domain engine $id must be a coderef\n"
-            unless ref($self->co_domain_engines->{$id}) eq 'CODE';
-    }
-    for my $id (keys %{$self->co_domain_scopes}) {
-        die "co-domain scope id must be a lowercase identifier\n"
-            unless $id =~ /\A[a-z][a-z0-9_]*\z/;
-        die "co-domain scope $id must be a coderef\n"
-            unless ref($self->co_domain_scopes->{$id}) eq 'CODE';
     }
     for my $id (keys %{$self->action_eligibility_resolvers}) {
         die "action eligibility resolver id must be a lowercase identifier\n"
@@ -403,19 +385,6 @@ sub choice_source ($self, $id) {
 
 sub lookup_source ($self, $id) {
     return $self->lookup_sources->{$id};
-}
-
-sub co_domain_engine ($self, $id, $controller, $request = undef) {
-    my $factory = $self->co_domain_engines->{$id};
-    return undef unless $factory;
-    my $engine = $factory->($controller);
-    die "co-domain engine $id did not return a Selecto::Engine\n"
-        unless blessed($engine) && $engine->isa('Selecto::Engine');
-    return $engine;
-}
-
-sub co_domain_scope ($self, $id) {
-    return $self->co_domain_scopes->{$id};
 }
 
 sub action_eligibility_resolver ($self, $id) {
@@ -733,6 +702,10 @@ sub field_catalog ($self, $domain, $options = undef) {
     my $source = ref($contract) eq 'HASH' && ref($contract->{source}) eq 'HASH'
         ? $contract->{source} : {};
     my $columns = ref($source->{columns}) eq 'HASH' ? $source->{columns} : {};
+    my $annotations = ref($contract) eq 'HASH' && ref($contract->{annotations}) eq 'HASH'
+        ? $contract->{annotations} : {};
+    my $display_map = ref($annotations->{display}) eq 'HASH' ? $annotations->{display} : {};
+    my $html_formats = ref($annotations->{html_formats}) eq 'HASH' ? $annotations->{html_formats} : {};
     my $components = $domain->components;
     my %visible_id = map { $_ => 1 }
         @{$components->{picker_visible_id_paths} // []};
@@ -743,13 +716,15 @@ sub field_catalog ($self, $domain, $options = undef) {
         my $spec = $source_associations->{$name};
         next unless ref($spec) eq 'HASH';
         my $owner_key = $spec->{owner_key};
-        next unless defined($owner_key) && $owner_key ne ($source->{primary_key} // 'id');
+        next unless defined($owner_key) && !ref($owner_key)
+            && $owner_key ne ($source->{primary_key} // 'id');
         $reference_keys{$owner_key} = 1;
     }
     for my $path (sort keys %$fields) {
         next if !$include_internal && !$domain->field_is_public($path);
         my $link = _field_link($domain, $path, $columns->{$path});
-        my $html_format = _field_html_format($path, $columns->{$path});
+        my $display = ref($display_map->{$path}) eq 'HASH' ? $display_map->{$path} : undef;
+        my $html_format = _field_html_format($path, $html_formats->{$path}, $display);
         my $label = _field_label($path, $columns->{$path});
         my $dimension = $dimensions_by_key->{$path};
         $label = $dimension ? $dimension->{key_label} : $label;
@@ -767,9 +742,9 @@ sub field_catalog ($self, $domain, $options = undef) {
             internal => $domain->field_is_public($path) ? 0 : 1,
             (_picker_hidden_id($path, $source->{primary_key}, $dimension,
                 \%visible_id, \%reference_keys)
+                || (ref($columns->{$path}) eq 'HASH' && $columns->{$path}{picker_hidden})
                 ? (picker_hidden => 1) : ()),
-            (map { ref($_->{display}) eq 'HASH' ? (display => $_->{display}) : () }
-                $domain->field_metadata($path)),
+            ($display ? (display => {%$display}) : ()),
             (defined($domain->field_unit($path))
                 ? (unit => $domain->field_unit($path)) : ()),
             (defined($domain->field_behavior($path))
@@ -791,9 +766,11 @@ sub field_catalog ($self, $domain, $options = undef) {
                 $path,
                 $schema->{columns}{$field},
             );
+            my $display = ref($display_map->{$path}) eq 'HASH' ? $display_map->{$path} : undef;
             my $html_format = _field_html_format(
                 $path,
-                $schema->{columns}{$field},
+                $html_formats->{$path},
+                $display,
             );
             my $dimension = $dimensions_by_key->{$path}
                 // $dimensions_by_display->{$path};
@@ -820,9 +797,9 @@ sub field_catalog ($self, $domain, $options = undef) {
                 denormalizing => $association->cardinality eq 'many' ? 1 : 0,
                 (_picker_hidden_id($path, $schema->{primary_key}, $dimension,
                     \%visible_id, {})
+                    || (ref($schema->{columns}{$field}) eq 'HASH' && $schema->{columns}{$field}{picker_hidden})
                     ? (picker_hidden => 1) : ()),
-                (map { ref($_->{display}) eq 'HASH' ? (display => $_->{display}) : () }
-                    $domain->field_metadata($path)),
+                ($display ? (display => {%$display}) : ()),
                 (defined($domain->field_unit($path))
                     ? (unit => $domain->field_unit($path)) : ()),
                 (defined($domain->field_behavior($path))
@@ -833,10 +810,10 @@ sub field_catalog ($self, $domain, $options = undef) {
             };
         }
     }
-    # A filtered relationship may itself contain a star dimension.  These
+    # A filtered relationship may itself contain a dimension.  These
     # paths are especially useful for tenant-defined option groups: the
     # relationship holds the stable ID, while Explorer presents only the
-    # dimension's descriptive value.  Direct star dimensions were already
+    # dimension's descriptive value.  Direct dimensions were already
     # added by the loop above; add only nested display paths here.
     for my $path (sort keys %$dimensions_by_display) {
         next unless $path =~ /\A[^.]+\.[^.]+\.[^.]+\z/;
@@ -848,6 +825,7 @@ sub field_catalog ($self, $domain, $options = undef) {
             $domain, "fields.$path.label", $dimension->{label},
             {kind => 'field', path => $path, attribute => 'label'},
         );
+        my $display = ref($display_map->{$path}) eq 'HASH' ? $display_map->{$path} : undef;
         push @catalog, {
             path => $path,
             label => $label,
@@ -858,8 +836,7 @@ sub field_catalog ($self, $domain, $options = undef) {
             ),
             internal => $domain->field_is_public($path) ? 0 : 1,
             denormalizing => $dimension->{denormalizing} ? 1 : 0,
-            (map { ref($_->{display}) eq 'HASH' ? (display => $_->{display}) : () }
-                $domain->field_metadata($path)),
+            ($display ? (display => {%$display}) : ()),
             (defined($domain->field_unit($path))
                 ? (unit => $domain->field_unit($path)) : ()),
             (defined($domain->field_behavior($path))
@@ -893,9 +870,11 @@ sub _picker_hidden_id ($path, $primary_key, $dimension, $visible, $reference_key
 
 sub _picker_group_label ($self, $domain, $contract, $association_path) {
     my ($first) = split /\./, $association_path;
-    my $join = ref($contract->{joins}) eq 'HASH' ? $contract->{joins}{$first} : undef;
-    my $default = ref($join) eq 'HASH' && defined($join->{name})
-        ? $join->{name} : _humanize($first);
+    my $assoc = ref($contract->{source}) eq 'HASH'
+        && ref($contract->{source}{associations}) eq 'HASH'
+        ? $contract->{source}{associations}{$first} : undef;
+    my $default = ref($assoc) eq 'HASH' && defined($assoc->{label}) && !ref($assoc->{label}) && length($assoc->{label})
+        ? "$assoc->{label}" : _humanize($first);
     return $self->localize(
         $domain, "associations.$first.label", $default,
         {kind => 'association', path => $first, attribute => 'label'},
@@ -906,21 +885,21 @@ sub _star_dimensions ($domain) {
     my (%by_key, %by_display);
     my $associations = $domain->associations;
     my $contract = Selecto::Components::Contract::view($domain);
-    my $source_associations = ref($contract) eq 'HASH'
-        && ref($contract->{source}) eq 'HASH'
-        && ref($contract->{source}{associations}) eq 'HASH'
-        ? $contract->{source}{associations} : {};
+    my $source = ref($contract) eq 'HASH' && ref($contract->{source}) eq 'HASH'
+        ? $contract->{source} : {};
+    my $source_associations = ref($source->{associations}) eq 'HASH'
+        ? $source->{associations} : {};
     my $schemas = ref($contract) eq 'HASH'
         && ref($contract->{schemas}) eq 'HASH' ? $contract->{schemas} : {};
     for my $name (sort keys %$associations) {
         my $association = $associations->{$name};
         _record_star_dimension(
-            $domain, \%by_key, \%by_display, $association, $name, '', 0,
+            $domain, $contract, \%by_key, \%by_display, $association, $name, '', 0, $source,
         );
         my %nested_names = map { $_ => 1 } keys %{$association->associations};
         my $association_spec = $source_associations->{$name};
         my $queryable = ref($association_spec) eq 'HASH'
-            ? $association_spec->{queryable} : undef;
+            ? $association_spec->{queryable} : $association->queryable;
         my $schema = defined($queryable) ? $schemas->{$queryable} : undef;
         $nested_names{$_} = 1 for keys %{
             ref($schema) eq 'HASH' && ref($schema->{associations}) eq 'HASH'
@@ -932,9 +911,9 @@ sub _star_dimensions ($domain) {
             };
             next unless $resolved && $resolved->{association};
             _record_star_dimension(
-                $domain, \%by_key, \%by_display, $resolved->{association},
+                $domain, $contract, \%by_key, \%by_display, $resolved->{association},
                 "$name.$nested_name", $name,
-                $association->cardinality eq 'many' ? 1 : 0,
+                $association->cardinality eq 'many' ? 1 : 0, $schema,
             );
         }
     }
@@ -942,17 +921,18 @@ sub _star_dimensions ($domain) {
 }
 
 sub _record_star_dimension (
-    $domain, $by_key, $by_display, $association, $association_path,
-    $parent_path, $ancestor_denormalizing
+    $domain, $contract, $by_key, $by_display, $association, $association_path,
+    $parent_path, $ancestor_denormalizing, $parent_rel
 ) {
-    return unless $association->can('join_mode')
-        && $association->join_mode eq 'star_dimension';
+    my $spec = Selecto::Components::Contract::dimension_spec(
+        $contract, $association_path, $association, $parent_rel,
+    ) or return;
     my $key_field = length($parent_path)
-        ? "$parent_path." . $association->dimension_key
-        : $association->dimension_key;
-    my $display_field = $association_path . '.' . $association->display_field;
-    my $display_type = $association->fields->{$association->display_field};
-    my $label = $association->display_name;
+        ? "$parent_path.$spec->{key_column}"
+        : $spec->{key_column};
+    my $display_field = "$association_path.$spec->{display_column}";
+    my $display_type = $association->fields->{$spec->{display_column}};
+    my $label = $spec->{display_name};
     $label = _humanize($association_path =~ s/.*\.//r)
         unless defined($label) && length($label);
     my $key_metadata = $domain->field_metadata($key_field);
@@ -998,11 +978,11 @@ sub _field_link ($domain, $path, $column) {
     };
 }
 
-sub _field_html_format ($path, $column) {
-    return undef unless ref($column) eq 'HASH' && exists($column->{html_format});
-    my $format = $column->{html_format};
+sub _field_html_format ($path, $format = undef, $display = undef) {
+    $format = $display->{html_format} if !defined($format) && ref($display) eq 'HASH' && exists($display->{html_format});
+    return undef unless defined $format;
     die "HTML format for $path must be vin_last_six\n"
-        unless defined($format) && !ref($format) && "$format" eq 'vin_last_six';
+        unless !ref($format) && "$format" eq 'vin_last_six';
     return "$format";
 }
 
@@ -1062,7 +1042,7 @@ sub _root_filter_catalog ($self, $domain) {
         my $choice = $choice_specs->{$field->{path}};
         my $picker_hidden = (ref($choice) eq 'HASH' && $choice->{picker_hidden})
             || grep {
-                /\.\z/ ? index($field->{path}, $_) == 0 : $field->{path} eq $_
+                $field->{path} eq $_ || index($field->{path}, "$_.") == 0
             } @$hidden_paths;
         ref($choice) eq 'HASH' ? {
             %filter_field,
@@ -1160,15 +1140,17 @@ sub _dimension_choice_rows ($self, $domain, $controller, $path) {
     my $rows = eval {
         my $association = $domain->resolve_association($path);
         $association = $association->{association} if ref($association) eq 'HASH';
-        die "not a star dimension\n"
-            unless blessed($association) && ($association->join_mode // '') eq 'star_dimension';
+        my $contract = Selecto::Components::Contract::view($domain);
+        my $dim = Selecto::Components::Contract::dimension_spec($contract, $path, $association);
+        die "not a star dimension\n" unless $dim;
         # A filtered or tenant-scoped relation is not a plain lookup table.
-        die "conditional dimension\n" if keys %{$association->where}
+        die "conditional dimension\n" if @{$association->v3_where // []}
+            || @{$association->scope_pairs // []} || @{$association->unbound_target_scopes // []}
             || defined($association->target_tenant_field) || defined($association->target_scope_key)
             || @{$association->conditions // []} || $association->through;
         my $request = $self->{_request_config} ? $self : $self->for_request($controller);
         my $dbh = $request->engine($controller)->adapter->dbh;
-        my ($table, $key, $display) = ($association->table, $association->related_key, $association->display_field);
+        my ($table, $key, $display) = ($association->table, $association->related_key, $dim->{display_column});
         die "incomplete dimension\n" unless defined($table) && defined($key) && defined($display);
         my $sql = sprintf 'SELECT %s, %s FROM %s WHERE %s IS NOT NULL AND %s IS NOT NULL ORDER BY %s LIMIT %d',
             (map { $dbh->quote_identifier($_) } $key, $display, $table, $key, $display, $display),
@@ -1519,10 +1501,13 @@ sub _last_index ($catalog, $maximum) {
 
 sub _bulk_action_spec ($spec) {
     return 0 unless ref($spec) eq 'HASH';
-    return 1 if lc($spec->{scope} // '') eq 'bulk';
-    my $bulk = $spec->{bulk};
-    return 1 if defined($bulk) && !ref($bulk) && "$bulk" =~ /\A(?:1|true)\z/i;
-    return ref($bulk) eq 'HASH' && $bulk->{enabled} ? 1 : 0;
+    my $place = ref($spec->{form}) eq 'HASH' ? lc($spec->{form}{place} // '') : '';
+    return 0 if $place eq 'detail';
+    return 1 if ref($spec->{targets}) eq 'HASH' || ref($spec->{groups}) eq 'HASH';
+    return 1 if $place =~ /\A(?:toolbar|row_dialog|row_inline)\z/;
+    return 0 if exists($spec->{insert}) && !exists($spec->{update}) && !exists($spec->{delete}) && !exists($spec->{host}) && !exists($spec->{events}) && !exists($spec->{cases});
+    return 1 if grep { exists $spec->{$_} } qw(update delete upsert host events cases);
+    return 0;
 }
 
 sub _humanize ($value) { return humanize($value); }

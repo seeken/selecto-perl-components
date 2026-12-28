@@ -25,22 +25,20 @@ is_deeply(decode_driver_json('[{"body":"plain"}]'), [{body => 'plain'}],
 sub relation {
     my ($table, $columns, %extra) = @_;
     return {
-        source_table => $table, primary_key => 'id',
-        fields => [sort keys %$columns],
+        source_table => $table, primary_key => 'id', rows => 'shared',
         columns => {map { ($_ => {type => $columns->{$_}}) } keys %$columns},
-        associations => {}, %extra,
+        %extra,
     };
 }
 
 sub domain {
     return Selecto::Domain->parse({
-        schema_version => 1, name => 'Customers',
+        schema_version => 3, name => 'Customers',
         source => relation('nu_customers', {id => 'integer', name => 'string'},
-            associations => {notes => {queryable => 'note', owner_key => 'id',
-                related_key => 'customer_id'}}),
+            associations => {notes => {to => 'note', on => {id => 'customer_id'},
+                join => 'left', cardinality => 'many'}}),
         schemas => {note => relation('nu_notes',
             {id => 'integer', customer_id => 'integer', body => 'string'})},
-        joins => {},
     });
 }
 

@@ -22,7 +22,7 @@ $dbh->do(q{INSERT INTO grid_orders VALUES
     (1,'open','east',10), (2,'open','west',20), (3,'done','east',5), (4,'done','east',7)});
 
 my $domain = Selecto::Domain->new(
-    name => 'Grid orders', table => 'grid_orders',
+    name => 'grid_orders', label => 'Grid orders', table => 'grid_orders', rows => 'shared',
     fields => {id => 'integer', state => 'string', region => 'string', total => 'integer'},
 );
 my $adapter = Selecto->adapter(sqlite => (dbh => $dbh));

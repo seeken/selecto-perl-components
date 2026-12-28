@@ -161,11 +161,15 @@ sub _list ($self, $c, $catalog) {
         $html .= '</select></label>';
     }
     $html .= '<button type="submit">' . $t->('filter', 'Filter') . '</button></form>';
+    my $display_name = sub ($entry) {
+        my $d = eval { $catalog->get($entry->{id}) };
+        return $entry->{label} // ($d && $d->can('label') ? $d->label : undef) // $entry->{name} // $entry->{id};
+    };
     my @reports = grep {
         my $entry = $_->{entry};
         (!length($kind) || $entry->{source}{kind} eq $kind)
             && (!length($status) || $_->{status} eq $status || $_->{validation_status} eq $status)
-            && (!length($q) || index(lc(join(' ', map { $entry->{$_} // '' } qw(name id adapter version fingerprint))
+            && (!length($q) || index(lc(join(' ', $display_name->($entry), map { $entry->{$_} // '' } qw(name id adapter version fingerprint))
                 . ' ' . _json($entry->{source})), lc($q)) >= 0)
     } @{$catalog->report_all};
     $html .= '<p role="status">' . scalar(@reports) . ' ' . $t->('domains', 'domains') . '</p><div class="sc-catalog-table" tabindex="0" role="region" aria-label="'
@@ -176,7 +180,7 @@ sub _list ($self, $c, $catalog) {
     $html .= '</tr></thead><tbody>';
     for my $report (@reports) {
         my $e = $report->{entry};
-        my @cells = ('<a href="' . _h($self->_url($c, domain => $e->{id})) . '">' . _h($e->{name} // $e->{id}) . '</a>',
+        my @cells = ('<a href="' . _h($self->_url($c, domain => $e->{id})) . '">' . _h($display_name->($e)) . '</a>',
             _h($e->{id}), _h($e->{source}{kind}) . '<small>' . _h(_json($e->{source}{ref})) . '</small>', _h($e->{version}),
             '<code title="' . _h($e->{fingerprint}) . '">' . _h(substr($e->{fingerprint} // '', 0, 16)) . '</code>', _h($e->{adapter}),
             '<span class="sc-catalog-badge">' . $t->($report->{status}, ucfirst($report->{status})) . '</span>'
@@ -199,8 +203,9 @@ sub _section ($title, $value) {
 }
 sub _detail ($self, $c, $catalog, $entry, $report, $domain, $baselines, $against) {
     my $t = sub ($key, $default) { $self->_t($c, $domain, $key, $default) };
+    my $title = $entry->{label} // ($domain && $domain->can('label') ? $domain->label : undef) // $entry->{name} // $entry->{id};
     my $html = '<nav><a href="' . _h($self->_url($c)) . '">' . $t->('back', 'All domains') . '</a></nav>'
-        . '<header class="sc-catalog-heading"><div><p class="sc-catalog-eyebrow">' . _h($entry->{id}) . '</p><h1>' . _h($entry->{name} // $entry->{id})
+        . '<header class="sc-catalog-heading"><div><p class="sc-catalog-eyebrow">' . _h($entry->{id}) . '</p><h1>' . _h($title)
         . '</h1><p>' . $self->_links($c, $entry) . '</p></div><span class="sc-catalog-badge">' . $t->($report->{status}, ucfirst($report->{status})) . '</span></header>';
     $html .= '<section class="sc-catalog-section"><h2>' . $t->('identity', 'Current identity and source') . '</h2><dl class="sc-catalog-identity">';
     for my $item (['id', 'ID', $entry->{id}], ['version', 'Version', $entry->{version}],
@@ -277,7 +282,7 @@ sub _detail ($self, $c, $catalog, $entry, $report, $domain, $baselines, $against
         $associations{"schemas.$schema"} = $members if keys %$members;
     }
     for my $section (['associations','Associations', \%associations],
-        ['joins','Joins',$document->{joins} // {}], ['actions','Actions',$document->{actions} // {}],
+        ['actions','Actions',$document->{actions} // {}],
         ['writes','Write operations',$document->{writes} // {}], ['segments','Segments',$document->{query_library}{segments} // {}],
         ['authorization','Authorization surface',$domain->authorization_surface]) {
         $html .= _section($t->($section->[0], $section->[1]), $section->[2]);

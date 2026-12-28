@@ -37,12 +37,11 @@ for my $backend (qw(sqlite postgresql)) {
         for my $entry ([hours => 'hour'], [fraction => 'fractional_day'], [precise => 'fractional_day'], [days => 'day']) {
             my ($field, $unit) = @$entry;
             $columns{$field} = {type => $unit eq 'day' ? 'integer' : 'decimal',
-                ($field eq 'precise' ? (display => {decimals => 2}) : ()),
                 computed => {kind => 'temporal_delta', from => 'started', to => 'ended', unit => $unit, minimum => 0}};
         }
-        my $domain = Selecto::Domain->parse({name => 'Duration UI', source => {
-            source_table => 'duration_ui', primary_key => 'id', fields => [sort keys %columns],
-            columns => \%columns, associations => {}}, schemas => {}, joins => {}});
+        my $domain = Selecto::Domain->parse({schema_version => 3, name => 'duration_ui', label => 'Duration UI',
+            source => {source_table => 'duration_ui', primary_key => 'id', rows => 'shared', columns => \%columns},
+            annotations => {display => {precise => {decimals => 2}}}});
         my $engine = Selecto::Engine->new(domain => $domain, adapter => Selecto->adapter($backend => (dbh => $dbh)));
         my $app = Mojolicious->new;
         $app->secrets(['synthetic-duration-test']); $app->log->level('fatal');

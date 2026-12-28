@@ -10,8 +10,8 @@ use Selecto::Action ();
 use Selecto::BoundedQuery ();
 use Selecto::Query ();
 use Selecto::Expression ();
+use Selecto::Components::Contract ();
 use Selecto::Components::Util qw(humanize);
-use Selecto::CoDomain ();
 use Selecto::DateShortcut ();
 use Storable qw(dclone);
 use Scalar::Util qw(blessed);
@@ -38,8 +38,14 @@ my @LUCKY_CHARMS_MARKERS = (
     },
 );
 
+sub _domain_actions ($domain) {
+    my $doc = $domain->can('as_document') ? $domain->as_document : undef;
+    return $doc->{actions} if ref($doc) eq 'HASH' && ref($doc->{actions}) eq 'HASH';
+    return $domain->actions;
+}
+
 sub available ($class, $config, $domain, $controller, $phase = 'preview', $target = undef, %options) {
-    my $actions = $domain->actions;
+    my $actions = _domain_actions($domain);
     return [] unless ref($actions) eq 'HASH';
 
     my @available;
@@ -72,21 +78,16 @@ sub available ($class, $config, $domain, $controller, $phase = 'preview', $targe
 # Whether action $id takes any input's choices from a choice_source, so its
 # dialog may load its form when it opens (available defer_choices).
 sub defers_choices ($class, $domain, $id) {
-    my $actions = $domain->actions;
-    my $spec = ref($actions) eq 'HASH' ? $actions->{$id} : undef;
-    return 0 unless ref($spec) eq 'HASH';
-    my $sourced = sub ($inputs) {
-        my @inputs = ref($inputs) eq 'ARRAY' ? @$inputs : ref($inputs) eq 'HASH' ? values %$inputs : ();
-        return scalar grep { ref($_) eq 'HASH' && length(_text($_->{choice_source})) } @inputs;
-    };
-    return 1 if $sourced->($spec->{inputs});
-    return scalar grep { ref($_) eq 'HASH' && $sourced->($_->{inputs}) }
-        @{ref($spec->{variants}) eq 'ARRAY' ? $spec->{variants} : []};
+    my $contract = Selecto::Components::Contract::view($domain);
+    my $acs = ref($contract) eq 'HASH' && ref($contract->{annotations}) eq 'HASH'
+        && ref($contract->{annotations}{action_choice_sources}) eq 'HASH'
+        ? $contract->{annotations}{action_choice_sources}{$id} : undef;
+    return ref($acs) eq 'HASH' && keys(%$acs) ? 1 : 0;
 }
 
 sub find ($class, $config, $domain, $controller, $id, $phase = 'preview', $target = undef, $engine = undef) {
     return undef unless defined($id) && !ref($id) && "$id" =~ /\A[a-z][a-z0-9_-]*\z/;
-    my $actions = $domain->actions;
+    my $actions = _domain_actions($domain);
     return undef unless ref($actions) eq 'HASH' && ref($actions->{$id}) eq 'HASH';
     return undef unless $config->action_handler($id);
     # Discover metadata without resolving any host choices or row form data.
@@ -327,13 +328,14 @@ sub submitted_inputs ($class, $controller) {
     return \%inputs;
 }
 
-# An action with a lookup on a co-domain that this domain does not declare is
-# not available (undef). A host narrows the domain per user, and an action the
-# user cannot fill in must answer like one that was never declared.
+# An action with a lookup on a schema that this domain does not expose for
+# lookup is not available (undef). A host narrows the domain per user, and an
+# action the user cannot fill in must answer like one that was never declared.
 sub _normalize_action ($class, $id, $spec, $config, $controller, $domain, $defer_choices = 0) {
     my $action = eval { $class->_action_form($id, $spec, $config, $controller, $domain, $defer_choices) };
     if (my $error = $@) {
-        die $error unless blessed($error) && $error->isa('Selecto::Error') && $error->code eq 'unknown_co_domain';
+        die $error unless blessed($error) && $error->isa('Selecto::Error')
+            && $error->code eq 'unknown_lookup_target';
         $controller->app->log->warn("Selecto action $id is not available: $error")
             if $controller && $controller->can('app');
     }
@@ -349,44 +351,54 @@ sub _action_form ($class, $id, $spec, $config, $controller, $domain, $defer_choi
     $action->{id} = "$id";
     $action->{label} = $config->localize(
         $domain, "actions.$id.label",
-        _text($action->{label} // $action->{name}) || _humanize($id),
+        _text($action->{label}) || _humanize($id),
         {kind => 'action', id => $id, attribute => 'label'},
     );
     $action->{description} = $config->localize(
         $domain, "actions.$id.description", _text($action->{description}),
         {kind => 'action', id => $id, attribute => 'description'},
     );
-    $action->{scope} = lc(_text($action->{scope}) || 'row');
     my $input_specs = $action->{inputs};
-    my $variant_specs = exists($action->{variants}) ? $action->{variants} : undef;
+    my $case_specs = ref($action->{cases}) eq 'ARRAY' ? $action->{cases} : undef;
+    my %discriminators;
+    if (defined $case_specs) {
+        for my $case (@$case_specs) {
+            next unless ref($case) eq 'HASH' && ref($case->{when}) eq 'HASH';
+            $discriminators{$_} = 1 for keys %{$case->{when}};
+        }
+    }
     my $normalize_inputs = sub ($defer) {
         $action->{inputs} = $class->_normalize_inputs(
             $input_specs, $config, $controller, $action, $domain,
-            "actions.$id.inputs", $defer,
+            "actions.$id.inputs", $defer, 0, \%discriminators,
         );
-        return unless defined $variant_specs;
-        die "action $id variants must be a non-empty list\n"
-            unless ref($variant_specs) eq 'ARRAY' && @$variant_specs;
+        return unless defined $case_specs;
+        die "action $id cases must be a non-empty list\n"
+            unless ref($case_specs) eq 'ARRAY' && @$case_specs;
         my %seen;
+        my $idx = 0;
         $action->{variants} = [map {
-            my $variant = ref($_) eq 'HASH' ? dclone($_) : $_;
-            die "action $id has an invalid variant\n"
-                unless ref($variant) eq 'HASH' && _text($variant->{id}) =~ /\A[a-z][a-z0-9_-]*\z/
-                    && !$seen{$variant->{id}}++ && ref($variant->{when}) eq 'HASH';
-            my $prefix = "actions.$id.variants.$variant->{id}";
-            $variant->{label} = $config->localize($domain, "$prefix.label",
-                _text($variant->{label}) || _humanize($variant->{id}), {kind => 'action_variant'});
-            $variant->{description} = $config->localize($domain, "$prefix.description",
-                _text($variant->{description}), {kind => 'action_variant'});
-            $variant->{inputs} = $class->_normalize_inputs(
-                $variant->{inputs}, $config, $controller, $action, $domain, "$prefix.inputs", $defer,
+            my $case = ref($_) eq 'HASH' ? dclone($_) : $_;
+            my $cid = _text($case->{id}) || 'case_' . $idx;
+            $idx++;
+            die "action $id has an invalid case\n"
+                unless ref($case) eq 'HASH' && $cid =~ /\A[a-z][a-z0-9_-]*\z/
+                    && !$seen{$cid}++ && ref($case->{when}) eq 'HASH';
+            $case->{id} = $cid;
+            my $prefix = "actions.$id.variants.$cid";
+            $case->{label} = $config->localize($domain, "$prefix.label",
+                _text($case->{label}) || _humanize($cid), {kind => 'action_variant'});
+            $case->{description} = $config->localize($domain, "$prefix.description",
+                _text($case->{description}), {kind => 'action_variant'});
+            $case->{inputs} = $class->_normalize_inputs(
+                $case->{inputs}, $config, $controller, $action, $domain, "$prefix.inputs", $defer, 0, {},
             );
-            $variant;
-        } @$variant_specs];
+            $case;
+        } @$case_specs];
     };
     $normalize_inputs->($defer_choices ? 1 : 0);
     $action->{selection} = $class->_normalize_selection(
-        $action->{selection}, $config, $controller, $action, $domain, $defer_choices,
+        $spec, $config, $controller, $action, $domain, $defer_choices,
     );
     # Only a dialog's form can load when it opens (toolbar and row dialogs).
     if ($action->{form_on_open} && ($action->{selection}{mode} eq 'groups'
@@ -394,7 +406,8 @@ sub _action_form ($class, $id, $spec, $config, $controller, $domain, $defer_choi
         delete $action->{form_on_open};
         $normalize_inputs->(0);
     }
-    my $submit_default = _text($action->{submit_label})
+    my $form_spec = ref($spec->{form}) eq 'HASH' ? $spec->{form} : {};
+    my $submit_default = _text($form_spec->{submit_label})
         || ($action->{selection}{mode} eq 'groups'
             || $action->{selection}{presentation} ne 'toolbar'
                 ? $action->{label} : 'Apply to selected rows');
@@ -407,24 +420,28 @@ sub _action_form ($class, $id, $spec, $config, $controller, $domain, $defer_choi
 
 sub _normalize_selection ($class, $spec, $config, $controller, $action, $domain, $defer_choices = 0) {
     $spec = {} unless ref($spec) eq 'HASH';
-    my $mode = lc(_text($spec->{mode}) || 'rows');
-    $mode = 'rows' unless $mode eq 'groups';
-    my $minimum = _text($spec->{min_rows});
-    $minimum = 1 unless $minimum =~ /\A\d+\z/ && $minimum >= 1;
-    my $maximum = _text($spec->{max_rows});
-    $maximum = $config->max_action_rows
-        unless $maximum =~ /\A\d+\z/ && $maximum >= $minimum;
-    $maximum = $config->max_action_rows if $maximum > $config->max_action_rows;
-    my $presentation = lc(_text($spec->{presentation}) || 'toolbar');
+    my $targets = ref($spec->{targets}) eq 'HASH' ? $spec->{targets} : {};
+    my $groups = ref($spec->{groups}) eq 'HASH' ? $spec->{groups} : undef;
+    my $form = ref($spec->{form}) eq 'HASH' ? $spec->{form} : {};
+
+    my $mode = $groups ? 'groups' : 'rows';
+    my $presentation = lc(_text($form->{place}) || 'toolbar');
     $presentation = 'toolbar'
         unless $presentation =~ /\A(?:toolbar|row_dialog|row_inline)\z/;
+    my $minimum = _text($targets->{min});
+    $minimum = 1 unless $minimum =~ /\A\d+\z/ && $minimum >= 1;
+    my $maximum = _text($targets->{max});
+    if ($maximum !~ /\A\d+\z/ || $maximum < $minimum) {
+        $maximum = $presentation =~ /\A(?:row_dialog|row_inline)\z/ ? 1 : $config->max_action_rows;
+    }
+    $maximum = $config->max_action_rows if $maximum > $config->max_action_rows;
     my $selection = {
         mode => $mode,
         min_rows => 0 + $minimum,
         max_rows => 0 + $maximum,
         presentation => $presentation,
     };
-    my $eligibility_field = _text($spec->{eligibility_field});
+    my $eligibility_field = _text($form->{offer_if});
     if (length($eligibility_field)
         && $eligibility_field !~ /\A__[a-z][a-z0-9_]*\z/) {
         die "action $action->{id} eligibility_field must be a governed field name\n"
@@ -438,9 +455,9 @@ sub _normalize_selection ($class, $spec, $config, $controller, $action, $domain,
     }
     $selection->{eligibility_field} = $eligibility_field if length $eligibility_field;
     return $selection unless $mode eq 'groups';
-    my $palette = lc(_text($spec->{palette}) || 'lucky_charms');
+    my $palette = lc(_text($form->{palette}) || 'lucky_charms');
     return $selection unless $palette eq 'lucky_charms';
-    my $maximum_groups = _text($spec->{max_groups});
+    my $maximum_groups = _text($groups->{max});
     $maximum_groups = scalar(@LUCKY_CHARMS_MARKERS)
         unless $maximum_groups =~ /\A\d+\z/ && $maximum_groups >= 1
             && $maximum_groups <= @LUCKY_CHARMS_MARKERS;
@@ -451,11 +468,11 @@ sub _normalize_selection ($class, $spec, $config, $controller, $action, $domain,
         max_groups => 0 + $maximum_groups,
         markers => \@markers,
         group_inputs => $class->_normalize_inputs(
-            $spec->{group_inputs}, $config, $controller, $action, $domain,
-            "actions.$action->{id}.selection.group_inputs", $defer_choices,
+            $groups->{inputs}, $config, $controller, $action, $domain,
+            "actions.$action->{id}.selection.group_inputs", $defer_choices, 1, {},
         ),
         row_details => $class->_normalize_row_details(
-            $spec->{row_details}, $config, $domain, $action,
+            $form->{row_details}, $config, $domain, $action,
         ),
         (length($eligibility_field) ? (eligibility_field => $eligibility_field) : ()),
     };
@@ -486,7 +503,8 @@ sub _normalize_row_details ($class, $specs, $config, $domain, $action) {
     return \@details;
 }
 
-sub _normalize_inputs ($class, $specs, $config, $controller, $action, $domain, $prefix, $defer_choices = 0) {
+sub _normalize_inputs ($class, $specs, $config, $controller, $action, $domain, $prefix, $defer_choices = 0, $is_group_input = 0, $discriminators = undef) {
+    $discriminators //= {};
     my @specs;
     if (ref($specs) eq 'ARRAY') {
         @specs = @$specs;
@@ -494,18 +512,47 @@ sub _normalize_inputs ($class, $specs, $config, $controller, $action, $domain, $
         @specs = map { +{id => $_, %{$specs->{$_}}} } sort keys %$specs;
     }
 
+    my $contract = Selecto::Components::Contract::view($domain);
+    my $annotations = ref($contract) eq 'HASH' && ref($contract->{annotations}) eq 'HASH'
+        ? $contract->{annotations} : {};
+    my $choice_source_map = ref($annotations->{action_choice_sources}) eq 'HASH'
+        && ref($annotations->{action_choice_sources}{$action->{id}}) eq 'HASH'
+        ? $annotations->{action_choice_sources}{$action->{id}} : {};
+    my $schemas = ref($contract) eq 'HASH' && ref($contract->{schemas}) eq 'HASH'
+        ? $contract->{schemas} : {};
+
     my @inputs;
     my %seen;
     for my $spec (@specs) {
         next unless ref($spec) eq 'HASH';
         my $id = _text($spec->{id});
         next unless $id =~ /\A[a-z][a-z0-9_]*\z/ && !$seen{$id}++;
-        my $type = lc(_text($spec->{type}) || 'string');
-        $type = 'textarea' if $type eq 'text';
-        $type = 'select' if $type eq 'choice';
-        $type = 'lookup' if $type =~ /\A(?:autocomplete|entity_lookup)\z/;
-        $type = 'number' if $type eq 'decimal' || $type eq 'float';
+        my $raw_type = lc(_text($spec->{type}) || 'string');
+        my $control = lc(_text($spec->{control}));
+        my $choice_source = _text($choice_source_map->{$id});
+        my $has_lookup = exists($spec->{lookup_source}) || exists($spec->{refers_to});
+        my $type = $has_lookup ? 'lookup'
+            : $control eq 'textarea' ? 'textarea'
+            : ($control eq 'select' || ref($spec->{choices}) eq 'ARRAY' || $choice_source ne '') ? 'select'
+            : $raw_type eq 'decimal' || $raw_type eq 'float' ? 'number'
+            : $raw_type;
         $type = 'string' unless $type =~ /\A(?:string|textarea|select|lookup|number|integer|boolean|collection|date|utc_datetime|datetime-local)\z/;
+
+        my ($min_length, $max_length, $minimum, $maximum);
+        for my $rule (@{ref($spec->{rules}) eq 'ARRAY' ? $spec->{rules} : []}) {
+            next unless ref($rule) eq 'HASH';
+            if (ref($rule->{length}) eq 'HASH') {
+                $min_length = 0 + $rule->{length}{min} if defined $rule->{length}{min};
+                $max_length = 0 + $rule->{length}{max} if defined $rule->{length}{max};
+            }
+            $minimum = 0 + $rule->{gte} if defined $rule->{gte};
+            $maximum = 0 + $rule->{lte} if defined $rule->{lte};
+            if (ref($rule->{between}) eq 'HASH') {
+                $minimum = 0 + $rule->{between}{min} if defined $rule->{between}{min};
+                $maximum = 0 + $rule->{between}{max} if defined $rule->{between}{max};
+            }
+        }
+
         my $input = {
             id => $id,
             label => $config->localize(
@@ -518,16 +565,15 @@ sub _normalize_inputs ($class, $specs, $config, $controller, $action, $domain, $
             ),
             type => $type,
             required => $spec->{required} ? 1 : 0,
-            trim => exists($spec->{trim}) ? ($spec->{trim} ? 1 : 0) : 1,
+            trim => 1,
             (exists($spec->{default}) ? (default => ref($spec->{default}) ? dclone($spec->{default}) : $spec->{default}) : ()),
-            ($spec->{discriminator} ? (discriminator => 1) : ()),
+            ($discriminators->{$id} ? (discriminator => 1) : ()),
             (defined($spec->{min_items}) ? (min_items => 0 + $spec->{min_items}) : ()),
             (defined($spec->{max_items}) ? (max_items => 0 + $spec->{max_items}) : ()),
-            (defined($spec->{min_length}) ? (min_length => 0 + $spec->{min_length}) : ()),
-            (defined($spec->{max_length}) ? (max_length => 0 + $spec->{max_length}) : ()),
-            (defined($spec->{rows}) ? (rows => 0 + $spec->{rows}) : ()),
-            (defined($spec->{minimum}) ? (minimum => 0 + $spec->{minimum}) : ()),
-            (defined($spec->{maximum}) ? (maximum => 0 + $spec->{maximum}) : ()),
+            (defined($min_length) ? (min_length => $min_length) : ()),
+            (defined($max_length) ? (max_length => $max_length) : ()),
+            (defined($minimum) ? (minimum => $minimum) : ()),
+            (defined($maximum) ? (maximum => $maximum) : ()),
         };
         my $default = $spec->{default};
         $input->{server_default} = 1 if $type ne 'collection'
@@ -536,16 +582,19 @@ sub _normalize_inputs ($class, $specs, $config, $controller, $action, $domain, $
             && ($default->[0] // '') eq 'system' && ($default->[1] // '') eq 'now';
         if ($type eq 'lookup') {
             my $source = _text($spec->{lookup_source});
-            my $co_domain = _text($spec->{co_domain});
+            my $ref = $spec->{refers_to};
+            my $ref_schema = ref($ref) eq 'HASH' ? _text($ref->{schema}) : _text($ref);
             die "lookup input $id must declare exactly one lookup source\n"
-                unless ($source ne '' ? 1 : 0) + ($co_domain ne '' ? 1 : 0) == 1;
-            if ($co_domain ne '') {
-                die "lookup input $id has an invalid co-domain\n"
-                    unless $co_domain =~ /\A[a-z][a-z0-9_]*\z/;
-                my $definition = Selecto::CoDomain->definition($domain, $co_domain);
-                die "lookup input $id requires co-domain engine $definition->{domain}\n"
-                    unless $config->co_domain_engines->{$definition->{domain}};
-                $input->{co_domain} = $co_domain;
+                unless ($source ne '' ? 1 : 0) + ($ref_schema ne '' ? 1 : 0) == 1;
+            if ($ref_schema ne '') {
+                my $target = ref($schemas->{$ref_schema}) eq 'HASH' ? $schemas->{$ref_schema} : undef;
+                Selecto::Error->throw(
+                    'unknown_lookup_target',
+                    "unknown lookup target $ref_schema",
+                    { schema => $ref_schema },
+                ) unless $target && ref($target->{lookup}) eq 'HASH' && defined($target->{label_field});
+                $input->{refers_to} = $ref_schema;
+                $input->{group_input} = 1 if $is_group_input;
             } else {
                 die "lookup input $id requires a configured lookup_source\n"
                     unless $source =~ /\A[a-z][a-z0-9_-]*\z/
@@ -562,8 +611,7 @@ sub _normalize_inputs ($class, $specs, $config, $controller, $action, $domain, $
                 unless $result_limit =~ /\A\d+\z/
                     && $result_limit >= 1
                     && $result_limit <= 50;
-            my $value_type = lc(_text($spec->{value_type}) || 'string');
-            $value_type = 'string' unless $value_type =~ /\A(?:string|integer)\z/;
+            my $value_type = $raw_type =~ /\A(?:integer|bigint)\z/ ? 'integer' : 'string';
             $input->{lookup_url} = $config->path . '/actions/' . $action->{id}
                 . '/lookups/' . $id;
             $input->{minimum_query_length} = 0 + $minimum_query_length;
@@ -573,17 +621,16 @@ sub _normalize_inputs ($class, $specs, $config, $controller, $action, $domain, $
             my $placeholder = _text($spec->{placeholder});
             $input->{placeholder} = $placeholder if length $placeholder;
         }
-        my $options = $spec->{options};
-        my $source = _text($spec->{choice_source});
-        if ($source ne '' && $defer_choices) {
+        my $options = $spec->{choices};
+        if ($choice_source ne '' && $defer_choices) {
             $options = [];
             $action->{form_on_open} = 1;
-        } elsif ($source ne '') {
-            my $resolver = $config->choice_source($source);
+        } elsif ($choice_source ne '') {
+            my $resolver = $config->choice_source($choice_source);
             $options = $resolver ? $resolver->($controller, $action, $spec) : [];
         }
         $input->{options} = _normalize_options(
-            $options, $source eq '' ? $config : undef, $domain,
+            $options, $choice_source eq '' ? $config : undef, $domain,
             "$prefix.$id.options", $action->{id}, $id,
         ) if $type eq 'select';
         push @inputs, $input;
@@ -776,10 +823,8 @@ sub _authorize ($class, $config, $controller, $action, $phase, $target) {
 }
 
 sub _bulk_enabled ($class, $action) {
-    return 1 if $action->{scope} eq 'bulk';
-    my $bulk = $action->{bulk};
-    return 1 if defined($bulk) && !ref($bulk) && "$bulk" =~ /\A(?:1|true)\z/i;
-    return ref($bulk) eq 'HASH' && $bulk->{enabled} ? 1 : 0;
+    require Selecto::Components::Config;
+    return Selecto::Components::Config::_bulk_action_spec($action);
 }
 
 sub _normalize_options {

@@ -30,7 +30,7 @@ $dbh->do('CREATE TABLE selecto_components_canonical_rows (id integer primary key
 $dbh->do(q{INSERT INTO selecto_components_canonical_rows VALUES
     (1, 2.50, '2024-01-01 10:00:00'), (2, 7152.00, '2024-06-01 12:34:56.5')});
 
-my $domain = Selecto::Domain->new(name => 'CanonicalRows', table => 'selecto_components_canonical_rows',
+my $domain = Selecto::Domain->new(name => 'CanonicalRows', table => 'selecto_components_canonical_rows', rows => 'shared',
     fields => {id => 'integer', amount => 'decimal', happened_at => 'naive_datetime'});
 my $adapter = Selecto->adapter(postgresql => (dbh => $dbh));
 ok(!$adapter->canonical_values, 'the adapter returns driver values by default');

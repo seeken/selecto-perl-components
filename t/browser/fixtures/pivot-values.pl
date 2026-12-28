@@ -8,7 +8,7 @@ use Selecto::Components;
 my $dbh=DBI->connect('dbi:SQLite:dbname=:memory:',undef,undef,{RaiseError=>1});
 $dbh->do('CREATE TABLE orders (id integer primary key, region text, state_code text, quoted_amount integer)');
 $dbh->do("INSERT INTO orders VALUES (1,'East','PL',10),(2,'East','OP',30),(3,'West','DL',20)");
-my $domain=Selecto::Domain->new(name=>'Orders',table=>'orders',fields=>{id=>'integer',region=>'string',state_code=>'string',quoted_amount=>'integer'});
+my $domain=Selecto::Domain->new(name=>'Orders',table=>'orders',rows=>'shared',fields=>{id=>'integer',region=>'string',state_code=>'string',quoted_amount=>'integer'});
 my $adapter=Selecto->adapter(sqlite=>(dbh=>$dbh));
 my $app=Mojolicious->new;
 $app->secrets(['pivot-browser']);

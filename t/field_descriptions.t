@@ -25,20 +25,22 @@ $dbh->do('CREATE TABLE orders (id integer primary key, total numeric, status tex
 $dbh->do(q{INSERT INTO orders VALUES (1, 10, 'A', 'x'), (2, 20, 'D', 'y')});
 
 my $domain = Selecto::Domain->parse({
-    schema_version => 1, name => 'Orders',
+    schema_version => 3, name => 'Orders',
     source => {
-        source_table => 'orders', primary_key => 'id', fields => [qw(id total status secret)],
+        source_table => 'orders', primary_key => 'id', rows => 'shared',
         columns => {
             id => {type => 'integer'},
             total => {type => 'decimal', label => 'Total', description => 'What the customer pays.'},
             status => {type => 'string', label => 'Status'},
-            secret => {type => 'string', internal => 1, description => 'Never shown.'},
+            secret => {type => 'string', hidden => JSON::PP::true, description => 'Never shown.'},
         },
-        associations => {},
     },
-    schemas => {}, joins => {},
-    components => {filter_choices => {status => {label => 'Status', description => 'Where the order stands.',
-        choices => [{value => 'A', label => 'Active'}, {value => 'D', label => 'Delivered'}]}}},
+    annotations => {
+        explorer => {
+            components => {filter_choices => {status => {label => 'Status', description => 'Where the order stands.',
+                choices => [{value => 'A', label => 'Active'}, {value => 'D', label => 'Delivered'}]}}},
+        },
+    },
 }, strict => 1);
 
 my %translations;
@@ -57,8 +59,9 @@ ok !$catalog{secret}, 'internal fields stay out';
 is $config->filter_map($domain)->{status}{description}, 'Where the order stands.', 'a filter choice\'s description';
 
 # A domain declaring an i18n namespace lists its translation terms.
-my $named = Selecto::Domain->parse({%{$domain->contract},
-    extensions => {i18n => {namespace => 'test.orders', terms => {}}}}, strict => 1);
+my $named_doc = $domain->as_document;
+$named_doc->{annotations}{i18n} = {namespace => 'test.orders', terms => {}};
+my $named = Selecto::Domain->parse($named_doc, strict => 1);
 my %terms = map { $_->{semantic} => $_ } @{Selecto::Components::I18N->terms($named)};
 is $terms{'fields.total.description'}{default}, 'What the customer pays.', 'descriptions are translation terms';
 $translations{'fields.total.description'} = 'Ce que paie le client.';

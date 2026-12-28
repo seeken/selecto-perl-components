@@ -12,10 +12,12 @@ use Selecto::Components::QueryBuilder;
 use Selecto::Components::State;
 use Selecto::Components::Renderer::Builder;
 
-my $raw = TestSelectoComponents::domain()->contract;
+my $raw = TestSelectoComponents::domain()->as_document;
+$raw->{capabilities}{'products.review'} = {operations => ['action'], action => 'mark_for_review'};
 $raw->{actions}{mark_for_review}{capability} = 'products.review';
-$raw->{actions}{mark_for_review}{preconditions} = [
-    ['discontinued', JSON::PP::false], ['>', 'units_in_stock', 0],
+$raw->{actions}{mark_for_review}{host}{counts_as} = 'update';
+$raw->{actions}{mark_for_review}{if} = [
+    ['eq', 'discontinued', JSON::PP::false], ['gt', 'units_in_stock', 0],
 ];
 my $domain = Selecto::Domain->parse($raw, strict => 1);
 is_deeply $domain->action_prerequisite_fields, {mark_for_review => 'can_mark_for_review'},

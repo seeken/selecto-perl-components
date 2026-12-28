@@ -9,7 +9,7 @@ use Selecto::Components::Explorer;
 use Selecto::Components::State;
 use Selecto::Components::Renderer::Builder;
 use Selecto::Domain;
-my $c=TestSelectoComponents::domain()->contract;
+my $c=TestSelectoComponents::domain()->as_document;
 $c->{query_library}={segments=>{standalone_orders=>{filters=>[['not_null','id']]},group_members=>{filters=>[['is_null','id']]}},segment_picker_groups=>{count_as=>{label=>'Count as',default=>'standalone_orders',default_views=>[qw(aggregate graph)],choices=>[{segment=>'standalone_orders',label=>'Standalone orders'},{segment=>'group_members',label=>'Group members'}]}}};
 my $d=Selecto::Domain->parse($c,strict=>1);
 my $config=Selecto::Components::Config->new(%{TestSelectoComponents::config()},id=>'ops_defaults');

@@ -14,18 +14,20 @@ use Selecto::Components::RecordEditor ();
 use Selecto::Error ();
 
 my $legacy_choice_domain = Selecto::Domain->parse({
-    schema_version => 1, name => 'Legacy choices',
+    schema_version => 3, name => 'legacy_choices', label => 'Legacy choices',
     source => {
-        source_table => 'legacy_choices', primary_key => 'id',
-        fields => [qw(id status)],
+        source_table => 'legacy_choices', primary_key => 'id', rows => 'shared',
         columns => {
             id => {type => 'integer'},
-            status => {type => 'string', text_case => 'lowercase'},
+            status => {type => 'string', text_case => 'lowercase', write => ['update']},
         },
         associations => {
             status_value => {
-                queryable => 'status_values',
-                owner_key => 'status', related_key => 'id',
+                to => 'status_values',
+                on => {status => 'id'},
+                join => 'left',
+                cardinality => 'one',
+                label => 'Status',
             },
         },
     },
@@ -35,28 +37,25 @@ my $legacy_choice_domain = Selecto::Domain->parse({
                 {id => 'active', descr => 'Active'},
                 {id => 'inactive', descr => 'Inactive'},
             ],
-            primary_key => 'id', fields => [qw(id descr)],
+            primary_key => 'id',
+            label_field => 'descr',
             columns => {
                 id => {type => 'string'},
                 descr => {type => 'string'},
             },
-            associations => {},
-        },
-    },
-    joins => {
-        status_value => {
-            type => 'star_dimension', name => 'Status',
-            display_field => 'descr', dimension_key => 'status',
         },
     },
     writes => {
-        operations => {update => {enabled => 1}},
-        fields => {status => {updatable => 1}},
+        update => {},
     },
-    editors => {
-        profile => {
-            label => 'Edit legacy choice',
-            fields => [{field => 'status'}],
+    annotations => {
+        explorer => {
+            editors => {
+                profile => {
+                    label => 'Edit legacy choice',
+                    fields => [{field => 'status'}],
+                },
+            },
         },
     },
 }, strict => 1);
@@ -158,7 +157,6 @@ $t->get_ok('/explore/products')
     ->element_exists('[role="tabpanel"][data-sc-builder-panel="saved"][hidden][data-sc-saved-queries]')
     ->element_exists_not('[role="tab"][data-sc-builder-tab="library"]')
     ->element_exists_not('[role="tabpanel"][data-sc-builder-panel="library"]')
-    ->content_like(qr/Capability metadata: products\.read/)
     ->element_exists('form[hx-trigger="submit"]')
     ->element_exists('[data-sc-result-view-panel="detail"]:not([disabled])')
     ->element_exists('.sc-row-click-control select[name="row_click_action"] option[value="open_product"][selected]')
@@ -724,10 +722,11 @@ $t->get_ok('/explore/products/actions/consolidate/lookups/carrier_party_id' .
     ->json_is('/results/0/value' => '501')
     ->json_is('/results/0/label' => 'North Yard Carrier')
     ->json_like('/results/0/description' => qr/Detroit.*MI/);
-is $TestSelectoComponents::LOOKUP_REQUESTS[-1]{query}, 'north',
-    'co-domain scope receives the normalized action lookup query';
-is_deeply $TestSelectoComponents::LOOKUP_REQUESTS[-1]{selected_ids}, ['101', '103'],
-    'co-domain scope receives active group rows for host authorization and scoping';
+like $TestSelectoComponents::LOOKUP_REQUESTS[-1]{sql}, qr/FROM "parties"/,
+    'refers_to lookup queries the referenced schema table';
+is_deeply $TestSelectoComponents::LOOKUP_REQUESTS[-1]{params},
+    ['yes', '%north%', '%north%', '%north%', '%north%'],
+    'refers_to lookup enforces its where clause and binds the normalized search query';
 
 $t->get_ok('/explore/products/actions/consolidate/lookups/carrier_party_id?selected_id=101&q=a')
     ->status_is(200)->json_is('/results' => []);

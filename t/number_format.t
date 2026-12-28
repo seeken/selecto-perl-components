@@ -86,12 +86,12 @@ for my $backend (qw(sqlite postgresql)) {
         $dbh->do('INSERT INTO number_format_rows VALUES (?, ?, ?, ?, ?, ?)', undef, @$_) for
             [1001, 'east', 'A', '789.2609221822209914', 1250, 1],
             [1002, 'west', 'B', '12.5', 1251, 0];
-        my $domain = Selecto::Domain->parse({schema_version => 1, name => 'Numbers',
-            source => {source_table => 'number_format_rows', primary_key => 'id', fields => [qw(id region category amount miles active)],
+        my $domain = Selecto::Domain->parse({schema_version => 3, name => 'Numbers',
+            source => {source_table => 'number_format_rows', primary_key => 'id', rows => 'shared',
                 columns => {id => {type => 'integer'}, region => {type => 'string'}, category => {type => 'string'},
                     amount => {type => 'decimal', unit => {kind => 'currency', code => 'USD'}},
-                    miles => {type => 'integer', unit => {kind => 'distance', code => 'mile'}, display => {decimals => 0}}, active => {type => 'boolean'}}, associations => {}},
-            schemas => {}, joins => {}}, strict => 1);
+                    miles => {type => 'integer', unit => {kind => 'distance', code => 'mile'}}, active => {type => 'boolean'}}},
+            annotations => {display => {miles => {decimals => 0}}}}, strict => 1);
         my $engine = Selecto::Engine->new(domain => $domain, adapter => Selecto->adapter($backend => (dbh => $dbh)));
         my %settings = (path => '/numbers', title => 'Numbers', default_fields => [qw(id amount)],
             engine_factory => sub { $engine }, measures => [

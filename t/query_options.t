@@ -302,8 +302,8 @@ Selecto::Components::Renderer::Builder->query_options_hidden({config => $config}
 $clean_shared->('direct engine calls and read helpers do not mutate shared config');
 
 # Page title uses the configured title or explicitly supplied original domain.
-my $alternate_contract = $live->domain->contract;
-$alternate_contract->{extensions}{i18n}{terms}{'domain.title'} = {default => 'Duck Explorer'};
+my $alternate_contract = $live->domain->as_document;
+$alternate_contract->{annotations}{i18n}{terms}{'domain.title'} = {default => 'Duck Explorer'};
 my $alternate_domain = Selecto::Domain->parse($alternate_contract, strict => 1);
 my $alternate = Selecto::Engine->new(domain => $alternate_domain, adapter => $snapshot->adapter);
 my $title_config = Selecto::Components::Config->new(%$config,
@@ -318,9 +318,8 @@ like(Selecto::Components::Renderer->page($title_explorer->model($c, \%base)), qr
 
 # Canonical engine reads get URL options and the raw JSON query together.
 my @canonical;
-my $canonical_contract = $live->domain->contract;
+my $canonical_contract = $live->domain->as_document;
 $canonical_contract->{domain_version} = '1.0.0';
-$canonical_contract->{domain_fingerprint} = 'sha256:queryopts-test';
 my $canonical_engine = Selecto::Engine->new(domain => Selecto::Domain->parse($canonical_contract, strict => 1), adapter => $snapshot->adapter);
 my $canonical_config = Selecto::Components::Config->new(%$config,
     canonical_api_path => '/api/events', canonical_authorizer => sub { 1 },

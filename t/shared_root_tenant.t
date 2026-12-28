@@ -11,22 +11,38 @@ use Selecto::Components::Config ();
 use Selecto::Components::SavedView ();
 use TestSelectoComponents;
 
-# Products are shared by all tenants; the orders that they join are not. An
-# engine without a tenant shows products, and refuses what reaches an order.
+# Domain v3 statically forbids a shared root from associating to a tenant table,
+# and refuses any read, export, or saved view of a tenant domain without a tenant.
 my $dbh = DBI->connect('dbi:SQLite:dbname=:memory:', undef, undef, {RaiseError => 1, PrintError => 0});
-$dbh->do('CREATE TABLE srt_products (id integer primary key, name text)');
+$dbh->do('CREATE TABLE srt_products (id integer primary key, tenant_id integer, name text)');
 $dbh->do('CREATE TABLE srt_orders (id integer primary key, tenant_id integer, product_id integer, total integer)');
-$dbh->do(q{INSERT INTO srt_products VALUES (1, 'Lamp')});
-$dbh->do('INSERT INTO srt_orders VALUES (1, 7, 1, 10), (2, 8, 1, 9999)');
+$dbh->do(q{INSERT INTO srt_products VALUES (1, 7, 'Lamp'), (2, 8, 'Secret Lamp')});
+$dbh->do('INSERT INTO srt_orders VALUES (1, 7, 1, 10), (2, 8, 2, 9999)');
+
+eval {
+    Selecto::Domain->parse({
+        schema_version => 3, name => 'SharedToTenant',
+        source => {source_table => 'srt_products', primary_key => 'id', rows => 'shared',
+            columns => {id => {type => 'integer'}, name => {type => 'string'}},
+            associations => {best => {to => 'orders', on => {id => 'product_id'}, join => 'left', cardinality => 'one'}}},
+        schemas => {orders => {source_table => 'srt_orders', primary_key => 'id', rows => {tenant => 'tenant_id'},
+            columns => {map { ($_ => {type => 'integer'}) } qw(id tenant_id product_id total)}}},
+    });
+};
+like $@, qr/shared_to_tenant/, 'Domain v3 statically forbids a shared root associating to a tenant table';
+
 my $domain = Selecto::Domain->parse({
-    schema_version => 1, name => 'Catalog',
-    source => {source_table => 'srt_products', primary_key => 'id', fields => [qw(id name)],
-        columns => {id => {type => 'integer'}, name => {type => 'string'}},
-        associations => {best => {queryable => 'orders', owner_key => 'id', related_key => 'product_id', cardinality => 'one'}}},
-    schemas => {orders => {source_table => 'srt_orders', primary_key => 'id', tenant_field => 'tenant_id',
-        fields => [qw(id tenant_id product_id total)], associations => {},
+    schema_version => 3, name => 'Catalog',
+    source => {source_table => 'srt_products', primary_key => 'id', rows => {tenant => 'tenant_id'},
+        columns => {id => {type => 'integer'}, tenant_id => {type => 'integer'}, name => {type => 'string'}},
+        associations => {best => {to => 'orders', on => {id => 'product_id'}, join => 'left', cardinality => 'one'}}},
+    schemas => {orders => {source_table => 'srt_orders', primary_key => 'id', rows => {tenant => 'tenant_id'},
         columns => {map { ($_ => {type => 'integer'}) } qw(id tenant_id product_id total)}}},
-    joins => {best => {type => 'left'}},
+});
+my $shared_domain = Selecto::Domain->parse({
+    schema_version => 3, name => 'SharedCatalog',
+    source => {source_table => 'srt_products', primary_key => 'id', rows => 'shared',
+        columns => {id => {type => 'integer'}, name => {type => 'string'}}},
 });
 my $tenant;
 my $app = Mojolicious->new;
@@ -36,8 +52,12 @@ my %config = (title => 'Catalog', path => '/explore/goods', websocket_enabled =>
     Selecto::Engine->new(domain => $domain, adapter => Selecto->adapter('sqlite', dbh => $dbh),
         (defined($tenant) ? (scope => {tenant => $tenant}) : ()));
 });
-$app->plugin('Selecto::Components' => {explorers => {goods => {%config}}});
+my %shared_config = (title => 'Shared Catalog', path => '/explore/shared', websocket_enabled => 0, engine_factory => sub {
+    Selecto::Engine->new(domain => $shared_domain, adapter => Selecto->adapter('sqlite', dbh => $dbh));
+});
+$app->plugin('Selecto::Components' => {explorers => {goods => {%config}, shared => {%shared_config}}});
 my $config = Selecto::Components::Config->new(id => 'goods', %config);
+my $shared_cfg = Selecto::Components::Config->new(id => 'shared', %shared_config);
 my $t = Test::Mojo->new($app);
 my @sent;
 $dbh->sqlite_trace(sub { push @sent, $_[0] if $_[0] =~ /srt_orders/ });
@@ -61,12 +81,12 @@ for my $label (sort keys %reaching) {
     ok scalar(@sent), "$label: a tenant reads its own";
     unlike $t->tx->res->body, qr/9,?999/, "$label: and no other";
 }
-my $check = sub { Selecto::Components::SavedView->check($config, TestSelectoComponents::Controller->new, $_[0])->{ok} ? 1 : 0 };
+my $check = sub { Selecto::Components::SavedView->check($_[0], TestSelectoComponents::Controller->new, $_[1])->{ok} ? 1 : 0 };
 $tenant = undef;
-$t->get_ok($url)->status_is(200)->content_like(qr/Lamp/, 'products alone need no tenant');
-is $check->($url), 1, 'nor does a saved view of them';
-is $check->($reaching{'a field'}), 0, 'a saved view that reaches an order is refused';
+$t->get_ok('/explore/shared?q=1&field=name')->status_is(200)->content_like(qr/Lamp/, 'shared products alone need no tenant');
+is $check->($shared_cfg, '/explore/shared?q=1&field=name'), 1, 'nor does a saved view of them';
+is $check->($config, $reaching{'a field'}), 0, 'a saved view that reaches a tenant order is refused without tenant';
 $tenant = 7;
-is $check->($reaching{'a field'}), 1, 'and a tenant may save it';
+is $check->($config, $reaching{'a field'}), 1, 'and a tenant may save it';
 
 done_testing;

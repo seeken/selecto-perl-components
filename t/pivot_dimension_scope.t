@@ -24,15 +24,18 @@ my $adapter = Selecto->adapter(sqlite => (dbh => $dbh));
 sub domain {
     my (%options) = @_;
     my %integer = map { $_ => {type => 'integer'} } qw(id tenant site);
-    my %association = (queryable => 'parties', owner_key => 'party_id', related_key => 'id', %{$options{association} // {}});
-    return Selecto::Domain->parse({schema_version => 1, name => 'Orders',
-        source => {source_table => 'orders', primary_key => 'id', fields => [qw(id tenant site owner party_id)],
-            ($options{tenant} ? (tenant_field => 'tenant') : ()),
-            columns => {%integer, owner => {type => 'integer'}, party_id => {type => 'integer'}}, associations => {party => \%association}},
-        schemas => {parties => {source_table => 'parties', primary_key => 'id', fields => [qw(id tenant site name)],
-            ($options{target_tenant} ? (tenant_field => 'tenant') : ()),
-            columns => {%integer, name => {type => 'string'}}, associations => {}}},
-        joins => {party => {type => 'star_dimension', name => 'Party', dimension_key => 'party_id', display_field => 'name'}}}, strict => 1);
+    my $src_rows = ($options{tenant} || $options{site})
+        ? {($options{tenant} ? (tenant => 'tenant') : ()), ($options{site} ? (site => 'site') : ())}
+        : 'shared';
+    my $tgt_rows = ($options{target_tenant} || $options{site})
+        ? {($options{target_tenant} ? (tenant => 'tenant') : ()), ($options{site} ? (site => 'site') : ())}
+        : 'shared';
+    return Selecto::Domain->parse({schema_version => 3, name => 'Orders',
+        source => {source_table => 'orders', primary_key => 'id', rows => $src_rows,
+            columns => {%integer, owner => {type => 'integer'}, party_id => {type => 'integer'}},
+            associations => {party => {to => 'parties', on => {party_id => 'id'}, join => 'left', cardinality => 'one', label => 'Party'}}},
+        schemas => {parties => {source_table => 'parties', primary_key => 'id', rows => $tgt_rows, label_field => 'name',
+            columns => {%integer, name => {type => 'string'}}}}}, strict => 1);
 }
 my $x = 'Selecto::Expression';
 my $dimension = {association => 'party', key_field => 'party_id', display_field => 'party.name'};
@@ -43,7 +46,7 @@ sub names {
 sub engine { my ($domain, %options) = @_; return Selecto::Engine->new(domain => $domain, adapter => $adapter, %options) }
 
 my %tenants = (tenant => 1, target_tenant => 1);
-my %site = (association => {source_scope_key => 'site', target_scope_key => 'site'});
+my %site = (site => 1);
 subtest 'the chooser reads the rows the engine reaches' => sub {
     my $undeclared = domain(tenant => 1);
     for my $case (
@@ -64,7 +67,7 @@ subtest 'whole listing needs the opt-in and the whole read scope' => sub {
     my @whole = (whole_table => 1);
     is names(engine(domain()), @whole), 'Foreign,Other owner,Other site,Unused,Used', 'an engine without a scope lists the table';
     is names(engine(domain(%tenants), scope => {tenant => 1}), @whole), 'Other owner,Other site,Unused,Used', 'a declared tenant pair carries the tenant';
-    is names(engine(domain(%tenants, %site)->with_required_predicate($x->all($x->eq('site', 1), $x->eq('tenant', 1)))), @whole),
+    is names(engine(domain(%tenants, %site), scope => {tenant => 1, site => 1}), @whole),
         'Other owner,Unused,Used', 'and a declared scope pair the site';
     for my $case (
         ['no pair for the tenant', engine(domain(tenant => 1), scope => {tenant => 1}), 'Other owner,Other site,Used'],
@@ -73,11 +76,13 @@ subtest 'whole listing needs the opt-in and the whole read scope' => sub {
         ['a site beside the declared tenant', engine(domain(%tenants)->with_required_predicate($x->eq('site', 1)), scope => {tenant => 1}), 'Other owner,Used'],
         ['a condition that is no equality', engine(domain(%tenants)->with_required_predicate($x->lt('owner', 8)), scope => {tenant => 1}), 'Other site,Used'],
         ['alternatives', engine(domain(%tenants)->with_required_predicate($x->any($x->eq('owner', 7), $x->eq('owner', 9))), scope => {tenant => 1}), 'Other site,Used'],
-        ['a scope pair without a pinned site', engine(domain(%tenants, %site), scope => {tenant => 1}), 'Other owner,Other site,Used'],
         ['a tenant filter added to the engine', engine(domain())->require_tenant_filter('tenant', 1), 'Other owner,Other site,Used'],
     ) {
         is names($case->[1], @whole), $case->[2], "$case->[0]: only reachable rows";
     }
+    ok !eval { names(engine(domain(%tenants, %site), scope => {tenant => 1}), @whole); 1 },
+        'a declared site scope without a pinned site is refused by core';
+    like $@, qr/required scope site is missing/, 'naming the missing site scope';
 };
 
 subtest 'over HTTP' => sub {
@@ -92,7 +97,7 @@ subtest 'over HTTP' => sub {
         listed => {path => '/listed', default_fields => ['id'], engine_factory => sub { engine(domain(%tenants), scope => {tenant => $tenant}) },
             dimension_filter_choices => ['party']},
         sited => {path => '/sited', default_fields => ['id'], dimension_filter_choices => ['party'],
-            engine_factory => sub { engine(domain(%site)->with_required_predicate($x->eq('site', 1))) }}}});
+            engine_factory => sub { engine(domain(%tenants, %site), scope => {tenant => $tenant, site => 1}) }}}});
     my $t = Test::Mojo->new($app);
     my $choices = sub {
         my ($path, $term) = @_;

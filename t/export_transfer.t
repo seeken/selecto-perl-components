@@ -12,7 +12,7 @@ subtest 'finding 11: wide cells are suppressed in SQL before driver transfer in 
     my $dbh=DBI->connect('dbi:SQLite:dbname=:memory:','','',{RaiseError=>1,PrintError=>0});
     $dbh->do('CREATE TABLE exports (id integer primary key, label text)');
     $dbh->do('INSERT INTO exports VALUES (1,?)',undef,'x'x1000);
-    my $domain=Selecto::Domain->new(name=>'Exports',table=>'exports',fields=>{id=>'integer',label=>'string'});
+    my $domain=Selecto::Domain->new(name=>'Exports',table=>'exports',rows=>'shared',fields=>{id=>'integer',label=>'string'});
     my $adapter=Selecto->adapter(sqlite=>(dbh=>$dbh));
     my $engine=Selecto::Engine->new(domain=>$domain,adapter=>$adapter);
     my $dir=tempdir(CLEANUP=>1);

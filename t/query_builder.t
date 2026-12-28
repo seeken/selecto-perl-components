@@ -21,21 +21,21 @@ my $dbh = bless {}, 'TestSelectoComponents::CompileDBH';
 my $postgresql = Selecto::PostgreSQL->new(dbh => $dbh);
 my $duckdb = Selecto::DuckDB->new(dbh => $dbh);
 
-my $unsafe_link_contract = $domain->contract;
+my $unsafe_link_contract = $domain->as_document;
 $unsafe_link_contract->{source}{columns}{product_name}{link}{url_template}
     = 'javascript:alert(1)?id={{id}}';
 my $unsafe_link_domain = Selecto::Domain->parse($unsafe_link_contract, strict => 1);
 eval { $config->field_catalog($unsafe_link_domain) };
 like $@, qr/safe application path/, 'external or executable object-link templates are rejected';
 
-my $unknown_link_id_contract = $domain->contract;
+my $unknown_link_id_contract = $domain->as_document;
 $unknown_link_id_contract->{source}{columns}{product_name}{link}{id_field} = 'missing_id';
 my $unknown_link_id_domain = Selecto::Domain->parse($unknown_link_id_contract, strict => 1);
 eval { $config->field_catalog($unknown_link_id_domain) };
 like $@, qr/is not queryable/, 'object links cannot select an id outside the governed domain';
 
-my $vin_format_contract = $domain->contract;
-$vin_format_contract->{source}{columns}{product_name}{html_format} = 'vin_last_six';
+my $vin_format_contract = $domain->as_document;
+$vin_format_contract->{annotations}{html_formats}{product_name} = 'vin_last_six';
 my $vin_format_domain = Selecto::Domain->parse($vin_format_contract, strict => 1);
 is $config->field_map($vin_format_domain)->{product_name}{html_format}, 'vin_last_six',
     'canonical column HTML formatting enters the governed field catalog';
@@ -56,8 +56,8 @@ is Selecto::Components::Renderer::_html_display(
     $vin_format_result->{columns}[0], 'VIN-TOO-SHORT',
 ), 'VIN-TOO-SHORT', 'a non-17-character VIN is left intact';
 
-my $unknown_html_format_contract = $domain->contract;
-$unknown_html_format_contract->{source}{columns}{product_name}{html_format} = 'raw_html';
+my $unknown_html_format_contract = $domain->as_document;
+$unknown_html_format_contract->{annotations}{html_formats}{product_name} = 'raw_html';
 my $unknown_html_format_domain = Selecto::Domain->parse(
     $unknown_html_format_contract, strict => 1,
 );
@@ -65,24 +65,25 @@ eval { $config->field_catalog($unknown_html_format_domain) };
 like $@, qr/must be vin_last_six/,
     'unrecognized domain HTML formatters are rejected instead of rendering raw HTML';
 
-my $curated_contract = $domain->contract;
-$curated_contract->{source}{columns}{id}{internal} = 1;
-$curated_contract->{editors}{product_profile}{fields} = [grep {
+my $curated_contract = $domain->as_document;
+$curated_contract->{source}{columns}{id}{hidden} = JSON::PP::true;
+delete $curated_contract->{query_library};
+$curated_contract->{annotations}{explorer}{editors}{product_profile}{fields} = [grep {
     ($_->{field} // '') ne 'id'
-} @{$curated_contract->{editors}{product_profile}{fields}}];
+} @{$curated_contract->{annotations}{explorer}{editors}{product_profile}{fields}}];
 $curated_contract->{source}{columns}{product_name}{label} = 'Product';
-$curated_contract->{schemas}{categories}{columns}{id}{internal} = 1;
+$curated_contract->{schemas}{categories}{columns}{id}{hidden} = JSON::PP::true;
 my $curated_domain = Selecto::Domain->parse($curated_contract, strict => 1);
 ok !$config->field_map($curated_domain)->{id},
-    'internal root fields are omitted from the public field catalog';
+    'hidden root fields are omitted from the public field catalog';
 ok !$config->field_map($curated_domain)->{'category.id'},
-    'internal association fields are omitted from the public field catalog';
+    'hidden association fields are omitted from the public field catalog';
 is $config->field_map($curated_domain)->{product_name}{label}, 'Product',
     'canonical labels replace generated picker labels';
 is $config->query_field_map($curated_domain)->{id}{type}, 'integer',
-    'internal fields remain available for governed query dependencies';
+    'hidden fields remain available for governed query metadata inspection';
 
-my $semantic_order_contract = $domain->contract;
+my $semantic_order_contract = $domain->as_document;
 $semantic_order_contract->{source}{columns}{product_name}{label} = 'Zulu semantic label';
 $semantic_order_contract->{source}{columns}{unit_price}{label} = 'Alpha semantic label';
 my $semantic_order_domain = Selecto::Domain->parse($semantic_order_contract, strict => 1);
@@ -98,12 +99,12 @@ ok $id_picker_catalog->{'category.id'}{picker_hidden},
     'related object ID stays queryable but is hidden from new column picks';
 ok !$id_picker_catalog->{'category.category_name'}{picker_hidden},
     'related descriptive value is offered instead of its ID';
-my $explicit_id_contract = $domain->contract;
-$explicit_id_contract->{components}{picker_visible_id_paths} = ['category.id'];
+my $explicit_id_contract = $domain->as_document;
+$explicit_id_contract->{annotations}{explorer}{components}{picker_visible_id_paths} = ['category.id'];
 my $explicit_id_domain = Selecto::Domain->parse($explicit_id_contract, strict => 1);
 ok !$config->field_map($explicit_id_domain)->{'category.id'}{picker_hidden},
     'domain may explicitly expose a related ID in pickers';
-my $party_contract = $domain->contract;
+my $party_contract = $domain->as_document;
 $party_contract->{schemas}{categories}{source_table} = 'parties';
 my $party_domain = Selecto::Domain->parse($party_contract, strict => 1);
 my $party_map = $config->field_map($party_domain);
@@ -111,7 +112,7 @@ ok $party_map->{'category.id'}{picker_hidden},
     'no table name keeps its IDs visible; only the domain can';
 ok $party_map->{category_id}{picker_hidden},
     'a root owner key is hidden whatever table it references';
-$party_contract->{components}{picker_visible_id_paths} = ['category_id', 'category.id'];
+$party_contract->{annotations}{explorer}{components}{picker_visible_id_paths} = ['category_id', 'category.id'];
 my $party_visible_map = $config->field_map(Selecto::Domain->parse($party_contract, strict => 1));
 ok !$party_visible_map->{$_}{picker_hidden}, "domain lists $_ as a visible identifier"
     for qw(category_id category.id);
@@ -157,9 +158,22 @@ my $curated_result = Selecto::Components::QueryBuilder->build(
     $config, $curated_domain, $curated_state,
 );
 is $curated_result->{action_key}, '__selecto_action_target',
-    'an internal primary key still backs selected-row actions';
-is $curated_result->{columns}[1]{link_key}, '__selecto_action_target',
-    'an internal primary key still backs governed object links';
+    'a hidden primary key still backs selected-row actions';
+is $curated_result->{columns}[1]{link_key}, undef,
+    'a hidden primary key does not publish object links in Domain v3';
+
+my $picker_hidden_contract = $domain->as_document;
+$picker_hidden_contract->{source}{columns}{id}{picker_hidden} = JSON::PP::true;
+my $picker_hidden_domain = Selecto::Domain->parse($picker_hidden_contract, strict => 1);
+my $picker_hidden_state = Selecto::Components::State->from_input(
+    $config, $picker_hidden_domain,
+    {q => 1, view => 'detail', field => ['action:add_product_note', 'product_name'], limit => 25, page => 1},
+);
+my $picker_hidden_result = Selecto::Components::QueryBuilder->build(
+    $config, $picker_hidden_domain, $picker_hidden_state,
+);
+is $picker_hidden_result->{columns}[1]{link_key}, '__selecto_action_target',
+    'a picker-hidden primary key still backs governed object links';
 
 my $detail_state = Selecto::Components::State->from_input($config, $domain, {
     q => 1,
@@ -366,14 +380,11 @@ ok !$plain_model->{runtime_error}, 'an aggregate over an adapter without ROLLUP 
 is $TestSelectoComponents::Adapter::LAST_DATA_QUERY->grouping_mode, 'plain',
     'the explorer asks the adapter whether it supports ROLLUP';
 
-my $star_contract = $domain->contract;
+my $star_contract = $domain->as_document;
 $star_contract->{source}{columns}{category_id}{label} = 'Category Code';
-$star_contract->{joins}{category} = {
-    type => 'star_dimension',
-    name => 'Category',
-    display_field => 'category_name',
-    dimension_key => 'category_id',
-};
+$star_contract->{source}{associations}{category}{join} = 'left';
+$star_contract->{source}{associations}{category}{label} = 'Category';
+$star_contract->{schemas}{categories}{label_field} = 'category_name';
 my $star_domain = Selecto::Domain->parse($star_contract, strict => 1);
 my $star_map = $config->field_map($star_domain);
 is $star_map->{category_id}{label}, 'Category Code',
@@ -385,28 +396,23 @@ is $star_map->{category_id}{dimension}{display_field}, 'category.category_name',
 is $star_map->{'category.category_name'}{dimension}{key_field}, 'category_id',
     'the dimension display field points back to its stable fact key';
 
-my $nested_star_contract = $domain->contract;
-push @{$nested_star_contract->{schemas}{categories}{fields}}, 'option_item_id';
+my $nested_star_contract = $domain->as_document;
 $nested_star_contract->{schemas}{categories}{columns}{option_item_id} = {
-    type => 'integer', internal => 1,
+    type => 'integer', hidden => JSON::PP::true,
 };
 $nested_star_contract->{schemas}{categories}{associations}{selected_item} = {
-    queryable => 'option_items', owner_key => 'option_item_id', related_key => 'id',
+    to => 'option_items', on => {option_item_id => 'id'}, join => 'left',
+    cardinality => 'one', label => 'Selected Option',
 };
 $nested_star_contract->{schemas}{option_items} = {
-    source_table => 'option_item', primary_key => 'id',
-    fields => [qw(id name)],
+    source_table => 'option_item', primary_key => 'id', rows => 'shared',
+    label_field => 'name',
     columns => {id => {type => 'integer'}, name => {type => 'string'}},
-    associations => {},
-};
-$nested_star_contract->{joins}{'category.selected_item'} = {
-    type => 'star_dimension', name => 'Selected Option',
-    display_field => 'name', dimension_key => 'option_item_id',
 };
 my $nested_star_domain = Selecto::Domain->parse($nested_star_contract, strict => 1);
 my $nested_star_map = $config->field_map($nested_star_domain);
 ok !$nested_star_map->{'category.option_item_id'},
-    'an internal nested star key is omitted from the public field catalog';
+    'a hidden nested star key is omitted from the public field catalog';
 is $nested_star_map->{'category.selected_item.name'}{label}, 'Selected Option',
     'a nested star contributes its descriptive field to the public catalog';
 ok !$nested_star_map->{'category.selected_item.name'}{denormalizing},
@@ -414,7 +420,7 @@ ok !$nested_star_map->{'category.selected_item.name'}{denormalizing},
 is $nested_star_map->{'category.selected_item.name'}{dimension}{key_field},
     'category.option_item_id',
     'a nested star display points to its stable key on the parent relationship';
-my $nested_many_contract = $nested_star_domain->contract;
+my $nested_many_contract = $nested_star_domain->as_document;
 $nested_many_contract->{source}{associations}{category}{cardinality} = 'many';
 my $nested_many_domain = Selecto::Domain->parse($nested_many_contract, strict => 1);
 ok !$config->field_map($nested_many_domain)->{'category.selected_item.name'},
@@ -1044,8 +1050,7 @@ like $between_statement->sql, qr/"?s0"?\."?created_on"? BETWEEN \$1 AND \$2/,
 is_deeply $between_statement->params, ['2026-01-01', '2026-03-31'],
     'both date range values remain bound parameters';
 
-my $epoch_contract = $domain->contract;
-push @{$epoch_contract->{source}{fields}}, 'actual_pickup';
+my $epoch_contract = $domain->as_document;
 $epoch_contract->{source}{columns}{actual_pickup} = {type => 'epoch_datetime'};
 my $epoch_domain = Selecto::Domain->parse($epoch_contract, strict => 1);
 my $epoch_state = Selecto::Components::State->from_input($config, $epoch_domain, {
@@ -1111,25 +1116,25 @@ like $recurring_statement->sql,
     qr/DATE_TRUNC\('month', CAST\(\$1 AS DATE\)\).*TO_CHAR\(CAST\(\$2 AS DATE\), 'MM-DD'\)/,
     'all-years date shortcut compiles as a recurring month/day range';
 
-my $collection_contract = $domain->contract;
+my $collection_contract = $domain->as_document;
 $collection_contract->{source}{associations}{variants} = {
-    queryable => 'variants',
-    owner_key => 'id',
-    related_key => 'product_id',
+    to => 'variants',
+    on => {id => 'product_id'},
+    join => 'left',
+    cardinality => 'many',
 };
 $collection_contract->{schemas}{variants} = {
     source_table => 'product_variants',
     primary_key => 'id',
-    fields => [qw(id product_id sku serial_number)],
+    rows => 'shared',
     columns => {
         id => {type => 'integer'},
         product_id => {type => 'integer'},
         sku => {type => 'string'},
-        serial_number => {type => 'string', html_format => 'vin_last_six'},
+        serial_number => {type => 'string'},
     },
-    associations => {},
 };
-$collection_contract->{joins}{variants} = {type => 'left'};
+$collection_contract->{annotations}{html_formats}{'variants.serial_number'} = 'vin_last_six';
 my $collection_domain = Selecto::Domain->parse($collection_contract, strict => 1);
 is $collection_domain->associations->{variants}->cardinality, 'many',
     'a relationship targeting a non-primary foreign key is inferred as to-many';

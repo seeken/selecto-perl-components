@@ -103,9 +103,9 @@ subtest 'the Engine receipt store' => sub {
     my $receipts = DBI->connect('dbi:SQLite:dbname=:memory:', '', '', {RaiseError => 1, PrintError => 0});
     $receipts->do('CREATE TABLE receipts (receipt_key TEXT PRIMARY KEY, digest TEXT, status TEXT, result_json TEXT, expires_at INTEGER)');
     my @fields = qw(receipt_key digest status result_json expires_at);
-    my $domain = Selecto::Domain->parse({name => 'Receipts', source => {source_table => 'receipts', primary_key => 'receipt_key',
-        fields => \@fields, columns => {map { $_ => {type => $_ eq 'expires_at' ? 'integer' : 'string'} } @fields}, associations => {}},
-        writes => {operations => {map { $_ => {enabled => 1} } qw(insert update delete)}, fields => {map { $_ => {insertable => 1, updatable => 1} } @fields}}});
+    my $domain = Selecto::Domain->parse({schema_version => 3, name => 'Receipts', source => {source_table => 'receipts', primary_key => 'receipt_key', rows => 'shared',
+        columns => {map { $_ => {type => $_ eq 'expires_at' ? 'integer' : 'string', write => ($_ eq 'receipt_key' ? ['insert'] : ['insert', 'update'])} } @fields}},
+        writes => {map { $_ => {} } qw(insert update delete)}});
     local $f->{service}{receipt_store} = Selecto::Components::Spa::ReceiptStore::Engine->new(
         engine => Selecto::Engine->new(domain => $domain, adapter => Selecto->adapter(sqlite => (dbh => $receipts))));
     my $request = $apply->(5, 'shared');

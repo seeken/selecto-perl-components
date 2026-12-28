@@ -45,7 +45,7 @@ for my $backend (qw(sqlite postgresql)) {
                     $date_ago->($days[$i], 'days'), "$years[$i]-06-15", $date_ago->($months[$i], 'months'));
             }
         }
-        my $domain = Selecto::Domain->new(name => 'Buckets', table => 'bucket_order_rows', fields => {
+        my $domain = Selecto::Domain->new(name => 'Buckets', table => 'bucket_order_rows', rows => 'shared', fields => {
             id => 'integer', region => 'string', qty => 'integer', signed => 'integer',
             received => 'date', yearly => 'date', monthly => 'date'});
         my $engine = Selecto::Engine->new(domain => $domain, adapter => Selecto->adapter($backend => (dbh => $dbh)));

@@ -15,25 +15,24 @@ use Selecto::Components::Spa::Descriptor;
 # Line 4 of tenant a has a subscription that points at a plan of tenant b.
 sub table {
     my ($name, $columns, $associations) = @_;
-    return {source_table => $name, primary_key => 'id', tenant_field => 'org',
-        columns => {id => {type => 'integer'}, org => {type => 'string'}, %$columns}, associations => $associations // {}};
+    return {source_table => $name, primary_key => 'id', rows => {tenant => 'org'},
+        columns => {id => {type => 'integer'}, org => {type => 'string'}, %$columns},
+        ($associations && keys %$associations ? (associations => $associations) : ())};
 }
-sub one { return {queryable => $_[0], owner_key => $_[1], related_key => 'id', cardinality => 'one'} }
+sub one { return {to => $_[0], on => {$_[1] => 'id'}, join => 'left', cardinality => 'one', @_[2 .. $#_]} }
 my $source = table('lines', {amount => {type => 'integer'}, subscription_id => {type => 'integer'}}, {subscription => one('subscriptions', 'subscription_id')});
-delete $source->{tenant_field};
 my $domain = Selecto::Domain->parse({
-    schema_version => 2, name => 'Lines', extensions => {i18n => {namespace => 'test.lines', terms => {}}}, tenant => {field => 'org'}, tenant_required => JSON::PP::true, source => $source,
+    schema_version => 3, name => 'Lines', annotations => {i18n => {namespace => 'test.lines', terms => {}}}, source => $source,
     schemas => {
         subscriptions => table('subscriptions', {code => {type => 'string'}, plan_id => {type => 'integer'}, old_plan_id => {type => 'integer'}}, {
-            plan => one('plans', 'plan_id'), old_plan => one('plans', 'old_plan_id'),
-            notes => {queryable => 'notes', owner_key => 'id', related_key => 'subscription_id', cardinality => 'many'},
+            plan => one('plans', 'plan_id'), old_plan => one('plans', 'old_plan_id', hidden => JSON::PP::true),
+            notes => {to => 'notes', on => {id => 'subscription_id'}, join => 'left', cardinality => 'many'},
         }),
         plans => table('plans', {name => {type => 'string', label => 'Plan name', link => {url_template => '/plans/{{id}}'}}, cost => {type => 'integer', hidden => JSON::PP::true}, owner_id => {type => 'integer'}},
             {owner => one('owners', 'owner_id')}),
         owners => table('owners', {name => {type => 'string'}}),
         notes  => table('notes', {subscription_id => {type => 'integer'}, body => {type => 'string'}}),
     },
-    joins => {subscription => {type => 'left', joins => {plan => {type => 'left', joins => {owner => {type => 'left'}}}, notes => {type => 'left'}}}},
 }, strict => 1);
 
 my $dbh = DBI->connect('dbi:SQLite:dbname=:memory:', '', '', {RaiseError => 1, PrintError => 0});

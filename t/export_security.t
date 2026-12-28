@@ -54,7 +54,7 @@ SKIP: {
     my $dbh = DBI->connect('dbi:SQLite:dbname=:memory:','','',{RaiseError=>1,PrintError=>0});
     $dbh->do('CREATE TABLE export_rows (id integer primary key, label text)');
     $dbh->do('INSERT INTO export_rows VALUES (?,?)',undef,$_,'row'.$_) for 1..10;
-    my $domain = Selecto::Domain->new(name=>'Rows',table=>'export_rows',fields=>{id=>'integer',label=>'string'});
+    my $domain = Selecto::Domain->new(name=>'Rows',table=>'export_rows',rows=>'shared',fields=>{id=>'integer',label=>'string'});
     my $adapter = Selecto->adapter(sqlite=>(dbh=>$dbh));
     my $real = Selecto::Engine->new(domain=>$domain,adapter=>$adapter);
     my $cfg = Selecto::Components::Config->new(id=>'rows',title=>'Rows',path=>'/rows',max_export_rows=>3,
@@ -82,7 +82,7 @@ SKIP: {
     $dbh->do('DROP TABLE IF EXISTS selecto_components_export_rows');
     $dbh->do('CREATE TABLE selecto_components_export_rows (id integer primary key, label text, amount numeric(10,2))');
     $dbh->do(q{INSERT INTO selecto_components_export_rows SELECT n, 'row' || n, n / 4.0 FROM generate_series(1,250) n});
-    my $domain = Selecto::Domain->new(name=>'PgRows',table=>'selecto_components_export_rows',
+    my $domain = Selecto::Domain->new(name=>'PgRows',table=>'selecto_components_export_rows',rows=>'shared',
         fields=>{id=>'integer',label=>'string',amount=>'decimal'});
     my $adapter = Selecto->adapter(postgresql=>(dbh=>$dbh));
     my $real = Selecto::Engine->new(domain=>$domain,adapter=>$adapter);

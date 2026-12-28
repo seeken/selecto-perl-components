@@ -20,13 +20,10 @@ my $dbh = DBI->connect('dbi:SQLite:dbname=:memory:', undef, undef, {RaiseError =
 $dbh->do('CREATE TABLE items (id INTEGER PRIMARY KEY, name TEXT NOT NULL, kind TEXT NOT NULL, secret TEXT)');
 $dbh->do('INSERT INTO items VALUES (?, ?, ?, ?)', undef, @$_) for [1, 'Bolt', 'part', 's1'], [2, 'Nut', 'part', 's2'],
     [3, 'Drill', 'tool', 's3'];
-my $domain = Selecto::Domain->parse({schema_version => 1, domain_version => '1.0.0', name => 'Items',
-    domain_fingerprint => 'sha256:canonical-explorer-test',
-    source => {source_table => 'items', primary_key => 'id', fields => [qw(id name kind secret)],
-        columns => {id => {type => 'integer', nullable => 0}, name => {type => 'string', nullable => 0},
-            kind => {type => 'string', nullable => 0}, secret => {type => 'string', internal => 1}},
-        associations => {}},
-    schemas => {}, joins => {}}, strict => 1);
+my $domain = Selecto::Domain->parse({schema_version => 3, domain_version => '1.0.0', name => 'Items',
+    source => {source_table => 'items', primary_key => 'id', rows => 'shared',
+        columns => {id => {type => 'integer', nullable => JSON::PP::false}, name => {type => 'string', nullable => JSON::PP::false},
+            kind => {type => 'string', nullable => JSON::PP::false}, secret => {type => 'string', hidden => JSON::PP::true}}}}, strict => 1);
 my $config = Selecto::Components::Config->new(
     id => 'items', title => 'Items', path => '/explore/items', default_fields => [qw(id name)],
     engine_factory => sub { Selecto::Engine->new(domain => $domain, adapter => Selecto->adapter(sqlite => (dbh => $dbh))) },

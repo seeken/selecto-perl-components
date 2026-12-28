@@ -68,7 +68,7 @@ for my $backend (qw(sqlite postgresql)) {
         my @rows = ([1, 'MI', 0, 10], [2, 'MI', 1, 20], [3, 'OH', 1, 30], [4, 'OH', 4, 40], [5, 'MI', 8, 50], [6, 'OH', 20, 60]);
         $dbh->do("INSERT INTO $table VALUES (?, ?, ?, ?)", undef, $_->[0], $_->[1], day_in($_->[2]), $_->[3]) for @rows;
         $dbh->do("INSERT INTO $table VALUES (7, 'MI', NULL, 70)");
-        my $domain = Selecto::Domain->new(name => 'Orders', table => $table,
+        my $domain = Selecto::Domain->new(name => 'Orders', table => $table, rows => 'shared',
             fields => {id => 'integer', origin => 'string', received_on => 'date', quoted_amount => 'integer'});
         my $adapter = Selecto->adapter($backend => (dbh => $dbh));
         my $app = Mojolicious->new;

@@ -96,10 +96,11 @@ for my $backend ('sqlite', ($ENV{SELECTO_PERL_TEST_POSTGRES_URL} ? ('postgresql'
         $dbh->do(q{UPDATE sv_personal SET official = NULL WHERE name = 'Column token'});
         $ctx->{column_revision} = 1;
         my ($column) = grep { $_->{id} eq $column_saved->{id} } @{$store->list($ctx, $config)};
-        ok(exists($column->{row_revision}) && !defined($column->{row_revision}), 'native null column token retained');
-        $store->update($ctx, $config, {id => $column->{id}, name => 'Column changed', url => $url, row_revision => undef});
-        $store->delete($ctx, $config, {id => $column->{id}, revision => $column->{revision}});
-        pass('null token supports native update and form-envelope delete');
+        ok(defined($column->{row_revision}) && length($column->{row_revision}), 'row revision token retained for null column');
+        $store->update($ctx, $config, {id => $column->{id}, name => 'Column changed', url => $url, row_revision => $column->{row_revision}});
+        my ($column_updated) = grep { $_->{id} eq $column_saved->{id} } @{$store->list($ctx, $config)};
+        $store->delete($ctx, $config, {id => $column_updated->{id}, revision => $column_updated->{revision}});
+        pass('null column revision token supports native update and form-envelope delete');
         delete $ctx->{column_revision};
         {
             local $f->{sources}[0]{fields}{name} = 'owner_id';

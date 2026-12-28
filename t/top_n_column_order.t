@@ -35,8 +35,8 @@ for my $backend (qw(sqlite postgresql)) {
                 $i < 3 ? ('2026-12-01','2026-02-01','2026-10-01')[$i] : undef,
                 $i < 3 ? (15,6,25)[$i] : undef);
         }
-        my $domain = Selecto::Domain->parse({schema_version=>1,name=>'Orders',source=>{source_table=>'orders',primary_key=>'id',
-            fields=>[qw(id origin destination piece_count delivered_on band)],columns=>{map {$_=>{type=>($_ eq 'delivered_on' ? 'date' : /\A(?:id|piece_count|band)\z/ ? 'integer' : 'string')}} qw(id origin destination piece_count delivered_on band)}}},strict=>1);
+        my $domain = Selecto::Domain->parse({schema_version=>3,name=>'Orders',source=>{source_table=>'orders',primary_key=>'id',rows=>'shared',
+            columns=>{map {$_=>{type=>($_ eq 'delivered_on' ? 'date' : /\A(?:id|piece_count|band)\z/ ? 'integer' : 'string')}} qw(id origin destination piece_count delivered_on band)}}},strict=>1);
         my $adapter = Selecto->adapter($backend => (dbh=>$dbh));
         my $app = Mojolicious->new;
         $app->secrets(['top-column-order']); $app->log->level('fatal');
@@ -150,7 +150,7 @@ for my $backend (qw(sqlite postgresql)) {
         my $empty_month = $model->(%missing_month,pivot_column_value=>['1999-01'],pivot_column_top_order=>'natural');
         is_deeply $heads->($empty_month), ['1999-01','Other'], 'empty carried formatted choice remains a column';
         # Host value_order overrides text for natural display only.
-        my $contract = $domain->contract;
+        my $contract = $domain->as_document;
         $contract->{source}{columns}{destination}{value_order} = [qw(TX MO)];
         $domain = Selecto::Domain->parse($contract,strict=>1);
         is_deeply $heads->($model->(pivot_column_top_order=>'natural')), [qw(TX MO AL CA FL GA TN),'[NULL]','Other'], 'natural honors value_order';

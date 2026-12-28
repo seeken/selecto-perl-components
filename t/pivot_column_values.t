@@ -34,14 +34,13 @@ for my $backend (qw(sqlite postgresql)) {
         push @cleanup, [$dbh,$table],[$dbh,$parties];
         $dbh->do("INSERT INTO $parties VALUES (1,'Same'),(2,'Same'),(3,'Empty')");
         $dbh->do("INSERT INTO $table VALUES (1,'East','PL',1,10),(2,'East','OP',2,30),(3,'West','DL',1,20),(4,'West','CX',2,40),(5,'East',NULL,NULL,50)");
-        my $domain = Selecto::Domain->parse({schema_version=>1,name=>'Orders',
-            source=>{source_table=>$table,primary_key=>'id',fields=>[qw(id region state_code billto_party_id quoted_amount)],
+        my $domain = Selecto::Domain->parse({schema_version=>3,name=>'Orders',
+            source=>{source_table=>$table,primary_key=>'id',rows=>'shared',
                 columns=>{id=>{type=>'integer'},region=>{type=>'string'},state_code=>{type=>'string',value_order=>[qw(PL OP)]},
                     billto_party_id=>{type=>'integer'},quoted_amount=>{type=>'integer'}},
-                associations=>{billto=>{queryable=>'parties',owner_key=>'billto_party_id',related_key=>'id'}}},
-            schemas=>{parties=>{source_table=>$parties,primary_key=>'id',fields=>[qw(id party_name)],
-                columns=>{id=>{type=>'integer'},party_name=>{type=>'string'}},associations=>{}}},
-            joins=>{billto=>{type=>'star_dimension',name=>'Party',dimension_key=>'billto_party_id',display_field=>'party_name'}}},strict=>1);
+                associations=>{billto=>{to=>'parties',on=>{billto_party_id=>'id'},join=>'left',cardinality=>'one',label=>'Party'}}},
+            schemas=>{parties=>{source_table=>$parties,primary_key=>'id',rows=>'shared',label_field=>'party_name',
+                columns=>{id=>{type=>'integer'},party_name=>{type=>'string'}}}}},strict=>1);
         my $adapter = Selecto->adapter($backend => (dbh=>$dbh));
         my $app=Mojolicious->new;
         $app->secrets(['pivot-values']);$app->log->level('fatal');
@@ -178,15 +177,13 @@ for my $backend (qw(sqlite postgresql)) {
         $dbh->do("ALTER TABLE $parties ADD COLUMN active integer DEFAULT 1");
         $dbh->do("INSERT INTO $parties VALUES (4,'Foreign',2,1),(5,'Inactive',1,0)");
         my $original_domain=$domain;
-        my $scoped_contract=$domain->contract;
-        push @{$scoped_contract->{source}{fields}},'tenant';
+        my $scoped_contract=$domain->as_document;
         $scoped_contract->{source}{columns}{tenant}={type=>'integer'};
-        $scoped_contract->{source}{tenant_field}='tenant';
-        push @{$scoped_contract->{schemas}{parties}{fields}},'tenant','active';
+        $scoped_contract->{source}{rows}={tenant=>'tenant'};
         $scoped_contract->{schemas}{parties}{columns}{tenant}={type=>'integer'};
         $scoped_contract->{schemas}{parties}{columns}{active}={type=>'integer'};
-        $scoped_contract->{schemas}{parties}{tenant_field}='tenant';
-        $scoped_contract->{source}{associations}{billto}{where}={active=>1};
+        $scoped_contract->{schemas}{parties}{rows}={tenant=>'tenant'};
+        $scoped_contract->{source}{associations}{billto}{where}=[['eq','active',1]];
         $domain=Selecto::Domain->parse($scoped_contract,strict=>1);
         my $factory=$e->config->engine_factory;
         $e->config->engine_factory(sub {Selecto::Engine->new(domain=>$domain,adapter=>$adapter)->with_tenant(1)});
@@ -204,7 +201,7 @@ for my $backend (qw(sqlite postgresql)) {
         push @{$drill{$_->attr('name')}},$_->attr('value') for @{$form->find('input')};
         $t->get_ok('/orders'=>form=>{%drill,grid_axis=>to_json({axis=>1,value=>''})})->status_is(200);
         is_deeply [map {$_->all_text} @{$t->tx->res->dom->find('.sc-results tbody tr td:first-child')}],[6],'empty stored value drilldown is executable';
-        my $numeric_contract=$domain->contract;
+        my $numeric_contract=$domain->as_document;
         $numeric_contract->{source}{columns}{quoted_amount}{value_order}=[30,10];
         $domain=Selecto::Domain->parse($numeric_contract,strict=>1);
         my $numeric_order=$model->(group=>['quoted_amount'],pivot_column=>'',measure=>'orders');
@@ -217,7 +214,7 @@ for my $backend (qw(sqlite postgresql)) {
         my $zip=IO::Uncompress::Unzip->new(\$xlsx) or die $UnzipError;
         do {my $buf='';my $chunk;while ($zip->read($chunk)>0) {$buf.=$chunk} $xml.=$buf} while $zip->nextStream;
         like $xml,qr/Empty.*Quoted Amount/s,'XLSX dimension headers';
-        my $private_contract=$domain->contract;$private_contract->{components}{query_params}=0;
+        my $private_contract=$domain->as_document;$private_contract->{annotations}{explorer}{components}{query_params}=JSON::PP::false;
         $domain=Selecto::Domain->parse($private_contract,strict=>1);
         my $private_model=$model->(pivot_column_value=>[qw(OP PL TR)]);
         is $e->canonical_url($private_model->{state},$domain),'/orders','private pivot state stays out of URLs';

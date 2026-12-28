@@ -11,24 +11,24 @@ use TestSelectoComponents;
 use Selecto::Components::Actions;
 use Selecto::Components::Renderer::Results;
 
-my $raw = TestSelectoComponents::domain()->contract;
-delete $raw->{fingerprint};
+my $raw = TestSelectoComponents::domain()->as_document;
 $raw->{actions}{edit_one_product}{inputs} = {
-    complete => {type => 'boolean', required => 1, discriminator => 1, default => JSON::PP::false},
-    note => {type => 'string', required => 1, label => 'Base note'},
-    timestamp => {type => 'utc_datetime', required => 1, default => ['system', 'now']},
+    complete => {type => 'boolean', required => JSON::PP::true, default => JSON::PP::false},
+    note => {type => 'string', required => JSON::PP::true, label => 'Base note'},
+    timestamp => {type => 'utc_datetime', required => JSON::PP::false},
 };
-$raw->{actions}{edit_one_product}{variants} = [
+$raw->{actions}{edit_one_product}{cases} = [
     {id => 'ready', label => 'Ready', when => {complete => JSON::PP::true}, inputs => {
-        note => {type => 'string', required => 0, label => 'Optional note', default => 'Ready to go'},
-        reviewer => {type => 'lookup', lookup_source => 'people'},
-    }},
+        note => {type => 'string', required => JSON::PP::false, label => 'Optional note', default => 'Ready to go'},
+        reviewer => {type => 'string', lookup_source => 'people'},
+    }, host => {command => 'edit_one_product'}},
     {id => 'follow_up', label => 'Follow up', description => 'Explain the missing documents.',
         when => {complete => JSON::PP::false}, inputs => {
-            reason => {type => 'string', required => 1, label => 'Reason'},
+            reason => {type => 'string', required => JSON::PP::true, label => 'Reason'},
             documents => {type => 'collection', min_items => 1, max_items => 3, label => 'Documents'},
-        }},
+        }, host => {command => 'edit_one_product'}},
 ];
+delete $raw->{actions}{edit_one_product}{host};
 my $domain = Selecto::Domain->parse($raw, strict => 1);
 my @executed;
 my $denied = 0;
@@ -53,8 +53,8 @@ ok $result->{valid}, 'variant overrides required base input';
 is $result->{variant}, 'ready', 'server returns selected variant';
 is $result->{inputs}{note}, 'Ready to go', 'literal defaults applied';
 ok JSON::PP::is_bool($result->{inputs}{complete}), 'handler receives typed boolean';
-ok !exists($result->{inputs}{timestamp}), 'system default is left to the governed executor';
-ok $request->({complete => 1, timestamp => ''})->{valid}, 'blank server-default field does not block submission';
+ok !exists($result->{inputs}{timestamp}), 'optional timestamp is omitted when blank';
+ok $request->({complete => 1, timestamp => ''})->{valid}, 'blank optional timestamp does not block submission';
 ok $request->({complete => 1, timestamp => '2026-09-28T12:30:00Z'})->{valid}, 'explicit ISO timestamp accepted';
 ok !$request->({complete => 1, timestamp => '2026-02-30T28:30:00Z'})->{valid}, 'invalid calendar/time rejected';
 $result = $request->({note => 'n'});

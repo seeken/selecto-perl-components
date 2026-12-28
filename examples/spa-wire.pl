@@ -40,27 +40,61 @@ sub build_spa {
     $insert->execute(999, 8, 'Private row', 'active', 3, '99.00', 'synthetic-private');
     my $adapter = Selecto->adapter($backend => (dbh => $dbh));
     my %types = (id => 'integer', tenant_id => 'integer', name => 'string', status => 'string', stock => 'integer', unit_price => 'decimal', secret => 'string');
-    my $domain = Selecto::Domain->parse({name => 'Products', source => {source_table => 'spa_products', primary_key => 'id', tenant_field => 'tenant_id',
-        fields => [sort keys %types], columns => {map { $_ => {type => $types{$_}, ($_ eq 'secret' || $_ eq 'tenant_id' ? (internal => 1) : ())} } keys %types}, associations => {}},
-        writes => {operations => {update => {enabled => 1, bulk => 1}}, fields => {map { $_ => {updatable => 1} } qw(name status stock unit_price)}, scope => {tenant => {field => 'tenant_id'}}},
-        editors => {profile => {label => 'Edit product', submit_label => $args{editor_submit_label} // 'Save changes', fields => [{field => 'id', readonly => 1}, {field => 'name', required => 1},
-            {field => 'status', control => 'select', options => [{value => 'active', label => 'Active'}, {value => 'retired', label => 'Retired'}]}, {field => 'stock', control => 'number'}]}},
-        actions => {set_status => {label => 'Set product status', scope => 'bulk', type => 'update',
-            selection => {mode => 'rows', min_rows => 1, max_rows => 100},
-            inputs => {status => {type => 'select', label => 'New status', required => 1, options => [{value => 'active', label => 'Active'}, {value => 'retired', label => 'Retired'}]}},
-            execution => {kind => 'updato', operation => 'update', set => {status => ['input', 'status']}}, submit_label => 'Apply status'},
-            assign_stock => {label => 'Assign stock', scope => 'bulk', type => 'update', selection => {mode => 'rows'},
-                inputs => {stock => {type => 'lookup', label => 'Stock amount', lookup_source => 'amounts', value_type => 'integer', required => 1}},
-                execution => {kind => 'updato', operation => 'update', set => {stock => ['input', 'stock']}}}}});
-    my $group_contract = $domain->contract;
-    delete $group_contract->{domain_fingerprint};
+    my %writable = map { $_ => 1 } qw(name status stock unit_price);
+    my $domain = Selecto::Domain->parse({
+        schema_version => 3,
+        name => 'Products',
+        source => {
+            source_table => 'spa_products', primary_key => 'id', rows => {tenant => 'tenant_id'},
+            columns => {map {
+                $_ => {
+                    type => $types{$_},
+                    ($writable{$_} ? (write => ['update']) : ()),
+                    ($_ eq 'secret' || $_ eq 'tenant_id' ? (hidden => JSON::PP::true) : ()),
+                }
+            } keys %types},
+        },
+        writes => {update => {bulk => JSON::PP::true}},
+        actions => {
+            set_status => {
+                label => 'Set product status',
+                targets => {min => 1, max => 100},
+                form => {submit_label => 'Apply status'},
+                inputs => {status => {type => 'string', control => 'select', label => 'New status', required => JSON::PP::true,
+                    choices => [{value => 'active', label => 'Active'}, {value => 'retired', label => 'Retired'}]}},
+                update => {status => ['input', 'status']},
+            },
+            assign_stock => {
+                label => 'Assign stock',
+                targets => {min => 1, max => 1000},
+                inputs => {stock => {type => 'integer', label => 'Stock amount', lookup_source => 'amounts', required => JSON::PP::true}},
+                update => {stock => ['input', 'stock']},
+            },
+        },
+        annotations => {
+            explorer => {
+                editors => {
+                    profile => {
+                        label => 'Edit product', submit_label => $args{editor_submit_label} // 'Save changes',
+                        fields => [
+                            {field => 'id', readonly => JSON::PP::true},
+                            {field => 'name', required => JSON::PP::true},
+                            {field => 'status', control => 'select', choices => [{value => 'active', label => 'Active'}, {value => 'retired', label => 'Retired'}]},
+                            {field => 'stock', control => 'number'},
+                        ],
+                    },
+                },
+            },
+        },
+    });
+    my $group_contract = $domain->as_document;
     $group_contract->{actions}{group_status} = {
-        label => 'Set grouped status', scope => 'bulk', type => 'update',
-        selection => {mode => 'groups', max_groups => 3,
-            group_inputs => {status => {type => 'select', required => 1,
-                options => [{value => 'active', label => 'Active'}, {value => 'retired', label => 'Retired'}]}}},
-        inputs => {status => {type => 'select', options => [{value => 'active', label => 'Active'}, {value => 'retired', label => 'Retired'}]}},
-        execution => {kind => 'updato', operation => 'update', set => {status => ['input', 'status']}}
+        label => 'Set grouped status',
+        targets => {min => 1, max => 1000},
+        groups => {max => 3, inputs => {status => {type => 'string', control => 'select', required => JSON::PP::true,
+            choices => [{value => 'active', label => 'Active'}, {value => 'retired', label => 'Retired'}]}}},
+        inputs => {status => {type => 'string', control => 'select', choices => [{value => 'active', label => 'Active'}, {value => 'retired', label => 'Retired'}]}},
+        update => {status => ['input', 'status']},
     };
     $domain = Selecto::Domain->parse($group_contract);
     my $engine_factory = sub { my ($ctx) = @_; Selecto::Engine->new(domain => $domain, adapter => $adapter, scope => {tenant => $ctx->{tenant_id} // 7}) };
@@ -107,11 +141,22 @@ sub build_spa {
         base_path => $ENV{SELECTO_SPA_BASE_PATH} // '/api/selecto', limits => {selected => 20, page_size => 500});
     $dbh->do("CREATE ${temporary}TABLE spa_views (id $identity, tenant_id INTEGER, actor_id TEXT, name VARCHAR(255), state TEXT, UNIQUE (tenant_id, actor_id, name))");
     my %saved_types = (id => 'integer', tenant_id => 'integer', actor_id => 'string', name => 'string', state => 'string');
-    my $saved_domain = Selecto::Domain->parse({name => 'SavedViews', source => {source_table => 'spa_views', primary_key => 'id', tenant_field => 'tenant_id', fields => [sort keys %saved_types],
-        columns => {map { $_ => {type => $saved_types{$_}} } keys %saved_types}, associations => {}},
-        writes => {operations => {map { $_ => {enabled => 1, returning => 'all'} } qw(insert update delete)}, fields => {map { $_ => {insertable => 1, updatable => 1} } qw(name state)},
-            scope => {tenant => {field => 'tenant_id'}}, row_revision => {columns => [sort keys %saved_types], required => JSON::PP::true},
-            host_bound_fields => {actor_id => {mode => 'owner', source => ['context', 'actor_id']}}}});
+    my $saved_domain = Selecto::Domain->parse({
+        schema_version => 3,
+        name => 'SavedViews',
+        source => {
+            source_table => 'spa_views', primary_key => 'id', rows => {tenant => 'tenant_id'},
+            row_revision => {columns => [sort keys %saved_types], required => JSON::PP::true},
+            columns => {
+                id => {type => 'integer'},
+                tenant_id => {type => 'integer'},
+                actor_id => {type => 'string', value_from => {context => 'actor_id', on => ['insert']}},
+                name => {type => 'string', write => ['insert', 'update']},
+                state => {type => 'string', write => ['insert', 'update']},
+            },
+        },
+        writes => {map { $_ => {returning => 'all'} } qw(insert update delete)},
+    });
     $config->saved_query_store(Selecto::Components::SavedQueryStore::Domains->new(sources => [{name => 'personal', scope => 'user', target_label => 'Personal', format => 'spa',
         fields => {key => 'id', name => 'name', state => 'state'}, explorer_filter => sub { my ($row) = @_; my $s = eval { JSON::PP::decode_json($row->{state}) }; ref($s) eq 'HASH' && ($s->{domainId} // '') eq 'products' },
         state_validator => sub { my ($s, $ctx) = @_; $spa->query({%$s, schema => 'selecto.spa.query-request/v1', page => {number => 1, size => 1}}, $ctx); 1 },

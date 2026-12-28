@@ -108,12 +108,14 @@ sub terms ($class, $domain, $options = undef) {
 
 sub _field_terms ($domain, $contract, $add) {
     my $source = ref($contract->{source}) eq 'HASH' ? $contract->{source} : {};
+    my $annotations = ref($contract->{annotations}) eq 'HASH' ? $contract->{annotations} : {};
+    my $display_map = ref($annotations->{display}) eq 'HASH' ? $annotations->{display} : {};
     my ($by_key, $by_display) = _star_dimension_labels($domain);
     for my $field (sort keys %{$domain->fields}) {
         my $column = ref($source->{columns}) eq 'HASH' ? $source->{columns}{$field} : undef;
         my $default = $by_key->{$field} // _column_label($column, humanize($field));
         $add->("fields.$field.label", $default);
-        _boolean_terms($column, "fields.$field", $add);
+        _boolean_terms($column, $display_map->{$field}, "fields.$field", $add);
         $add->("fields.$field.description", $column->{description})
             if ref($column) eq 'HASH' && defined($column->{description});
     }
@@ -128,7 +130,7 @@ sub _field_terms ($domain, $contract, $add) {
             my $default = $by_display->{$path}
                 // join ' - ', (map { humanize($_) } split /\./, $association_name), _column_label($column, humanize($field));
             $add->("fields.$path.label", $default);
-            _boolean_terms($column, "fields.$path", $add);
+            _boolean_terms($column, $display_map->{$path}, "fields.$path", $add);
             $add->("fields.$path.description", $column->{description})
                 if ref($column) eq 'HASH' && defined($column->{description});
             $add->("fields.$path.nested_label", _column_label($column, humanize($field)))
@@ -137,9 +139,9 @@ sub _field_terms ($domain, $contract, $add) {
     }
 }
 
-sub _boolean_terms ($column, $semantic, $add) {
+sub _boolean_terms ($column, $display, $semantic, $add) {
     return unless ref($column) eq 'HASH' && ($column->{type} // '') =~ /\A(?:bool|boolean)\z/i;
-    my $display = ref($column->{display}) eq 'HASH' ? $column->{display} : {};
+    $display = ref($display) eq 'HASH' ? $display : {};
     $add->("$semantic.display.true", $display->{true} // 'Yes');
     $add->("$semantic.display.false", $display->{false} // 'No');
 }
@@ -150,14 +152,15 @@ sub _star_dimension_labels ($domain) {
     my $source = ref($contract->{source}) eq 'HASH' ? $contract->{source} : {};
     for my $name (sort keys %{$domain->associations}) {
         my $association = $domain->associations->{$name};
-        next unless $association->can('join_mode') && $association->join_mode eq 'star_dimension';
-        my $label = $association->display_name;
+        my $spec = Selecto::Components::Contract::dimension_spec($contract, $name, $association, $source)
+            or next;
+        my $label = $spec->{display_name};
         $label = humanize($name) unless defined($label) && length("$label");
-        my $key = $association->dimension_key;
+        my $key = $spec->{key_column};
         my $column = ref($source->{columns}) eq 'HASH'
             ? $source->{columns}{$key} : undef;
         $by_key{$key} = _column_label($column, "$label ID");
-        $by_display{$name . '.' . $association->display_field} = "$label";
+        $by_display{"$name.$spec->{display_column}"} = "$label";
     }
     return (\%by_key, \%by_display);
 }
@@ -198,22 +201,22 @@ sub _action_terms ($actions, $add) {
         next unless ref($spec) eq 'HASH';
         my $safe_id = _id($id);
         my $prefix = "actions.$safe_id";
-        $add->("$prefix.label", $spec->{label} // $spec->{name} // humanize($id));
+        $add->("$prefix.label", $spec->{label} // humanize($id));
         $add->("$prefix.description", $spec->{description}) if defined($spec->{description});
-        my $submit_default = $spec->{submit_label};
+        my $form = ref($spec->{form}) eq 'HASH' ? $spec->{form} : {};
+        my $groups = ref($spec->{groups}) eq 'HASH' ? $spec->{groups} : undef;
+        my $submit_default = $form->{submit_label};
         if (!defined($submit_default)) {
-            my $groups = ref($spec->{selection}) eq 'HASH'
-                && ($spec->{selection}{mode} // '') eq 'groups';
             $submit_default = $groups
-                ? ($spec->{label} // $spec->{name} // humanize($id))
+                ? ($spec->{label} // humanize($id))
                 : 'Apply to selected rows';
         }
         $add->("$prefix.submit_label", $submit_default);
         _input_terms($spec->{inputs}, "$prefix.inputs", $add);
-        if (ref($spec->{selection}) eq 'HASH') {
-            _input_terms($spec->{selection}{group_inputs}, "$prefix.selection.group_inputs", $add);
-            _row_detail_terms($spec->{selection}{row_details}, "$prefix.selection.row_details", $add);
+        if ($groups) {
+            _input_terms($groups->{inputs}, "$prefix.selection.group_inputs", $add);
         }
+        _row_detail_terms($form->{row_details}, "$prefix.selection.row_details", $add);
     }
 }
 
@@ -227,7 +230,7 @@ sub _input_terms ($inputs, $prefix, $add) {
         my $id = _id($spec->{id});
         next unless length($id);
         $add->("$prefix.$id.label", $spec->{label} // humanize($id));
-        my $options = $spec->{options};
+        my $options = $spec->{choices};
         if (ref($options) eq 'ARRAY') {
             for my $option (@$options) {
                 next unless ref($option) eq 'HASH';
@@ -235,10 +238,6 @@ sub _input_terms ($inputs, $prefix, $add) {
                 next unless length($value);
                 $add->("$prefix.$id.options.$value.label",
                     $option->{label} // $option->{name} // $option->{value});
-            }
-        } elsif (ref($options) eq 'HASH') {
-            for my $value (sort keys %$options) {
-                $add->("$prefix.$id.options." . _id($value) . '.label', $options->{$value});
             }
         }
     }
@@ -257,10 +256,10 @@ sub _row_detail_terms ($details, $prefix, $add) {
 sub _metadata ($domain) {
     return undef unless ref($domain) && eval { $domain->can('contract') };
     my $contract = Selecto::Components::Contract::view($domain);
-    my $metadata = ref($contract) eq 'HASH' && ref($contract->{extensions}) eq 'HASH'
-        ? $contract->{extensions}{i18n} : undef;
+    my $metadata = ref($contract) eq 'HASH' && ref($contract->{annotations}) eq 'HASH'
+        ? $contract->{annotations}{i18n} : undef;
     return undef unless defined($metadata);
-    die "Selecto i18n extension must be an object\n" unless ref($metadata) eq 'HASH';
+    die "Selecto i18n annotation must be an object\n" unless ref($metadata) eq 'HASH';
     my $namespace = _text($metadata->{namespace});
     die "Selecto i18n namespace must be a lowercase dotted identifier\n"
         unless $namespace =~ /\A[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*\z/ && length($namespace) <= 80;

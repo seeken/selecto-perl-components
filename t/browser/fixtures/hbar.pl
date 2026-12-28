@@ -20,14 +20,13 @@ for my $id (1 .. 146) {
             $id * 2 + $channel, $id, $channel ? 'B' : 'A', $id * 10 + $channel);
     }
 }
-my $domain = Selecto::Domain->parse({schema_version => 1, name => 'Orders',
-    source => {source_table => 'orders', primary_key => 'id', fields => [qw(id billto_party_id channel quoted_amount)],
+my $domain = Selecto::Domain->parse({schema_version => 3, name => 'Orders',
+    source => {source_table => 'orders', primary_key => 'id', rows => 'shared',
         columns => {id => {type => 'integer'}, billto_party_id => {type => 'integer'}, channel => {type => 'string'},
             quoted_amount => {type => 'integer', unit => {kind => 'currency', code => 'USD'}, behavior => 'flow'}},
-        associations => {billto => {queryable => 'parties', owner_key => 'billto_party_id', related_key => 'id'}}},
-    schemas => {parties => {source_table => 'parties', primary_key => 'id', fields => [qw(id party_name)],
-        columns => {id => {type => 'integer'}, party_name => {type => 'string'}}, associations => {}}},
-    joins => {billto => {type => 'star_dimension', name => 'Party', display_field => 'party_name', dimension_key => 'billto_party_id'}},
+        associations => {billto => {to => 'parties', on => {billto_party_id => 'id'}, join => 'left', cardinality => 'one', label => 'Party'}}},
+    schemas => {parties => {source_table => 'parties', primary_key => 'id', rows => 'shared', label_field => 'party_name',
+        columns => {id => {type => 'integer'}, party_name => {type => 'string'}}}},
 }, strict => 1);
 my $engine = Selecto::Engine->new(domain => $domain, adapter => Selecto->adapter(sqlite => (dbh => $dbh)));
 my $app = Mojolicious->new;

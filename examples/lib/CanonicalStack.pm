@@ -69,14 +69,19 @@ sub setup_database ($self) {
 
 sub domain ($self) {
     my $seed = $self->seed;
-    my @fields = map { $_->{id} } @{$seed->{fields}};
-    my $contract = {schema_version => 1, domain_version => '1.0.0', name => 'Perl PostgreSQL Items',
-        source => {source_table => 'canonical_stack_items', primary_key => 'id', tenant_field => 'tenant_id',
-            fields => [@fields, qw(tenant_id secret)],
-            columns => {map({$_->{id} => {type => $_->{type}, nullable => $_->{nullable}, label => $_->{id}}} @{$seed->{fields}}),
-                tenant_id => {type => 'integer', internal => 1}, secret => {type => 'string', internal => 1}},
-            associations => {}}, schemas => {}, joins => {}};
-    $contract->{domain_fingerprint} = 'sha256:' . sha256_hex(Selecto::API::canonical_json($contract));
+    my $contract = {
+        schema_version => 3, domain_version => '1.0.0',
+        name => 'perl_postgresql_items', label => 'Perl PostgreSQL Items',
+        source => {
+            source_table => 'canonical_stack_items', primary_key => 'id',
+            rows => {tenant => 'tenant_id'},
+            columns => {
+                map({$_->{id} => {type => $_->{type}, nullable => $_->{nullable} ? JSON::PP::true : JSON::PP::false, label => $_->{id}}} @{$seed->{fields}}),
+                tenant_id => {type => 'integer', hidden => JSON::PP::true},
+                secret => {type => 'string', hidden => JSON::PP::true},
+            },
+        },
+    };
     return Selecto::Domain->parse($contract, strict => 1);
 }
 
