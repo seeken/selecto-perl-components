@@ -1,12 +1,12 @@
 {
   "package": "@selecto/perl-components-browser",
   "version": "0.1.1",
-  "revision": "0.1.1-702fe91d5294",
+  "revision": "0.1.1-f9d62d482178",
   "api_console_revision": "0.5.0-c9578410f713",
   "elements_revision": "0.1.0-838b020beb28",
   "assets": {
     "selecto-components.css": "2694314bf1f17173b3a7091e0e28a629e280917c18c1b40129057d3a455dab14",
-    "selecto-components.js": "23f921f88a1c7a56f0988fc5b7ef0590f1e51591df84ce82c6f058ac48cf2a11",
+    "selecto-components.js": "78ab9686cba8a7c1c94539a1b99e36e5bf6974893119a52ea2ceedf68085a4e2",
     "domain-catalog.css": "c40ba305eb07b3467e0acb716d24d9c1c89399b5035983c80c12c95d2a67181f",
     "canned-page.css": "af0a091ff52d9fbdd0d9d835be1891152833912f6592a5e543109f7ef868683f",
     "canned-page.js": "746f9d62fe0931c79e5337555ee9dd0b8b9957d563ba35c991a7a06219838763",

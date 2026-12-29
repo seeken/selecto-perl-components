@@ -103,6 +103,67 @@
     }
   }
 
+  function filterLookup(item) {
+    try {
+      var spec = JSON.parse(item.dataset.scFilterLookup || "null");
+      return spec && typeof spec === "object" && spec.lookup_url ? spec : null;
+    } catch (_error) {
+      return null;
+    }
+  }
+
+  function lookupFilterControls(item, operator, previousValue, values, lookup) {
+    var label = item.dataset.label || "field";
+    var field = item.dataset.field || "field";
+    var multiple = operator === "in" || operator === "not_in";
+    var wrapper = document.createElement("div");
+    wrapper.className = "sc-action-lookup sc-filter-lookup";
+    wrapper.dataset.scActionLookup = "";
+    wrapper.dataset.scFilterLookupControl = "";
+    if (multiple) wrapper.dataset.scLookupMulti = "1";
+
+    var selected = hiddenFilterValue("filter_value", previousValue || "");
+    selected.dataset.scLookupValue = "";
+
+    var resultsId = "sc-filter-lookup-" + field.replace(/[^A-Za-z0-9_-]/g, "-") + "-" + Math.random().toString(36).slice(2, 8);
+    var query = document.createElement("input");
+    query.type = "search";
+    query.autocomplete = "off";
+    query.spellcheck = false;
+    query.className = "sc-action-lookup-query";
+    query.dataset.scLookupQuery = "";
+    query.dataset.scLookupUrl = lookup.lookup_url || "";
+    query.dataset.scLookupMinimumLength = String(lookup.minimum_query_length || 1);
+    query.dataset.scLookupDirectEntry = "1";
+    query.dataset.scLookupValueType = lookup.value_type || "string";
+    query.dataset.scLookupSelectedValue = previousValue || "";
+    query.value = previousValue || "";
+    query.placeholder = multiple
+      ? "Search to add " + label.toLowerCase() + " values"
+      : "Search and choose " + label.toLowerCase();
+    query.setAttribute("role", "combobox");
+    query.setAttribute("aria-autocomplete", "list");
+    query.setAttribute("aria-expanded", "false");
+    query.setAttribute("aria-controls", resultsId);
+    query.setAttribute("aria-label", "Search " + label);
+
+    var results = document.createElement("div");
+    results.className = "sc-action-lookup-results";
+    results.dataset.scLookupResults = "";
+    results.id = resultsId;
+    results.setAttribute("role", "listbox");
+    results.hidden = true;
+
+    var hint = document.createElement("small");
+    hint.className = "sc-action-lookup-hint";
+    hint.textContent = multiple
+      ? "Search and pick results (comma-separated IDs)."
+      : "Search and choose a result, or enter a known ID.";
+    wrapper.append(selected, query, results, hint);
+    values.appendChild(labeledFilterControl(multiple ? "Values" : "Value", wrapper, true));
+    values.appendChild(hiddenFilterValue("filter_value_end", ""));
+  }
+
   function enhanceFilterChoices(root) {
     root.querySelectorAll("[data-sc-filter-choice-select]").forEach(function (select) {
       var input = select.parentElement.querySelector("[data-sc-filter-choice-value]");
@@ -204,6 +265,8 @@
         filterInput(rangeType, "filter_value_end", previousEnd, "End value for " + label, "End")));
     } else if (filterChoices(item).length && /^(?:eq|ne|in|not_in)$/.test(operator)) {
       choiceFilterControls(item, operator, previousValue, values);
+    } else if (filterLookup(item) && /^(?:eq|ne|in|not_in)$/.test(operator)) {
+      lookupFilterControls(item, operator, previousValue, values, filterLookup(item));
     } else if (booleanFilterType(type)) {
       var booleanValue = document.createElement("select");
       booleanValue.name = "filter_value";
@@ -241,6 +304,7 @@
     item.dataset.label = label;
     item.dataset.type = type;
     if (choice.dataset.scFilterChoices) item.dataset.scFilterChoices = choice.dataset.scFilterChoices;
+    if (choice.dataset.scFilterLookup) item.dataset.scFilterLookup = choice.dataset.scFilterLookup;
     if (choice.dataset.description) item.dataset.description = choice.dataset.description;
     var fieldInput = document.createElement("input");
     fieldInput.type = "hidden";

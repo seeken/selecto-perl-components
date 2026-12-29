@@ -616,6 +616,7 @@ ok $colliding_measure_by_id{unit_price} && $colliding_measure_by_id{'field:unit_
     'a curated preset cannot hide the configurable domain column with the same id';
 
 my $restricted_contract = dclone($domain->as_document);
+delete $restricted_contract->{source}{columns}{unit_price}{write};
 $restricted_contract->{source}{columns}{unit_price}{hidden} = JSON::PP::true;
 delete $restricted_contract->{query_library};
 $restricted_contract->{annotations}{explorer}{editors}{product_profile}{fields} = [grep {

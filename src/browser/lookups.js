@@ -121,7 +121,7 @@
 
   function portalLookup(query) {
     var elements = lookupElements(query);
-    var dialog = query && query.closest("[data-sc-action-dialog]");
+    var dialog = query && query.closest("[data-sc-action-dialog], [data-sc-row-dialog]");
     if (!elements.results || !dialog) return;
     if (elements.results.parentElement !== dialog) dialog.appendChild(elements.results);
     elements.results._scLookupQuery = query;
@@ -162,9 +162,21 @@
     if (!elements.selected || !elements.results) return;
     var value = option.dataset.scLookupValue || "";
     var label = option.dataset.scLookupLabel || value;
-    elements.selected.value = value;
-    query.value = label + (label.indexOf("(" + value + ")") === -1 ? " (" + value + ")" : "");
-    query.dataset.scLookupSelectedValue = value;
+    var multi = elements.wrapper && elements.wrapper.dataset.scLookupMulti === "1";
+    if (multi) {
+      var existing = String(elements.selected.value || "").split(",").map(function (s) {
+        return s.trim();
+      }).filter(Boolean);
+      if (value && existing.indexOf(value) === -1) existing.push(value);
+      var combined = existing.join(",");
+      elements.selected.value = combined;
+      query.value = combined;
+      query.dataset.scLookupSelectedValue = combined;
+    } else {
+      elements.selected.value = value;
+      query.value = label + (label.indexOf("(" + value + ")") === -1 ? " (" + value + ")" : "");
+      query.dataset.scLookupSelectedValue = value;
+    }
     query.setCustomValidity("");
     elements.selected.dispatchEvent(new Event("change", {bubbles: true}));
 
@@ -222,9 +234,11 @@
 
   function searchLookup(query) {
     if (query.matches(":disabled")) return;
-    var term = query.value.trim();
-    var minimum = Number(query.dataset.scLookupMinimumLength || 2);
     var elements = lookupElements(query);
+    var multi = elements.wrapper && elements.wrapper.dataset.scLookupMulti === "1";
+    var rawTerm = query.value.trim();
+    var term = multi ? rawTerm.split(",").pop().trim() : rawTerm;
+    var minimum = Number(query.dataset.scLookupMinimumLength || 2);
     if (!elements.results || term.length < minimum) {
       closeLookup(query);
       return;
@@ -286,10 +300,19 @@
     var elements = lookupElements(query);
     if (!elements.selected) return;
     var term = query.value.trim();
+    var multi = elements.wrapper && elements.wrapper.dataset.scLookupMulti === "1";
     var direct = query.dataset.scLookupDirectEntry === "1";
     var integer = query.dataset.scLookupValueType === "integer";
-    var directValue = direct && (!integer || /^\d+$/.test(term));
-    elements.selected.value = directValue ? term : "";
+    var directValue;
+    if (multi && direct) {
+      var parts = term.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+      var validParts = parts.filter(function (p) { return !integer || /^\d+$/.test(p); });
+      elements.selected.value = validParts.join(",");
+      directValue = validParts.length === parts.length;
+    } else {
+      directValue = direct && (!integer || /^\d+$/.test(term));
+      elements.selected.value = directValue ? term : "";
+    }
     query.dataset.scLookupSelectedValue = elements.selected.value;
     query.setCustomValidity(term && !directValue ? "Choose a result from the list." : "");
     elements.selected.dispatchEvent(new Event("change", {bubbles: true}));

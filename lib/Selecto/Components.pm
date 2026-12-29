@@ -292,6 +292,16 @@ sub _routes (
         return Selecto::Components::Controller::Lookups::_run_action_lookup($controller, $explorer);
     });
 
+    $routes->get(
+        $route_path . '/lookups/:selecto_lookup_mode/*selecto_column' => [
+            selecto_lookup_mode => [qw(filter editor)],
+        ]
+    )->to(cb => sub ($controller) {
+        return Selecto::Components::Controller::Lookups::_run_column_lookup(
+            $controller, $explorer, $controller->stash('selecto_lookup_mode'),
+        );
+    });
+
     $routes->post($route_path . '/saved-queries')->to(cb => sub ($controller) {
         return Selecto::Components::Controller::SavedQueries::_save_query($controller, $explorer);
     });

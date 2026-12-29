@@ -1,6 +1,7 @@
 package Selecto::Components::Controller::Lookups;
 
 use Mojo::Base -base, -signatures;
+use Scalar::Util qw(blessed);
 use Selecto::Components::Actions ();
 use Selecto::Lookup ();
 
@@ -83,13 +84,18 @@ sub _run_action_lookup ($controller, $explorer) {
             my $for = $input->{group_input}
                 ? { action => $action_id, group_input => $input_id }
                 : { action => $action_id, input => $input_id };
+            my $callers = $config->resolve_lookup_callers($controller, $domain);
+            my @caps = @{ ref($callers->{capabilities}) eq 'ARRAY' ? $callers->{capabilities} : [] };
+            push @caps, $resolved->{action}{capability}
+                if defined($resolved->{action}{capability})
+                    && !grep { defined($_) && "$_" eq "$resolved->{action}{capability}" } @caps;
             my $res = Selecto::Lookup->execute($engine, {
                 format         => 'selecto.lookup',
                 format_version => 1,
                 for            => $for,
                 search         => $query,
                 limit          => 0 + $lookup_request->{limit},
-            }, (defined($resolved->{action}{capability}) ? (capabilities => [$resolved->{action}{capability}]) : ()));
+            }, %$callers, (@caps ? (capabilities => \@caps) : ()));
             $raw = _format_v3_lookup($res);
         } else {
             my $resolver = $config->lookup_source($lookup_source)
@@ -99,8 +105,17 @@ sub _run_action_lookup ($controller, $explorer) {
         1;
     };
     unless ($lookup_ok) {
+        my $caught = $@;
+        if (blessed($caught) && $caught->isa('Selecto::Error')) {
+            my $status = ref($caught->details) eq 'HASH' ? ($caught->details->{http_status} // $caught->details->{status}) : undef;
+            if (defined($status) && $status =~ /\A(?:400|403|404|409|422)\z/) {
+                return _lookup_response($controller, 0 + $status, {
+                    error => $caught->message, code => $caught->code, results => [],
+                });
+            }
+        }
         my $lookup_id = $input->{refers_to} // $input->{lookup_source} // 'unknown';
-        $controller->app->log->error("Selecto action lookup $lookup_id failed: $@");
+        $controller->app->log->error("Selecto action lookup $lookup_id failed: $caught");
         return _lookup_response($controller, 500, {
             error => 'The lookup could not be completed.', results => [],
         });
@@ -137,6 +152,96 @@ sub _run_action_lookup ($controller, $explorer) {
     return _lookup_response($controller, 200, {results => \@results});
 }
 
+sub _run_column_lookup ($controller, $explorer, $mode) {
+    my $config = $explorer->config->for_request($controller);
+    $mode = ($mode // 'filter') eq 'editor' ? 'editor' : 'filter';
+    my $column = $controller->stash('selecto_column') // '';
+    return _lookup_response($controller, 422, {
+        error => 'Invalid lookup column.', code => 'invalid_field', results => [],
+    }) if ref($column) || !length($column) || length($column) > 200
+        || $column !~ /\A[A-Za-z_][A-Za-z0-9_.]*\z/;
+
+    my $query = $controller->param('q');
+    $query = '' unless defined($query) && !ref($query);
+    $query = "$query";
+    $query =~ s/\A\s+|\s+\z//g;
+    return _lookup_response($controller, 422, {
+        error => 'The lookup query is too long.', code => 'invalid_parameter', results => [],
+    }) if length($query) > 100 || $query =~ /\0/;
+
+    my $limit = $controller->param('limit');
+    if (defined($limit) && !ref($limit) && length($limit)) {
+        return _lookup_response($controller, 422, {
+            error => 'Invalid lookup limit.', code => 'invalid_parameter', results => [],
+        }) unless $limit =~ /\A[1-9]\d?\z/ && $limit <= 50;
+        $limit = 0 + $limit;
+    } else {
+        $limit = 20;
+    }
+
+    my ($engine, $domain, $res);
+    my $ok = eval {
+        $engine = $config->engine($controller);
+        $domain = $engine->domain;
+        my $callers = $config->resolve_lookup_callers($controller, $domain);
+        my %ask = (
+            format         => 'selecto.lookup',
+            format_version => 1,
+            for            => { column => $column },
+            limit          => $limit,
+            (length($query) ? (search => $query) : ()),
+        );
+        $res = Selecto::Lookup->execute(
+            $engine, \%ask, %$callers,
+            for_filter => ($mode eq 'filter' ? 1 : 0),
+        );
+        1;
+    };
+    unless ($ok) {
+        my $caught = $@;
+        if (blessed($caught) && $caught->isa('Selecto::Error')) {
+            my $status = ref($caught->details) eq 'HASH'
+                ? ($caught->details->{http_status} // $caught->details->{status})
+                : undef;
+            if (defined($status) && $status =~ /\A(?:400|403|404|409|422)\z/) {
+                return _lookup_response($controller, 0 + $status, {
+                    error => $caught->message, code => $caught->code, results => [],
+                });
+            }
+        }
+        $controller->app->log->error("Selecto column lookup $column failed: $caught");
+        return _lookup_response($controller, 500, {
+            error => 'The lookup could not be completed.', results => [],
+        });
+    }
+
+    my $formatted = _format_v3_lookup($res);
+    my (@results, %seen_value);
+    for my $item (@$formatted) {
+        my $value = $item->{value};
+        my $label = $item->{label};
+        next unless defined($value) && !ref($value) && defined($label) && !ref($label);
+        $value = "$value";
+        $label = "$label";
+        next if $value eq '' || $label eq '' || length($value) > 200
+            || length($label) > 200 || $value =~ /\0/ || $label =~ /\0/
+            || $seen_value{$value}++;
+        my %normalized = (value => $value, label => $label);
+        my $description = $item->{description};
+        $normalized{description} = "$description"
+            if defined($description) && !ref($description)
+                && length("$description") <= 400 && "$description" !~ /\0/;
+        $normalized{show} = $item->{show} if ref($item->{show}) eq 'HASH';
+        push @results, \%normalized;
+        last if @results >= $limit;
+    }
+    return _lookup_response($controller, 200, {
+        results  => \@results,
+        columns  => $res->{columns} // [],
+        has_more => $res->{has_more} ? \1 : \0,
+    });
+}
+
 sub _format_v3_lookup ($res) {
     my @show_cols = map {
         my $id = $_->{id} // '';
@@ -156,6 +261,7 @@ sub _format_v3_lookup ($res) {
             value => $row->{key},
             label => $row->{label},
             (@parts ? (description => join(' · ', @parts)) : ()),
+            (keys %$show ? (show => {%$show}) : ()),
         };
     }
     return \@out;

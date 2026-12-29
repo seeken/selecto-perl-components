@@ -24,7 +24,7 @@ sub contract {
             associations => {customer => {to => 'customers', on => {id => 'id'}, join => 'left', cardinality => 'one'}}},
         schemas => {customers => {source_table => 'customers', primary_key => 'id', rows => 'shared',
             columns => {id => {type => 'integer', description => 'Customer identity'}}}},
-        writes => {update => {require_filter => JSON::PP::true}},
+        writes => {update => {}},
         actions => {finish => {label => 'Finish', capability => 'orders.finish',
             targets => {min => 1, max => 1000}, update => {state => 'done'}}},
         capabilities => {'orders.finish' => {operations => ['action', 'update'], action => 'finish'}},

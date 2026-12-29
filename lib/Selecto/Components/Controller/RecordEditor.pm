@@ -239,10 +239,19 @@ sub _form ($controller, $context, $record, $snapshot, $signature, $signed_at) {
         my $label = $spec->{label} // $field_map->{$field}{label} // $field;
         my $type = lc($context->{domain}->resolve($field)->{type} // 'string');
         my $options = Selecto::Components::RecordEditor->field_choices($context->{domain}, $spec);
+        my $lookup = (!$spec->{readonly} && !(ref($options) eq 'ARRAY' && @$options)
+            && (!defined($spec->{control}) || $spec->{control} eq 'lookup'))
+            ? $context->{config}->column_lookup_spec(
+                $controller, $context->{domain}, $field,
+                mode => 'editor', engine => $context->{engine},
+            )
+            : undef;
         my $control = $spec->{control}
             // (ref($options) eq 'ARRAY' && @$options
                 ? 'select'
-                : Selecto::Components::RecordEditor::_control_for_type($type));
+                : $lookup
+                    ? 'lookup'
+                    : Selecto::Components::RecordEditor::_control_for_type($type));
         my $value = $record->{$field};
         my $required = $spec->{required} ? ' required aria-required="true"' : '';
         my $marker = $spec->{required} ? ' <span aria-hidden="true">*</span>' : '';
@@ -252,6 +261,22 @@ sub _form ($controller, $context, $record, $snapshot, $signature, $signed_at) {
         if ($spec->{readonly}) {
             $input = '<output class="sc-record-editor-readonly">' .
                 _h(defined($value) && "$value" ne '' ? $value : '—') . '</output>';
+        } elsif ($control eq 'lookup' && ref($lookup) eq 'HASH') {
+            my $results_id = 'sc-editor-lookup-' . ($field =~ s/[^A-Za-z0-9_-]/-/gr);
+            my $raw_val = defined($value) && !ref($value) ? "$value" : '';
+            my $ph = defined($spec->{placeholder}) ? $spec->{placeholder} : ('Search and choose ' . lc($label));
+            $input = '<div class="sc-action-lookup sc-editor-lookup" data-sc-action-lookup>' .
+                '<input type="hidden" name="editor_field_' . _h($field) . '" value="' . _h($raw_val) . '" data-sc-lookup-value>' .
+                '<input type="search" class="sc-action-lookup-query" autocomplete="off" spellcheck="false" ' .
+                'data-sc-lookup-query data-sc-lookup-url="' . _h($lookup->{lookup_url}) . '" ' .
+                'data-sc-lookup-minimum-length="' . _h($lookup->{minimum_query_length} // 1) . '" ' .
+                'data-sc-lookup-direct-entry="' . ($lookup->{direct_entry} ? 1 : 0) . '" ' .
+                'data-sc-lookup-value-type="' . _h($lookup->{value_type} // 'string') . '" ' .
+                'data-sc-lookup-selected-value="' . _h($raw_val) . '" value="' . _h($raw_val) . '" ' .
+                'placeholder="' . _h($ph) . '" role="combobox" aria-autocomplete="list" aria-expanded="false" ' .
+                'aria-controls="' . _h($results_id) . '" aria-label="' . _h($label) . '"' . $required . '>' .
+                '<div class="sc-action-lookup-results" data-sc-lookup-results id="' . _h($results_id) . '" role="listbox" hidden></div>' .
+                '<small class="sc-action-lookup-hint">Search and choose a result, or enter a known ID.</small></div>';
         } elsif ($control eq 'textarea') {
             $input = '<textarea name="editor_field_' . _h($field) . '" rows="' .
                 _h($spec->{rows} // 4) . '"' . $required . $placeholder . '>' .

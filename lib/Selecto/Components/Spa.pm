@@ -376,9 +376,44 @@ sub descriptor ($self, @args) {
     my $actions = Selecto::Components::Actions->available($config, $entry->{domain}, $controller);
     $d->{actions} = [map { $self->_action_wire($entry, $_) } @$actions];
     $d->{bulkActions} = [grep { $_->{selection}{presentation} eq 'toolbar' && !grep { $_->{type} eq 'lookup' } @{$_->{inputs}} } @{$d->{actions}}];
-    $d->{recordEditors} = [map { $self->_editor_wire($entry, $_) } sort keys %{$entry->{domain}->editors // {}}];
+    $d->{recordEditors} = [map { $self->_editor_wire($entry, $_, $config, $controller, $spa) } sort keys %{$entry->{domain}->editors // {}}];
     my %allowed_actions = map { ($_->{id} => 1) } @{$d->{actions}};
     $_->{actions} = [grep { $allowed_actions{$_} } @{$_->{actions}}] for @{$d->{recordEditors}};
+    my $has_column_lookup = 0;
+    for my $f (@{$d->{fields} // []}) {
+        my $sel = ($entry->{fields}{$f->{id}} // {})->{selector} // ($f->{id} =~ s/\Asource\.//r);
+        if ($f->{filterable} && !(ref($f->{choices}) eq 'ARRAY' && @{$f->{choices}})) {
+            my $lk = $config->column_lookup_spec($controller, $entry->{domain}, $sel, mode => 'filter', engine => $entry->{engine});
+            if (ref($lk) eq 'HASH') {
+                $f->{lookup} = {
+                    url                => $spa->base_path . '/lookups/columns/' . $sel . '?mode=filter',
+                    search             => $lk->{search} ? JSON::PP::true : JSON::PP::false,
+                    minimumQueryLength => $lk->{minimum_query_length} // 1,
+                    resultLimit        => $lk->{result_limit} // 20,
+                    valueType          => $lk->{value_type} // 'string',
+                    (defined($lk->{domain}) ? (domain => $lk->{domain}) : ()),
+                    (ref($lk->{needs}) eq 'ARRAY' && @{$lk->{needs}} ? (needs => [@{$lk->{needs}}]) : ()),
+                };
+                $has_column_lookup = 1;
+            } else {
+                delete $f->{lookup};
+            }
+        } else {
+            delete $f->{lookup};
+        }
+    }
+    if (!$has_column_lookup) {
+        for my $ed (@{$d->{recordEditors} // []}) {
+            if (grep { ref($_->{lookup}) eq 'HASH' } @{$ed->{fields} // []}) {
+                $has_column_lookup = 1;
+                last;
+            }
+        }
+    }
+    if ($has_column_lookup) {
+        push @{$d->{protocolFeatures}}, 'column_lookups'
+            unless grep { $_ eq 'column_lookups' } @{$d->{protocolFeatures} // []};
+    }
     my %caps = map { $_ => 1 } @{$d->{capabilities}};
     $caps{saved_views} = 1 if $config->saved_query_store;
     $caps{bulk_actions} = 1 if @$actions;
@@ -456,7 +491,7 @@ sub _action_wire ($self, $entry, $action) {
             rowDetails => [map { +{%$_, field => _id($entry, $_->{field})} } grep { defined(_id($entry, $_->{field})) } @$row_details],
             ($eligibility && _id($entry, $eligibility) ? (eligibilityField => _id($entry, $eligibility)) : ())}};
 }
-sub _editor_wire ($self, $entry, $id) {
+sub _editor_wire ($self, $entry, $id, $config = undef, $controller = undef, $spa = undef) {
     my $editor = Selecto::Components::RecordEditor->find($entry->{domain}, $id);
     my @fields;
     for my $spec (@{$editor->{fields} // []}) {
@@ -464,10 +499,33 @@ sub _editor_wire ($self, $entry, $id) {
         $WIRE->refuse(403, 'hidden_field', 'Field is not exposed.') unless $field_id;
         my $f = $entry->{fields}{$field_id};
         my $choices = Selecto::Components::RecordEditor->field_choices($entry->{domain}, $spec);
-        my $control = $spec->{control} // (ref($choices) eq 'ARRAY' && @$choices ? 'select' : $f->{type} eq 'boolean' ? 'checkbox' : $f->{type} =~ /\A(?:integer|decimal|float)\z/ ? 'number' : $f->{type} eq 'date' ? 'date' : 'text');
+        my $lookup = ($config && !$spec->{readonly}
+            && !(ref($choices) eq 'ARRAY' && @$choices)
+            && (!defined($spec->{control}) || $spec->{control} eq 'lookup'))
+            ? $config->column_lookup_spec($controller, $entry->{domain}, $spec->{field}, mode => 'editor', engine => $entry->{engine})
+            : undef;
+        my $control = $spec->{control}
+            // (ref($choices) eq 'ARRAY' && @$choices
+                ? 'select'
+                : ref($lookup) eq 'HASH'
+                    ? 'lookup'
+                    : $f->{type} eq 'boolean' ? 'checkbox'
+                    : $f->{type} =~ /\A(?:integer|decimal|float)\z/ ? 'number'
+                    : $f->{type} eq 'date' ? 'date' : 'text');
         push @fields, {field => $field_id, type => $f->{type}, label => $spec->{label} // $f->{label},
             control => $control, map { ($_ => $spec->{$_} ? JSON::PP::true : JSON::PP::false) } qw(readonly nullable required)};
         $fields[-1]{options} = dclone($choices) if ref($choices) eq 'ARRAY' && @$choices;
+        if ($control eq 'lookup' && ref($lookup) eq 'HASH') {
+            $fields[-1]{lookup} = {
+                url                => ($spa ? $spa->base_path : '') . '/lookups/columns/' . $spec->{field} . '?mode=editor',
+                search             => $lookup->{search} ? JSON::PP::true : JSON::PP::false,
+                minimumQueryLength => $lookup->{minimum_query_length} // 1,
+                resultLimit        => $lookup->{result_limit} // 20,
+                valueType          => $lookup->{value_type} // 'string',
+                (defined($lookup->{domain}) ? (domain => $lookup->{domain}) : ()),
+                (ref($lookup->{needs}) eq 'ARRAY' && @{$lookup->{needs}} ? (needs => [@{$lookup->{needs}}]) : ()),
+            };
+        }
         $fields[-1]{help} = $spec->{help} if defined($spec->{help});
     }
     my @collections;
@@ -523,6 +581,17 @@ sub request ($self, $spa, $request) {
         return {status => 200, json => defined($input)
             ? $self->_lookup($spa, $entry, $id, $input, $params, $context)
             : $self->_action($spa, $entry, $id, $phase, $body, $context)} if ($method eq 'GET' && defined($input)) || ($method eq 'POST' && !defined($input));
+    }
+    if ($path =~ m{\A\Q$base\E/lookups/columns/([A-Za-z_][A-Za-z0-9_.]*)\z} && $method eq 'GET') {
+        my $column = $1;
+        my $mode = ($params->{mode} // 'filter') eq 'editor' ? 'editor' : 'filter';
+        $WIRE->authorize($spa, $context, $domain_id, $mode eq 'editor' ? 'record_edit' : 'read');
+        my $raw_entry = $spa->{by_id}{$domain_id // ''};
+        if ($raw_entry) {
+            $context = $self->prepare_descriptor_context($spa, $raw_entry, $params, $context);
+        }
+        my $entry = $WIRE->entry($spa, $domain_id, $context);
+        return {status => 200, json => $self->_column_lookup($spa, $entry, $column, $mode, $params, $context)};
     }
     if ($path =~ m{\A\Q$base\E/records/([^/]+)/editor\z} && ($method eq 'GET' || $method eq 'POST')) {
         my $record = $1;
@@ -727,13 +796,28 @@ sub _lookup ($self, $spa, $entry, $action_id, $input_id, $params, $context) {
             my $for = $input->{group_input}
                 ? { action => $action_id, group_input => $input_id }
                 : { action => $action_id, input => $input_id };
-            my $res = Selecto::Lookup->execute($engine, {
-                format         => 'selecto.lookup',
-                format_version => 1,
-                for            => $for,
-                search         => $q,
-                limit          => 0 + $lookup->{limit},
-            }, (defined($found->{action}{capability}) ? (capabilities => [$found->{action}{capability}]) : ()));
+            my $callers = $config->resolve_lookup_callers(_controller($context), $entry->{domain});
+            my @caps = @{ ref($callers->{capabilities}) eq 'ARRAY' ? $callers->{capabilities} : [] };
+            push @caps, $found->{action}{capability}
+                if defined($found->{action}{capability})
+                    && !grep { defined($_) && "$_" eq "$found->{action}{capability}" } @caps;
+            my $res = eval {
+                Selecto::Lookup->execute($engine, {
+                    format         => 'selecto.lookup',
+                    format_version => 1,
+                    for            => $for,
+                    search         => $q,
+                    limit          => 0 + $lookup->{limit},
+                }, %$callers, (@caps ? (capabilities => \@caps) : ()));
+            };
+            if (my $err = $@) {
+                if (blessed($err) && $err->isa('Selecto::Error')) {
+                    my $status = ref($err->details) eq 'HASH' ? ($err->details->{http_status} // $err->details->{status}) : undef;
+                    $WIRE->refuse(0 + $status, $err->code, $err->message)
+                        if defined($status) && $status =~ /\A(?:400|403|404|409|422)\z/;
+                }
+                die $err;
+            }
             require Selecto::Components::Controller::Lookups;
             $raw = Selecto::Components::Controller::Lookups::_format_v3_lookup($res);
         } else {
@@ -753,13 +837,71 @@ sub _lookup ($self, $spa, $entry, $action_id, $input_id, $params, $context) {
     return {schema => 'selecto.spa.lookup-results/v1', domainId => $entry->{descriptor}{id}, actionId => $action_id, inputId => $input_id, results => \@results};
 }
 
+sub _column_lookup ($self, $spa, $entry, $column, $mode, $params, $context) {
+    my $config = $self->_config($entry, $context);
+    my $q = $params->{q} // '';
+    $WIRE->refuse(422, 'invalid_lookup_query', 'The lookup query is too long.')
+        if ref($q) || length($q) > 100 || $q =~ /\0/;
+    $q =~ s/\A\s+|\s+\z//g;
+    my $limit = $params->{limit};
+    if (defined($limit) && !ref($limit) && length($limit)) {
+        $WIRE->refuse(422, 'invalid_lookup_query', 'Invalid lookup limit.')
+            unless $limit =~ /\A[1-9]\d?\z/ && $limit <= 50;
+        $limit = 0 + $limit;
+    } else {
+        $limit = 20;
+    }
+    my $engine = $WIRE->engine($entry, $context);
+    my $callers = $config->resolve_lookup_callers(_controller($context), $entry->{domain});
+    my $res = eval {
+        Selecto::Lookup->execute($engine, {
+            format         => 'selecto.lookup',
+            format_version => 1,
+            for            => { column => $column },
+            limit          => $limit,
+            (length($q) ? (search => $q) : ()),
+        }, %$callers, for_filter => ($mode eq 'filter' ? 1 : 0));
+    };
+    if (my $err = $@) {
+        if (blessed($err) && $err->isa('Selecto::Error')) {
+            my $status = ref($err->details) eq 'HASH' ? ($err->details->{http_status} // $err->details->{status}) : undef;
+            $WIRE->refuse(0 + $status, $err->code, $err->message)
+                if defined($status) && $status =~ /\A(?:400|403|404|409|422)\z/;
+        }
+        die $err;
+    }
+    require Selecto::Components::Controller::Lookups;
+    my $raw = Selecto::Components::Controller::Lookups::_format_v3_lookup($res);
+    my (@results, %seen);
+    for my $r (@$raw) {
+        next unless ref($r) eq 'HASH' && defined($r->{value}) && !ref($r->{value}) && defined($r->{label}) && !ref($r->{label})
+            && length($r->{value}) <= 200 && length($r->{label}) <= 200 && !$seen{"$r->{value}"}++;
+        push @results, {
+            value => "$r->{value}",
+            label => "$r->{label}",
+            (defined($r->{description}) && !ref($r->{description}) ? (description => substr($r->{description}, 0, 400)) : ()),
+            (ref($r->{show}) eq 'HASH' ? (show => $r->{show}) : ()),
+        };
+        last if @results >= $limit;
+    }
+    return {
+        schema   => 'selecto.spa.lookup-results/v1',
+        domainId => $entry->{descriptor}{id},
+        column   => $column,
+        mode     => $mode,
+        columns  => $res->{columns} // [],
+        hasMore  => $res->{has_more} ? JSON::PP::true : JSON::PP::false,
+        results  => \@results,
+    };
+}
+
 sub _record ($self, $spa, $entry, $record_id, $method, $body, $params, $context) {
     my $editor_id = $method eq 'GET' ? $params->{editor} : $body->{editorId};
     my $editor = Selecto::Components::RecordEditor->find($entry->{domain}, $editor_id);
     $WIRE->refuse(404, 'record_editor_not_found', 'Record editor not found.') unless $editor;
-    my $definition = $self->_editor_wire($entry, $editor_id);
     my $config = $self->_config($entry, $context);
     my $engine = $WIRE->engine($entry, $context);
+    my $definition = $self->_editor_wire({%$entry, engine => $engine}, $editor_id, $config, _controller($context), $spa);
     my $record = Selecto::Components::RecordEditor->load($engine, $editor, $record_id);
     $WIRE->refuse(404, 'record_not_found', 'That record is not available.') unless $record;
     my %declared_actions = map { ($_ => 1) } @{$definition->{actions}};

@@ -33,7 +33,7 @@ for my $backend ('sqlite', ($ENV{SELECTO_PERL_TEST_POSTGRES_URL} ? ('postgresql'
                 columns => {id => {type => 'integer'}, region => {type => 'string', nullable => JSON::PP::false},
                     channel => {type => 'string', nullable => JSON::PP::false}, amount => {type => 'integer'}, day => {type => 'date'}}},
             query_library => {segments => {
-                at_least => {parameters => {minimum => {type => 'integer', required => JSON::PP::true}},
+                at_least => {parameters => {minimum => {type => 'integer'}},
                     filters => [['gte', 'id', ['param', 'minimum']]]},
             }}}, strict => 1);
         my $adapter = Selecto->adapter($backend => dbh => $dbh);

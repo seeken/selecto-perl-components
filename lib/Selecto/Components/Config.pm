@@ -61,6 +61,7 @@ has filter_fields   => sub { return [] };
 # private, e.g. ['order_states'].
 has dimension_filter_choices => sub { return [] };
 has lookup_sources  => sub { return {} };
+has 'lookup_callers';
 has action_eligibility_resolvers => sub { return {} };
 has action_form_resolvers => sub { return {} };
 has 'action_authorizer';
@@ -183,6 +184,8 @@ sub new ($class, @args) {
             && !grep { !defined($_) || ref($_) || $_ !~ /\A[a-z][a-z0-9_.]*\z/ }
                 @{$self->filter_fields};
     die "lookup_sources must be an object\n" unless ref($self->lookup_sources) eq 'HASH';
+    die "lookup_callers must be a coderef\n"
+        if defined($self->lookup_callers) && ref($self->lookup_callers) ne 'CODE';
     die "action_eligibility_resolvers must be an object\n"
         unless ref($self->action_eligibility_resolvers) eq 'HASH';
     die "action_form_resolvers must be an object\n"
@@ -387,6 +390,106 @@ sub lookup_source ($self, $id) {
     return $self->lookup_sources->{$id};
 }
 
+# Per-request host callback returning {domains => [...], others => {...}, ...}
+# for Selecto::Lookup (used for lookup.domain and caller capabilities/filters).
+sub resolve_lookup_callers ($self, $controller, $domain) {
+    my $cb = $self->lookup_callers;
+    return {} unless $cb;
+    $controller //= $self->{_localization_controller};
+    my $fp = blessed($domain) && $domain->can('fingerprint') ? $domain->fingerprint : '';
+    my $cache = $self->{_request_config} ? ($self->{_resolved_lookup_callers} //= {}) : undef;
+    return {%{$cache->{$fp}}} if $cache && exists $cache->{$fp};
+    my $raw = $cb->($controller, $domain);
+    return {} unless defined $raw;
+    die "lookup_callers must return a hashref\n" unless ref($raw) eq 'HASH';
+    my %clean;
+    for my $key (qw(domains others capabilities scopes tenant fields filters read_only max_rows)) {
+        $clean{$key} = $raw->{$key} if exists $raw->{$key};
+    }
+    $cache->{$fp} = \%clean if $cache;
+    return {%clean};
+}
+
+# Returns lookup metadata for a column whose refers_to target table (or guarding
+# association) declares a v3 lookup, or undef when unavailable / not permitted.
+sub column_lookup_spec ($self, $controller, $domain, $column, %opts) {
+    return undef unless blessed($domain) && $domain->isa('Selecto::Domain')
+        && defined($column) && !ref($column) && length($column);
+    my $v3 = eval { $domain->as_document };
+    return undef unless ref($v3) eq 'HASH' && ref($v3->{source}) eq 'HASH';
+
+    my %tables = (source => $v3->{source});
+    if (ref($v3->{schemas}) eq 'HASH') {
+        $tables{$_} = $v3->{schemas}{$_} for keys %{$v3->{schemas}};
+    }
+
+    # Fast short-circuit: skip unless at least one table declares a lookup.
+    my $has_any_lookup = 0;
+    for my $tbl (values %tables) {
+        if (ref($tbl) eq 'HASH' && ref($tbl->{lookup}) eq 'HASH') {
+            $has_any_lookup = 1;
+            last;
+        }
+    }
+    return undef unless $has_any_lookup;
+
+    # Fast short-circuit: verify the column exists in v3 tables and refers to a
+    # table or participates in a guarding association.
+    my @parts = split /\./, $column;
+    my $leaf = pop @parts;
+    my $tbl_id = 'source';
+    for my $step (@parts) {
+        my $t = $tables{$tbl_id} or return undef;
+        my $a = ref($t->{associations}) eq 'HASH' ? $t->{associations}{$step} : undef;
+        return undef unless ref($a) eq 'HASH';
+        $tbl_id = $a->{schema} // $a->{queryable} // $a->{to} // $step;
+    }
+    my $tbl = $tables{$tbl_id} or return undef;
+    my $col = ref($tbl->{columns}) eq 'HASH' ? $tbl->{columns}{$leaf} : undef;
+    return undef unless ref($col) eq 'HASH';
+    my $maybe_ref = exists($col->{refers_to}) ? 1 : 0;
+    if (!$maybe_ref && ref($tbl->{associations}) eq 'HASH') {
+        for my $a (values %{$tbl->{associations}}) {
+            next unless ref($a) eq 'HASH' && ref($a->{on}) eq 'HASH';
+            if (exists $a->{on}{$leaf}) {
+                $maybe_ref = 1;
+                last;
+            }
+        }
+    }
+    return undef unless $maybe_ref;
+
+    my $mode = ($opts{mode} // 'filter') eq 'editor' ? 'editor' : 'filter';
+    $controller //= $self->{_localization_controller};
+    my $callers = eval { $self->resolve_lookup_callers($controller, $domain) };
+    return undef if $@ || ref($callers) ne 'HASH';
+
+    require Selecto::Lookup;
+    my $target = $opts{engine} // $domain;
+    my $described = eval {
+        Selecto::Lookup->describe(
+            $target,
+            { column => $column },
+            %$callers,
+            for_filter => ($mode eq 'filter' ? 1 : 0),
+        );
+    };
+    return undef if $@ || ref($described) ne 'HASH' || ref($described->{lookup}) ne 'HASH';
+    my $desc = $described->{lookup};
+    my $col_type = lc($col->{type} // 'string');
+    my $value_type = $col_type =~ /\A(?:integer|bigint|smallint|id)\z/ ? 'integer' : 'string';
+    return {
+        lookup_url           => $self->path . '/lookups/' . $mode . '/' . $column,
+        minimum_query_length => 1,
+        result_limit         => 20,
+        direct_entry         => 1,
+        value_type           => $value_type,
+        search               => $desc->{search} ? 1 : 0,
+        (defined($desc->{domain}) ? (domain => $desc->{domain}) : ()),
+        (ref($desc->{needs}) eq 'ARRAY' && @{$desc->{needs}} ? (needs => [@{$desc->{needs}}]) : ()),
+    };
+}
+
 sub action_eligibility_resolver ($self, $id) {
     return $self->action_eligibility_resolvers->{$id};
 }
@@ -417,6 +520,7 @@ sub for_request ($self, $controller, %options) {
     delete $copy->{_resolved_page_shell};
     delete $copy->{_export_allowed};
     delete $copy->{_hidden_prerequisite_actions};
+    delete $copy->{_resolved_lookup_callers};
     # Catalog construction walks the complete domain and localizes every label.
     # A single model/render cycle asks for the same catalogs through several
     # convenience methods, so keep those immutable results on the request copy.
@@ -1093,7 +1197,20 @@ sub _root_filter_catalog ($self, $domain) {
         };
     }
     $self->_add_dimension_choices($domain, \@catalog);
+    $self->_add_column_lookups($domain, \@catalog);
     return \@catalog;
+}
+
+sub _add_column_lookups ($self, $domain, $catalog) {
+    my $controller = $self->{_localization_controller};
+    return if $self->lookup_callers && !$controller;
+    for my $field (@$catalog) {
+        next if ref($field->{filter_choices}) eq 'ARRAY' && @{$field->{filter_choices}};
+        next if $field->{conditional};
+        my $spec = $self->column_lookup_spec($controller, $domain, $field->{path}, mode => 'filter');
+        $field->{lookup} = $spec if ref($spec) eq 'HASH';
+    }
+    return;
 }
 
 sub lists_dimension_whole ($self, $path) {

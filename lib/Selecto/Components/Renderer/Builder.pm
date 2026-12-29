@@ -318,9 +318,10 @@ sub _saved_queries ($class, $model, $panel_id, $tab_id) {
 }
 
 sub _query_library_view_controls ($class, $state, $domain, $config = undef) {
-    my $views = Selecto::Components::QueryLibrary->entries($domain, 'views', $config);
-    return '' unless @$views;
     my $selected_view = $state->query_library_view // '';
+    my $views = [grep { !$_->{picker_hidden} || $selected_view eq $_->{id} }
+        @{Selecto::Components::QueryLibrary->entries($domain, 'views', $config)}];
+    return '' unless @$views;
     my $view_options = '<option value=""' . ($selected_view eq '' ? ' selected' : '') .
         ' data-sc-view-segments="[]">No named view</option>' . join('', map {
             my $entry = $_;
@@ -355,12 +356,23 @@ sub _query_library_filter_controls ($class, $state, $domain, $config = undef) {
     my %view_segment = map { $_ => 1 } @{Selecto::Components::QueryLibrary->view_segment_ids(
         $domain, $state->query_library_view,
     )};
-    my $picker_groups = Selecto::Components::QueryLibrary->segment_picker_groups($domain, $config);
+    my $all_segments = Selecto::Components::QueryLibrary->entries($domain, 'segments', $config);
+    my %hidden_segment = map { $_->{id} => 1 } grep { $_->{picker_hidden} } @$all_segments;
+    my $raw_picker_groups = Selecto::Components::QueryLibrary->segment_picker_groups($domain, $config);
     my %grouped_segment = map { $_->{segment} => 1 }
-        map { @{$_->{choices}} } @$picker_groups;
+        map { @{$_->{choices}} } @$raw_picker_groups;
+    my $picker_groups = [grep { @{$_->{choices}} } map {
+        my $g = $_;
+        my @choices = grep {
+            !$hidden_segment{$_->{segment}}
+                || $selected_segment{$_->{segment}}
+                || $view_segment{$_->{segment}}
+        } @{$g->{choices}};
+        +{%$g, choices => \@choices};
+    } @$raw_picker_groups];
     my $segments = [grep { !$_->{picker_hidden} || $selected_segment{$_->{id}} }
         grep { !$grouped_segment{$_->{id}} }
-        @{Selecto::Components::QueryLibrary->entries($domain, 'segments', $config)}];
+        @$all_segments];
     my $parameters = [];
     eval {
         $parameters = Selecto::Components::QueryLibrary->parameter_entries(
@@ -655,6 +667,32 @@ sub _promoted_filter_value_controls ($class, $config, $field, $filter, $clause =
             ($multiple ? ' multiple size="6"' : '') .
             _promoted_filter_input_attributes('value', $field_name, $clause, $filter->{instance}) .
             ' aria-label="Choices for ' . _h($label) . '">' . $options . '</select></label>';
+    }
+    if (ref($field->{lookup}) eq 'HASH'
+        && $operator =~ /\A(?:eq|ne|in|not_in)\z/) {
+        my $lookup = $field->{lookup};
+        my $multiple = $operator eq 'in' || $operator eq 'not_in';
+        my $suffix = ($field_name =~ s/[^A-Za-z0-9_-]/-/gr) . '-' . ($filter->{instance} // '0');
+        my $results_id = "sc-promoted-filter-lookup-$suffix";
+        my $ph = $multiple
+            ? 'Search to add ' . lc($label) . ' values'
+            : 'Search and choose ' . lc($label);
+        return '<label>' . ($multiple ? 'Values' : 'Value') .
+            '<div class="sc-action-lookup sc-filter-lookup" data-sc-action-lookup data-sc-filter-lookup-control' .
+            ($multiple ? ' data-sc-lookup-multi="1"' : '') . '>' .
+            '<input type="hidden" value="' . _h($value) . '"' .
+            _promoted_filter_input_attributes('value', $field_name, $clause, $filter->{instance}) .
+            ' data-sc-lookup-value>' .
+            '<input type="search" class="sc-action-lookup-query" autocomplete="off" spellcheck="false" ' .
+            'data-sc-lookup-query data-sc-lookup-url="' . _h($lookup->{lookup_url}) . '" ' .
+            'data-sc-lookup-minimum-length="' . _h($lookup->{minimum_query_length} // 1) . '" ' .
+            'data-sc-lookup-direct-entry="1" ' .
+            'data-sc-lookup-value-type="' . _h($lookup->{value_type} // 'string') . '" ' .
+            'data-sc-lookup-selected-value="' . _h($value) . '" value="' . _h($value) . '" ' .
+            'placeholder="' . _h($ph) . '" role="combobox" aria-autocomplete="list" aria-expanded="false" ' .
+            'aria-controls="' . _h($results_id) . '" aria-label="Search ' . _h($label) . '">' .
+            '<div class="sc-action-lookup-results" data-sc-lookup-results id="' . _h($results_id) . '" role="listbox" hidden></div>' .
+            '</div></label>';
     }
     if ($operator eq 'in' && ref($filter->{values}) eq 'ARRAY') {
         return '<label>Values (JSON array)<textarea' .
@@ -1262,7 +1300,7 @@ sub _filter_picker ($class, $state, $catalog, $config, $root_label = 'Main recor
         'data-sc-filter-available-item data-field="' . _h($_->{path}) . '" data-label="' .
         _h($_->{label}) . '" data-type="' . _h($_->{type}) . '" data-sc-picker-group-key="' .
         _h($group_key) . '"' .
-        _filter_choice_attribute($_) . _description_attributes($_->{description}) . ' data-search="' .
+        _filter_choice_attribute($_) . _filter_lookup_attribute($_) . _description_attributes($_->{description}) . ' data-search="' .
         _h(lc(join ' ', $_->{label}, $_->{type}, $_->{path}, $_->{description} // ())) . '"><span><strong>' . _h(_picker_leaf_label($_)) .
         '</strong><small>' . _h($_->{path} . ' - ' . $_->{type}) .
         '</small></span><span aria-hidden="true">+</span></button>'
@@ -1291,7 +1329,7 @@ sub _filter_picker ($class, $state, $catalog, $config, $root_label = 'Main recor
         _h($filter->{instance}) . '" data-label="' .
         _h($field->{label}) . '" data-type="' .
         _h($filter->{grouped} ? 'string' : $field->{type}) . '"' .
-        ($filter->{grouped} ? '' : _filter_choice_attribute($field)) . '>' .
+        ($filter->{grouped} ? '' : _filter_choice_attribute($field) . _filter_lookup_attribute($field)) . '>' .
         '<input type="hidden" name="filter_field" value="' . _h($filter->{field}) . '">' .
         _hidden('filter_group', $filter->{grouped} // 0) .
         _hidden('filter_clause', '') .
@@ -1374,7 +1412,7 @@ sub _filter_clause_picker ($class, $state, $by_path, $config) {
                 '" data-sc-filter-condition data-field="' . _h($filter->{field}) .
                 '" data-label="' . _h($field->{label}) . '" data-type="' .
                 _h($filter->{grouped} ? 'string' : $field->{type}) . '"' .
-                ($filter->{grouped} ? '' : _filter_choice_attribute($field)) . '>' .
+                ($filter->{grouped} ? '' : _filter_choice_attribute($field) . _filter_lookup_attribute($field)) . '>' .
                 _hidden('filter_field', $filter->{field}) .
                 _hidden('filter_group', $filter->{grouped} // 0) .
                 _hidden('filter_clause', $clause) .
@@ -1433,6 +1471,12 @@ sub _filter_choice_attribute ($field) {
     return '' unless ref($field->{filter_choices}) eq 'ARRAY'
         && @{$field->{filter_choices}};
     return ' data-sc-filter-choices="' . _h(to_json($field->{filter_choices})) . '"';
+}
+
+sub _filter_lookup_attribute ($field) {
+    return '' unless ref($field->{lookup}) eq 'HASH'
+        && defined($field->{lookup}{lookup_url});
+    return ' data-sc-filter-lookup="' . _h(to_json($field->{lookup})) . '"';
 }
 
 sub _filter_value_controls ($class, $config, $field, $filter) {
@@ -1503,6 +1547,34 @@ sub _filter_value_controls ($class, $config, $field, $filter) {
             ' hidden aria-label="Choices for ' . _h($label) . '">' . $options . '</select>' .
             ($multiple ? '<small class="sc-filter-choice-hint">Use Ctrl or Command to select multiple options.</small>' : '') .
             '</label>' . _hidden('filter_values_json', '') . _hidden('filter_value_end', '') . '</div>';
+    }
+    if (ref($field->{lookup}) eq 'HASH'
+        && $operator =~ /\A(?:eq|ne|in|not_in)\z/) {
+        my $lookup = $field->{lookup};
+        my $multiple = $operator eq 'in' || $operator eq 'not_in';
+        my $suffix = ($field->{path} =~ s/[^A-Za-z0-9_-]/-/gr) . '-' . ($filter->{instance} // '0');
+        my $results_id = "sc-filter-lookup-$suffix";
+        my $ph = $multiple
+            ? 'Search to add ' . lc($label) . ' values'
+            : 'Search and choose ' . lc($label);
+        return $controls . '<label class="sc-filter-value-wide">' .
+            ($multiple ? 'Values' : 'Value') .
+            '<div class="sc-action-lookup sc-filter-lookup" data-sc-action-lookup data-sc-filter-lookup-control' .
+            ($multiple ? ' data-sc-lookup-multi="1"' : '') . '>' .
+            '<input type="hidden" name="filter_value" value="' . _h($value) . '" data-sc-lookup-value>' .
+            '<input type="search" class="sc-action-lookup-query" autocomplete="off" spellcheck="false" ' .
+            'data-sc-lookup-query data-sc-lookup-url="' . _h($lookup->{lookup_url}) . '" ' .
+            'data-sc-lookup-minimum-length="' . _h($lookup->{minimum_query_length} // 1) . '" ' .
+            'data-sc-lookup-direct-entry="1" ' .
+            'data-sc-lookup-value-type="' . _h($lookup->{value_type} // 'string') . '" ' .
+            'data-sc-lookup-selected-value="' . _h($value) . '" value="' . _h($value) . '" ' .
+            'placeholder="' . _h($ph) . '" role="combobox" aria-autocomplete="list" aria-expanded="false" ' .
+            'aria-controls="' . _h($results_id) . '" aria-label="Search ' . _h($label) . '">' .
+            '<div class="sc-action-lookup-results" data-sc-lookup-results id="' . _h($results_id) . '" role="listbox" hidden></div>' .
+            '<small class="sc-action-lookup-hint">' .
+            ($multiple ? 'Search and pick results (comma-separated IDs).' : 'Search and choose a result, or enter a known ID.') .
+            '</small></div></label>' .
+            _hidden('filter_values_json', '') . _hidden('filter_value_end', '') . '</div>';
     }
     if ($operator eq 'in' && ref($filter->{values}) eq 'ARRAY') {
         return $controls . '<label class="sc-filter-value-wide">Values (JSON array)<textarea ' .

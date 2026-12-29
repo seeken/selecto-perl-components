@@ -188,6 +188,19 @@ sub build ($class, $config, $domain, $controller = undef, %options) {
         $field{format} = $display_format if defined $display_format;
         $field{htmlFormat} = $entry->{html_format} if defined $entry->{html_format};
         $field{choices} = $choices if $choices && @$choices;
+        if ($filterable && !($choices && @$choices)
+            && ref($filter_map->{$path}) eq 'HASH'
+            && ref($filter_map->{$path}{lookup}) eq 'HASH') {
+            my $lk = $filter_map->{$path}{lookup};
+            $field{lookup} = {
+                search             => $lk->{search} ? JSON::PP::true : JSON::PP::false,
+                minimumQueryLength => $lk->{minimum_query_length} // 1,
+                resultLimit        => $lk->{result_limit} // 20,
+                valueType          => $lk->{value_type} // 'string',
+                (defined($lk->{domain}) ? (domain => $lk->{domain}) : ()),
+                (ref($lk->{needs}) eq 'ARRAY' && @{$lk->{needs}} ? (needs => [@{$lk->{needs}}]) : ()),
+            };
+        }
 
         if (index($path, '.') >= 0) {
             my @parts = split /\./, $path;
@@ -574,6 +587,7 @@ sub _build_query_library ($class, $config, $domain, $field_by_selector) {
             id       => $v->{id},
             label    => $v->{label},
             (length($v->{description} // '') ? (description => $v->{description}) : ()),
+            ($v->{picker_hidden} ? (pickerHidden => JSON::PP::true) : ()),
             segments => $segs,
             preset   => {
                 selected => \@selected,
@@ -582,16 +596,18 @@ sub _build_query_library ($class, $config, $domain, $field_by_selector) {
         };
     } @$raw_views;
 
-    my @groups = map {
+    my %hidden_seg = map { $_->{id} => 1 } grep { $_->{picker_hidden} } @$raw_segments;
+    my @groups = grep { @{$_->{choices}} } map {
         my $g = $_;
+        my @choices = grep { !$hidden_seg{$_->{segment}} } @{$g->{choices} // []};
         +{
             id           => $g->{id},
             label        => $g->{label},
             (length($g->{description} // '') ? (description => $g->{description}) : ()),
             (defined($g->{off_label}) ? (offLabel => $g->{off_label}) : ()),
-            (defined($g->{default}) ? (default => $g->{default}) : ()),
+            (defined($g->{default}) && !$hidden_seg{$g->{default}} ? (default => $g->{default}) : ()),
             (ref($g->{default_views}) eq 'ARRAY' ? (defaultViews => [@{$g->{default_views}}]) : ()),
-            choices      => [map { +{ segment => $_->{segment}, label => $_->{label} } } @{$g->{choices} // []}],
+            choices      => [map { +{ segment => $_->{segment}, label => $_->{label} } } @choices],
         };
     } @$raw_groups;
 

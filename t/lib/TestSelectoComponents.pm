@@ -162,7 +162,7 @@ sub _domain {
                     filters => [['lt', 'units_in_stock', ['param', 'threshold']]],
                     parameters => {
                         threshold => {
-                            type => 'integer', required => JSON::PP::true, label => 'Stock threshold',
+                            type => 'integer', label => 'Stock threshold',
                         },
                     },
                 },
@@ -170,7 +170,7 @@ sub _domain {
                     label => 'Premium products',
                     filters => [['gte', 'unit_price', ['param', 'minimum_price']]],
                     parameters => {
-                        minimum_price => {type => 'decimal', required => JSON::PP::true},
+                        minimum_price => {type => 'decimal'},
                     },
                 },
             },
