@@ -74,6 +74,9 @@ my @seed_instants = (
     [7, 'MI', undef,                 70],  # NULL
 );
 
+# On the first day of a month, yesterday was one month ago too.
+my @months_1_to_3 = (($cd == 1 ? 2 : ()), 3, 4);
+
 for my $backend (qw(sqlite postgresql)) {
     my $dbh = $connect{$backend}->() or next;
     subtest $backend => sub {
@@ -183,7 +186,7 @@ for my $backend (qw(sqlite postgresql)) {
         $t->get_ok('/orders' => form => {%drill, grid_axis => qq({"axis":1,"value":"$middle_label"})})->status_is(200);
         my @drilled = sort { $a <=> $b } map { text_of($_) } @{$t->tx->res->dom->find('.sc-results tbody tr td:first-child')};
         ok scalar(@drilled) >= 2, "$backend pivot drilldown on epoch_datetime bucket returns matching orders";
-        is_deeply \@drilled, [3, 4], "$backend pivot drilldown returns exact orders in 3-1 months bucket";
+        is_deeply \@drilled, \@months_1_to_3, "$backend pivot drilldown returns exact orders in 3-1 months bucket";
 
         # Also verify aggregate row drilldown form works for epoch_datetime
         $t->get_ok('/orders' => form => {@base, group => 'placed_at', group_format => 'month_buckets', group_bucket_ranges => '6-4, 3-1, 0'})
@@ -195,7 +198,7 @@ for my $backend (qw(sqlite postgresql)) {
             for @{$drill_forms[1]->find('input[type="hidden"]')};
         $t->get_ok('/orders' => form => \%row_drill)->status_is(200);
         my @row_drilled = sort { $a <=> $b } map { text_of($_) } @{$t->tx->res->dom->find('.sc-results tbody tr td:first-child')};
-        is_deeply \@row_drilled, [3, 4], "$backend aggregate row drilldown returns exact orders";
+        is_deeply \@row_drilled, \@months_1_to_3, "$backend aggregate row drilldown returns exact orders";
     };
 }
 

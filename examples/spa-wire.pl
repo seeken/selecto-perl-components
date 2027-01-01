@@ -87,6 +87,8 @@ sub build_spa {
             },
         },
     });
+    # Only a command of the host takes groups of rows: the handler below runs
+    # set_status for each of them.
     my $group_contract = $domain->as_document;
     $group_contract->{actions}{group_status} = {
         label => 'Set grouped status',
@@ -94,7 +96,7 @@ sub build_spa {
         groups => {max => 3, inputs => {status => {type => 'string', control => 'select', required => JSON::PP::true,
             choices => [{value => 'active', label => 'Active'}, {value => 'retired', label => 'Retired'}]}}},
         inputs => {status => {type => 'string', control => 'select', choices => [{value => 'active', label => 'Active'}, {value => 'retired', label => 'Retired'}]}},
-        update => {status => ['input', 'status']},
+        host => {command => 'group_status', counts_as => 'update'},
     };
     $domain = Selecto::Domain->parse($group_contract);
     my $engine_factory = sub { my ($ctx) = @_; Selecto::Engine->new(domain => $domain, adapter => $adapter, scope => {tenant => $ctx->{tenant_id} // 7}) };
@@ -106,9 +108,10 @@ sub build_spa {
             my $engine = $engine_factory->({tenant_id => 7});
             my @groups = @{$req->{groups} // []};
             @groups = ({selected_ids => $req->{selected_ids}, inputs => {}}) unless @groups;
+            my $action = $id eq 'group_status' ? 'set_status' : $id;
             my $affected = 0;
             for my $group (@groups) {
-                my $plan = $engine->plan_action({action => $id, target => {ids => $group->{selected_ids}}, inputs => {%{$req->{inputs}}, %{$group->{inputs}}}});
+                my $plan = $engine->plan_action({action => $action, target => {ids => $group->{selected_ids}}, inputs => {%{$req->{inputs}}, %{$group->{inputs}}}});
                 my $result = $engine->execute_action($plan);
                 $affected += $result->{result}->affected_rows;
             }
