@@ -1,6 +1,10 @@
 Revision history for Selecto-Components
 
 0.6.0  Unreleased
+    - Faster: the filter catalog of the Explorer and the SPA descriptor copy the
+      domain document once to find the lookups of all fields, not once for each
+      field, and describe only fields that can have one. New:
+      Config->column_lookup_specs, column_lookup_spec for many columns.
     - The README and the POD show how to give the engine the tenant of a request
       (source.tenant_field and scope), which limits joined tables too. Building
       the tenant into a required predicate limits the first table only. The

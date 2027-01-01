@@ -2,7 +2,7 @@ package Selecto::Components::Config;
 
 use Mojo::Base -base, -signatures;
 use Selecto::Components::Contract ();
-use Scalar::Util qw(blessed);
+use Scalar::Util qw(blessed refaddr);
 use Selecto::DateFormat ();
 use Selecto::AsOf ();
 use Selecto::Components::DateShortcut ();
@@ -413,10 +413,23 @@ sub resolve_lookup_callers ($self, $controller, $domain) {
 # Returns lookup metadata for a column whose refers_to target table (or guarding
 # association) declares a v3 lookup, or undef when unavailable / not permitted.
 sub column_lookup_spec ($self, $controller, $domain, $column, %opts) {
-    return undef unless blessed($domain) && $domain->isa('Selecto::Domain')
-        && defined($column) && !ref($column) && length($column);
-    my $v3 = eval { $domain->as_document };
-    return undef unless ref($v3) eq 'HASH' && ref($v3->{source}) eq 'HASH';
+    return undef unless defined($column) && !ref($column);
+    return $self->column_lookup_specs($controller, $domain, [$column], %opts)->{$column};
+}
+
+# The same for many columns of one domain: {column => metadata}, without the
+# columns that have none. The domain document is copied and read once, and only
+# columns that can have a lookup are described. Nothing is kept afterwards.
+sub column_lookup_specs ($self, $controller, $domain, $columns, %opts) {
+    return {} unless blessed($domain) && $domain->isa('Selecto::Domain');
+    my @columns = grep { defined && !ref && length } @$columns;
+    return {} unless @columns;
+
+    require Selecto::Lookup;
+    my $describer = eval { Selecto::Lookup->describer($opts{engine} // $domain) } or return {};
+    my $same = !$opts{engine} || refaddr($opts{engine}->domain) == refaddr($domain);
+    my $v3 = $same ? $describer->document : eval { $domain->as_document };
+    return {} unless ref($v3) eq 'HASH' && ref($v3->{source}) eq 'HASH';
 
     my %tables = (source => $v3->{source});
     if (ref($v3->{schemas}) eq 'HASH') {
@@ -431,63 +444,70 @@ sub column_lookup_spec ($self, $controller, $domain, $column, %opts) {
             last;
         }
     }
-    return undef unless $has_any_lookup;
+    return {} unless $has_any_lookup;
 
-    # Fast short-circuit: verify the column exists in v3 tables and refers to a
-    # table or participates in a guarding association.
-    my @parts = split /\./, $column;
-    my $leaf = pop @parts;
-    my $tbl_id = 'source';
-    for my $step (@parts) {
-        my $t = $tables{$tbl_id} or return undef;
-        my $a = ref($t->{associations}) eq 'HASH' ? $t->{associations}{$step} : undef;
-        return undef unless ref($a) eq 'HASH';
-        $tbl_id = $a->{schema} // $a->{queryable} // $a->{to} // $step;
+    # Only a column that refers to a table, or is the key of an association of
+    # its table, can have a lookup.
+    my (%keys_of, %candidates);
+    for my $column (@columns) {
+        my ($tbl_id, $leaf, $col) = _lookup_column(\%tables, $column);
+        next unless $col;
+        my $keys = $keys_of{$tbl_id} //= {
+            map { map { $_ => 1 } keys %{$_->{on}} }
+            grep { ref($_) eq 'HASH' && ref($_->{on}) eq 'HASH' }
+            values %{ref($tables{$tbl_id}{associations}) eq 'HASH' ? $tables{$tbl_id}{associations} : {}}
+        };
+        $candidates{$column} = $col if exists($col->{refers_to}) || $keys->{$leaf};
     }
-    my $tbl = $tables{$tbl_id} or return undef;
-    my $col = ref($tbl->{columns}) eq 'HASH' ? $tbl->{columns}{$leaf} : undef;
-    return undef unless ref($col) eq 'HASH';
-    my $maybe_ref = exists($col->{refers_to}) ? 1 : 0;
-    if (!$maybe_ref && ref($tbl->{associations}) eq 'HASH') {
-        for my $a (values %{$tbl->{associations}}) {
-            next unless ref($a) eq 'HASH' && ref($a->{on}) eq 'HASH';
-            if (exists $a->{on}{$leaf}) {
-                $maybe_ref = 1;
-                last;
-            }
-        }
-    }
-    return undef unless $maybe_ref;
+    return {} unless %candidates;
 
     my $mode = ($opts{mode} // 'filter') eq 'editor' ? 'editor' : 'filter';
     $controller //= $self->{_localization_controller};
     my $callers = eval { $self->resolve_lookup_callers($controller, $domain) };
-    return undef if $@ || ref($callers) ne 'HASH';
+    return {} if $@ || ref($callers) ne 'HASH';
 
-    require Selecto::Lookup;
-    my $target = $opts{engine} // $domain;
-    my $described = eval {
-        Selecto::Lookup->describe(
-            $target,
-            { column => $column },
-            %$callers,
-            for_filter => ($mode eq 'filter' ? 1 : 0),
-        );
-    };
-    return undef if $@ || ref($described) ne 'HASH' || ref($described->{lookup}) ne 'HASH';
-    my $desc = $described->{lookup};
-    my $col_type = lc($col->{type} // 'string');
-    my $value_type = $col_type =~ /\A(?:integer|bigint|smallint|id)\z/ ? 'integer' : 'string';
-    return {
-        lookup_url           => $self->path . '/lookups/' . $mode . '/' . $column,
-        minimum_query_length => 1,
-        result_limit         => 20,
-        direct_entry         => 1,
-        value_type           => $value_type,
-        search               => $desc->{search} ? 1 : 0,
-        (defined($desc->{domain}) ? (domain => $desc->{domain}) : ()),
-        (ref($desc->{needs}) eq 'ARRAY' && @{$desc->{needs}} ? (needs => [@{$desc->{needs}}]) : ()),
-    };
+    my %specs;
+    for my $column (sort keys %candidates) {
+        my $described = eval {
+            $describer->describe(
+                { column => $column },
+                %$callers,
+                for_filter => ($mode eq 'filter' ? 1 : 0),
+            );
+        };
+        next if $@ || ref($described) ne 'HASH' || ref($described->{lookup}) ne 'HASH';
+        my $desc = $described->{lookup};
+        my $col_type = lc($candidates{$column}{type} // 'string');
+        my $value_type = $col_type =~ /\A(?:integer|bigint|smallint|id)\z/ ? 'integer' : 'string';
+        $specs{$column} = {
+            lookup_url           => $self->path . '/lookups/' . $mode . '/' . $column,
+            minimum_query_length => 1,
+            result_limit         => 20,
+            direct_entry         => 1,
+            value_type           => $value_type,
+            search               => $desc->{search} ? 1 : 0,
+            (defined($desc->{domain}) ? (domain => $desc->{domain}) : ()),
+            (ref($desc->{needs}) eq 'ARRAY' && @{$desc->{needs}} ? (needs => [@{$desc->{needs}}]) : ()),
+        };
+    }
+    return \%specs;
+}
+
+# The table id, the name and the declaration of a column path in the tables of
+# a v3 document, or nothing.
+sub _lookup_column ($tables, $path) {
+    my @parts = split /\./, $path;
+    my $leaf = pop(@parts) // return;
+    my $tbl_id = 'source';
+    for my $step (@parts) {
+        my $t = $tables->{$tbl_id} or return;
+        my $a = ref($t->{associations}) eq 'HASH' ? $t->{associations}{$step} : undef;
+        return unless ref($a) eq 'HASH';
+        $tbl_id = $a->{schema} // $a->{queryable} // $a->{to} // $step;
+    }
+    my $tbl = $tables->{$tbl_id} or return;
+    my $col = ref($tbl->{columns}) eq 'HASH' ? $tbl->{columns}{$leaf} : undef;
+    return ref($col) eq 'HASH' ? ($tbl_id, $leaf, $col) : ();
 }
 
 sub action_eligibility_resolver ($self, $id) {
@@ -1204,11 +1224,12 @@ sub _root_filter_catalog ($self, $domain) {
 sub _add_column_lookups ($self, $domain, $catalog) {
     my $controller = $self->{_localization_controller};
     return if $self->lookup_callers && !$controller;
-    for my $field (@$catalog) {
-        next if ref($field->{filter_choices}) eq 'ARRAY' && @{$field->{filter_choices}};
-        next if $field->{conditional};
-        my $spec = $self->column_lookup_spec($controller, $domain, $field->{path}, mode => 'filter');
-        $field->{lookup} = $spec if ref($spec) eq 'HASH';
+    my @open = grep {
+        !(ref($_->{filter_choices}) eq 'ARRAY' && @{$_->{filter_choices}}) && !$_->{conditional}
+    } @$catalog;
+    my $specs = $self->column_lookup_specs($controller, $domain, [map { $_->{path} } @open], mode => 'filter');
+    for my $field (@open) {
+        $field->{lookup} = $specs->{$field->{path}} if $specs->{$field->{path}};
     }
     return;
 }

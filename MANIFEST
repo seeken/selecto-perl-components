@@ -225,3 +225,4 @@ t/commit_outcome.t
 t/epoch_datetime_buckets.t
 t/segment_picker_hidden.t
 t/column_lookup_pickers.t
+t/lookup_catalog_cost.t

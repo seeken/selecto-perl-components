@@ -380,10 +380,19 @@ sub descriptor ($self, @args) {
     my %allowed_actions = map { ($_->{id} => 1) } @{$d->{actions}};
     $_->{actions} = [grep { $allowed_actions{$_} } @{$_->{actions}}] for @{$d->{recordEditors}};
     my $has_column_lookup = 0;
+    my $selector = sub ($f) {
+        return ($entry->{fields}{$f->{id}} // {})->{selector} // ($f->{id} =~ s/\Asource\.//r);
+    };
+    my $open = sub ($f) {
+        return $f->{filterable} && !(ref($f->{choices}) eq 'ARRAY' && @{$f->{choices}});
+    };
+    my $lookups = $config->column_lookup_specs($controller, $entry->{domain},
+        [map { $selector->($_) } grep { $open->($_) } @{$d->{fields} // []}],
+        mode => 'filter', engine => $entry->{engine});
     for my $f (@{$d->{fields} // []}) {
-        my $sel = ($entry->{fields}{$f->{id}} // {})->{selector} // ($f->{id} =~ s/\Asource\.//r);
-        if ($f->{filterable} && !(ref($f->{choices}) eq 'ARRAY' && @{$f->{choices}})) {
-            my $lk = $config->column_lookup_spec($controller, $entry->{domain}, $sel, mode => 'filter', engine => $entry->{engine});
+        my $sel = $selector->($f);
+        if ($open->($f)) {
+            my $lk = $lookups->{$sel};
             if (ref($lk) eq 'HASH') {
                 $f->{lookup} = {
                     url                => $spa->base_path . '/lookups/columns/' . $sel . '?mode=filter',
